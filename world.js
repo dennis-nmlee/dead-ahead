@@ -1,3 +1,4 @@
+import {Software} from './software.js'
 import {railView} from './interiors.js'
 import * as T from './three.js'
 import {block} from './blocks.js'
@@ -9,7 +10,9 @@ const distances=[48,240,545,34,32,235,65,180,49,1250,34,80]
 const actors=['umbrella','van','tug','commuter','guard','boat','forklift','bus','worker','airplane','commuter','worker']
 export class World{
  constructor(canvas){
-  this.r=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+  const options={antialias:true,alpha:false,powerPreference:'high-performance'}
+  const context=canvas.getContext('webgl2',options)
+  this.r=context?new T.WebGLRenderer({canvas,context,...options}):new Software(canvas)
   this.r.autoClear=true;this.c=new T.PerspectiveCamera()
   this.pool={};this.level=1.25;this.frames=[]
  }
@@ -17,7 +20,7 @@ export class World{
   if(this.scene)release(this.scene)
   this.reaction=null;this.pool={};this.targets=[];this.opt=opt;this.kick=0
   const m=this.m=s.m,scene=this.scene=new T.Scene()
-  this.fast=speeds[m]>8
+  this.fast=speeds[m]>8;this.r.walk=m===0
   scene.background=new T.Color(fog[m])
   scene.fog=new T.FogExp2(fog[m],1.89/distances[m])
   scene.add(new T.HemisphereLight(0xfff8ef,0x8c9bab,m===0||m===11?1.26:1.94))
@@ -56,7 +59,7 @@ export class World{
   this.r.setSize(w,h,false);c.aspect=w/h;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
  react(e,p,fx){
-  const obj=this.targets.find(o=>o.name===p.name&&o.visible)
+  const obj=this.targets[p.pick]||this.targets.find(o=>o.name===p.name&&o.visible)
   if(!obj)return
   const fly=obj.clone()
   this.reaction?.fly.removeFromParent()
@@ -132,7 +135,7 @@ export class World{
        o.position.add(correct);target.add(correct)
       }
     }
-    target.project(c);list.push({...item,ground,x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2})
+    target.project(c);list.push({...item,pick:i,ground,x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2})
   }
   if(m===4) for(const chunk of Object.values(this.pool))railView(chunk,t,reduce)
   if(this.reaction){

@@ -1,10 +1,10 @@
 import {story,endings} from './story.js'
 import {duration,stage,who,person,cities,city,clamp} from './routes.js'
 import {read,save,begin,next,ending} from './state.js'
-import {active,resolve,hitTest} from './encounters.js'
-import {ui,num,lang} from './ui.js'
+import {active,resolve,hitTest} from './encounters.js?v=2'
+import {ui,num,lang} from './ui.js?v=2'
 import {sound} from './audio.js'
-import {World} from './world.js'
+import {World} from './world.js?v=2'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 let s=data.current,idx=s?.m||0,mode='home',world,last,serial=0,cued=-1,displayed=null,pts=[],part=0
@@ -109,7 +109,7 @@ hud.addEventListener('pointerdown',ev=>{
  ev.preventDefault();sound.unlock()
  if(!displayed)return
  const hit=hitTest(pts,ev.clientX,ev.clientY,Math.max(48,diameter()*.62))
- if(hit)act(displayed,hit)
+ if(hit){const partial=s.partial;act(displayed,hit);if(!partial&&s.partial)tick(0)}
  else notice('Tap inside the ring|点击圆环内|撳個圈入面','select')
 })
 const diameter=()=>clamp(Math.min(innerWidth,innerHeight)*.244,72,154)
@@ -125,6 +125,10 @@ function message(e){
    return s.support>=3?'Both viable · public names Eno and Yan|两种都可行，公开会点名埃诺和阿欣|兩種都得，公開會點名埃諾同阿欣':'Sealed viable · public lacks support|保密可行，公开缺少人证|保密得，公開唔夠人撐'
  }
  if(e.type==='choice')return 'Crew pledge or extra record?|工友支持还是补充记录？|工友支持定額外紀錄？'
+ if(e.hand){
+  if(s.partial)return '2 / 2 · Tap the new ring|2 / 2 · 点新圆环|2 / 2 · 撳新嘅圈'
+  return e.hand.help===0?'1 / 2 · Crew will cover you|1 / 2 · 工友会保护你|1 / 2 · 工友會幫手':e.hand.help===1?'1 / 2 · Previous record buys time|1 / 2 · 上份记录换来加时|1 / 2 · 上份紀錄幫你加時':'1 / 2 · Tap both in order|1 / 2 · 依次点击两个圆环|1 / 2 · 順住撳兩個圈'
+ }
  if(e.type==='double')return s.partial?'Tap again|再点一下|再撳一下':'Two taps|点两下|撳兩下'
  if(e.type==='beat')return e.good||opt.assist?'Tap now|现在点|而家撳':'Tap on green|变绿时点|轉綠先撳'
  if(e.type==='move'&&e.u<.19&&!opt.assist)return 'Get ready|准备|準備'

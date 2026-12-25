@@ -1,3 +1,4 @@
+import {relay} from './relays.js'
 import {match,combine,perks,markers} from './checks.js'
 import {choices,clues} from './story.js'
 import {clamp,rand,options,who,stage} from './routes.js'
@@ -93,13 +94,20 @@ export function active(s,assist=false){
  if(m===0&&key==='mark'&&j<3)key='catch'
  if(m===9&&key==='light')key='beacon'
  if(m===5&&key==='light')key='beacon'
- const type=key==='route'?'fork':find(key)
- const len=type==='fork'?4.9:key==='choice'||key==='proof'||key==='match'?6.5:Math.min(h===0?5.4:6,4.95-.115*m+(assist?1.65:0)+(s.focus>0?.65:0)+(type==='double'?.6:0))
+ const hand=relay(s,id)
+ if(hand)key='handover'
+ const type=hand?'double':key==='route'?'fork':find(key)
+ const len=hand?((assist||hand.help===1)?6.95:6.05):type==='fork'?4.9:key==='choice'||key==='proof'||key==='match'?6.5:Math.min(h===0?5.4:6,4.95-.115*m+(assist?1.65:0)+(s.focus>0?.65:0)+(type==='double'?.6:0))
  const u=clamp((s.t-u0)/len)
  const [name,label]=(dict[key]||'ticket/Match').split('/'),x=(num-.5)*.92
  const one=(name,label,x,side=0,y=-.065)=>({name,label,x,y,u,side,symbol:['fork','choice','match'].includes(type)})
  let items=[one(name,label,type==='move'?(u-.5)*1.06*(num<.5?-1:1):s.partial?-x:x,0,type==='move'?-.15+.13*Math.sin(Math.PI*u):-.1+.058*Math.sin(u*4+num*3))]
  let extra={}
+ if(hand){
+  const side=(num<.5?-1:1)*(s.partial?-1:1)
+  items=[one(hand.name,hand.label,side*(.43-.12*u),0,s.partial?.055:-.11)]
+  extra={hand}
+ }
  if(type==='match')extra=match(m,num>.5,one)
  if(type==='fork')items=[-1,1].filter(k=>k!==nav.closed).map(d=>one(markers[m][(1+d)/2],combine(paths[m][(1+d)/2],perks[(1+d)/2]),.5*d,d))
  if(type==='choice')items=pairs[m].map((n,k)=>one(n,choices[m][k],k?.5:-.5,k))
@@ -113,7 +121,7 @@ const main='Main route|主路|大路'
 export function resolve(s,e,item,assist=false){
  let ok=!!item,{id,m,type,key,j,precise}=e,side=item?.side
  const trust=()=>{s.trust[who[m]]++}
- if(ok&&type==='double'&&!s.partial){s.partial=1;return ['Again|再点一次|再撳一次','hit']}
+ if(ok&&type==='double'&&!s.partial){s.partial=1;if(e.hand)return ['Next step|下一步|下一步','hit'];return ['Again|再点一次|再撳一次','hit']}
  if(ok&&type==='beat'&&!e.good&&!assist){
   if(e.u<.46)return ['Wait for green|等变绿再点|等轉綠先撳','select']
   ok=false
@@ -161,7 +169,16 @@ export function resolve(s,e,item,assist=false){
   s.focus=3;return ['Match · access granted|核对成功，可以通行|對得啱，可以通行','perfect']
  case 'hold':s.pass=true;trust();return ['Unnoticed|未被发现|冇人發現','perfect']
  case 'proof':if(!s.proof.includes(m))s.proof.push(m);s.earned++;s.focus=4;return ['Evidence saved|证据已保留|留低咗證據','clue']
- case 'double':case 'second':s.hp=Math.min(100,s.hp+(type==='second'?16:8));s.detour=false;s.repair++;return ['Kit restored|设备已修复|整返好喇','save']
+ case 'double':
+   if(e.hand){
+     s.detour=false;s.hp=Math.min(100,s.hp+8);s.repair++
+     if(e.hand.help===0){s.guard=2;return ['Crew cover ×2|工友防护 ×2|工友保護 ×2','save']}
+     if(e.hand.help===1){s.focus=4;return ['Record matched · more time|记录吻合，获得加时|紀錄吻合，有加時','clue']}
+     s.pass=true
+     return ['Handover complete · kit +8|交接完成，设备 +8|交收完成，裝備 +8','save']
+   }
+   // Routine double taps repair the kit in the same way as a recovery.
+ case 'second':s.hp=Math.min(100,s.hp+(type==='second'?16:8));s.detour=false;s.repair++;return ['Kit restored|设备已修复|整返好喇','save']
  case 'move':s.guard=Math.min(2,s.guard+1);break
  case 'shield':s.shield=true;feedback='Next hit covered|抵挡下次损伤|擋到下一次撞擊';break
  case 'assist':s.rescue++;s.aids++;trust();feedback='Crew trust ↑|工友信任 ↑|工友信任 ↑';break
