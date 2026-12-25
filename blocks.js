@@ -1,0 +1,31 @@
+import {city,mirror} from './city.js'
+import {pass} from './pass.js'
+import {coast} from './coast.js'
+import {interior} from './interiors.js'
+import {point,trunk,split,amp,width,speeds,rand,stage} from './routes.js'
+import {Block} from './graphics.js'
+export function block(m,i,seed){
+ const b=new Block(),a=speeds[m],w=width[m],L=6*a,n=i*6,t=n+3,j=stage(t),x=trunk(m,t),z=-a*t,f=split(t),r=k=>rand(seed+m*500,i*53+k),pick=(ar,k)=>ar[Math.floor(r(k)*ar.length)]
+ const box=b.box.bind(b),add=b.add.bind(b)
+ const road=(d,off,h,W,c,k=-1,dash=false)=>{
+ for(let p=n;p<n+6;p+=.5){
+  if(dash&&Math.round(p*2)%2)continue
+  let A=point(m,p,d),B=point(m,p+.5,d)
+  if(d&&split(p)+split(p+.5)===0)continue
+  b.strip(A[0]+off,A[1]+h,A[2],B[0]+off,B[1]+h,B[2],W,c,k)
+ }}
+ const lanes=f>.05?[-1,0,1]:[0]
+ const building=(X,Z,W,D,H,k,c=0xffffff)=>{
+  box(X,H/2,Z,W,H,D,c,k)
+  box(X,H+.2,Z,W+.3,.42,D+.3,0x324653)
+  if(H>18)box(X,H+1.8,Z,W*.4,3.3,D*.7,0x4d616d,7)
+ }
+ if(m===0||m===1){
+  city({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
+  return mirror(b.finish())
+ }
+ if([3,4,6,10].includes(m))interior({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
+ if([2,5,9,11].includes(m))coast({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
+ if([7,8].includes(m))pass({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
+ return b.finish()
+}
