@@ -61,7 +61,7 @@ with sync_playwright() as pw:
           const {ui}=await import(new URL('ui.js'+new URL(url).search,url))
           const {newSave,begin}=await import(new URL('state.js'+new URL(url).search,url))
           const data=newSave(),page=document.querySelector('main'),failed=[]
-          data.opt.reduce=true;document.documentElement.className='still'
+          Object.assign(data.opt,{narration:true,voice:.9,useLocal:true,reduce:true});document.documentElement.className='still'
           for(let lang=0;lang<3;lang++){
             data.opt.lang=lang
             for(let m=0;m<12;m++){

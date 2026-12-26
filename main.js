@@ -1,13 +1,15 @@
+import {createNarration,enabled} from './narration38.js?v=38'
+import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=37'
 import {pick} from './picking.js?v=36'
 import {evidence,presentPaper} from './evidence.js?v=36'
 import {story,endings,choices,clues} from './story.js?v=37'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
-import {read,save as persist,begin,next,ending,advance,apply,current,clockRate,routeNames} from './take37.js?v=37'
+import {takes,read,save as persist,begin,next,ending,advance,apply,current,clockRate,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=36'
-import {ui,num,lang} from './ui.js?v=37'
-import {sound} from './audio.js?v=37'
+import {ui,num,lang} from './ui.js?v=38'
+import {sound} from './audio.js?v=38'
 import {World} from './world.js?v=37'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
@@ -21,6 +23,23 @@ if(flight!=null){
 }
 let debriefAt=0,shownAt=0,shownId=null
 let s=data.current,idx=s?.m||0,mode='home',world,last,serial=0,displayed=null,pts=[],part=0
+opt.narration??=true
+opt.voice??=.9
+opt.useLocal??=true
+const lines=takes.map(row=>row.filter(e=>e.line))
+let lastLine=null
+const narrator=createNarration(sound,opt,busy=>{
+ const b=page.querySelector('[data-action=listen]')
+ if(!b)return
+ b.setAttribute('aria-pressed',String(busy))
+ b.setAttribute('aria-label',busy?t('Stop narration|停止旁白|停播旁白'):t('Listen to narration|播放旁白|播放旁白'))
+ b.querySelector('span').textContent=busy?t('Stop|停止|停止'):t('Listen|听旁白|聽旁白')
+})
+function readCard(){
+ if(mode==='intro')narrator.say(idx,0)
+ if(mode==='debrief')narrator.say(idx,words[idx].length-1)
+ if(mode==='final'&&!part)narrator.say(12,ending(s))
+}
 const snapshots=document.createElement('div');snapshots.id='prints';hud.append(snapshots)
 function expose(p){
  const frame=document.createElement('canvas'),w=frame.width=168,h=frame.height=108
@@ -33,6 +52,7 @@ function expose(p){
 }
 const parents={settings:'home',list:'home',review:'pause',credits:'settings'}
 function menu(name,redraw=false){
+ narrator.stop()
  if(!redraw&&name in parents&&name!==mode&&parents[mode]!==name)parents[name]=mode
  mode=name;serial++
  document.documentElement.lang=['en','zh-Hans','zh-HK'][opt.lang]
@@ -42,6 +62,9 @@ function menu(name,redraw=false){
  const top=redraw?page.scrollTop:0
  page.innerHTML=ui(mode,data,s,idx,parents[mode]||'home',part)
  page.scrollTop=top
+ if(mode==='home'||mode==='intro')narrator.warm(idx)
+ if(mode==='debrief')narrator.warm(idx+1)
+ if(!document.hidden)readCard()
  if(!save(data))page.insertAdjacentHTML('afterbegin','<p>'+t('Storage unavailable. Progress is temporary.|无法存档，进度仅本次有效。|儲唔到檔，進度只限今次。')+'</p>')
 }
 function intro(n){
@@ -49,6 +72,9 @@ function intro(n){
  sound.pause(false);sound.scene(n);menu('intro')
 }
 function beginPlay(){
+ narrator.stop()
+ lastLine=null
+ narrator.warm(s.m)
  try{world??=new World(view);if(world.m!==s.m||s.t===0)world.load(s,opt);else world.resize()}
  catch(err){console.error(err);page.innerHTML='<div class="shell">'+t('3D could not start. Enable WebGL 2 and reload.|请启用 WebGL 2 并重新加载。|請開啟 WebGL 2 再重新載入。')+'</div>';return}
  s.combat.assist??=opt.assist
@@ -98,7 +124,14 @@ function click(k){
   location.assign(url.href)
   return
  }
- sound.unlock();mix();sound.event('select')
+ sound.unlock();mix()
+ if(k==='listen'){
+  sound.pause(false)
+  if(narrator.busy())narrator.stop()
+  else readCard()
+  return
+ }
+ sound.event('select')
  if(k.startsWith('lang')){opt.lang=+k.at(-1);menu(mode,true);return}
  if(k.startsWith('pick')){intro(+k.slice(4));return}
  if(k.startsWith('set')&&k!=='settings'){const a=k.slice(3);opt[a]=!opt[a];mix();menu(mode,true);return}
@@ -125,9 +158,9 @@ page.addEventListener('click',e=>{
  const b=e.target.closest('button');if(b&&!b.disabled)click(b.dataset.action)})
 page.addEventListener('input',e=>{opt[e.target.id]=+e.target.value;mix();save(data)})
 $('pause').onclick=pause
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sound.pause(true)}})
-window.addEventListener('pagehide',()=>{pause();save(data)})
-window.addEventListener('blur',pause)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){narrator.stop();pause();sound.pause(true)}})
+window.addEventListener('pagehide',()=>{narrator.stop();pause();save(data)})
+window.addEventListener('blur',()=>{narrator.stop();pause()})
 window.addEventListener('resize',()=>{if(world&&world.scene)world.resize()})
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();pause()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='play'?pause():mode==='pause'&&beginPlay()})
@@ -197,7 +230,13 @@ function tick(dt){
   if(e)sound.event(e.type==='hold'?'select':'cue')
  }
  const talking=beat?.line&&opt.captions
- put('sub',talking?radio(t(beat.line)):'')
+ const voiceLine=beat?.line&&enabled(opt)?lines[idx].findIndex(e=>e.a===beat.a)+1:0
+ if(voiceLine!==lastLine){
+  lastLine=voiceLine
+  if(voiceLine)narrator.say(idx,voiceLine,beat.b-beat.a,s.t-beat.a)
+  else narrator.stop()
+ }
+ put('sub',talking?radio(t(voiceLine?words[idx][voiceLine]:beat.line)):'')
  const missed=s.lastMiss&&s.t-s.lastMiss.at<2.35
  const flag=missed?'<span class="late"> × '+t(s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('KIT|设备|裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')

@@ -1,3 +1,5 @@
+import {words} from './words38.js?v=38'
+import {enabled} from './narration38.js?v=38'
 import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
 import {paths} from './encounters.js?v=36'
 import * as book from './story.js?v=37'
@@ -53,7 +55,8 @@ export function ui(mode,data,s,m,back,part=0){
  const clock=t(day(m))+' '+times[m]
  const preview=data.preview?'<p class="eyebrow">'+t('Solo flight · Campaign save unchanged|单独试飞 · 不影响剧情存档|單獨試飛 · 唔影響故事存檔')+'</p>':''
  const fullGame='Full game|完整游戏|完整遊戲'
- const hero='<div class="hero"><div class="face" style="'+tile(who[m],2,2)+'"></div><div><div class="eyebrow">'+num(m)+' / 12 · '+tag+' · '+location+' · '+clock+'</div><h2>'+t(act.title)+'</h2></div></div>'
+ const listen=enabled(opt)?B('listen','<svg viewBox="0 0 24 24" aria-hidden="true"><g class="speak38"><path d="M2 9h4l6-5v16l-6-5H2z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></g><path class="stop38" d="M5 5h14v14H5z"/></svg><span>'+t('Listen|听旁白|聽旁白')+'</span>','voice38','aria-label="'+t('Listen to narration|播放旁白|播放旁白')+'" aria-pressed="false"'):''
+ const hero='<div class="hero"><div class="face" style="'+tile(who[m],2,2)+'"></div><div><div class="eyebrow">'+num(m)+' / 12 · '+tag+' · '+location+' · '+clock+'</div><h2>'+t(act.title)+'</h2></div>'+(['intro','debrief'].includes(mode)?listen:'')+'</div>'
  const resume='Continue|继续|繼續',options='Settings|设置|設定',chapters='Chapters|章节|章節',home='Main menu|主菜单|主選單'
  const brief=briefs[m],guide='Tap only when the amber line appears. Start with the yellow case.|出现橙线时才需要点按。先点黄箱。|見到橙線先要撳。先撳黃箱。'
  const stats=(a,b)=>'<div class="statrow"><span>'+t(a)+'</span><b>'+b+'</b></div>'
@@ -77,12 +80,14 @@ export function ui(mode,data,s,m,back,part=0){
  if(mode==='pause')html=hero+B('resume',resume,'primary')+pair(B('settings',options),B('review','Review dialogue|回看对话|重溫對話'))+pair(B('list',chapters),B('restart','Restart chapter|本章重来|重玩呢章'))+small(m===0?guide:brief)+caseStatus()+small(rules)+fold(t('Route|路线|路線'),graph(s.routes)+(m===11?small(eno):''))+row(B('home',home),languages)
  if(mode==='review'){
   const lines=takes[m].filter(e=>e.line&&e.a<=s.t).map(e=>lineFor(s,e))
-  html=head('Dialogue|对话|對話')+hero+line(act.intro)+'<div class="conversation">'+lines.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')+'</div>'+B(back,'Back|返回|返回','primary')
+  const track=enabled(opt)?words[m].slice(0,lines.length+1+(s.t>=30?1:0)):[]
+  const narration=track.length?fold(t('Narration|旁白|旁白'),track.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')):''
+  html=head('Dialogue|对话|對話')+hero+narration+line(act.intro)+'<div class="conversation">'+lines.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')+'</div>'+B(back,'Back|返回|返回','primary')
  }
  if(mode==='settings'){
   const toggle=(key,title)=>row(t(title),B('set'+key,opt[key]?'On|开|開':'Off|关|關','ghost '+(opt[key]?'on':''),'aria-label="'+t(title)+'" aria-pressed="'+!!opt[key]+'"'))
-  const volume=(k,v)=>row('<label for="'+k+'">'+t(v)+'</label>','<input id="'+k+'" type="range" min="0" max="1" step=".05" value="'+opt[k]+'">')
-  html=head(options)+languages+toggle('mute','Mute|静音|靜音')+volume('music','Music|音乐|音樂')+volume('effects','Effects|音效|音效')+toggle('captions','Dialogue captions|对话字幕|對話字幕')+toggle('reduce','Reduce motion|减少动态|減少動態')+toggle('reading','More reading time|延长字幕时间|加長字幕時間')+toggle('assist','Wider touch area|扩大点按范围|加大觸控範圍')+row(t('Graphics|画质|畫質'),'<div>'+['Auto|自动|自動','Low|低|低','High|高|高'].map((v,k)=>B('q'+k,v,'chip '+(k===opt.quality?'on':''))).join('')+'</div>')+small('Read the radio first. A gold line gives you time to tap. Pause to reread dialogue. Each clear action restores 1% kit.|先看对话。金线出现后才需点按。暂停可回看对话。完成动作可恢复1%设备。|睇完對話，見到金線先撳。暫停可以重溫對話。做到動作就補返1%裝備。')+B('credits','Credits|制作名单|製作名單')
+  const volume=(k,v)=>row('<label for="'+k+'">'+t(v)+'</label>','<input id="'+k+'" type="range" min="0" max="1" step=".05" value="'+(opt[k]??.9)+'">')
+  html=head(options)+languages+toggle('mute','Mute|静音|靜音')+toggle('narration','Narration|旁白|旁白')+volume('voice','Voice volume|旁白音量|旁白音量')+(l&&opt.narration?toggle('useLocal','Device voice|优先使用普通话|優先用廣東話')+small('Use an installed voice if available. Otherwise the recorded English narrator plays.|有本机普通话语音时优先使用，否则播放英文录音。|有內置廣東話語音就會用，否則播放英文錄音。'):'')+volume('music','Music|音乐|音樂')+volume('effects','Effects|音效|音效')+toggle('captions','Dialogue captions|对话字幕|對話字幕')+toggle('reduce','Reduce motion|减少动态|減少動態')+toggle('reading','More reading time|延长字幕时间|加長字幕時間')+toggle('assist','Wider touch area|扩大点按范围|加大觸控範圍')+row(t('Graphics|画质|畫質'),'<div>'+['Auto|自动|自動','Low|低|低','High|高|高'].map((v,k)=>B('q'+k,v,'chip '+(k===opt.quality?'on':''))).join('')+'</div>')+small('Listen first. Tap when the gold line appears. Pause to review the dialogue. Each clear action restores 1% kit.|先看对话。金线出现后才需点按。暂停可回看对话。完成动作可恢复1%设备。|睇完對話，見到金線先撳。暫停可以重溫對話。做到動作就補返1%裝備。')+B('credits','Credits|制作名单|製作名單')
  }
  if(mode==='list')html=head(chapters)+small('Replay starts from the chapter save and replaces your active run. Unlocked chapters stay open.|重玩会从该章存档开始，替换当前进度。已解锁章节保留。|重玩會由嗰章存檔開始，取代而家進度。解鎖咗嘅章節會保留。')+'<div class="chapters">'+story.map((c,i)=>B('pick'+i,'<span class="nums">'+num(i)+'</span><div class="photo" style="'+chapterArt(i)+'"></div>'+(data.base[i]?t(c.title):'···')+'<span>'+(data.base[i]?t(cities[city[i]]):'—')+'</span>',s&&i===m?'here':'',data.base[i]?s&&i===m?'aria-current="step"':'':'disabled')).join('')+'</div>'
  if(mode==='debrief'){
@@ -125,7 +130,7 @@ export function ui(mode,data,s,m,back,part=0){
      'The officer counts '+total+' records. Ten are required to hold the ferry.|申诉员数出'+total+'份记录。扣船需要10份。|申訴員數到'+total+'份紀錄。扣船要10份。'
    beat=t(reason)+(id===1?' '+t('The ferry sails. Half the wages are paid. The rest goes to arbitration.|渡轮开走了。先付一半工资，余款交仲裁。|隻船開咗。出住一半糧，尾數等仲裁。'):'')
   }
-  html='<div class="photo" style="'+tile(id,2,3)+'"></div><div class="stack"><div class="eyebrow">'+t(cities[city[11]])+'　 /　'+(part+1)+' — '+end.beats.length+'</div><h2>'+t(end.title)+'</h2>'+line(beat)+B('turn',part===end.beats.length-1?'Your journey|旅程回顾|旅程回顧':resume,'primary')+'</div>'
+  html='<div class="photo" style="'+tile(id,2,3)+'"></div><div class="stack"><div class="row"><div class="eyebrow">'+t(cities[city[11]])+'　 /　'+(part+1)+' — '+end.beats.length+'</div>'+(!part?listen:'')+'</div><h2>'+t(end.title)+'</h2>'+line(beat)+B('turn',part===end.beats.length-1?'Your journey|旅程回顾|旅程回顧':resume,'primary')+'</div>'
  }
  if(mode==='summary'){
   const id=ending(s),rows=[...s.logs,s]
@@ -142,6 +147,6 @@ export function ui(mode,data,s,m,back,part=0){
   const totals=stats('Exhibits verified|核实证物|核實證物',exhibits+' / 12')+stats('Extra records|补充记录|額外紀錄',extra)+stats('Side routes|支路|支路',rows.flatMap(r=>r.routes).filter(Boolean).length+' / '+rows.flatMap(r=>r.routes).length)+stats('Best streak|最高连击|最高連擊','×'+Math.max(...rows.map(r=>r.best||r.combat?.best||0)))
   html='<div class="eyebrow">'+t(decision(s,11))+'　/　'+t(cities[city[11]])+'</div><h2>'+t(endings[id].title)+'</h2>'+line(why[id])+whyHere+caseStatus()+notes+B('credits','Closing credits|片尾|片尾','primary')+pair(B('list',chapters),B('home',home))+fold(t('Choices and routes|抉择与路线|抉擇同路線'),history)+fold(t('Case file|申诉档案|申訴檔案'),totals+small(rules))+fold(t('Endings seen|已看结局|睇過嘅結局')+'　'+data.seen.length+' / 6',archive)
  }
- if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
+ if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('AI narration in English. Mandarin and Cantonese use installed device voices.|英文旁白由 AI 生成。普通话和粤语旁白使用设备内置语音。|英文旁白由 AI 生成。普通話同廣東話旁白用裝置內置語音。')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
  return '<div class="shell">'+html+'</div>'
 }

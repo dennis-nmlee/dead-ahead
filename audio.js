@@ -1,5 +1,5 @@
 // DEAD AHEAD  |  Audio graph.
-// One AudioContext for the life of the page. All loading happens after unlock.
+// One AudioContext for the life of the page. Playback starts after unlock.
 // Music assets are local. All movement, machinery and interface sounds are
 // synthesized here from compact noise, resonant envelopes and oscillators.
 const tracks = ['paper', 'glass', 'drive', 'salt', 'witness', 'storm']
@@ -9,7 +9,7 @@ const sequences = [
 ]
 const conclusions = ['430', '434', '043', '340', '143', '404']
 const bound = (x, a = 0, b = 1) => Math.min(b, Math.max(a, Number(x) || 0))
-let ctx, master, score, lowpass, duck, fx, noise, bed, delay
+let ctx, master, backing, spoken, score, lowpass, duck, fx, noise, bed, delay
 let music = .72, effects = .85, mute = false, paused = false
 let moving = false, sheltered = false
 let mission = -1, tension = 0, running, incoming, stage = 0, schedule = '', revision = 0
@@ -47,8 +47,10 @@ function unlock() {
     safety.attack.value = .003
     safety.release.value = .17
     safety.connect(master)
-    fx = gain(safety)
-    score = gain(safety)
+    backing = gain(safety)
+    spoken = gain(safety)
+    fx = gain(backing)
+    score = gain(backing)
     duck = gain(score)
     lowpass = filter(duck, 'lowpass', 12600, .45)
     delay = ctx.createDelay(.5)
@@ -586,4 +588,10 @@ function travel(s,previous){
   }
  }
 }
-export const sound = {motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}
+// Keep voice on the master mute and limiter. The backing bus preserves the
+// chosen balance of effects and score while leaving space for the narrator.
+function speaking(active){
+  if(ctx)blend(backing.gain,active ? .31 : 1,active ? .028 : .125)
+}
+const voiceBus=()=>ctx?{ctx,out:spoken}:null
+export const sound = {voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}

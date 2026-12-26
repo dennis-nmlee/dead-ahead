@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=37) · [Watch the Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=38) · [Watch the Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -12,6 +12,8 @@ Follow a courier, a union driver, a surveyor and an auditor through six fictiona
 
 **English · 简体中文 · 香港粵語**
 
+**New in this edition** · The narrator follows the yellow case from the first delivery to your ending. Start the journey to hear the opening. Use the speaker on a briefing or report to stop or replay its summary. On a solo flight, tap the speaker to hear the briefing or go straight into the action.
+
 Free, browser-based and tap-only. No account, installation, analytics, API keys or external asset hosts. Portrait and landscape work. Use portrait for larger dialogue.
 
 <br clear="right">
@@ -22,9 +24,9 @@ Each link opens a 30-second chapter in memory. Replays, setting changes and exit
 
 | Flight | Journey |
 | --- | --- |
-| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=37&flight=ostra) | Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
-| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=37&flight=mill) | Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
-| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=37&flight=varda) | Dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
+| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=38&flight=ostra) | Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
+| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=38&flight=mill) | Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
+| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=38&flight=varda) | Dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
 
 <p>
 <img src="harbour37.jpg" width="31%" alt="Eno overboard at the harbour">
@@ -40,7 +42,7 @@ The screenshots show the WebGL game. The silent [30-second capture](varda37.mp4)
 2. Tap the object itself or an answer on a document or call. A phone can ring out. A missed action costs an opportunity or equipment condition. A fallback keeps the story moving.
 3. Evidence establishes what happened. Helping people earns pledges. A pledge also protects the next chapter from one equipment loss. The report explains the outcome and lets you review dialogue. The filing decision and your history determine one of six endings.
 4. Tap **Ⅱ** or press Escape to pause. Review dialogue, adjust settings or replay from an unlocked chapter. Replaying replaces your active run and preserves unlocked chapters. The game pauses on loss of focus. Saves stay in this browser.
-5. Select **EN**, **简体** or **粵語** on the cover or from pause. Settings include captions, wider touch tolerance, reduced motion, automatic or manual graphics, master mute, score and effects levels. **More reading time** eases down to 65% speed during dialogue. It leaves response windows unchanged.
+5. Select **EN**, **简体** or **粵語** on the cover or from pause. Settings include captions, wider touch tolerance, reduced motion, automatic or manual graphics, master mute and separate levels for narration, music and effects. Turn off **Narration** for the original radio captions. **Review dialogue** also retains that script. English narration is recorded. With 简体 or 粵語, the game tries an installed Mandarin or Cantonese voice and falls back to the English recording. Disable the device voice to prefer English with translated subtitles. **More reading time** eases down to 65% speed during dialogue. It leaves response windows unchanged.
 
 Twelve stages take six active minutes at default speed. The game has 38 opportunities, including one intentional silence. The full-evidence browser run used 37 gameplay taps. A simulated run with extra reading time took about 7 minutes 12 seconds, excluding menus and reports. Existing unlocked chapters, endings and settings carry over. A v36 save in the middle of a shot restarts that chapter at its briefing because the old action IDs no longer apply.
 
@@ -64,13 +66,14 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 | dock37.js, mill37.js, varda37.js | Three separate flight environments, camera paths and physical interactions |
 | graphics.js, surfaces.js, models.js, blocks.js | Geometry, batching, materials, scenery and streaming |
 | picking.js, evidence.js | Depth-tested picking and measured document regions |
+| narration38.js, words38.js, timings38.js, localvoice38.js | Narrator, trilingual script, recording cues and installed voices |
 | audio.js, software.js | Web Audio and a lower-detail fallback renderer |
 
 [Direction and route plan](DESIGN.md) · [Story bible and continuity, with spoilers](STORY.md) · [Playtest notes](REVIEW37.md) · [Model catalogue](MODELS.md) · [Audio measurements](AUDIO.md)
 
 ## Verification
 
-Use Node.js 22 or later. Browser tests require Python, Playwright and Chromium. Set CHROMIUM to a local executable if needed. FFmpeg is only required to regenerate the clip.
+Use Node.js 22 or later. Browser tests require Python, Playwright and Chromium. Set CHROMIUM to a local executable if needed. FFmpeg is used for the video capture and optional voice packing.
 
 ```sh
 node --test *.test.js
@@ -80,6 +83,7 @@ python3 browser.py
 python3 layout37.py
 python3 outcomes.py
 python3 check_audio.py
+python3 check_voice38.py
 python3 capture37.py
 ```
 
