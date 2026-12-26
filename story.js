@@ -14,14 +14,14 @@ export const aims = [
  'Courier · File the claim before six|快递员 · 六点前提交申诉|速遞員 · 六點前交申訴書',
 ]
 export const clues = [
- 'Old badge|旧工牌|舊職員證','Van log|行车记录|行車紀錄','Loading photo|装货照|上貨相','Hotel register|住客登记册|住客登記冊','Ticket stub|车票存根|車飛存根','Carbon copy|复写联|黃色底單','Crop order|裁图指令|裁圖指示','Coach list|乘车名单|乘車名單','Witness tape|证词录音|口供錄音','Bank fax|银行传真|銀行傳真','Audit trail|操作记录|操作紀錄','Port timestamp|港口时间戳|收件時間',
+ 'Old badge|旧工牌|舊職員證','Van log|行车记录|行車紀錄','Pier photo|泊位照片|泊位相','Delivery slip|送件单|送件單','Ticket stub|车票存根|車飛存根','Carbon copy|复写联|黃色底單','Scan times|扫描时间|掃描時間','Coach list|乘车名单|乘車名單','Bus radio log|车队通话记录|車隊通話紀錄','Bank fax|银行传真|銀行傳真','Audit trail|操作记录|操作紀錄','Port timestamp|港口时间戳|收件時間',
 ]
 export const choices = [
  ['Help porter|扶搬运工|扶搬運工','Track van|追踪货车|追蹤貨車'],
  ['Warn crew|通知工友|通知工友','Track flight|查看航班|查航班'],
- ['Mark raft|标出救生筏|標出救生筏','Film loading|拍下装货|影低上貨'],
+ ['Mark raft|标出救生筏|標出救生筏','Film the case|拍下箱子|影低個箱'],
  ['Warn clerk|提醒前台|提點前台','Copy register|拍登记册|影登記冊'],
- ['Catch guard|扶邮务员|扶郵務員','Trace bag|追查行李|追查行李'],
+ ['Catch guard|扶邮务员|扶郵務員','Catch mailbag|追回邮袋|追返郵袋'],
  ['Tow skiff|拖小艇|拖小艇','Save papers|抢救文件|救文件'],
  ['Alert crew|提醒工人|提工友','Copy order|拍下指令|影低指示'],
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],

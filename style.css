@@ -96,3 +96,10 @@ html.still *{animation:none!important}
 .paper.open div,.paper.crop div{transform:none}.paper.crop{background:#e6e6df;transform:rotate(2deg)}
 .brief{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:.86rem}.brief span{padding:6px 7px;background:#132733}.yes{color:#9ae1c6}.no{color:#ffbf88}
 @media(max-height:550px){#compare{top:24%;left:16%;flex-direction:column;gap:6px}.paper{width:21vw;padding:4px;font-size:11px}.paper div,.paper i{font-size:11px}.label small{font-size:10px}.label{padding:3px 6px}}
+.remain{font:600 .85rem ui-monospace,monospace;margin-left:12px;color:#ffce7d}
+#sub{bottom:var(--base)}
+.debrief .shell{gap:12px}
+.debrief .map{height:58px}
+.route-name{font-size:.91rem;font-weight:650;color:#ffcb75}
+@media(max-height:650px){.intro .photo{max-width:25dvh}.intro .stack{gap:9px}.intro .shell{gap:9px}.debrief .shell{gap:9px}}
+@media(max-height:500px) and (orientation:landscape){#sub{bottom:4px}.target .label{font-size:12px}#stats b{font-size:12px}.remain{margin-left:5px;font-size:12px}#cue{width:44%;font-size:.78rem}.debrief .map{height:43px}}

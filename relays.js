@@ -29,8 +29,8 @@ const finishes=[
  ['case/Present the case|递交箱子|交箱','stamp/Request receipt|索取回执|攞收據']
 ]
 export function relay(s,id){
- const opening=id===4&&s.m!==0
- if(!opening&&id!==32)return
+ const opening=id===2&&s.m!==0
+ if(!opening&&id!==9)return
  const [name,label]=(opening?links:finishes)[s.m][s.partial?1:0].split('/')
  return {name,label,help:opening?s.record[s.m-1]:null}
 }

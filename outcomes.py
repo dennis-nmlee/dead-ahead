@@ -54,8 +54,8 @@ window.playChapter = ([chapter, choice, collect, render]) => {
     // Draw one frame per chapter on the first run.
     if (render) advance(0)
     renderer.render = () => {}
-    for (let step = 0; step < 350 && mode === 'play'; step++) {
-      advance(800)
+    for (let step = 0; step < 180 && mode === 'play'; step++) {
+      advance(200)
       const e = displayed
       if (!e || e.u < .55 || seen.has(e.id)) continue
       seen.add(e.id)
@@ -89,9 +89,9 @@ window.playChapter = ([chapter, choice, collect, render]) => {
   }
   check(handovers === (chapter ? 2 : 1), 'handover count')
   check(mode === 'debrief' && page.matches('.debrief'), 'debrief')
-  check(seen.size === 35 && Object.keys(s.done).length === 35, 'event count')
+  check(seen.size === 10 && Object.keys(s.done).length === 10, 'event count')
   check(s.record[chapter] === choice && s.proof.includes(chapter) === collect, 'decision')
-  check(s.routes.length === 5 && s.logs.length === chapter, 'route history')
+  check(s.routes.length === 1 && s.logs.length === chapter, 'route history')
   return taps
 }
 """
@@ -149,7 +149,7 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  420 encounters, 23 handovers, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  120 encounters, 23 handovers, {taps} taps, summary and credits OK", flush=True)
 
 
 if __name__ == "__main__":

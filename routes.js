@@ -1,5 +1,5 @@
 // Time is in seconds. All paths share the same value and tangent at every join.
-export const duration=270, span=54
+export const duration=30, span=30
 export const kit=['street','avenue','drone','hotel','rail','water','plant','pass','camp','sky','office','port']
 export const city=[0,0,1,2,2,3,1,4,4,5,5,3]
 export const cities=['Luma|卢马|盧馬','Ostra|奥斯特拉|奧斯特拉','Bellac|贝拉克|貝拉克','Senda|森达|森達','Miren|米伦|米倫','Varda|瓦尔达|華達']
@@ -18,10 +18,10 @@ export function rand(seed,n){
  a=Math.imul(a^(a>>>15),0x846ca68b)
  return ((a^(a>>>16))>>>0)/4294967296
 }
-export const stage=t=>clamp(Math.floor(t/span),0,4)
+// One decision governs the whole run, including camera and guide lookahead.
+export const stage=()=>0
 export function split(t){
- const u=t-stage(t)*span
- return ease((u-12)/12)*ease((53-u)/13)
+ return ease((t-8)/6)*ease((29-t)/8)
 }
 export function trunk(m,t){
  return (m===4?0:amp[m]*(.66*Math.sin(.094*t+m)+.25*Math.sin(.193*t)))
@@ -35,6 +35,10 @@ export const at=(s,t)=>point(s.m,t,s.routes[stage(t)]||0)
 export function options(s,j){
  const n=s.m*61+j*3
  const bad=rand(s.seed,n), trusted=s.trust[who[s.m]]>1||s.support>3
- const closed=j===0?0:s.alarm?-1:s.detour&&s.hp<35?1:bad<.18&&!trusted?-1:bad>.82&&!s.pass?1:0
+ // Each side has a separate 9% risk. Prior help or evidence keeps its lane open.
+ const helped=s.record?.[s.m-1]===0, documented=s.proof?.includes(s.m-1)
+ const left=!trusted&&(!helped||s.hp<50)
+ const right=!s.pass&&(!documented||s.hp<50)
+ const closed=!s.m?0:bad<.09&&left?-1:bad>.91&&right?1:0
  return {closed,trusted,default:0,weather:rand(s.seed,n+1)}
 }

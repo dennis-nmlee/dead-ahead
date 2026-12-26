@@ -1,4 +1,5 @@
 // Run with node --test core.test.js. All tests run without a browser or a network.
+import {sprint} from './sprint.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh,begin,next,ending,merits,newSave,read,save} from './state.js'
@@ -134,14 +135,15 @@ test('campaign schedule, location reuse, cast and written translations',()=>{
  assert.equal(new Set(city).size,6)
  assert.equal(new Set(who).size,4)
  assert.equal(endings.length,6)
- assert.equal(districts,5)
- assert.equal(events,35)
- assert.equal(events*count,420)
- assert.equal(duration*count,54*60)
+ assert.equal(districts,1)
+ assert.equal(events,10)
+ assert.equal(events*count,120)
+ assert.equal(duration*count,6*60)
  assert.equal(new Set(names).size,names.length)
  for(let m=0;m<count;m++){
   const c=story[m]
-  assert.equal(c.beats.length*18,duration)
+  assert.equal(sprint[m].length*5,duration)
+  sprint[m].forEach(translated)
   assert.ok(city.filter(id=>id===city[m]).length<=2)
   ;[c.title,c.intro,c.outro,...c.beats,cities[city[m]],person[who[m]],clues[m],
     ...choices[m],...consequences[m],...paths[m]].forEach(translated)
@@ -160,24 +162,24 @@ test('camera position and velocity remain continuous across forks, merges and di
    const begin=j*span
    assert.equal(stage(begin),j)
    assert.equal(split(begin),0)
-   assert.equal(split(begin+30),1)
+   assert.equal(split(begin+17),1)
    for(const direction of branches){
-    const center=point(m,begin+30,0)
-    const branch=point(m,begin+30,direction)
+    const center=point(m,begin+17,0)
+    const branch=point(m,begin+17,direction)
     close(branch[0]-center[0],direction*amp[m])
-    for(const u of [0,12,24,40,53,span]){
+    for(const u of [0,8,14,21,29,span]){
      const t=begin+u,p=point(m,t,direction)
      const before=point(m,t-dt,direction),after=point(m,t+dt,direction)
-     if(u<=12||u>=53)assert.deepEqual(p,point(m,t,0))
+     if(u<=8||u>=29)assert.deepEqual(p,point(m,t,0))
      for(let axis=0;axis<3;axis++){
       const left=(p[axis]-before[axis])/dt,right=(after[axis]-p[axis])/dt
-      close(left,right,.003)
+      close(left,right,.008)
       if(axis===2)close(left,-speeds[m])
      }
     }
    }
   }
-  // All 3^5 geometric combinations, including branches normally closed by a seed.
+  // Every geometric route, including branches normally closed by a seed.
   for(let code=0;code<3**districts;code++){
    const routes=Array.from({length:districts},(_,j)=>branches[Math.floor(code/3**j)%3])
    const state={m,routes}
@@ -201,7 +203,7 @@ test('deterministic seeds vary closures, leave a visible alternative and respect
     assert.deepEqual(nav,options(structuredClone(s),j))
     assert.ok(nav.weather>=0&&nav.weather<1)
     assert.ok(branches.includes(nav.closed))
-    if(!j)assert.equal(nav.closed,0)
+    if(!m)assert.equal(nav.closed,0)
     seen.add(nav.closed)
     const fork=encounter(s,starts.length*j+1)
     assert.equal(fork.type,'fork')
@@ -210,11 +212,14 @@ test('deterministic seeds vary closures, leave a visible alternative and respect
     if(nav.closed===-1)assert.equal(options({...s,support:4},j).closed,0)
    }
   }
-  assert.deepEqual(seen,new Set(branches))
+  assert.deepEqual(seen,new Set(m?branches:[0]))
  }
  const s=region()
- assert.equal(options({...s,alarm:true},2).closed,-1)
- assert.equal(options({...s,hp:30,detour:true},2).closed,1)
+ for(let seed=0;seed<200;seed++){
+  const r=region(1,seed)
+  r.record=[0];r.proof=[0]
+  assert.equal(options(r,0).closed,0)
+ }
  assert.equal(rand(-1,32),rand(0xffffffff,32))
 })
 
@@ -253,7 +258,7 @@ test('first chapter introduces a phone and fork before the first half minute',()
  assert.equal(old.focus,3)
  assert.notDeepEqual(at(young,27),at(old,27))
  assert.notEqual(encounter(young,3).key,encounter(old,3).key)
- assert.deepEqual(at(young,54),at(old,54))
+ assert.deepEqual(at(young,30),at(old,30))
 })
 
 test('tap radius, label extension, nearest hit and untouched geometry',()=>{
@@ -332,12 +337,12 @@ test('moving targets traverse the scene, grant cover and permit a second chance 
  defaultAction(s,3)
  assert.equal(s.hp,condition)
  assert.equal(s.guard,0)
- defaultAction(s,4)
+ defaultAction(s,6)
  assert.ok(s.hp<condition)
  assert.ok(s.detour)
- const recovery=encounter(s,6)
+ const recovery=encounter(s,8)
  assert.equal(recovery.type,'second')
- trigger(s,6)
+ trigger(s,8)
  assert.ok(!s.detour)
  assert.ok(s.hp>=condition)
 })
@@ -349,11 +354,11 @@ test('a quiet phone earns trust, answering causes an alarm, a backup unlocks a p
  assert.equal(wait.trust[who[wait.m]],1)
  trigger(answered,id)
  assert.ok(answered.alarm)
- assert.equal(options(answered,2).closed,-1)
+ assert.equal(answered.pass,false)
  const [chain,n]=findEvent('chain')
  trigger(chain,n)
  assert.ok(chain.link)
- const bonusId=times.findIndex((_,i)=>i>n&&i%starts.length===5)
+ const bonusId=times.findIndex((_,i)=>i>n&&i%starts.length===8)
  assert.ok(bonusId>n)
  assert.equal(encounter(chain,bonusId).type,'bonus')
  trigger(chain,bonusId)
@@ -365,7 +370,7 @@ test('replaying a chapter leaves the checkpoint and prior mission log unchanged'
  const base=fresh(777),s=begin(base)
  trigger(s,0)
  trigger(s,1)
- trigger(s,starts.length+4)
+ trigger(s,4)
  assert.equal(base.proof.length,0)
  const saved=next(s),firstRun=structuredClone(saved),replay=begin(saved)
  replay.logs[0].routes[0]=1
@@ -445,11 +450,11 @@ const plans=[
  {side:()=>0} // Complete evidence and protective decisions.
 ]
 for(const [target,plan] of plans.entries()){
- test('all 420 encounters lead to “'+lang(0,endings[target].title)+'” through taps and omissions',t=>{
+ test('all 120 encounters lead to “'+lang(0,endings[target].title)+'” through taps and omissions',t=>{
   installStorage(t)
   const run=campaign(plan)
   assert.equal(run.id,target)
-  assert.equal(run.trace.length,420)
+  assert.equal(run.trace.length,120)
   assert.equal(run.final.logs.length,11)
   assert.ok(run.final.trust.every(v=>v>=0))
   assert.equal(run.final.proof.length,plan.evidence?Array.from({length:12},(_,i)=>i).filter(plan.evidence).length:12)
@@ -480,7 +485,7 @@ test('the same seed and decisions reproduce the entire run, another seed changes
 test('no taps and mixed accuracy all reach the last debrief and closing credits',t=>{
  installStorage(t)
  const all=campaign({allMiss:true})
- assert.deepEqual(all.final.routes,[0,0,0,0,0])
+ assert.deepEqual(all.final.routes,[0])
  assert.equal(all.final.proof.length,0)
  assert.equal(all.final.record[11],0)
  assert.deepEqual(all.final.record.slice(0,11),Array(11).fill(2))
@@ -498,7 +503,7 @@ test('no taps and mixed accuracy all reach the last debrief and closing credits'
  for(const item of ['hold','move','double','assist','shield','chain','bonus','second','favour','proof','choice','fork','beat'])assert.ok(seen.has(item),item)
  for(const set of keys){
   for(const key of ['proof','choice','route','match'])assert.ok(set.has(key))
-  assert.ok(set.size>=12)
+  assert.ok(set.size>=10)
  }
  const data=newSave()
  for(let l=0;l<3;l++){
@@ -507,7 +512,7 @@ test('no taps and mixed accuracy all reach the last debrief and closing credits'
    rendered(ui(mode,data,all.final,11,'home'))
   }
  }
- assert.equal((graph(all.final.routes).match(/class="track"/g)??[]).length,5)
+ assert.equal((graph(all.final.routes).match(/class="track"/g)??[]).length,1)
  assert.equal((map([...all.final.logs,all.final]).match(/class="track"/g)??[]).length,12)
 })
 
@@ -516,8 +521,8 @@ test('the reference identifies exactly one match in every language and both layo
   const positions=new Set()
   for(let seed=0;seed<24;seed++){
    const s=region(m,seed)
-   const proofId=starts.length+4
-   const matchId=starts.length*2+2
+   const proofId=4
+   const matchId=5
    const saved=structuredClone(s)
    trigger(saved,proofId)
    defaultAction(s,proofId)
@@ -553,7 +558,7 @@ test('an unprotected error breaks a chain, a shield covers exactly one error',()
  defaultAction(s,2)
  assert.equal(s.streak,0)
  assert.equal(s.miss,1)
- const [shield,id]=findEvent('shield')
+ const shield=region(1),id=0 // Headlights give one charge before the early events.
  trigger(shield,id)
  assert.equal(shield.shield,true)
  const hp=shield.hp
@@ -574,7 +579,7 @@ test('omitting a time-limited intervention never silently promises support befor
  const data=newSave()
  for(let m=0;m<count;m++){
   const s=region(m)
-  defaultAction(s,starts.length*3+4)
+  defaultAction(s,7)
   if(m<11){
    assert.equal(s.record[m],2)
    assert.equal(s.support,0)
@@ -611,7 +616,7 @@ test('the observation recovery and the clerk decision independently affect the s
  assert.equal(noCopy.final.proof.length,11)
 })
 
-test('irregular frame times, long windows and inactivity resolve all 420 events without waiting',()=>{
+test('irregular frame times, long windows and inactivity resolve all 120 events without waiting',()=>{
  for(const assist of [true,false]){
   let base=fresh(1337)
   for(let m=0;m<count;m++){
@@ -619,7 +624,7 @@ test('irregular frame times, long windows and inactivity resolve all 420 events 
    let shown=null,ticks=0
    while(s.t<duration){
     s.t+=.01+.88*rand(98+m,ticks++)
-    if(s.t>=duration)break
+    if(s.t>=duration){if(shown&&!s.done[shown.id])resolve(s,shown,null,assist);break}
     let e=active(s,assist)
     if(shown&&shown.id!==e?.id&&!s.done[shown.id]){
      resolve(s,shown,null,assist)
@@ -643,16 +648,33 @@ test('linked handovers change object, reward the preceding decision and restore 
  for(let m=1;m<12;m++)for(const previous of [0,1,2]){
   const s=region(m)
   s.record[m-1]=previous
-  const first=encounter(s,4,.25)
+  const first=encounter(s,2,.25)
   assert.equal(first.hand.help,previous)
   resolve(s,first,first.items[0])
   const restored=JSON.parse(JSON.stringify(s))
-  const second=encounter(restored,4,.65)
+  const second=encounter(restored,2,.65)
   assert.notEqual(first.items[0].name,second.items[0].name)
   assert.ok(first.items[0].x*second.items[0].x<0)
   resolve(restored,second,second.items[0])
   assert.equal(restored.guard,previous===0?2:0)
   assert.equal(restored.focus,previous===1?4:0)
-  assert.ok(restored.done[4])
+  assert.ok(restored.done[2])
  }
+})
+
+test('a previous long mission resumes from its own chapter and keeps the earlier decisions',t=>{
+ installStorage(t)
+ const d=newSave(),s=begin(d.base[0])
+ d.v=1;s.record[0]=1;s.routes=[1,0,-1,0,1];d.base[1]=next(s)
+ d.seen=[1,3];d.opt.lang=2
+ d.current=begin(d.base[1]);d.current.t=89;d.screen='play'
+ save(d);const restored=read()
+ assert.equal(restored.screen,'intro')
+ assert.equal(restored.current.t,0)
+ assert.equal(restored.current.m,1)
+ assert.deepEqual(restored.current.record,[1])
+ assert.deepEqual(restored.seen,d.seen)
+ assert.equal(restored.opt.lang,2)
+ assert.deepEqual(restored.base,d.base)
+ assert.equal(restored.v,2)
 })

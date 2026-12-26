@@ -1,10 +1,11 @@
-import {story,endings} from './story.js'
-import {duration,stage,who,person,cities,city,clamp} from './routes.js'
-import {read,save,begin,next,ending} from './state.js'
-import {active,resolve,hitTest} from './encounters.js?v=2'
-import {ui,num,lang} from './ui.js?v=2'
+import {sprint} from './sprint.js?v=30'
+import {story,endings} from './story.js?v=30'
+import {duration,stage,who,person,cities,city,clamp} from './routes.js?v=30'
+import {read,save,begin,next,ending} from './state.js?v=30'
+import {active,resolve,hitTest} from './encounters.js?v=30'
+import {ui,num,lang} from './ui.js?v=30'
 import {sound} from './audio.js'
-import {World} from './world.js?v=2'
+import {World} from './world.js?v=30'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 let s=data.current,idx=s?.m||0,mode='home',world,last,serial=0,cued=-1,displayed=null,pts=[],part=0
@@ -36,7 +37,7 @@ function beginPlay(){
  const id=++serial
  const frame=now=>{
   if(mode!=='play'||id!==serial)return
-  const dt=last?Math.min(.9,(now-last)*.001):0
+  const dt=last?Math.min(.4,Math.max(0,(now-last)*.001)):0
   last=now;tick(dt)
   if(mode==='play')requestAnimationFrame(frame)
  }
@@ -89,7 +90,7 @@ view.addEventListener('webglcontextlost',e=>{e.preventDefault();pause()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='play'?pause():mode==='pause'&&beginPlay()})
 let until=0
 function notice(v,fx,pan=0){
- $('notice').innerHTML='<span>'+t(v)+'</span>';until=s.t+1.55
+ $('notice').innerHTML='<span>'+t(v)+'</span>';until=s.t+.86
  sound.event(fx,pan)
  const miss=fx==='miss'
  world.kick=miss?-.9:.46
@@ -101,7 +102,7 @@ function notice(v,fx,pan=0){
 function act(e,p){
  const [v,fx]=resolve(s,e,p,opt.assist)
  notice(v,fx,p?clamp((p.x/innerWidth-.5)*2,-1,1):0)
- if(s.done[e.id]){if(p)world.react(e,p,fx);displayed=null;pts=[];$('targets').innerHTML='';$('cue').innerHTML=''}
+ if(s.done[e.id]){if(idx===0&&e.id===0)s.answered=!!p;if(p)world.react(e,p,fx);displayed=null;pts=[];$('targets').innerHTML='';$('cue').innerHTML=''}
  save(data)
 }
 hud.addEventListener('pointerdown',ev=>{
@@ -117,14 +118,14 @@ function message(e){
  if(!e)return ''
  if(!s.m&&!e.id)return 'Tap the phone|点击手机|撳部電話'
  if(e.type==='match')return t(e.challenge)+'　'+t(e.ref)
- if(e.type==='fork'&&!e.nav.closed&&e.j===0)return 'Block one hit or extend 3 timers|抵挡一次损伤，或延长三次时限|擋一次撞擊，或者加時三次'
+ if(e.type==='fork'&&!e.nav.closed&&e.j===0)return 'Tap a route or go straight|点选路线，不点直行|撳一下揀路，唔撳直行'
  if(e.type==='fork')return e.nav.closed?'Closure · tap or go straight|道路封闭，绕行或直走|封路，改道或者直行':'Straight ahead if you wait|不点就直走|唔撳就直行'
  if(e.type==='choice'&&idx===11){
    const viable=s.hp>=30&&s.proof.length>=5&&s.proof.length+s.record.filter(v=>v===1).length>=10
    if(!viable)return 'Not enough proof · public names all|证据不足，公开会披露所有姓名|證據未夠，公開會列晒人名'
    return s.support>=3?'Both viable · public names Eno and Yan|两种都可行，公开会点名埃诺和阿欣|兩種都得，公開會點名埃諾同阿欣':'Sealed viable · public lacks support|保密可行，公开缺少人证|保密得，公開唔夠人撐'
  }
- if(e.type==='choice')return 'Crew pledge or extra record?|工友支持还是补充记录？|工友支持定額外紀錄？'
+ if(e.type==='choice')return sprint[idx][4]
  if(e.hand){
   if(s.partial)return '2 / 2 · Tap the new ring|2 / 2 · 点新圆环|2 / 2 · 撳新嘅圈'
   return e.hand.help===0?'1 / 2 · Crew will cover you|1 / 2 · 工友会保护你|1 / 2 · 工友會幫手':e.hand.help===1?'1 / 2 · Previous record buys time|1 / 2 · 上份记录换来加时|1 / 2 · 上份紀錄幫你加時':'1 / 2 · Tap both in order|1 / 2 · 依次点击两个圆环|1 / 2 · 順住撳兩個圈'
@@ -140,24 +141,32 @@ function put(id,v){const el=$(id);if(el._last!==v){el.innerHTML=v;el._last=v}}
 function tick(dt){
  const prev=s.t
  s.t+=dt
- if(s.t>=duration)return finish()
+ if(s.t>=duration){
+  if(displayed&&!s.done[displayed.id])act(displayed,null)
+  return finish()
+ }
  let e=active(s,opt.assist)
  if(displayed&&displayed.id!==e?.id&&!s.done[displayed.id]){act(displayed,null);e=active(s,opt.assist)}
  if(e?.u>=1){act(e,null);e=null}
  displayed=e
  if(Math.floor(prev/2)!==Math.floor(s.t/2))save(data)
- const beat=Math.floor(s.t/18)
- put('sub',(e?.type==='choice'||opt.captions&&s.t%18<11.8)?'<div>'+t(story[idx].beats[e?.type==='choice'?10:beat])+'</div>':'')
- put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('KIT|设备|裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+'</div>')
+ const beat=Math.floor(s.t/5)
+ let line=sprint[idx][beat]
+ if(idx===0&&beat===0&&!s.done[0])line='Dispatch is calling.|调度来电。|調度打嚟。'
+ if(idx===0&&beat===0&&s.done[0]&&!s.answered)line='Voicemail: Yan, you signed six minutes ago.|留言：阿欣，你六分钟前签收了。|留言：阿欣，你六分鐘前簽收咗喇。'
+ if(e?.type==='choice'&&idx!==11)line=''
+ put('sub',line&&(e?.type==='choice'||opt.captions)?'<div>'+t(line)+'</div>':'')
+ put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><strong class="remain">'+Math.ceil(duration-s.t)+'s</strong><div>'+t('KIT|设备|裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+'</div>')
  $('line').firstElementChild.style.transform='scaleX('+s.t/duration+')'
  if(s.t>until)$('notice').innerHTML=''
  pts=world.draw(s,e?.items||[],dt)
  if(e&&e.id!==cued){
+  $('notice').innerHTML=''
   cued=e.id;sound.event('cue',pts.length===1?(pts[0].x/innerWidth-.5)*2:0)
  }
  const cue=t(message(e))
- if((idx===5||idx===9)&&s.t>=108&&s.t<137){
-   const reveal=idx===9||s.done[16]||s.t>=127.8
+ if((idx===5||idx===9)&&s.t>=10&&s.t<17.48){
+   const reveal=idx===9||s.done[4]||s.t>=12.8
    put('compare','<div class="paper '+(reveal?'open':'')+'"><b>36-048</b><div>'+t('Travel advance · 36|预支车费 · 36|預支車費 · 36')+'</div><i>'+t('Received in full|全额收讫|全數收妥')+'</i></div><div class="paper crop"><b>36-048</b><div>·····················</div><i>'+t('Received in full|全额收讫|全數收妥')+'</i></div>')
  }else put('compare','')
  $('cue').innerHTML=cue?'<span>'+cue+'</span>':''
@@ -169,6 +178,7 @@ function tick(dt){
   const colour=e.type==='choice'?'#a1dbff':e.type==='match'?'#abe2db':e.type==='hold'?'#ff856c':e.type==='beat'?(opt.assist||e.good?'#67ffb9':'#f48161'):e.type==='proof'?'#77eaf5':'#ffbc57'
   a.style.cssText='left:'+p.x+'px;top:'+p.y+'px;--d:'+diameter()+'px;--c:'+colour+';--p:'+(100-p.u*100)+'%'
   a.lastElementChild.textContent=t(p.label)
+  if(e.type==='choice'&&idx!==11)a.lastElementChild.innerHTML=t(p.label)+'<br><small>'+t(p.side?'Record +1|记录 +1|紀錄 +1':'Pledge +1|支持 +1|支持 +1')+'</small>'
   if(e.type==='fork')a.lastElementChild.innerHTML=t(p.label).replace('  ·  ','<br><small>')+'</small>'
  })
 }

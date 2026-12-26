@@ -2,7 +2,7 @@
 // mirrored copy of architectural geometry. Ground markings use distance to
 // the nearest path so a junction doesn't have three surfaces fighting for depth.
 import * as T from './three.js'
-import {point,trunk,amp,split} from './routes.js'
+import {point,trunk,amp,split} from './routes.js?v=30'
 const signs=['DAWN  •  23','LUMA CENTRAL','19   POST','NIGHT BUS','EAST TRAM','HANA  HOTEL','DOCK  ROAD','COFFEE   07','MERIDIAN','WEST PIER','ANNA   BAKERY','MORNING   STAR','KAI   OPTICS','TAILOR   31','ARROW   EXPRESS','SOUTH   HALL','FIELD   BOOKS','MIRROR  BAR','FRESH   DAILY','29   METRO']
 const shopping=['OLD MARKET','TEA  •  47','FISH MARKET','FRESH  •  07','EAST MARKET']
 const arcades=['GALLERIA','GLASS HALL','PORTICO','WEST HALL','THE ARCADE']
@@ -182,7 +182,7 @@ function markets({b,m,n,i,j,add,box,light,shade,pick,r}){
   box(A,3.62,Z,.052,1,.052,steel)
   box(A,3.08,Z,.46,.69,.46,0xff9a47,-2)
   light(A,3.14,Z+.31,2.82,0xff6d23)
-  if(k===1&&i%9===3)b.plane(shopping[j],A,3.96,Z+.14,3.31)
+  if(k===1&&i===2)b.plane(shopping[j],A,3.96,Z+.14,3.31)
   for(const q of sides)box(A,3.08+q*.305,Z,.49,.04,.49,0x924832)
   // Arcade. Alternating stone bays with gold trim and a glazed roof.
   const tint=[0x33484f,0x6a5545,0x1c3c4c,0x5a3b3a,0x1d5553][j]
@@ -204,7 +204,7 @@ function markets({b,m,n,i,j,add,box,light,shade,pick,r}){
   }
   if(k===0){
    box(B,4.58,Z,5.58,.8,.21,tint)
-   if(i%9===4)b.plane(arcades[j],B,4.59,Z+.13,3.92)
+   if(i===2)b.plane(arcades[j],B,4.59,Z+.13,3.92)
    else box(B,4.59,Z+.13,3.92,.12,.08,ivory,-2)
   }
  }
@@ -261,13 +261,12 @@ function highway({m,b,n,i,j,add,box,light,shade,r,building}){
  }
 }
 function bridge({b,m,x,i,j,z,t,box,light}){
- if(i%9>1&&i%9!==8)return
- if(m===0&&i%9===0)return
+ if(i!==1&&i!==5&&!(i===0&&m===1))return
  const wide=m!==0,Y=wide?7.2:6.07,W=wide?22:9.56
  const hue=wide?0xb6f7f0:amber
  box(x,Y,z,W+2.6,1.54,1.94,0x253339,7)
  box(x,Y-.83,z,W+2.62,.13,1.96,0x3c484b)
- const title=wide?i%9===1?'↖   A2     •     B1   ↗':i%9===8?'TRANSIT   0'+(j+1):districts[j]+'   '+(10-j*2):i%9===1?'LUMA   •   0'+(j+1):'CITY   TRAM'
+ const title=wide?i===1?'↖   A2     •     B1   ↗':districts[j]:i===1?'LUMA   •   01':'CITY   TRAM'
  b.plane(title,x,Y,z+1.01,wide?8.5:5.92,0,wide?'#b7f5ef':'#ffcd82')
  for(const q of sides){
   const X=x+W*.5*q
@@ -330,7 +329,7 @@ export function city(ctx){
     add(q>0?'bollard':'planter',P-q*gap*.5,0,Z,0,.89)
     shade(P-q*gap*.5,Z,1.65,1.21)
    }
-   if(i%9===1||i%9===7){
+   if(i===1||i===4){
     const X=P+q*3.55
     add('trafficLight',X,0,Z,-q*.17)
     shade(X,Z,1.38,1.04)

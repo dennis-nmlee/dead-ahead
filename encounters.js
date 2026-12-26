@@ -1,7 +1,7 @@
-import {relay} from './relays.js'
-import {match,combine,perks,markers} from './checks.js'
-import {choices,clues} from './story.js'
-import {clamp,rand,options,who,stage} from './routes.js'
+import {relay} from './relays.js?v=30'
+import {match,combine,perks,markers} from './checks.js?v=30'
+import {choices,clues} from './story.js?v=30'
+import {clamp,rand,options,who,stage} from './routes.js?v=30'
 export const paths=[
  ['Market|市场|街市','Arcade|骑楼|騎樓'],
  ['Underpass|下穿道|隧道','Flyover|高架桥|天橋'],
@@ -16,22 +16,23 @@ export const paths=[
  ['Accounts|财务室|會計部','Records|档案室|檔案室'],
  ['Ferry pier|渡轮码头|渡輪碼頭','Freight yard|货场|貨場']
 ]
-const tokens='badge log photo register stub carbon order manifest cassette fax audit stamp'.split(' ')
+const tokens='badge log photo ticket stub carbon log manifest radio fax audit stamp'.split(' ')
 const pairs='worker:van radio:airplane lifeRing:camera phone:register courier:bag boat:carbon worker:order bus:log luggage:cassette worker:case guard:badge lock:document'.split(' ').map(s=>s.split(':'))
-// District events are ordered by scene, with an additional event selected by the lane.
-const pool=[
- 'answer mark dodge lift gate light catch signal rescue seal scan hush link listen',
- 'flash mark brake steer record lockon radio relay signal cool dodge tow repair scan',
- 'focus hover buoy lockon rescue beacon record steer relay scan cool film link dodge',
- 'card hush lift scan listen catch lamp seal record hide link rescue photo mark',
- 'catch door balance lift ticket signal link rescue seal guard listen hush scan secure',
- 'tow buoy balance rescue signal rope repair cool steer seal beacon relay light lift',
- 'halt gate release rescue light balance record link secure lift listen hush repair scan',
- 'brake steer flash clear repair cool signal relay beacon rescue focus tow radio mark',
- 'radio lift rescue link signal clear balance guard catch secure seal listen record gate',
- 'relay balance focus steer cool signal record light lockon release beacon scan secure radio',
- 'card scan seal hush listen record hide link lamp guard mark photo door catch',
- 'catch rope balance clear guard gate rescue seal light signal secure relay scan card'
+// Opening cue, three route-specific actions, a pressure beat and a late obstacle.
+// The story checks and handovers have protected time of their own.
+const cuts=[
+ 'answer rescue gate catch signal light',
+ 'flash radio dodge lockon brake steer',
+ 'hover buoy beacon focus relay film',
+ 'hush lamp card photo listen hide',
+ 'ticket guard lift catch balance door',
+ 'buoy tow signal steer balance beacon',
+ 'halt release gate record link clear',
+ 'brake flash clear steer signal dodge',
+ 'radio rescue lift catch guard secure',
+ 'focus beacon relay lockon hover cool',
+ 'hush hide card scan listen seal',
+ 'rope rescue gate catch balance clear'
 ].map(s=>s.split(' '))
 const dict={
  answer:'phone/Answer dispatch|接听调度电话|聽調度電話',
@@ -65,39 +66,21 @@ const types={
  shield:['guard','hide','release','halt','flash','light','lamp'],assist:['rescue','signal','radio','beacon','clear'],route:['card','gate','door','ticket','steer'],info:['record','photo','film','mark','answer'],chain:['link','relay']
 }
 const find=k=>Object.keys(types).find(n=>types[n].includes(k))||k
-export const starts=[1.1,7,14.1,22.2,30.3,38.1,46.7]
-export const slot=(t)=>stage(t)*7+starts.findLastIndex(v=>v<=t%54)
+export const starts=[.48,3.05,6.1,8.9,11.2,13.95,17.55,20,24.75,27.15]
+export const slot=t=>starts.findLastIndex(v=>v<=t)
 export function active(s,assist=false){
- const j=stage(s.t),h=starts.findLastIndex(v=>v<=s.t%54),id=7*j+h,m=s.m
- if(h<0||s.done[id])return null
- const num=rand(s.seed,800+m*76+id),u0=j*54+starts[h],nav=options(s,j)
- let key=pool[m][(j*5+h-(h>1?1:0)+Math.floor(rand(s.seed,20*m+j)*3))%14]
- if(!j&&m===0)key=['answer','route','lift','catch','signal','light','gate'][h]
- if(h===1)key='route'
- if(j===2&&h===2)key='match'
- if(j===1&&h===4)key='proof'
- if(j===3&&h===4)key='choice'
- if(h===3){
-   const safe=['rescue signal guard radio clear','radio flash signal steer relay','buoy beacon hover relay cool','lift hush guard link lamp','lift guard radio secure light','buoy rope signal tow beacon','halt release signal clear light','flash radio clear beacon repair','rescue lift radio guard clear','relay beacon signal cool focus','hide listen hush link card','rope guard clear signal gate']
-   const fast=['catch record focus link seal','mark lockon relay record cool','focus film lockon record link','scan photo record card seal','scan ticket record catch seal','record balance focus link seal','scan record focus gate seal','focus beacon lockon relay radio','catch listen record link secure','focus record lockon scan secure','scan photo focus record seal','scan catch focus record card']
-   key=s.routes[j]<0?safe[m].split(' ')[j]:s.routes[j]>0?fast[m].split(' ')[j]:pool[m][(m+2*j+8)%14]
- }
- if(h===5&&s.link)key='bonus'
- if(h===6&&s.detour)key='second'
- if(h===0&&j>0&&nav.trusted&&nav.weather>.52)key='favour'
- if((m===3||m===10)&&h===2&&j===0)key='hush'
- if((m===3||m===10)&&key==='mark')key='photo'
- if(m===2&&key==='rescue')key='buoy'
- if(m===2&&key==='dodge')key='hover'
- if(m===7&&key==='mark')key='beacon'
- if(m===5&&key==='rescue')key='rope'
- if(m===0&&key==='mark'&&j<3)key='catch'
- if(m===9&&key==='light')key='beacon'
- if(m===5&&key==='light')key='beacon'
+ const id=slot(s.t),j=0,h=id,m=s.m
+ if(id<0||s.done[id]||s.t>30)return null
+ const num=rand(s.seed,800+m*76+id),u0=starts[id],nav=options(s,j)
+ const cut=cuts[m],side=s.routes[0]||0
+ const finale=s.detour?'second':s.link?'bonus':nav.trusted&&nav.weather>.78?'favour':cut[5]
  const hand=relay(s,id)
- if(hand)key='handover'
+ const key=[cut[0],'route',m?'handover':'lift',cut[side+2],'proof','match',cut[4],'choice',finale,'handover'][id]
  const type=hand?'double':key==='route'?'fork':find(key)
- const len=hand?((assist||hand.help===1)?6.95:6.05):type==='fork'?4.9:key==='choice'||key==='proof'||key==='match'?6.5:Math.min(h===0?5.4:6,4.95-.115*m+(assist?1.65:0)+(s.focus>0?.65:0)+(type==='double'?.6:0))
+ const gap=(starts[id+1]??30)-u0
+ const duration=[2.12,2.82,2.45,1.84,2.16,3.15,1.96,4.55,1.92,2.55][id]
+ const extraTime=(assist?.56:0)+(s.focus>0||hand?.help===1?.31:0)
+ const len=Math.min(gap-(id===9?.13:.08),duration+extraTime+(m===0?.19:0))
  const u=clamp((s.t-u0)/len)
  const [name,label]=(dict[key]||'ticket/Match').split('/'),x=(num-.5)*.92
  const one=(name,label,x,side=0,y=-.065)=>({name,label,x,y,u,side,symbol:['fork','choice','match'].includes(type)})
@@ -162,7 +145,7 @@ export function resolve(s,e,item,assist=false){
  s.streak++;s.peak=Math.max(s.peak,s.streak);s.hit++
  if(precise){s.precise++;s.hp=clamp(s.hp+2,0,100)}
  if(e.u>.86&&type!=='hold'){s.near++;fx='near';feedback='Just in time|险些错过|啱啱趕得切'}
- if(s.streak%5===0){s.hp=Math.min(100,s.hp+4);s.link=true}
+ if(s.streak%5===0)s.hp=Math.min(100,s.hp+4)
  switch(type){
  case 'match':s.guard=Math.min(2,s.guard+1);s.pass=true
   if(!s.proof.includes(m)){s.proof.push(m);return ['Match · exhibit recovered|匹配成功，补回证物|對得啱，補返證物','clue']}

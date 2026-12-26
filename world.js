@@ -1,9 +1,9 @@
 import {Software} from './software.js'
-import {railView} from './interiors.js'
+import {railView} from './interiors.js?v=30'
 import * as T from './three.js'
-import {block} from './blocks.js'
+import {block} from './blocks.js?v=30'
 import {prop,proto,release} from './graphics.js'
-import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js'
+import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=30'
 const V=T.Vector3
 const fog=[0x5c8696,0x79929b,0xd5e0dd,0x694737,0xf0cab0,0xb0deee,0x789599,0xb0b9bc,0xccc5af,0xbbd7ed,0xa69c93,0x596f80]
 const distances=[48,240,545,34,32,235,65,180,49,1250,34,80]

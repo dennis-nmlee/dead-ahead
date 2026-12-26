@@ -36,20 +36,20 @@ Each row covers guaranteed information. A collected clue preserves corroborating
 | --- | --- | --- | --- |
 | 01 · Fri 08:10 · Luma | Dispatch tells Yan that badge 19 redirected her case. Pilar explains the claim. The sender says the signatures are real. | Old badge | Pilar picks Yan up. Neither knows why the address changed. |
 | 02 · Fri 08:17 · Luma | The driver confirms Ostra and Eno. Yan recognises how an old badge could have survived. | Van log | Yan takes rail to Bellac. Pilar heads home and asks Safiya to watch the transfer. |
-| 03 · Fri 11:20 · Ostra | A wave soaks the case. The rescue crew saves Eno. He identifies himself as the sender, explaining the recall to Safiya. | Loading photo | The launch leaves without Eno. Safiya connects him to Irena. |
-| 04 · Fri 20:10 · Bellac | Company mail went to Vale's suite. The clerk releases the case against Irena's signature. She recognises the scans she approved. | Guest register | The seal remains intact. Yan takes custody and gets the scans. Irena travels to Ostra. |
+| 03 · Fri 11:20 · Ostra | A wave soaks the case. The rescue crew saves Eno. He identifies himself as the sender, explaining the recall to Safiya. | Pier photo | The launch leaves without Eno. Safiya connects him to Irena. |
+| 04 · Fri 20:10 · Bellac | Company mail went to Vale's suite. The clerk releases the case against Irena's signature. She recognises the scans she approved. | Delivery slip | The seal remains intact. Yan takes custody and gets the scans. Irena travels to Ostra. |
 | 05 · Sat 06:10 · Bellac | Yan reports badge misuse and learns the licence risk. The guard counts 48 damp sheets. Every scan stops at a fold. | Ticket stub | A dry duplicate is needed to read the missing header. Pilar brings it to the island station. |
 | 06 · Sat 10:30 · Senda | Pilar and Yan match one serial number. Thirty-six crowns bought a fare. The scans made that look like wages. A comparison photo goes to Irena. | Carbon copy | The photo explains one signature. Yan stays with the conservator. Pilar and Safiya pursue the others. |
-| 07 · Sat 13:15 · Ostra | Eno explains both scan jobs. Irena learns the bank retained the first batch and asks it to preserve the file. | Crop instruction | Irena takes the night train to Varda. Who attached the images is still unknown. |
+| 07 · Sat 13:15 · Ostra | Eno explains both scan jobs. Irena learns the bank retained the first batch and asks it to preserve the file. | Scan times | Irena takes the night train to Varda. Who attached the images is still unknown. |
 | 08 · Sat 16:25 · Miren | Safiya sees a relief coach behind her and checks the pass for a second bus. The depot stamps the list and totals. | Passenger manifest | The hillside starts moving. Pilar drives the second bus up overnight. Safiya takes the originals to Varda on Sunday. |
-| 09 · Sun 08:00 · Miren | The workers speak to Yan on Pilar's phone. Some fear retaliation. Eno wants a call before his name is shared. | Witness recording | Families reach the school. Pilar passes the request to Irena. |
+| 09 · Sun 08:00 · Miren | The workers speak to Yan on Pilar's phone. Some fear retaliation. Eno wants a call before his name is shared. | Bus radio log | Families reach the school. Pilar passes the request to Irena. |
 | 10 · Sun 12:10 · Varda | The bank matches a scan to all 48 numbers. The refund and loan used the same signatures. Safiya recognises the wall. | Bank fax | A colleague drives Safiya and the stamped originals to Irena. Safiya can give her express ticket to the nurse or the messenger carrying the separate bank file. |
 | 11 · Sun 14:00 · Varda | Irena sees Vale's folder change and her standing rule. She learns of Vale’s job offer from Eno, withdraws the certificate and signs a correction. | Audit trail | The crew vote to take half if the hold fails. Yan receives the correction. |
 | 12 · Sun 17:35 · Senda | Yan receives the separated originals and learns how each filing works. A blank cover protects names by default. | Arrival stamp | The desk accepts delivery before 18:00. The permit clears even in a storm unless the officer intervenes. |
 
 ## Writing and gameplay
 
-The rescue boat is responding before the raft choice. A patrol boat can relieve the tug. A comparison photo reaches Irena before the yellow paper is at risk. An anonymous summary and a signed export have different evidentiary value. A signed export can still go into a confidential filing. The fourth district's choice leads to a specific debrief line. Keep the same names in Hong Kong Cantonese, Simplified Chinese and the route display.
+The rescue boat is responding before the raft choice. A patrol boat can relieve the tug. A comparison photo reaches Irena before the yellow paper is at risk. An anonymous summary and a signed export have different evidentiary value. A signed export can still go into a confidential filing. The decision at twenty seconds leads to a specific debrief line. Keep the same names in Hong Kong Cantonese, Simplified Chinese and the route display.
 
 ## Resolutions
 

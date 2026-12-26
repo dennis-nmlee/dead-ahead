@@ -3,7 +3,7 @@ const prompts=[
 ['Badge on file|登记工牌|登記職員證','19','91','Old winter badge|去年冬季工牌|上年冬季職員證'],
 ['Read the plate|核对车牌|對車牌','LU 407','LU 470','Mail van|邮车|郵車'],
 ['Find the mail dock|找到邮运码头|搵郵運碼頭','S 04','N 04','South pier|南码头|南碼頭'],
-['Suite key|套房钥匙|套房鎖匙','806','608','Company suite|公司套房|公司套房'],
+['Suite number|套房号|套房號碼','806','608','Company suite|公司套房|公司套房'],
 ['Bag tag|行李牌|行李牌','PM 48','PM 84','Mail guard|邮务员|郵務員'],
 ['Match the serial|找相同编号|對編號','36-048','36-084','Yellow copy|黄色存根|黃色底單'],
 ['Original scan|原始扫描|正本掃描','16:20','16:45','Full page|整页|成頁'],

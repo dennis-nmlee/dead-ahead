@@ -68,7 +68,7 @@ with sync_playwright() as pw:
             data.opt.lang=lang
             for(let m=0;m<12;m++){
               const s=begin({...data.base[0],m})
-              s.record=Array(12).fill(m%2);s.t=270
+              s.record=Array(12).fill(m%2);s.t=30
               for(const mode of ['intro','debrief','pause','settings','list','review','home']){
                 page.className=mode
                 page.innerHTML=ui(mode,data,s,m,'home')

@@ -1,4 +1,4 @@
-import {point,amp} from './routes.js'
+import {point,amp} from './routes.js?v=30'
 
 // Metres. The train body stays in the camera's reference frame. A periodic
 // landscape moves past the observation windows. The rows have distinct depths.
@@ -17,7 +17,8 @@ const works=['OSTRA  /  01','RECORDS','COPY  /  03','EXIT   ↑','DISPATCH']
 const bank=['VARDA','DATA   2','ARCHIVE','AUDIT   4','EXPORT']
 export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
  const rail=m===4, lodge=m===3, plant=m===6, office=m===10
- const k=((i%9)+9)%9, full=k===4||k===5, nose=k===0||k===8
+ // Lobby, approach, two furnished islands, exit. Never repeat islands beyond the merge.
+ const k=i<0?8:i>4?0:[0,1,4,5,8][i], full=k===4||k===5, nose=k===0||k===8
  const h=rail?2.93:plant?8.8:lodge?[6.25,4.65,5.7,4.45,5.5][j]:[4.6,3.75,4.2,3.62,4.5][j]
  const W=rail?5.06:amp[m]*1.94+(plant?7:4.3)
  const tint=rail?[0x1d4958,0x693731,0x275546,0x4a3b41,0x293b4a][j]:lodge?[0x732f2c,0x255047,0x263448,0x713e3a,0x3d5149][j]:plant?iron:0x1c4956
@@ -59,7 +60,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
  // Each chunk spans the entire building shell. Soffits hide changes in height.
  box(0,-.104,z,W*2+.04,.2,L+.01,rail?0xe6d8bb:plant?0x98978a:lodge?0xffdbb9:0xe0e7e8,rail?6:5)
  box(0,h+.12,z,W*2,.24,L+.04,rail?white:plant?steel:lodge?0x99755b:0xb3c1c8,plant?7:-1)
- if(k===0&&!rail){
+ if(!rail){
   const H=(plant?9.1:lodge?6.6:4.8), low=(plant?8.8:lodge?4.42:3.6)
   box(0,(low+H)/2,z+L/2,W*2,H-low+.15,.39,lodge?mahogany:iron)
   box(0,h-.13,z+L/2,W*2,.33,.56,lodge?bronze:steel)
@@ -86,7 +87,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   return
  }
  // Short wing walls separate halls and protect the merge into the next space.
- if((k===1||k===7)&&!plant){
+ if((k===1||k===8)&&!plant){
   const Z=z-L*.38
   const l=at(-1,Z),r=at(1,Z)
   const clear=2.39
@@ -144,7 +145,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
     else desk(ledge+q*.5,z,q)
    }
   }
-  if(k===0||k===7||k===2||full)arch(q,front-.27,plant?.72:.49,plant?3.23:1.98)
+  if(nose||full)arch(q,front-.27,plant?.72:.49,plant?3.23:1.98)
   if(lodge)salon(q)
   else if(plant)workshop(q)
   else archive(q)
@@ -248,7 +249,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
    down(x+q*1.27,z,h-.08,.21,L-.68)
    if(full)down(at(q),z,h-.13,.48,L-.68)
   }
-  if(k===0||k===5||k===7){
+  if(nose||full){
    title(bank[j],x,2.74,z,2.92)
    for(const q of sides)postH(x+q*1.19,2.98,z)
   }
@@ -301,7 +302,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   }
  }
  function workshop(q){
-  const X=edge(q,z,3.55)+q*4.25,Y=-q*turn
+  const X=edge(q,z,L/2)+q*4.25,Y=-q*turn
   if((j===1||j===2)&&!full){
    // Payroll offices on a factory mezzanine.
    const Z=z+1.45
@@ -338,13 +339,11 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
     add('drum',X,0,z+2.65)
    }
   }
-  if(full||k===3||k===6){
+  if(full){
    const mid=(x+at(q))/2
-   if(full){
-    pillar(mid,z,.89)
-    add(q<0?'worker':'cone',mid,0,z+1.27)
-    add(q<0?'generator':'winch',mid,0,z-2.18,-q*1.31)
-   }else add('cone',mid,0,z)
+   pillar(mid,z,.89)
+   add(q<0?'worker':'cone',mid,0,z+1.27)
+   add(q<0?'generator':'winch',mid,0,z-2.18,-q*1.31)
   }
  }
  function gantry(){
@@ -359,7 +358,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
    box(X,7.89,z,.08,.09,L,warn)
    box(0,8.34,z+q*3.25,2*W,.34,.31,steel)
   }
-  if(k%3===0||full){
+  if(nose||full){
    title(works[j],x,4.08,z,5.08)
    for(let s of sides)postH(x+s*1.69,4.61,z)
   }else down(x,z,5.81,3.85,.31)
@@ -397,7 +396,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
     box(q*2.65,1.1,Z+.36,.84,.056,.035,white)
    }
    const design=(i+(q<0?0:1))%4
-   if(farFromWindows()){
+   if(full){
     const X=q*4.56
     if(full&&q>0){
      // The dining side has facing pairs and a small table under each window.
@@ -429,6 +428,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
     }
     for(let u=-2;u<=2;u++){
      const Z=z+u*1.45
+     if(q*edge(-q,Z,.85,q)<2.78)continue
      if(q>0&&u===0){
       box(q*1.5,.74,Z,.72,.077,1,white)
       panel(q*1.5,Z,.14,.14,.73,steel)
@@ -468,7 +468,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
    box(0,2.632,Z,2.3,.646,.48,iron)
    title(coach[j],0,2.614,Z+.255,2.12)
    box(0,.042,Z,2.34,.026,.79,steel,7)
-  }else if(k===4||k===2||k===7){
+  }else if(k===4||k===1){
    box(0,2.76,z,W*2,.35,.21,tint)
    title(coach[j],0,2.577,z+.152,2.25)
   }
@@ -489,6 +489,5 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   const outside=scenery.finish()
   outside.userData.rails=L
   b.group.add(outside)
-  function farFromWindows(){return full||k===3||k===6}
  }
 }

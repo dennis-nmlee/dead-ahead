@@ -1,0 +1,99 @@
+// Six five-second captions per leg. The fifth accompanies the decision.
+export const sprint = [
+ [
+  'Dispatch: Yan, you signed for that case six minutes ago.|调度：阿欣，你六分钟前就签收了那只箱子。|調度：阿欣，你六分鐘前簽收咗箱嘢喇喎。',
+  'Yan: I’m two streets away. Read me the badge number.|阿欣：我还隔着两条街呢。工牌几号？|阿欣：我仲差兩條街先到喎。張證幾多號？',
+  'Dispatch: Nineteen.  Yan: I handed that in last winter.|调度：19号。　阿欣：那张去年冬天就交回去了。|調度：19號。　阿欣：嗰張上年冬天交返去㗎喇。',
+  'Pilar: 48 signatures. Three months’ work. Nobody got paid.|皮拉尔：48个人都签了字。三个月的工资，谁也没拿到一分。|皮拉爾：48個人簽晒名。三個月糧，冇人收過一個仙。',
+  'A porter slips. Help him up or track the van?|搬运工滑倒了。扶他起来，还是追踪货车？|個搬運工跣低咗。扶佢起身定追架貨車？',
+  'Message from badge 19: “I watched them sign.”|19号工牌发来消息：“我亲眼看着他们签的。”|19號證傳咗個訊息嚟：「我親眼睇住佢哋簽名。」'
+ ],
+ [
+  'Pilar: Belt on. Only one of these dents is mine.|皮拉尔：系好安全带。车上这些坑，只有一个是我撞的。|皮拉爾：扣好安全帶。架車咁多凹痕，得一個係我撞㗎。',
+  'Yan: Airport road! Get that driver on the line.|阿欣：他上机场路了！快打给司机。|阿欣：佢上咗機場路！快啲打畀個司機。',
+  'Pilar: LU 407, who’s meeting the case in Ostra?|皮拉尔：LU 407，谁在奥斯特拉接箱子？|皮拉爾：LU 407，邊個喺奧斯特拉接貨？',
+  'Driver: Eno from payroll.  Yan: His office took my badge.|司机：工资组的埃诺。　阿欣：我的工牌就是他们组收的。|司機：出糧嗰個埃諾。　阿欣：我張證就係佢嗰組收返㗎。',
+  'Pilar: One bar left. Warn the crew or track the flight?|皮拉尔：只剩一格信号。通知工友还是查航班？|皮拉爾：得返一格訊號。通知工友定查航班？',
+  'Pilar: My friend Safiya flies a drone over those docks.|皮拉尔：我朋友萨菲娅在那片码头飞无人机。|皮拉爾：我朋友莎菲雅喺嗰個碼頭放航拍機。'
+ ],
+ [
+  'Safiya: There’s Eno. I’d know that moustache anywhere.|萨菲娅：找到埃诺了。那两撇胡子，隔多远都认得。|莎菲雅：搵到埃諾喇。嗰兩撇鬚，幾遠都認得。',
+  'Safiya: That’s Yan’s case. It’s bound for Bellac.|萨菲娅：那是阿欣的箱子，要运去贝拉克。|莎菲雅：嗰箱係阿欣嘅，要送去貝拉克。',
+  'Safiya: South pier, berth 04. Eno’s boarding the mail boat.|萨菲娅：南码头04号泊位。埃诺正登上邮船。|莎菲雅：南碼頭04號泊位，埃諾上緊郵船。',
+  'A wave sweeps Eno overboard. Control sends a rescue boat.|巨浪把埃诺卷下海，调度派出了救援艇。|個大浪捲咗埃諾落海，控制室即刻派救援艇。',
+  'Safiya: Mark Eno’s raft or keep filming the case?|萨菲娅：标出埃诺的救生筏，还是继续拍箱子？|莎菲雅：標低埃諾隻救生筏，定繼續影個箱？',
+  'Rescued, Eno gasps, “I used Yan’s badge. They’d shred the receipts.”|埃诺获救了：“阿欣的工牌是我用的。他们下令销毁原件。”|救返埃諾喇。「係我用咗阿欣張證。佢哋話要碎晒啲正本。」'
+ ],
+ [
+  'Reception: All company mail goes to the finance director’s suite.|前台：公司邮件全送到财务总监的套房。|前台：公司啲信全部送去財務總監間套房。',
+  'Eno: Check the scans you approved, Irena. Start at the top.|埃诺：伊雷娜，看看你批过的扫描件。先看最上面。|埃諾：伊蓮娜，睇吓你批過啲掃描檔。由最頂睇起。',
+  'Irena: Suite 806. Vale. He says I check too much.|伊雷娜：806套房。韦尔。他总嫌我查得太细。|伊蓮娜：806號套房。韋爾。佢成日嫌我查得太仔細。',
+  'Clerk: Vale told me to bin your mail. That’s him calling.|前台：韦尔让我扔掉你的邮件。电话又是他打来的。|前台：韋爾叫我掉晒你啲信。佢又打嚟喇。',
+  'Warn the clerk or copy Vale’s entry in the register?|提醒前台，还是拍下韦尔的入住记录？|提一提個前台，定影低韋爾嘅入住紀錄？',
+  'Clerk: Sign here.  Yan: Keep it sealed. We need a witness.|前台：请在这里签字。　阿欣：别拆封，得有见证人。|前台：喺呢度簽名。　阿欣：咪開封住，要搵人做見證。'
+ ],
+ [
+  'Yan: Someone used my old badge. I’m reporting it.|阿欣：有人冒用我的旧工牌。我要报失。|阿欣：有人冒用我張舊證。我要報失。',
+  'Inspector: If that goes public, they’ll suspend your licence.|查票员：记录一公开，你的执照就会被停。|查票員：份紀錄一公開，你就會畀人停牌。',
+  'Yan: Give me a receipt. I’m collecting them.|阿欣：给我张回执吧。我最近正收集这个。|阿欣：畀張收據我吖。我最近儲緊收據。',
+  'Brakes screech. The guard stumbles. Bag PM 48 skids away.|刹车声刺耳。邮务员一踉跄，PM 48号邮袋滑了出去。|架車急煞。郵務員跣一跣，PM 48號郵袋滑咗出去。',
+  'Catch the guard or chase the bag with his stamp?|扶住邮务员，还是追回装着印章的邮袋？|扶實郵務員，定追返個裝住印章嘅郵袋？',
+  'Guard: Got my bag back. Seal intact. Open it, Yan.|邮务员：邮袋拿回来了。封条完好，阿欣，开箱吧。|郵務員：攞返個袋喇。封條冇爛，阿欣，開箱啦。'
+ ],
+ [
+  'Pilar: Read the top, Yan. My glasses are somewhere underwater.|皮拉尔：阿欣，念念第一行。我的眼镜在海底呢。|皮拉爾：阿欣，讀吓第一行。我副眼鏡喺海底呀。',
+  'Yan: Travel advance. 36 crowns.  Pilar: The fare to Miren!|阿欣：预付车费，36元。　皮拉尔：去米伦的票价！|阿欣：預支車費，36蚊。　皮拉爾：咪就係去米倫嘅車錢！',
+  'Yan: 36-048. Same number. The scan just says “received in full”.|阿欣：36-048。编号一样。扫描件上只剩“已全额收到”。|阿欣：36-048。編號一樣。掃描檔淨係寫住「全數收妥」。',
+  'Yan sends Irena the photo. A towrope snags our papers.|阿欣把照片发给伊雷娜。拖绳勾住了我们的文件袋。|阿欣傳咗張相畀伊蓮娜。條拖纜勾住我哋個文件袋。',
+  'Tow the stranded skiff or pull the yellow copy free?|拖走熄火的小艇，还是抢救黄色存根？|拖走隻死咗火嘅小艇，定救返張黃色底單？',
+  'Irena: That explains one signature. What about the other 47?|伊雷娜：这解释了一个签名。剩下47个呢？|伊蓮娜：咁就解釋到一個簽名。仲有嗰47個呢？'
+ ],
+ [
+  'Eno: Top drawer. The log’s behind the welders’ birthday cards.|埃诺：最上面的抽屉。记录在焊工送的生日卡后面。|埃諾：最頂嗰格櫃桶。紀錄喺班焊工送嗰啲生日卡後面。',
+  'Irena: Wednesday, 16:20. 48 fare receipts, scanned in full.|伊雷娜：周三16:20，你把48张车费收据整页扫了一遍。|伊蓮娜：星期三16:20，你掃咗48張車費單，張張掃足成頁。',
+  'Eno: At 16:45, just signatures. Vale said the bank needed samples.|埃诺：16:45只扫签名。韦尔说银行要样本。|埃諾：16:45淨係掃簽名。韋爾話銀行要樣本。',
+  'Eno: Friday I saw them on the wage report.|埃诺：周五我在工资表上看到了那些签名。|埃諾：星期五我喺糧單見到嗰啲簽名。',
+  'Flood alarm! Warn the welders or copy Vale’s order?|水浸警报！提醒焊工，还是拍下韦尔的指令？|水浸警報！提班焊工走，定影低韋爾個指示？',
+  'Irena: Get me the bank. They must keep those full pages.|伊雷娜：帮我接银行。得请他们保留整页的那批。|伊蓮娜：幫我駁去銀行。要叫佢哋留起掃足成頁嗰批。'
+ ],
+ [
+  'Safiya: Both mirrors checked.  Pilar: Good. Now check the mountain.|萨菲娅：两边后视镜都看了。　皮拉尔：好，再看看山。|莎菲雅：兩邊倒後鏡都望咗。　皮拉爾：好，依家望吓座山。',
+  'Meltwater pours across the road. The hostel’s right above us.|雪水冲过路面。宿舍就在我们头顶的山坡上。|啲雪水沖過條路。宿舍就喺我哋頭頂個斜坡度。',
+  'Safiya: Last week’s list. Forty-eight from Ostra, 36 crowns each.|萨菲娅：上周的名单。48人从奥斯特拉上车，每人36元。|莎菲雅：上星期張名單。48個人喺奧斯特拉上車，每人36蚊。',
+  'Manager: Get the families out! First coach is at the fork.|经理：快把家属撤走！第一辆大巴到岔路口了。|經理：快啲帶班家屬走！頭架旅巴到咗分岔路口。',
+  'Signal fading. Guide the coach or download the signed log?|信号快断了。给大巴指路，还是下载签过字的行车记录？|就快收唔到喇。幫旅巴帶路，定下載簽咗名嘅行車紀錄？',
+  'Safiya: Upper bend clear, Pilar. Bring the second bus tonight.|萨菲娅：皮拉尔，上面的弯道能过。今晚把第二辆车开上来。|莎菲雅：皮拉爾，上面個彎過到。今晚揸埋第二架巴士上嚟。'
+ ],
+ [
+  'Pilar: Bags on laps. The seats are for people.|皮拉尔：包放腿上。座位留给人。|皮拉爾：啲袋放大髀。留返啲位畀人坐。',
+  'Daughter: Mum, ask us before you give out our names.|女儿：妈，公开我们的名字之前，先问问我们。|女兒：媽，開我哋名之前，問過我哋先啦。',
+  'Welder: Who’ll hear this tape? My boy’s up for review Monday.|焊工：谁能听到这段录音？我儿子周一考评。|焊工：邊個會聽到段錄音？我個仔星期一考核喎。',
+  'Two families at the lower stop. One last minibus behind us.|下站有两家人在等。后面只剩最后一辆小巴。|下一站有兩家人等緊。後面得返尾班小巴。',
+  'Help them aboard or record the welder while he’s willing?|帮家属上车，还是趁焊工愿意作证赶紧录音？|帶家屬上車，定趁個焊工肯講即刻錄低？',
+  'Pilar: Pass the phone around. Let Yan hear you.|皮拉尔：把电话传下去。让阿欣听听你们怎么说。|皮拉爾：傳個電話落去。等阿欣聽吓大家點講。'
+ ],
+ [
+  'Safiya: Half the runway’s in cloud. We’ll circle.|萨菲娅：云遮住了半条跑道。我们再绕一圈。|莎菲雅：啲雲遮咗半條跑道。我哋兜多個圈。',
+  'Irena: Bank fax just in. All 48 fares reimbursed.|伊雷娜：银行传真到了。船厂报销了全部48笔车费。|伊蓮娜：收到銀行份傳真喇。船廠報銷晒48筆車錢。',
+  'Irena: Those signatures on my wage certificate secured a loan.|伊雷娜：同一批签名，又凭我开的工资付清证明办下了贷款。|伊蓮娜：同一批簽名，憑我張出糧證明又借到筆錢。',
+  'Safiya: For Ostra’s flood wall? Mum lives behind it.|萨菲娅：拿去修奥斯特拉的防洪墙了？我妈就住在墙后。|莎菲雅：攞去起奧斯特拉幅防洪牆？我阿媽就住喺牆後面。',
+  'One express seat. Give it to the nurse or bank messenger?|快车只剩一个座位。让给护士还是送银行文件的信使？|快車得返一個位。讓畀護士定送銀行文件嗰個信差？',
+  'Safiya: Mum wouldn’t make a painter pay for her wall.|萨菲娅：我妈不会让一个油漆工替她掏钱修墙。|莎菲雅：我阿媽點會要個油漆工幫佢畀錢起牆呀？'
+ ],
+ [
+  'Irena: Wednesday, 17:00. Eno uploaded the cropped signatures.|伊雷娜：周三17:00，埃诺上传了裁好的签名。|伊蓮娜：星期三17:00，埃諾上載咗裁好嘅簽名。',
+  'At 18:00, Vale moved them into “Wages received”.|18:00，韦尔把签名移进了“已收工资”文件夹。|18:00，韋爾將啲簽名搬入「已收人工」個資料夾。',
+  'Irena: My rule attached them. Thursday at nine, I signed.|伊雷娜：我设的规则自动附上了签名。周四九点，我签字批准了。|伊蓮娜：我定嘅規矩自動夾埋啲簽名。星期四九點，我簽名批咗。',
+  'Eno: Vale offered me a job if I keep quiet.|埃诺：韦尔说，只要我不作证，就给我一份工作。|埃諾：韋爾話，我唔出聲就畀份工我。',
+  'An anonymous summary or a signed record naming Eno?|要匿名摘要，还是有埃诺姓名的签署版记录？|要匿名摘要，定攞有埃諾個名嘅簽署版紀錄？',
+  'Irena: I withdraw my approval. Yan, here’s my signed correction.|伊雷娜：我撤回审批。阿欣，这是我签的更正书。|伊蓮娜：我撤回批核。阿欣，呢份係我簽嘅更正書。'
+ ],
+ [
+  'Officer: At six we lose the right to hold that ferry.|申诉员：六点一到，我们就无权扣船了。|申訴員：一到六點，我哋就冇權扣船喇。',
+  'Yan: Even in this storm?  Officer: Even tied to the quay.|阿欣：这种风暴天也一样？　申诉员：哪怕船还拴在码头。|阿欣：打風都係？　申訴員：就算隻船仲綁喺碼頭都係。',
+  'Officer: Get an arrival stamp. Count those receipts again.|申诉员：去盖到达章。再点一遍收据。|申訴員：去蓋個到達印。點多次啲收據。',
+  'Pilar: Some won’t testify publicly. You’d risk your licence too.|皮拉尔：有人不肯公开作证。你的执照也会有危险。|皮拉爾：有人唔肯公開作證。你自己都分分鐘停牌。',
+  'Seal the names or name everyone for an immediate hearing?|封存姓名，还是公开所有人姓名，立即听证？|保密人名，定公開晒所有人名，即刻聆訊？',
+  'Yan: Forty-eight originals. This time you sign for them.|阿欣：48张原件。这次换你签收。|阿欣：48張正本。今次到你簽收喇。'
+ ]
+]

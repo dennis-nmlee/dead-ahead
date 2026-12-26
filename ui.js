@@ -1,11 +1,13 @@
-import {docket} from './checks.js'
-import * as book from './story.js'
-import {story,clues,choices,consequences,endings} from './story.js'
-import {cities,city,person,who,times} from './routes.js'
-import {merits,ending} from './state.js'
+import {sprint} from './sprint.js?v=30'
+import {paths} from './encounters.js?v=30'
+import {docket} from './checks.js?v=30'
+import * as book from './story.js?v=30'
+import {story,clues,choices,consequences,endings} from './story.js?v=30'
+import {cities,city,person,who,times} from './routes.js?v=30'
+import {merits,ending} from './state.js?v=30'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
 export const num=i=>String(i+1).padStart(2,'0')
-const badges=['First responder|救援先锋|救人先鋒','Both sides|两路探索|兩邊都行過','Steady hand|连续命中|連續命中','On the beat|节奏精准|啱啱好','Close call|千钧一发|有驚無險','On the record|证据在手|有證有據']
+const badges=['First responder|救援先锋|救人先鋒','Side road|支路探索|行支路','Steady hand|连续命中|連續命中','On the beat|节奏精准|啱啱好','Close call|千钧一发|有驚無險','On the record|证据在手|有證有據']
 const why=[
  'You filed publicly with enough evidence and support.|证据和人证充足，你选择了公开申诉。|有齊人證物證，你揀咗公開申訴。',
  'You put people first. They turned up even without a complete paper trail.|你优先帮人，文件不全也有人出面。|你幫人先，啲文件唔齊都有人出面。',
@@ -15,6 +17,12 @@ const why=[
  'Every lead survived. All four earned trust and you protected the clerk.|证据齐全，四人都赢得信任，你还保护了文员。|證據齊晒，四個人都贏得信任，你仲保護咗文員。'
 ]
 export function graph(routes){
+ if(routes.length<=1){
+   const curve=d=>'M12 38 H58 C122 38 108 '+(38+28*d)+' 172 '+(38+28*d)+' H212 C276 '+(38+28*d)+' 262 38 326 38 H372'
+   const chosen=routes[0]
+   return '<svg class="map" viewBox="0 -2 384 80" fill="none">'+[-1,0,1].map(d=>'<path '+(d===chosen?'class="track" pathLength="1" stroke="#ffbf63" stroke-width="4"':'stroke="#658493" stroke-width="1.6" stroke-dasharray="3 3"')+' d="'+curve(d)+'"/>').join('')+'<circle cx="12" cy="38" r="4" fill="#f8dfb8"/><circle cx="372" cy="38" r="4" fill="#ffbd5e"/></svg>'
+ }
+ // Long-form routes remain visible in saves from the first release.
  const arc=(j,d)=>'M'+(12+j*72)+' 38 c18 0 17 '+d*23+' 36 '+d*23+' s18 '+(-d*23)+' 36 '+(-d*23)
  let str=''
  for(let j=0;j<5;j++){
@@ -27,7 +35,7 @@ export function graph(routes){
 export function map(rows){
  return '<svg class="map" viewBox="0 0 384 147">'+rows.map((v,i)=>{
   let d='M0 0'
-  v.routes.forEach(r=>d+=' q10 '+r*17+' 20 0')
+  v.routes.forEach(r=>d+=' q'+50/v.routes.length+' '+r*17+' '+100/v.routes.length+' 0')
   return '<g transform="translate('+(12+i%3*125)+' '+(16+Math.floor(i/3)*35)+')"><text x="0" y="-4" fill="#a8b7bf" font-size="8">'+num(i)+'</text><path d="M0 6h100" stroke="#506674" stroke-dasharray="2 3"/><path d="'+d+'" class="track" stroke="#ffbd5e" pathLength="1" fill="none" transform="translate(0 6)" stroke-width="1.7"/></g>'
  }).join('')+'</svg>'
 }
@@ -39,18 +47,18 @@ export function ui(mode,data,s,m,back,part=0){
  const row=(a,b)=>'<div class="row">'+a+b+'</div>',pair=(a,b)=>'<div class="pair">'+a+b+'</div>'
  const head=(title)=>row('<h2>'+t(title)+'</h2>',B(back,'← '+t('Back|返回|返回')))
  const photo='<div class="photo" style="'+tile(m,3,4)+'"></div>'
- const hero='<div class="hero"><div class="face" style="'+tile(who[m],2,2)+'"></div><div><div class="eyebrow">'+num(m)+' / 12　'+location+'　'+times[m]+'</div><h2>'+t(act.title)+'</h2></div></div>'
+ const hero='<div class="hero"><div class="face" style="'+tile(who[m],2,2)+'"></div><div><div class="eyebrow">'+num(m)+' / 12　'+location+'　'+times[m]+'　/　30s'+'</div><h2>'+t(act.title)+'</h2></div></div>'
  const resume='Continue|继续|繼續',options='Settings|设置|設定',chapters='Chapters|章节|章節',home='Main menu|主菜单|主選單'
  const guide='Tap a ring before it runs out. At a fork, tap a side or wait to go straight.|圆环消失前点击。岔路点两边选路，不点就直走。|個圈消失前撳一下。路口撳左右揀路，唔撳就直行。'
  const stats=(a,b)=>'<div class="statrow"><span>'+t(a)+'</span><b>'+b+'</b></div>'
  const line=(v)=>'<p>'+t(v)+'</p>',small=v=>'<p class="small">'+t(v)+'</p>'
  let html=''
  if(mode==='home'){
-  return '<div class="poster"></div><div class="wash"></div><div class="shell">'+row('<span class="mark"><i class="logo"></i></span>',languages)+'<div class="start"><div><div class="eyebrow">前 路 未 明　 /　 01 — 12</div><h1>DEAD<br><span>AHEAD</span></h1></div><p class="tag">'+t('Someone signed for your delivery.<br>They used your name.|有人签收了你的货。<br>用的是你的名字。|有人簽收咗你件貨。<br>用嘅係你個名。')+'</p>'+B('start',s?resume:'Start journey|开始旅程|出發','primary')+pair(B('list',chapters),B('settings',options))+'</div></div>'
+  return '<div class="poster"></div><div class="wash"></div><div class="shell">'+row('<span class="mark"><i class="logo"></i></span>',languages)+'<div class="start"><div><div class="eyebrow">前 路 未 明　 /　 12 × 30s</div><h1>DEAD<br><span>AHEAD</span></h1></div><p class="tag">'+t('Someone signed for your delivery.<br>They used your name.|有人签收了你的货。<br>用的是你的名字。|有人簽收咗你件貨。<br>用嘅係你個名。')+'</p>'+B('start',s?resume:'Start journey|开始旅程|出發','primary')+pair(B('list',chapters),B('settings',options))+'</div></div>'
  }
  if(mode==='intro')html=photo+'<div class="stack">'+hero+(book.aims?'<div class="eyebrow">'+t(book.aims[m])+'</div>':'')+line(act.intro)+(m===11?docket(s,l):'')+small(m===0?guide:'Tap the rings. Pause to review dialogue.|点击圆环。可暂停回看对话。|撳圓圈，暫停可以重溫對話。')+B('go','Follow '+tag+'|跟随'+tag+'|跟住'+tag,'primary')+row(B('home',home),languages)+'</div>'
  if(mode==='pause')html=hero+B('resume',resume,'primary')+pair(B('settings',options),B('review','Review dialogue|回看对话|重溫對話'))+pair(B('list',chapters),B('restart','Restart leg|本章重来|重玩呢章'))+graph(s.routes)+docket(s,l)+small(guide)+row(B('home',home),languages)
- if(mode==='review')html=head('Dialogue|对话|對話')+line(act.intro)+act.beats.slice(0,Math.floor(s.t/18)+1).map(v=>'<div class="transcript">'+t(v)+'</div>').join('')+B(back,'Back|返回|返回','primary')
+ if(mode==='review')html=head('Dialogue|对话|對話')+line(act.intro)+(s.t>=30?act.beats:sprint[m].slice(0,Math.floor(s.t/5)+1)).map(v=>'<div class="transcript">'+t(v)+'</div>').join('')+B(back,'Back|返回|返回','primary')
  if(mode==='settings'){
   const toggle=(key,title)=>row(t(title),B('set'+key,opt[key]?'On|开|開':'Off|关|關','ghost '+(opt[key]?'on':'')))
   const volume=(k,v)=>row('<label for="'+k+'">'+t(v)+'</label>','<input id="'+k+'" type="range" min="0" max="1" step=".05" value="'+opt[k]+'">')
@@ -59,7 +67,7 @@ export function ui(mode,data,s,m,back,part=0){
  if(mode==='list')html=head(chapters)+small('Replay starts from the chapter save and replaces your active run. Unlocked chapters stay open.|重玩会从该章存档开始，替换当前进度。已解锁章节保留。|重玩會由嗰章存檔開始，取代而家進度。解鎖咗嘅章節會保留。')+'<div class="chapters">'+story.map((c,i)=>B('pick'+i,'<span class="nums">'+num(i)+'</span><div class="photo" style="'+tile(i,3,4)+'"></div>'+(data.base[i]?t(c.title):'···')+'<span>'+(data.base[i]?t(cities[city[i]]):'—')+'</span>','',data.base[i]?'':'disabled')).join('')+'</div>'
  if(mode==='debrief'){
   const d=s.record[m],a=merits(s)
-  html=hero+line(act.outro)+'<div class="rule"></div><div class="eyebrow">'+t(choices[m][d]||'No intervention|未干预|冇出手')+'</div>'+(d===2?small(t('Missed|错过|錯過')+' · '+choices[m].map(t).join(' / ')):line(consequences[m][d]))+graph(s.routes)+small('Gold shows your route. Dashes show the roads you passed.|金线是走过的路，虚线是其他路线。|金線係你行過嘅路，虛線係其他路。')+'<div>'+stats('Verified exhibit|核实证物|核實證物',t(clues[m])+(s.proof.includes(m)?' ✓':t(' · unverified| · 副本未核实| · 副本未核實')))+(!s.proof.includes(m)?small('No verified copy. You missed the first check and the second chance to match it. An extra record still counts separately.|没有核实副本。首次核实和补验都未成功，额外记录另计。|冇核實到副本。第一次核實同補驗都唔成功，額外紀錄會分開計。'):'')+stats('Hits / precise|命中 / 精准|命中 / 精準',s.hit+' / '+s.precise)+stats('Crew helped|帮助工友|幫過工友',s.rescue)+stats('Kit condition|设备状况|裝備狀況',s.hp+'%')+'</div><div class="lineup">'+badges.map((v,k)=>a[k]?'<span class="pin">'+t(v)+'</span>':'').join('')+'</div>'+B('next',m===11?'Hear the decision|听取裁定|聽裁決':'Next chapter|下一章|下一章','primary')+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
+  html=hero+line(act.outro)+'<div class="rule"></div><div class="eyebrow">'+t(choices[m][d]||'No intervention|未干预|冇出手')+'</div>'+(d===2?small(t('Missed|错过|錯過')+' · '+choices[m].map(t).join(' / ')):line(consequences[m][d]))+B('next',m===11?'Hear the decision|听取裁定|聽裁決':'Next chapter|下一章|下一章','primary')+graph(s.routes)+'<div class="route-name">'+t('Your route|所走路线|你行嘅路')+'　'+(s.routes.map(r=>t(r?paths[m][r<0?0:1]:'Main route|主路|大路')).join(' • ')||'—')+'</div>'+'<div>'+stats('Verified exhibit|核实证物|核實證物',t(clues[m])+(s.proof.includes(m)?' ✓':t(' · unverified| · 副本未核实| · 副本未核實')))+(!s.proof.includes(m)?small('No verified copy. You missed the first check and the second chance to match it. An extra record still counts separately.|没有核实副本。首次核实和补验都未成功，额外记录另计。|冇核實到副本。第一次核實同補驗都唔成功，額外紀錄會分開計。'):'')+stats('Hits / precise|命中 / 精准|命中 / 精準',s.hit+' / '+s.precise)+stats('Crew pledges to date|累计支持人数|支持人數累計',s.record.slice(0,11).filter(r=>r===0).length)+stats('Kit condition|设备状况|裝備狀況',s.hp+'%')+'</div><div class="lineup">'+badges.map((v,k)=>a[k]?'<span class="pin">'+t(v)+'</span>':'').join('')+'</div>'+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
  }
  if(mode==='final'){
   const id=ending(s),end=endings[id]
@@ -67,7 +75,7 @@ export function ui(mode,data,s,m,back,part=0){
  }
  if(mode==='summary'){
   const id=ending(s),rows=[...s.logs,s]
-  html='<h2>'+t(endings[id].title)+'</h2>'+line(why[id])+docket(s,l)+small(t('Unverified exhibits|未核实证物|未核實證物')+' · '+(clues.map((v,k)=>s.proof.includes(k)?'':num(k)+' '+t(v)).filter(Boolean).join(' / ')||'—'))+map(rows)+small('Each line traces five forks. A bend marks a side route.|每条线记录五个岔路，弯曲处代表支路。|每條線記低五個路口，彎位係支路。')+'<div>'+stats('Evidence|证据|證據',s.proof.length+' / 12')+stats('Major choices · people first|重要抉择中先帮人|關鍵抉擇中先幫人',s.support+' / 12')+stats('Side routes|支路|支路',rows.flatMap(r=>r.routes).filter(Boolean).length+' / 60')+stats('Endings seen|已看结局|睇過嘅結局',data.seen.length+' / 6')+'</div>'+B('credits','Closing credits|片尾|片尾','primary')+pair(B('list',chapters),B('home',home))
+  html='<h2>'+t(endings[id].title)+'</h2>'+line(why[id])+docket(s,l)+small(t('Unverified exhibits|未核实证物|未核實證物')+' · '+(clues.map((v,k)=>s.proof.includes(k)?'':num(k)+' '+t(v)).filter(Boolean).join(' / ')||'—'))+map(rows)+small('Each line is a chapter. A bend marks a side route.|每条线代表一章，弯曲处代表支路。|每條線係一章，彎位係支路。')+'<div>'+stats('Evidence|证据|證據',s.proof.length+' / 12')+stats('Major choices · people first|重要抉择中先帮人|關鍵抉擇中先幫人',s.support+' / 12')+stats('Side routes|支路|支路',rows.flatMap(r=>r.routes).filter(Boolean).length+' / '+rows.flatMap(r=>r.routes).length)+stats('Endings seen|已看结局|睇過嘅結局',data.seen.length+' / 6')+'</div>'+B('credits','Closing credits|片尾|片尾','primary')+pair(B('list',chapters),B('home',home))
  }
  if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
  return '<div class="shell">'+html+'</div>'

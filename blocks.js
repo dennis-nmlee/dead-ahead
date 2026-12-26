@@ -1,11 +1,12 @@
-import {city,mirror} from './city.js'
-import {pass} from './pass.js'
-import {coast} from './coast.js'
-import {interior} from './interiors.js'
-import {point,trunk,split,amp,width,speeds,rand,stage} from './routes.js'
+import {city,mirror} from './city.js?v=30'
+import {pass} from './pass.js?v=30'
+import {coast} from './coast.js?v=30'
+import {interior} from './interiors.js?v=30'
+import {point,trunk,split,width,speeds,rand,clamp} from './routes.js?v=30'
 import {Block} from './graphics.js'
 export function block(m,i,seed){
- const b=new Block(),a=speeds[m],w=width[m],L=6*a,n=i*6,t=n+3,j=stage(t),x=trunk(m,t),z=-a*t,f=split(t),r=k=>rand(seed+m*500,i*53+k),pick=(ar,k)=>ar[Math.floor(r(k)*ar.length)]
+ // Five scenery sections change every six seconds, independently of the one fork.
+ const b=new Block(),a=speeds[m],w=width[m],L=6*a,n=i*6,t=n+3,j=clamp(i,0,4),x=trunk(m,t),z=-a*t,f=split(t),r=k=>rand(seed+m*500,i*53+k),pick=(ar,k)=>ar[Math.floor(r(k)*ar.length)]
  const box=b.box.bind(b),add=b.add.bind(b)
  const road=(d,off,h,W,c,k=-1,dash=false)=>{
  for(let p=n;p<n+6;p+=.5){

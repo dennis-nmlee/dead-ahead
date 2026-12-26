@@ -1,4 +1,4 @@
-import {who,clamp} from './routes.js'
+import {who,clamp} from './routes.js?v=30'
 export const fresh=(seed=Date.now()>>>0)=>({
  seed,m:0,hp:85,trust:[0,0,0,0],support:0,proof:[],record:[],logs:[],aids:0,guard:0
 })
@@ -22,14 +22,25 @@ export function ending(s){
  return 3
 }
 export function merits(s){
- return [s.rescue>=3,s.routes.includes(-1)&&s.routes.includes(1),s.peak>=8,s.precise>=8,s.near>0,s.proof.includes(s.m)]
+ return [s.rescue>=1,s.routes.some(Boolean),s.peak>=5,s.precise>=4,s.near>0,s.proof.includes(s.m)]
 }
-export const newSave=()=>({v:1,base:[fresh()],current:null,screen:'home',seen:[],opt:{
+export const newSave=()=>({v:2,base:[fresh()],current:null,screen:'home',seen:[],opt:{
  lang:/^zh/i.test(navigator.language)?(/hant|hk|tw|mo/i.test(navigator.language)?2:1):0,music:.72,effects:.85,mute:false,captions:true,quality:0,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,assist:false
 }})
 const slot='da.1'
 export function read(){
- try{let d=JSON.parse(localStorage.getItem(slot));if(d?.v===1&&d.base?.[0]&&d.opt)return d}catch{}
+ try{let d=JSON.parse(localStorage.getItem(slot));if([1,2].includes(d?.v)&&d.base?.[0]&&d.opt){
+   // A long-form mid-mission save has no equivalent short event index.
+   // Keep completed chapters, the original route logs, settings and endings.
+   if(d.v===1){
+    if(d.current&&d.screen==='play'){
+     d.current=begin(d.base[d.current.m])
+     d.screen='intro'
+    }else if(d.current&&d.screen!=='intro')d.current.t=30
+    d.v=2
+   }
+   return d
+  }}catch{}
  return newSave()
 }
 export function save(data){

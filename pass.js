@@ -1,7 +1,7 @@
 // The Miren pass follows a cut through fractured slate. Rock faces are sampled
 // at the same intervals as the tarmac, including on both sides of every fork.
 import * as T from './three.js'
-import {point,split,amp,rand} from './routes.js'
+import {point,split,amp,rand} from './routes.js?v=30'
 const sides=[-1,1], asphalt=0xb0bec9, orange=0xfe832d, yellow=0xf9c657, offwhite=0xfbeed3, steel=0x546271
 const crag=new T.DodecahedronGeometry(1), rock=new T.MeshStandardMaterial({flatShading:true,roughness:1})
 const bank=new T.MeshPhongMaterial({flatShading:true,vertexColors:true,side:T.DoubleSide})
@@ -97,9 +97,9 @@ function mountain(ctx){
    box(X+s+6.5,Y+3.05,Z,.75,.28,.76,0xff8c41,-2)
   }
  }
- if(i%9===1||i%9===0){
+ if(i===1||i===0||i===5){
   const [x,y,z]=point(7,t)
-  const label=i%9===0?marks[j]:'↖  A     •     B  ↗'
+  const label=i===1?'↖  A     •     B  ↗':marks[j]
   b.plane(label,x,y+5.84,z+.27,8.7,0,'#fdf3db')
   box(x,y+5.84,z,17,1.85,.46,0x324444)
   for(let q of sides){
@@ -107,23 +107,23 @@ function mountain(ctx){
    box(x+6.8*q,y+6.8,z,.45,.3,.45,orange,-2)
   }
  }
- if(i%9===8)for(let k=0;k<7;k++){
-   const [x,y,z]=point(7,n+1.5+k*.53)
+ if(i===4)for(let k=0;k<7;k++){
+   const [x,y,z]=point(7,n+1.5+k*.53,-1)
    add('cone',x-3.91,y,z,0,1.2)
  }
- if(i===7||i===8)for(let h=0;h<21;h++){
+ if(i===3||i===4)for(let h=0;h<21;h++){
    const [x,y,z]=point(7,n+r(h)*5.6)
    box(x+r(30+h)*5-2.5,y+.041,z,2+r(50+h)*3,.013,.09+r(h+60)*.63,0x8ba8ae,-1,r(h+45)*.26)
  }
- if(i%9===4){
+ if(i===2){
   const [x,y,z]=point(7,t)
   add('windsock',x+8,y-1,z,0,1.4)
   add('antenna',x-12,y-.5,z+.5,0,1.22)
   box(x+8,y-.58,z,7,.88,7,0x737773)
   box(x-12,y-.68,z,7,.88,7,0x736c66)
  }
- if(i===44){
-  const [x,y,z]=point(7,t)
+ if(i===4){
+  const [x,y,z]=point(7,n+5.75,1)
   box(x+14,y-.05,z,16,.49,38,0x647073)
   add('bus',x+10,y+.2,z,0)
   add('bus',x+14,y+.2,z,0)
@@ -185,7 +185,7 @@ function shelter(ctx){
   const edge=q*Math.max(...sideXs)
   const bay=edge+q*6.15
   ao(bay,z,2.65,6.14)
-  const isBus=(i+q)%3===0||q>0&&i%9===4
+  const isBus=(i+q)%3===0||q>0&&i===4
   if(isBus){
    add('bus',bay,0,z,q===1?Math.PI:0)
    add('luggage',bay-q*2.35,0,z-1.6)
@@ -209,12 +209,13 @@ function shelter(ctx){
    add('streetlight',X+q*3.1,0,Z,-q*1.55,.84)
   }
  }
- if(!(i%9)){
+ if(i===0){
   box(x,4.62,z,15,.5,.5,0x465255)
   b.plane(post[j],x,4.64,z+.32,4.72)
   for(const q of sides)box(x+q*5.8,2.31,z,.28,4.62,.32,0x344543)
  }
- if(i===45){
-  lodge(ctx,x,z,1);b.plane('MIREN',x,3.24,z+5.45,4.5)
+ if(i===5){
+  const [X,,Z]=point(8,t+2)
+  lodge(ctx,X,Z,1);b.plane('MIREN',X,3.24,Z+5.45,4.5)
  }
 }

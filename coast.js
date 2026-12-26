@@ -1,6 +1,6 @@
 // Coastal flight, Senda crossing and storm quay. Coordinates are in metres.
 import * as T from './three.js'
-import {trunk,point,amp,split} from './routes.js'
+import {trunk,point,amp,split,duration} from './routes.js?v=30'
 
 const port=0x344453,iron=0x57636a,light=0xffdf91,cream=0xfbedca,white=0xe6ebe6,
   black=0x242b30,teal=0x2d7981,amber=0xe9913a,red=0xb94c38,navy=0x273648,
@@ -196,7 +196,7 @@ function channel(c){
   const {m,i,b,box,add,L,n,x,t,z,f,r,j,building}=c, drone=m===2
   const edge=banks(c,drone?32:16)
   const pierNames=drone?['OSTRA  /  Q1','MAIL   07','SOUTH DOCK','REFIT   4','COAST  POST']:['ISLE   03','PILOT  HQ','SENDA   W','FERRY   12','SENDA  PORT']
-  const k=((i%9)+9)%9
+  const k=Math.max(0,i)
   for(const q of sides){
     const X=edge[q<0?0:1],channelSide=q===1,jetties=(i+q+9)%3
     const harbour=drone?q<0||f<.12&&j!==4:q<0&&(j!==1||f>.19)||f<.12&&(j===0||j>2)
@@ -228,12 +228,12 @@ function channel(c){
           }
           add('truck',X+q*4.2,y,z-4,Math.PI)
           beacon(c,X+q*2.1,y,z+63,1.77)
-          if(j===2&&k===0)add('boat',X-q*4,0,z-.42*L,0,1.5)
+          if(j===2)add('boat',X-q*4,0,z-.42*L,0,1.5)
         }else{
           if(f>.84&&q<0){
             for(let u=-1;u<=1;u++)add('shipStand',X-4,y,z+2.66*u)
             add('boat',X-4,y+1.99,z,Math.PI)
-            if(k===5)add('forklift',X-7.83,y,z+8,half)
+            if(k===3)add('forklift',X-7.83,y,z+8,half)
             stacks(c,X-13,y,z-14,k)
             crane(c,X-19,y,z+15,-1,.86)
             add('tank',X-24,y,z-6)
@@ -267,7 +267,7 @@ function channel(c){
           add('tetrapod',side+9.133+r(16+p)*2,-.37,Z,r(29+p)*6.28,2.172+r(16+p))
           box(side+17.25,3.215,Z,.634,1.317,.654,p%2===0?white:amber)
         }
-        if(k===5||k===7)add('lighthouse',side+19,2.59,z,0,1.46)
+        if(k===3||k===4)add('lighthouse',side+19,2.59,z,0,1.46)
         else add(k%2===0?'radome':'antenna',side+19,2.61,z,0,1.32)
         if(k===3)add('yacht',side+1,0,z+17,.271,1.061)
         continue
@@ -314,8 +314,8 @@ function channel(c){
     const X=point(m,at,side)[0]+side*(drone?16.8:8.68)
     add('buoy',X,0,-at*c.a,0,drone?1.42:.88)
   }
-  if(!drone&&[6,18,26,38].includes(i))bridge(c,12.58,121,pierNames[j])
-  if(drone&&i===21){
+  if(!drone&&(i===1||i===4))bridge(c,12.58,121,pierNames[j])
+  if(drone&&i===2){
     const X=point(m,t,0)[0]-9.69
     add('lifeRaft',X,.13,z)
     add('boat',X-6.63,0,z+4,.634)
@@ -350,7 +350,7 @@ function hill(b,x,z,w,y,d,h){
 }
 function varda(c){
   const {j,i,b,box,add,r,L,n,t,x,z,building}=c
-  const k=((i%9)+9)%9,edge=banks(c,116)
+  const k=Math.max(0,i),edge=banks(c,116)
   // Distant cloud banks and broken wisps, leaving all three low approach paths clear.
   for(const q of sides){
     const X=edge[q<0?0:1]
@@ -398,7 +398,7 @@ function varda(c){
       hill(b,x+77,z-24,169,31,149,3)
     }
   }else if(j===1){
-    if(k===1||k===8)bridge(c,21,638,'VARDA')
+    if(k===1)bridge(c,21,638,'VARDA')
     else{
       add(k%2===0?'ferry':'tug',x+94,0,z,k*.99,1.4)
       island(c,x-88,z,36,206,2.32)
@@ -444,7 +444,7 @@ function varda(c){
         for(let p=0;p<12;p++)box(X+24*q,1.858,z+(p-5.5)*30,.643,.593,.643,light,-2)
       }
       for(let p=0;p<12;p++)box(X,1.726,z+(p-5.5)*30,1,.115,19.44,white)
-      if(k===3||k===8)for(let p=1;p<=5;p++)for(const q of sides)box(X+q*(1.58+3.13*p),1.72,z+115,1.52,.128,22,white)
+      if(k===4)for(let p=1;p<=5;p++)for(const q of sides)box(X+q*(1.58+3.13*p),1.72,z+115,1.52,.128,22,white)
     }
     const q=k%2?1:-1
     box(122*q,1.536,z,78,.224,205,0x9ba9af)
@@ -459,7 +459,7 @@ function varda(c){
 }
 function quay(c){
   const {b,i,m,n,t,j,L,z,x,r,f,add,box,road,building}=c
-  const edge=banks(c,5.71),k=((i%9)+9)%9, left=edge[0], right=edge[1]
+  const edge=banks(c,5.71),k=Math.max(0,i), left=edge[0], right=edge[1]
   const W=right-left,mid=(left+right)/2
   const label=['SENDA   /  03','ARRIVALS','RECORDS','CLAIMS','PORT  OFFICE'][j]
   // Quays overlap every joint. Wet walking strips sit above the slab.
@@ -477,7 +477,7 @@ function quay(c){
       box(X+q*.388,1.121,z+(p-1.5)*4.61,.147,.144,.147,amber)
     }
     for(const y of [.528,1.106])box(X+q*.388,y,z,.096,.088,L+.17,iron)
-    if(q<0&&j!==3&&i<42){
+    if(q<0&&j<3){
       add('fender',X-1.085,-1.531,z+3,-half)
       add('mooring',X+1.11,-.049,z-2,half)
       if(k===4)add('dockBell',X+.918,0,z+1.78,half)
@@ -492,7 +492,7 @@ function quay(c){
     }else{
       box(X+q*16,-1.16,z,31.641,2.2,L+.271,port,5)
       if(j===2&&k%2===0){
-        crane(c,X+q*6.761,-.09,z,q,.787)
+        crane(c,X+q*11.761,-.09,z,q,.787)
         add('forklift',X+q*2.271,-.09,z+3,Math.PI)
       }else if(j===1||j===4){
         const Y=j===4?9.14:6.311
@@ -518,17 +518,17 @@ function quay(c){
     const item=j===4?['planter','bench','terminal','bin']:['lifeRing','bollard','crate','drum']
     add(item[(i+q+12)%4],X-q*1.423,0,z-4,-q*.85)
     if(k%2===0||j===3)add(j===4?'guard':q>0?'worker':'umbrella',X-q*1.518,0,z+.5,-q*1.23)
-    if(j===3||j===1||j===4&&k>=6){
+    if(j===3||j===1||j===4){
       box(X,2.29,z,.247,4.581,.263,iron)
       box(X,4.33,z+3,.269,.138,6.31,iron)
     }
   }
-  if(j===1||j===3||j===4&&(k>=6||i>=45)){
+  if(j===1||j===3||j===4){
     box(mid,4.593,z,W+.571,.25,L+.082,0x98a6ac,7)
     box(mid,4.325,z,W+.11,.364,.371,navy)
     for(const q of sides)box(mid+q*W*.304,4.326,z,.114,.061,L-.667,light,-2)
   }
-  if(k===1||k===7){
+  if(k===1||k===4){
     box(mid,4.113,z,W,.336,.347,iron)
     for(const X of edge)box(X,2.064,z,.349,4.128,.418,iron)
     b.plane(label,x,3.727,z+.241,5.811,0,j>2?'#9affef':'#ffbe64')
@@ -554,8 +554,8 @@ function quay(c){
       }
     }
   }
-  if(i===45){
-    const X=trunk(m,270)
+  if(i===duration/6){
+    const X=trunk(m,duration)
     box(X,2.021,z-3.65,13.194,4.135,2.037,0x435967,7)
     box(X,1.985,z-2.51,11.968,4.052,.271,0x304851,6)
     box(X,2.453,z-2.343,7.468,.09,.113,light,-2)
