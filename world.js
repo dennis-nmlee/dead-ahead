@@ -1,16 +1,19 @@
-import {watch,onboard} from './rescue35.js?v=35'
-import {lens} from './cinema.js?v=35'
-import {pursuit} from './pursuit.js?v=35'
-import {flight} from './flight35.js?v=35'
-import {observe} from './observe35.js?v=35'
-import {project} from './picking.js?v=35'
-import {setPiece,sway} from './chase.js?v=35'
-import {Software} from './software.js?v=35'
-import {railView} from './interiors.js?v=35'
+import {convoy} from './convoy36.js?v=36'
+import {skiff} from './skiff36.js?v=36'
+import {insert} from './insert36.js?v=36'
+import {watch,onboard} from './rescue35.js?v=36'
+import {lens} from './cinema.js?v=36'
+import {pursuit} from './pursuit.js?v=36'
+import {flight} from './flight35.js?v=36'
+import {observe} from './observe35.js?v=36'
+import {project} from './picking.js?v=36'
+import {setPiece,sway} from './chase.js?v=36'
+import {Software} from './software.js?v=36'
+import {railView} from './interiors.js?v=36'
 import * as T from './three.js'
-import {block} from './blocks.js?v=35'
-import {prop,proto,release} from './graphics.js?v=35'
-import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=35'
+import {block} from './blocks.js?v=36'
+import {prop,release} from './graphics.js?v=36'
+import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3
 const fog=[0x5c8696,0x79929b,0x9dced5,0x694737,0xf0cab0,0xb0deee,0x22363b,0xb0b9bc,0xccc5af,0xe7a67c,0xa69c93,0x596f80]
 const distances=[48,240,140,34,32,235,90,180,49,185,34,80]
@@ -26,7 +29,11 @@ export class World{
  load(s,opt){
   if(this.scene)release(this.scene)
   if(this.launch){release(this.launch.scene);this.launch=null}
-  this.pursuit=null;this.closing=0;this.reaction=null;this.pool={};this.targets=[];this.opt=opt;this.kick=0
+  for(const key of ['convoy','insert']){
+    if(this[key])release(this[key].scene)
+    this[key]=null
+  }
+  this.cut=null;this.pursuit=null;this.closing=0;this.pool={};this.opt=opt;this.kick=0
   const m=this.m=s.m,scene=this.scene=new T.Scene()
   this.flying=[2,6,9].includes(m);this.fast=speeds[m]>8;this.r.walk=m===0
   scene.background=new T.Color(fog[m])
@@ -66,15 +73,6 @@ export class World{
   this.r.setPixelRatio(Math.min(devicePixelRatio,quality===2?2:quality===1?.72:this.level))
   this.r.setSize(w,h,false);c.aspect=w/h;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
- react(e,p,fx){
-  if(p.stunt||p.box)return
-  const obj=this.targets[p.pick]||this.targets.find(o=>o.name===p.name&&o.visible)
-  if(!obj)return
-  const fly=obj.clone()
-  this.reaction?.fly.removeFromParent()
-  this.scene.add(fly)
-  this.reaction={fly,age:0,base:fly.scale.x,local:this.c.worldToLocal(fly.position.clone()),way:p.side||Math.sign(p.x-innerWidth/2)||1,drop:fx==='miss',heavy:p.ground}
- }
  draw(s,items=[],dt=.016,swarm=[]){
   const {scene,c,m,r,opt}=this,t=s.t,low=opt.quality===1||(!opt.quality&&this.level<.95),reduce=opt.reduce
   if(!opt.quality){
@@ -92,6 +90,7 @@ export class World{
    const start=+k*6
    this.pool[k].visible=t<start+6.35&&(start-t)*speeds[m]<distances[m]*1.14
   }
+  this.cut=null
   if(onboard(s))return watch(this,s,items)
   const air=this.flying,boat=m===5,h=height[m],bob=reduce?0:boat?.14*Math.sin(t*2):this.fast?.011*Math.sin(12*t):.03*Math.sin(t*10)
   const rig=lens(s,reduce)
@@ -106,7 +105,7 @@ export class World{
   if(this.rain){this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
   if(!air){
   if(m===1){
-   const goal=s.combat.best>=6?1:0
+   const goal=s.combat.hits>=3?1:0
    this.closing=(this.closing||0)+(goal-(this.closing||0))*(1-Math.exp(-dt*2))
   }
   const lead=m===1?1.52-.62*this.closing:this.fast?2.4:5.3,tt=t+lead+Math.sin(t*.35)*(m===1?.16:this.fast?.62:1.6)
@@ -127,58 +126,16 @@ export class World{
    pos.needsUpdate=true
   }
   }
-  const subjects=m===0?pursuit(this,s,swarm,items):this.fast?flight(this,s,swarm,dt):observe(this,s,swarm,dt)
-  if(!m){
-    r.render(scene,c)
-    return project(subjects,c)
-  }
-  const jets=project(subjects,c)
+  if(m===4)for(const chunk of Object.values(this.pool))railView(chunk,t,reduce)
+  const close=insert(this,s,items)
+  if(close)return project(close,this.cut.c)
+  const subjects=m===0?pursuit(this,s,swarm,items):
+    air?flight(this,s,swarm,dt):
+    m===1||m===7?convoy(this,s,swarm,dt):
+    boat?skiff(this,s,swarm,items,dt):observe(this,s,swarm,dt)
+  if(this.cut)return project(subjects,this.cut.c)
   const list=setPiece(this,s,items,dt)||[]
-  if(list.length)items=[]
-  for(let i=0;i<Math.max(items.length,this.targets.length);i++){
-    let item=items[i],o=this.targets[i]
-    if(!item){if(o)o.visible=false;continue}
-    if(!o||o.name!==item.name){
-     if(o)o.removeFromParent()
-     this.targets[i]=o=prop(item.name);o.name=item.name;scene.add(o)
-    }
-    const {mid,size}=proto(o.name),u=item.u
-    const depth=(item.depth||(air?1.15:2.1))*(1.6-.84*u),fh=Math.tan(c.fov*Math.PI/360)*depth
-    const span=fh*Math.min(c.aspect,1)
-    const target=new V(item.x*span,item.y*fh,-depth).applyMatrix4(c.matrixWorld)
-    o.scale.setScalar(span*(item.small?.31:.36+.13*u)/size)
-    o.quaternion.copy(c.quaternion);o.rotateX(.18);o.rotateY(.28*Math.sin(t*2+i))
-    if(item.slip){o.rotateZ((reduce?.85:ease(u*4))*1.04);o.rotateX(-.26)}
-    o.position.copy(target).sub(mid.clone().multiplyScalar(o.scale.x).applyQuaternion(o.quaternion));o.visible=true
-    // Large roadside objects stay on the surface. Their rings follow their projected centres.
-    const ground=(!air&&!boat&&!item.symbol&&['cone','gate','worker','guard','bag','luggage','barrier','van','cart','trolley','bus','courier'].includes(o.name))
-    if(ground){
-      const length=clamp(3.4*size,5,14),distance=length*(1.38-.78*u),ahead=t+distance/speeds[m]
-      const floor=new V(...at(s,ahead))
-      const slide=clamp(item.x*distance*.37,-1.7,1.7)
-      const sc=clamp(distance*.28/size,.4,1.3)
-      floor.x+=slide
-      o.position.copy(floor);o.scale.setScalar(sc);o.rotation.set(0,o.name==='bus'||o.name==='van'?Math.PI:0,0)
-      target.copy(mid).applyQuaternion(o.quaternion).multiplyScalar(sc).add(floor)
-      const q=target.clone().project(c)
-      if(Math.abs(q.x)>.62||q.y<-.37||q.y>.38){
-       const correct=new V(clamp(q.x,-.60,.60),clamp(q.y,-.34,.34),q.z).unproject(c).sub(target)
-       o.position.add(correct);target.add(correct)
-      }
-    }
-    target.project(c);list.push({...item,pick:i,ground,x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2})
-  }
-  if(m===4) for(const chunk of Object.values(this.pool))railView(chunk,t,reduce)
-  if(this.reaction){
-   const a=this.reaction,u=clamp((a.age+=dt)/.34),fly=a.fly
-   fly.position.copy(a.local)
-   fly.position.y+=(a.drop?-1:1)*Math.sin(u*Math.PI)*.2
-   fly.position.x+=a.way*u*u*(a.heavy?2:.56)
-   fly.position.z+=u*(a.heavy?1:1.9)
-   fly.position.applyMatrix4(c.matrixWorld);fly.rotateZ(dt*a.way*(a.heavy?.6:3))
-   fly.scale.setScalar(a.base*(1-u*u))
-   if(u===1||reduce){fly.removeFromParent();this.reaction=null}
-  }
-  r.render(scene,c);return swarm.length?jets:list
+  r.render(scene,c)
+  return list.length?list:project(subjects,c)
  }
 }

@@ -1,9 +1,9 @@
-import {evidence} from './evidence.js?v=35'
-import {score,setAction} from './rhythm.js?v=35'
-import {relay} from './relays.js?v=35'
-import {match,combine,perks,markers} from './checks.js?v=35'
-import {choices,clues} from './story.js?v=35'
-import {clamp,rand,options,who,stage} from './routes.js?v=35'
+import {evidence} from './evidence.js?v=36'
+import {score,setAction} from './rhythm.js?v=36'
+import {relay} from './relays.js?v=36'
+import {match,combine,perks,markers} from './checks.js?v=36'
+import {choices,clues} from './story.js?v=36'
+import {clamp,rand,options,who,stage} from './routes.js?v=36'
 export const paths=[
  ['Market|市场|街市','Arcade|骑楼|騎樓'],
  ['Underpass|下穿道|隧道','Flyover|高架桥|天橋'],
@@ -120,7 +120,7 @@ export function active(s,assist=false){
    if([0,1,8,9].includes(id))extra.paper=true
    if(id===2)extra.prompt='Tap the passerby to sidestep|点撑伞的行人侧身避让|撳揸遮嘅路人避一避'
    if(id===3)extra.prompt='Brake lights! Tap either red light|车停了！点任一红灯|架車停喇！撳其中一盞紅燈'
-   if(id===4)extra.prompt='Tap 19 to save the badge number|点 19 保存工号|撳 19 記低證件號碼'
+   if(id===4)extra.prompt='Tap LUMA POST to check their badge log|点 LUMA POST 查工牌记录|撳 LUMA POST 查職員證紀錄'
    if(id===8)items[0].label=recover?'Restore badge · kit −5|恢复工牌记录 · 设备 −5|還原職員證紀錄 · 裝備 −5':key==='second'?'Reconnect|重新连接|駁返線':'Back up the photos|备份照片|備份相片'
  }
  if(id===5&&m===2)extra.items.forEach(item=>{item.x+=Math.sin(u*4)*.13;item.y=.04+.13*Math.cos(u*5+item.side*3)})

@@ -1,6 +1,6 @@
 // Coastal flight, Senda crossing and storm quay. Coordinates are in metres.
 import * as T from './three.js'
-import {trunk,point,amp,split,duration} from './routes.js?v=35'
+import {trunk,point,amp,split,duration} from './routes.js?v=36'
 
 const port=0x344453,iron=0x57636a,light=0xffdf91,cream=0xfbedca,white=0xe6ebe6,
   black=0x242b30,teal=0x2d7981,amber=0xe9913a,red=0xb94c38,navy=0x273648,

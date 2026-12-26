@@ -1,7 +1,7 @@
 // Moving props are batched like the rest of the level. Each pick comes from
 // projecting the object pivot, including on the CPU renderer. No DOM offsets.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=35'
+import {Block,prop} from './graphics.js?v=36'
 
 const cache=new WeakMap()
 const steel=0x657987,black=0x15212b,ink=0x0b151c,paint=0xe8e7d7,amber=0xffac19
@@ -42,7 +42,7 @@ function cargo(name){
  mesh.scale.setScalar(.49/mesh.geometry.boundingBox.getSize(new T.Vector3()).x)
  return mesh
 }
-function conveyor(){
+export function conveyor(){
  const r=rig()
  unit(r.root,(box)=>{
   box(0,-.316,0,4.6,.175,.56,black)
@@ -225,7 +225,7 @@ export function setPiece(world,s,items,dt){
   r.approach=c.getWorldDirection(new T.Vector3()).negate()
   r.boom.rotation.z=0
   r.root.scale.x*=first.side
-  r.signal.visible=world.opt.reduce||Math.sin(t*9)>-.18
+  r.signal.visible=true
  }
  r.root.updateMatrixWorld(true)
  return items.map(item=>{

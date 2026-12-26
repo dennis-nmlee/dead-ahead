@@ -1,8 +1,8 @@
 // FPV lanes. Each course has a shared approach, three independent runs
 // between dividers, and a shared exit. The scenery streams in six-second bays.
 import * as T from './three.js'
-import {Block} from './graphics.js?v=35'
-import {at,point,split,speeds,amp,clamp,rand} from './routes.js?v=35'
+import {Block} from './graphics.js?v=36'
+import {at,point,split,speeds,amp,clamp,rand} from './routes.js?v=36'
 
 export function droneCam(s,reduce=false){
  const {m,t}=s, pos=at(s,t)

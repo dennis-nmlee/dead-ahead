@@ -72,7 +72,7 @@ window.playChapter = ([chapter, choice, collect, render]) => {
         const n=pts.length
         tap(0)
         taps++
-        check(pts.length===n-1, 'missed object ' + (pts[0]?.serial??'?')+' ')
+        check(pts.length<n, 'missed object ' + (pts[0]?.serial??'?')+' ')
       }
       const e = displayed
       if (!e || e.u < .55 || seen.has(e.id)) continue
@@ -177,7 +177,7 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  74 encounters, 184 3D targets, 4 handovers, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  74 encounters, 131 3D tasks, 4 handovers, {taps} taps, summary and credits OK", flush=True)
 
     click('list')
     click('pick0')

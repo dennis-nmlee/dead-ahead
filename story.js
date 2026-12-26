@@ -38,7 +38,7 @@ const chapter = s => {
 export const story = [
 chapter(`
 Signed for|有人签收了|有人簽收咗
-I’m Yan, a courier. The union sent me to collect case U48 for Senda port. That’s it on the back of the van. I haven’t signed for it yet.|我是快递员阿欣。工会让我把 U48 号箱送到森达港。箱子就在前面货车的后架上。可我还没签收啊。|我係速遞員阿欣。工會叫我送 U48 號箱去森達港。箱嘢就喺前面架貨車嘅尾架度。我都未簽收喎。
+I’m Yan. The union hired me to take U48 to Senda. It holds 48 unpaid workers’ receipts. That van has my case. Why does dispatch say I’ve already picked it up?|我是阿欣。工会托我把 U48 送到森达。箱里是48名欠薪工人的收据。箱子还在前面车上，调度怎么说我已经取走了？|我係阿欣。工會託我送 U48 去森達。箱入面有48個工友追糧用嘅收據。箱嘢仲喺前面架車度，點解調度話我攞咗？
 Yan: There’s the collection van. My case is still on the rack.|阿欣：收件车就在前面，我的箱子还在架子上。|阿欣：收件車喺前面，箱嘢仲喺架上面。
 Dispatch: Is that you, Yan? Your case left six minutes ago.|调度：阿欣？你那箱东西六分钟前就取走了。|調度：阿欣？你箱嘢六分鐘前有人攞咗。
 Yan: Who signed for it?   Dispatch: You did.|阿欣：谁签收的？　调度：你自己。|阿欣：邊個簽收㗎？　調度：你自己囉。
@@ -78,7 +78,7 @@ The case makes its flight. Yan takes the train to intercept it in Bellac. In Ost
 `),
 chapter(`
 Person in the water|有人落水|有人跌咗落水
-I’m Safiya. I survey harbour damage for the coast service. Pilar taught me to drive. She still asks if I’ve checked the mirrors, even when I’m flying a drone.|我是萨菲娅，为海岸部门勘测港口损毁。皮拉尔教会我开车。连我飞无人机时，她都要问我看没看后视镜。|我係莎菲雅，幫海岸部門勘察碼頭損毀。皮拉爾教我揸車。我飛航拍機，佢都問我有冇望倒後鏡。
+I’m Safiya, the harbour surveyor. Pilar’s mail plane just landed in Ostra. Eno, the payroll clerk, is moving U48 onto the boat for Bellac. My drone can follow him through the stacks.|我是港口测量员萨菲娅。皮拉尔追踪的邮机刚到奥斯特拉。工资文员埃诺在把 U48 搬上去贝拉克的船。我用无人机跟着他穿过货柜区。|我係港口測量員莎菲雅。皮拉爾追住架郵機啱啱到奧斯特拉。出糧部文員埃諾搬緊 U48 上船去貝拉克。我用航拍機跟佢穿過貨櫃場。
 Safiya: Ostra control, survey flight over the mail dock. How’s the wind?|萨菲娅：奥斯特拉调度，勘测机飞过邮运码头。风怎么样？|莎菲雅：奧斯特拉控制室，測量機飛過郵運碼頭。風勢點？
 Control: Gusts from the south. The storm’s turning inland.|调度：南面有阵风。风暴正往内陆移。|控制室：南面有陣風。個風暴吹緊入內陸。
 Pilar sends me a staff photo of Eno. An excellent moustache.|皮拉尔发来埃诺的证件照。胡子修得真精神。|皮拉爾傳咗埃諾張證件相嚟。兩撇鬚修得幾靚。
@@ -174,11 +174,11 @@ The shift chief counts everyone out. The last welder has water in both boots.|�
 Eno: The bank’s branch in Varda has my first batch. The full pages.|埃诺：瓦尔达的银行分行收过第一批。整页的。|埃諾：華達間銀行分行收過第一批。成張紙嗰批。
 Irena: Send me the date. I’ll ask the bank to hold the file.|伊雷娜：发我日期。我请银行保留档案。|伊蓮娜：傳個日期畀我。我請銀行留起份檔案。
 Eno: Will they blame me?   Irena: I signed off on it too.|埃诺：他们会怪我吗？　伊雷娜：别忘了，我也签过字。|埃諾：會唔會入我數？　伊蓮娜：我都有份簽名㗎。
-Eno cropped the scans at Vale’s request. I approved them without asking where the headers went. I’m taking the night train to Varda. The bank has a clean copy of every page.|埃诺按韦尔的要求裁图，我没问抬头去哪了就批准了。我要坐夜车去瓦尔达。银行保存着全套清晰的副本。|埃諾照韋爾吩咐裁圖。我冇問點解冇咗個頂就批咗。我搭夜車去華達。銀行有齊全套清楚嘅副本。
+Vale ordered the crop. Eno sent it. Who approved those signatures as wages? The bank in Varda still has every full page.|韦尔要求裁图，埃诺上传。谁批准把这些签名当工资凭证？瓦尔达的银行还留着完整文件。|韋爾叫人裁圖，埃諾上載。邊個批咗當出糧證明？華達間銀行仲有齊成頁嘅正本。
 `),
 chapter(`
 The high road|山路|山路
-The coast service sent me up to Miren to survey a landslip. The road to the coach depot runs along the ridge. Pilar needs that passenger list and a way through with an empty bus.|我是萨菲娅。海岸部门派我到米伦勘测山泥滑坡。去车场得沿山脊走。皮拉尔需要乘车名单，还得把空巴士开过来。|我係莎菲雅。海岸部門派我去米倫勘察山泥傾瀉。去車廠要沿住山脊行。皮拉爾要份乘車名單，仲要揸架空巴士過嚟。
+Mum just called from behind Ostra’s flood wall. Water’s up to the doorstep. I’m checking the mountain road so Pilar can get a coach to the families and collect their signed list.|妈妈刚从奥斯特拉防洪墙后打来电话，水已经到门口。我得探明山路，让皮拉尔开车去接家属，拿到签名名单。|阿媽喺奧斯特拉防洪牆後面打嚟，水浸到門口。我要睇清楚條山路，等皮拉爾可以開車去接家屬，攞埋簽名名單。
 Safiya: Mirrors checked, Pilar. Both of them.|萨菲娅：后视镜看过了，皮拉尔。左右都看了。|莎菲雅：皮拉爾，望咗倒後鏡喇。兩邊都望咗。
 Pilar: Good. Now look at the mountain.|皮拉尔：很好。现在看看山。|皮拉爾：好。依家望吓座山。
 Water’s running across the road. It came down as snow an hour ago.|水横过路面。一小时前落下来的还是雪。|水流過條路。一個鐘頭前落嘅仲係雪。
@@ -237,7 +237,7 @@ Safiya: Mum would say a painter shouldn’t have to buy her a wall.|萨菲娅：
 The drone drops off the stamped list. My colleague gets me to Irena with the bank reference. Those same signatures secured a loan for the flood wall protecting my mother’s home.|无人机送到了盖过章的名单。同事载我去见伊雷娜，我把银行编号交给她。那些签名给防洪墙换来了一笔贷款，墙后就是我妈的家。|航拍機送到份蓋咗印嘅名單。同事車我去見伊蓮娜，我交咗個銀行編號畀佢。嗰啲簽名借到錢起防洪牆，幅牆後面就係我阿媽間屋。
 `),
 chapter(`
-My signature|我的签名|我個簽名
+The nine o’clock entry|九点的记录|九點嗰項紀錄
 Sunday afternoon. Varda is where we keep the payroll servers. I’ve booked fifteen minutes with the duty manager to review Thursday’s approvals. I thought it would take one minute to find Vale’s name.|周日下午。我是伊雷娜。工资系统设在瓦尔达。我跟值班经理约了十五分钟，查周四的审批记录。原以为一分钟就能找出韦尔的名字。|星期日下晝。我係伊蓮娜。出糧系統設喺華達。我約咗當值經理十五分鐘，查星期四嘅批核紀錄。以為一分鐘就搵到韋爾個名。
 Manager: There’s your approval. Forty-eight wages settled. Thursday, nine sharp.|经理：这是你批的。48人工资结清。周四九点整。|經理：呢度你批嘅。48個人出齊糧。星期四九點正。
 Irena: Who put the file together?   Manager: Your office.|伊雷娜：谁汇总的文件？　经理：你们部门。|伊蓮娜：邊個整合份文件？　經理：你哋部門。

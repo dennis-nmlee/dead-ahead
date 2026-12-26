@@ -1,7 +1,7 @@
 // The Miren pass follows a cut through fractured slate. Rock faces are sampled
 // at the same intervals as the tarmac, including on both sides of every fork.
 import * as T from './three.js'
-import {point,split,amp,rand} from './routes.js?v=35'
+import {point,split,amp,rand} from './routes.js?v=36'
 const sides=[-1,1], asphalt=0xb0bec9, orange=0xfe832d, yellow=0xf9c657, offwhite=0xfbeed3, steel=0x546271
 const crag=new T.DodecahedronGeometry(1), rock=new T.MeshStandardMaterial({flatShading:true,roughness:1})
 const bank=new T.MeshPhongMaterial({flatShading:true,vertexColors:true,side:T.DoubleSide})

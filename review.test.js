@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {begin,next,fresh,read} from './state.js?v=35'
-import {plan,relays,shoot,settle} from './salvo.js?v=35'
-import {active,resolve} from './encounters.js?v=35'
-import {subtitle} from './sprint.js?v=35'
-import {onboard} from './rescue35.js?v=35'
+import {begin,next,fresh,read} from './state.js?v=36'
+import {plan,relays,shoot,settle} from './salvo.js?v=36'
+import {active,resolve} from './encounters.js?v=36'
+import {subtitle} from './sprint.js?v=36'
+import {onboard} from './rescue35.js?v=36'
 const stage=m=>begin({...fresh(9),m})
 
-test('only six fast stages have relay shots and only losses there consume protection',()=>{
- assert.deepEqual(relays,[1,2,5,6,7,9])
- assert.equal(relays.flatMap(m=>plan(m)).length,137)
- for(const m of [0,3,4,8,10,11]){
+test('only three FPV stages have relay shots and only losses there consume protection',()=>{
+ assert.deepEqual(relays,[2,6,9])
+ assert.equal(relays.flatMap(m=>plan(m)).length,80)
+ for(const m of [0,1,3,4,5,7,8,10,11]){
    const s=stage(m);s.guard=1
    settle(s,30)
    assert.equal(s.guard,1);assert.equal(s.hp,85)

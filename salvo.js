@@ -1,8 +1,10 @@
 // Each interlude belongs to one job. No target can overlap a story choice.
-import {schedule} from './observe35.js?v=35'
-export const relays=[1,2,5,6,7,9]
-import {score} from './rhythm.js?v=35'
-import {clamp,rand} from './routes.js?v=35'
+import {schedule} from './observe35.js?v=36'
+import {schedule as convoy} from './convoy36.js?v=36'
+import {schedule as skiff} from './skiff36.js?v=36'
+export const relays=[2,6,9]
+import {score} from './rhythm.js?v=36'
+import {clamp,rand} from './routes.js?v=36'
 export const waves=score.map(row=>{
  const windows=[]
  let a=0
@@ -21,7 +23,8 @@ export function plan(m,assist=false){
  const all=[]
  for(const [i,[a,b]] of waves[m].entries()){
   if(!relays.includes(m)){
-    const row=m?schedule(m,i,a,b,assist):i===1?[{i,j:0,birth:a,end:17.7},{i,j:1,birth:17.7,end:b}]:[{i,j:0,birth:a,end:b}]
+    const run=m===1||m===7?convoy:m===5?skiff:schedule
+    const row=m?run(m,i,a,b,assist):i===1?[{i,j:0,birth:a,end:17.7},{i,j:1,birth:17.7,end:b}]:[{i,j:0,birth:a,end:b}]
     for(const p of row)all.push({...p,serial:all.length})
     continue
   }
@@ -48,6 +51,14 @@ export function incoming(s,opt={}){
  const [a,b]=waves[s.m].find(([a,b])=>s.t>=a&&s.t<b)||[]
  if(a==null)return null
  const n=s.combat,items=[]
+ if(!s.m){
+   // These are reminders, not restrictions. Photograph any legible mark
+   // while the viewfinder is live, even on the last pass.
+   const remaining=plan(0).filter(p=>!n.resolved[p.serial])
+   const u=clamp((s.t-a)/(b-a))
+   remaining.sort((p,q)=>Number(s.t>=q.birth&&s.t<q.end)-Number(s.t>=p.birth&&s.t<p.end))
+   return {a,b,items:remaining.map(p=>({...p,u}))}
+ }
  for(const p of plan(s.m,s.combat.assist??opt.assist)){
    if(p.birth>s.t)break
    if(n.resolved[p.serial]||s.t>=p.end)continue
@@ -84,7 +95,7 @@ export function settle(s,until,opt={}){
  const c=s.combat
  let harm=0
  for(const p of plan(s.m,s.combat.assist??opt.assist)){
-  if(p.end>until)break
+  if((s.m?p.end:27)>until)break
   if(c.resolved[p.serial])continue
   c.resolved[p.serial]=-1;c.lost++;c.chain=0
   if(!relays.includes(s.m))continue

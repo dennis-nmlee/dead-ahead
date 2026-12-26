@@ -1,8 +1,8 @@
 // The courier follows a collection van at walking pace through the market.
 // Metres along the street, independent of aspect ratio, roll and focal length.
 import * as T from './three.js'
-import {at,ease,clamp} from './routes.js?v=35'
-import {Block,prop,sign} from './graphics.js?v=35'
+import {at,ease,clamp} from './routes.js?v=36'
+import {Block,prop,sign} from './graphics.js?v=36'
 const V=T.Vector3
 const body=new T.BoxGeometry()
 const shadow=new T.CircleGeometry(.5,24)
@@ -50,7 +50,7 @@ function build(world){
   for(let j=0;j<4;j++)b.box(d*(.52+j*.102),.666,.71,.059,.094,.012,0xffb338,-2,0,-.45)
  }
  rack.add(b.finish())
- print(rack,'L U M A    /    POST',0,2.11,.052,1.24,.195,'#e9e3c8')
+ const post=print(rack,'L U M A    /    POST',0,2.11,.052,1.24,.195,'#e9e3c8')
  part(crate,0,1.08,.33,1.35,.61,.55,amber)
  part(crate,0,1.398,.33,1.4,.12,.58,0xffbf34)
  part(crate,0,1.33,.33,1.38,.028,.59,iron)
@@ -77,7 +77,7 @@ function build(world){
  const lights=new T.Group()
  for(const d of [-1,1])part(lights,d*.839,1.013,.714,.097,.277,.03,0xbc2419)
  rack.add(lights);world.scene.add(rack)
- return {scene:world.scene,rack,pedestrian,lights,van,crate,mark,dest,badge,reg,lamps}
+ return {scene:world.scene,rack,pedestrian,lights,van,crate,mark,dest,badge,post,reg,lamps}
 }
 const brake=t=>t<19.25?t:19.25+.87*(1-Math.exp(-(t-19.25)/.87))
 const restart=t=>Math.max(0,t-24.6)
@@ -134,7 +134,7 @@ export function pursuit(world,s,swarm,items){
  const decel=t>9.55&&t<11.05||t>19.6&&t<24.6
  a.lights.children.forEach(o=>{o.material.emissive.setHex(decel?0xff3214:0x41130a)})
  const pts=[],ev=items[0]
- const id=swarm[0]?.serial??(ev?.sceneId===4?1:null)
+ const id=swarm[0]?.serial??null
  a.lamps.forEach((o,i)=>{
    o.visible=i===id||s.combat.resolved[i]===1
    o.material.color.setHex(i===id?0xffe699:0x37e9c8)
@@ -147,12 +147,12 @@ export function pursuit(world,s,swarm,items){
    if(item.sceneId===7)pts.push(item.side?expose(item,a.rack,a.mark):{...item,object:actor,focus:actor.localToWorld(new V(0,.92,0)),stunt:true})
    else if(item.sceneId===2)pts.push({...item,object:ped,focus:ped.localToWorld(new V(0,1.38,0)),stunt:true})
    else if(item.sceneId===3)pts.push(expose(item,a.lights,a.lights.children[0]))
-   else if(item.sceneId===4)pts.push(expose(item,a.badge,a.badge))
+   else if(item.sceneId===4)pts.push(expose(item,a.post,a.post))
  }
  return pts
 }
 export const photoCue=[
- 'Tap the yellow case|点拍黄箱|撳黃箱影相',
+ 'Any order · Tap U48, 19, BELLAC, LU 407|顺序不限 · 点 U48、19、BELLAC、LU 407|次序任揀 · 撳 U48、19、BELLAC、LU 407',
  'Photograph 19|拍下19号|影低19號',
  'Tap BELLAC|点拍 BELLAC|影低 BELLAC',
  'Capture LU 407|拍下 LU 407|影低 LU 407'

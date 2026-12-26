@@ -63,3 +63,8 @@
  .intro .stack>.eyebrow {letter-spacing:.025em;font-size:.76rem}
  .intro .photo {width:min(100%,21dvh)}
 }
+.signed{align-items:center;display:flex;justify-content:space-around;background:#f7eacb;padding:7px 12px;color:#302d28;font:700 14px monospace;border-left:4px dashed #896444}
+.signed svg{width:110px}
+.signed path{stroke:#1d426e;fill:none;stroke-width:2.4;stroke-dasharray:1;animation:sign .95s ease-out}
+@keyframes sign{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.still .signed path{animation:none}

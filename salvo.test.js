@@ -9,7 +9,7 @@ import {active} from './encounters.js'
 const start=(m,seed=917)=>begin({...fresh(seed),m})
 test('the clock reserves half the campaign for physical tasks, including the assisted schedule',()=>{
  assert.ok(seconds>=180&&seconds<=185)
- assert.equal(waves.flatMap((r,m)=>plan(m)).length,184)
+ assert.equal(waves.flatMap((r,m)=>plan(m)).length,131)
  assert.equal(couriers.flat().length,7)
  for(const [m,row] of waves.entries())for(const assist of [false,true]){
   const list=plan(m,assist)
@@ -39,7 +39,7 @@ test('the five target shapes stay in separated sectors even in paired dives',()=
    assert.equal(active(s,assist),null)
    const groups=new Set()
    for(const item of w.items){
-    if(![1,2,5,6,7,9].includes(m))continue
+    if(![2,6,9].includes(m))continue
     assert.ok(Math.abs(item.x)<.67&&Math.abs(item.y)<.36)
     if(item.mail)continue
     kinds.add(item.kind)

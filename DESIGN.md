@@ -27,9 +27,9 @@ Each stage lasts 30 active seconds. The 74 non-shooting encounters in rhythm.js 
 
 ## Shooting and camera timing
 
-Tap-firing belongs to six fast stages. A storm has interrupted phone service. Orange survey relays take a link pulse, turn blue and accelerate away. Already-linked blue craft should pass. The courier walks, watches and takes photographs. Other civilians check mail, strap cases down, load baggage, capture timestamps and close the file clasps.
+The three FPV flights use orange survey relays. A pulse links them and turns them blue. Six successful links before the harbour rescue stabilise the raft target. At the airport the lit drone goes first. Outside flights, build each scene around one action that belongs there. A receipt, safety catch, steering choice, case, rope or passenger should stay in its own space. Keep two-dimensional actions on the dispatch or document surface.
 
-The score assigns 180.45 seconds to physical tasks. The six relay stages occupy 96.78 of those seconds. Standard timing offers 137 relay shots, four photographs, 43 civilian targets and seven already-linked craft. Longer timing offers 96 relay shots, four photographs and 36 civilian targets. Successful taps can clear a wave early. Only lost relay links consume kit or protection in these intervals.
+The clock reserves 180.45 seconds for physical tasks including 51.21 for the three relay flights. Standard timing offers 80 relay shots, four photographs and 47 other tasks, plus seven already-linked craft. Assisted timing has 56 relay shots and 50 other physical tasks including photos. The four photographic slots are hints. The van can give up all four clues on the first camera pass.
 
 The camera follows the road with a moving look point. The three FPV courses advance along the principal axis at 39, 32 and 52 metres per second in the simulation. Ostra switches to the rescue launch feed for the raft intervention, then returns to the drone. The street rig eases into a near stop alongside the fallen porter.
 

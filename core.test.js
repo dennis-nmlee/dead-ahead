@@ -503,7 +503,12 @@ for(const [target,plan] of plans.entries()){
    for(let part=0;part<endings[target].beats.length;part++){
     const html=ui('final',restored,restored.current,11,'home',part)
     rendered(html)
-    assert.ok(html.includes(lang(l,endings[target].beats[part])))
+    if(!part&&[1,3].includes(target)){
+     // Both of these runs deliberately collected no exhibits. The first
+     // card now reports the actual shortfall even when the title is shared.
+     assert.equal(restored.current.proof.length,0)
+     assert.ok(html.includes(['only 0 of the five exhibits','只核实了0份','淨係驗到0份'][l]))
+    }else assert.ok(html.includes(lang(l,endings[target].beats[part])))
    }
    rendered(ui('summary',restored,restored.current,11,'home'))
   }
@@ -624,6 +629,7 @@ test('an unprotected error breaks a chain, a shield covers exactly one error',()
  const shield=region(1),id=0 // Headlights give one charge before the early events.
  trigger(shield,id)
  assert.equal(shield.shield,true)
+ shield.m=2 // Carry the earned shield into a flight for this damage check.
  const hp=shield.hp
  settle(shield,jets(shield.m)[0].end)
  assert.ok(!shield.shield)
@@ -911,7 +917,7 @@ test('the preceding pledge, record or missed call carries into the next stage wi
    const s=region(m),e=encounter(s,7)
    resolve(s,e,e.items.find(i=>i.side===agreement)??null)
    settle(s,30)
-   if([1,2,5,6,7,9].includes(m))assert.ok(s.hp<85)
+   if([2,6,9].includes(m))assert.ok(s.hp<85)
    else assert.equal(s.hp,85)
    const start=begin(next(s))
    assert.equal(start.shield,agreement===0)

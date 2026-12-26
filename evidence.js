@@ -67,7 +67,7 @@ function markup(e,lang){
   ['09:00','Approved report|签批报告|簽批報告']
  ]
  return '<div class="history"><header>'+t('Folder history　 /　 48 files|文件夹记录　 /　 48份文件|檔案夾紀錄　 /　 48份檔案')+'</header>'+
-   rows.map(([time,verb],i)=>line(i,'<time>'+t(i===2?'Thu|周四|星期四':'Wed|周三|星期三')+' '+time+'</time><b>'+tag(i)+'</b><span>'+t(verb)+'</span>')).join('')+'</div>'
+   rows.map(([time,verb],i)=>line(i,'<time>'+t(i===2?'Thu|周四|星期四':'Wed|周三|星期三')+' '+time+'</time><b>'+(i===2?'••••':tag(i))+'</b><span>'+t(verb)+'</span>')).join('')+'</div>'
 }
 
 // Return the painted bounds, including both halves of each paper row. The

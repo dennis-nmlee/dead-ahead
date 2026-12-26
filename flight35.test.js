@@ -1,11 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from './three.js'
-import {flight,pulse} from './flight35.js?v=35'
-import {incoming,plan} from './salvo.js?v=35'
-import {lens} from './cinema.js?v=35'
-import {pick,project} from './picking.js?v=35'
-import {speeds} from './routes.js?v=35'
+import {flight,pulse} from './flight35.js?v=36'
+import {incoming,plan} from './salvo.js?v=36'
+import {lens} from './cinema.js?v=36'
+import {pick,project} from './picking.js?v=36'
+import {speeds} from './routes.js?v=36'
 
 function rig(){
  return {scene:new T.Scene(),c:new T.PerspectiveCamera(60,.4,.055,400),opt:{}}
@@ -19,7 +19,7 @@ function camera(world,s,aspect=.4){
 
 test('survey drones keep separate flight lanes and visible centres through banked and reduced-motion turns',()=>{
  const kinds=new Set()
- for(const m of [1,2,5,6,7,9]){
+ for(const m of [2,6,9]){
   const world=rig()
   for(const reduce of [false,true])for(const lane of [-1,0,1]){
    const s={m,t:0,routes:[lane],seed:917,combat:{resolved:{},assist:reduce}}
@@ -71,7 +71,7 @@ test('changing the lens and moving the player cause parallax without changing th
 })
 
 test('a hit connects with a real surface, changes the transponder and releases the craft from picking',()=>{
- for(const m of [1,2,5,6,7,9]){
+ for(const m of [2,6,9]){
   const world=rig(),s={m,routes:[-1],seed:83,combat:{resolved:{}}}
   for(const slot of plan(m)){
    s.t=(slot.birth+slot.end)/2

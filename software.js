@@ -30,7 +30,7 @@ export class Software{
  }
  render(scene,c){
   c.updateMatrixWorld();scene.updateMatrixWorld()
-  this.lens=this.h*.5*c.projectionMatrix.elements[5];this.fog=scene.fog.density
+  this.lens=this.h*.5*c.projectionMatrix.elements[5];this.fog=scene.fog?.density??0
   const col=scene.background.clone().convertLinearToSRGB()
   this.r=round(col.r*255);this.g=round(col.g*255);this.b=round(col.b*255)
   this.out.fill(0xff000000|(this.b<<16)|(this.g<<8)|this.r);this.z.fill(0)

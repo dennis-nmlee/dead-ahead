@@ -1,10 +1,10 @@
-import {who,clamp} from './routes.js?v=35'
+import {who,clamp} from './routes.js?v=36'
 export const fresh=(seed=Date.now()>>>0)=>({
  seed,m:0,hp:85,trust:[0,0,0,0],support:0,proof:[],record:[],logs:[],aids:0,guard:0
 })
 export function begin(base){
  const previous=base.record[base.m-1]
- return {...structuredClone(base),t:0,edition:35,combat:{hits:0,shots:0,lost:0,chain:0,best:0,resolved:{},damage:0},done:{},routes:[],pass:false,streak:0,hit:0,miss:0,precise:0,near:0,rescue:0,repair:0,chain:0,peak:0,doors:0,focus:base.m===1&&base.logs[0]?.plateSet?4:previous===1?2:0,alarm:false,link:false,skipped:0,shield:previous===0,detour:false,earned:0,partial:0}
+ return {...structuredClone(base),t:0,edition:36,combat:{hits:0,shots:0,lost:0,chain:0,best:0,resolved:{},damage:0},done:{},routes:[],pass:false,streak:0,hit:0,miss:0,precise:0,near:0,rescue:0,repair:0,chain:0,peak:0,doors:0,focus:base.m===1&&base.logs[0]?.plateSet?4:previous===1?2:0,alarm:false,link:false,skipped:0,shield:previous===0,detour:false,earned:0,partial:0}
 }
 export function next(s){
  const out=fresh(s.seed)
@@ -47,7 +47,7 @@ export function read(){
    }
    // Earlier versions used different target IDs during civilian chapters.
    const run=d.current
-   if(run&&!run.edition&&d.screen==='play'&&[0,3,4,8,10,11].includes(run.m)){
+   if(run&&(run.edition||0)<36&&['play','intro'].includes(d.screen)&&(!run.edition&&!run.m||[1,3,4,5,7,8,10,11].includes(run.m))){
      d.current=begin(d.base[run.m]);d.screen='intro'
    }
    return d

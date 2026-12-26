@@ -17,7 +17,7 @@ export const sprint = [
   'Pilar: I’ll call Safiya. She flies the harbour survey drone.|皮拉尔：我找萨菲娅。她负责港口的测绘无人机。|皮拉爾：我搵莎菲雅，佢負責喺碼頭飛測量機。'
  ],
  [
-  'Safiya: There’s Eno. I’d know that moustache anywhere.|萨菲娅：找到埃诺了。那两撇胡子，隔多远都认得。|莎菲雅：搵到埃諾喇。嗰兩撇鬚，幾遠都認得。',
+  'Safiya: Eno from payroll. He’s taking U48 off the plane.|萨菲娅：工资组的埃诺。他在从飞机上卸下 U48。|莎菲雅：出糧部嘅埃諾。佢搬緊 U48 落飛機。',
   'Safiya: That’s Yan’s case. It’s bound for Bellac.|萨菲娅：那是阿欣的箱子，要运去贝拉克。|莎菲雅：嗰箱係阿欣嘅，要送去貝拉克。',
   'Safiya: South pier, berth 04. Eno’s boarding the mail boat.|萨菲娅：南码头04号泊位。埃诺正登上邮船。|莎菲雅：南碼頭04號泊位，埃諾上緊郵船。',
   'Control: Eno’s overboard. Switching to the rescue camera.|调度：埃诺落水了，切换到救援艇画面。|控制室：埃諾跌咗落海，轉去救援艇個鏡頭。',
@@ -26,7 +26,7 @@ export const sprint = [
  ],
  [
   'Reception: All company mail goes to the finance director’s suite.|前台：公司邮件全送到财务总监的套房。|前台：公司啲信全部送去財務總監間套房。',
-  'Eno: Check the scans you approved, Irena. Start at the top.|埃诺：伊雷娜，看看你批过的扫描件。先看最上面。|埃諾：伊蓮娜，睇吓你批過啲掃描檔。由最頂睇起。',
+  'Eno: Check your scans, Irena. Start at the top.|埃诺：伊雷娜，核对扫描件。从最上面看起。|埃諾：伊蓮娜，睇返啲掃描檔。由最頂睇起。',
   'Irena: Suite 806. Vale. He says I check too much.|伊雷娜：806套房。韦尔。他总嫌我查得太细。|伊蓮娜：806號套房。韋爾。佢成日嫌我查得太仔細。',
   'Clerk: Vale told me to bin your mail. That’s him calling.|前台：韦尔让我扔掉你的邮件。电话又是他打来的。|前台：韋爾叫我掉晒你啲信。佢又打嚟喇。',
   'Warn the clerk or copy Vale’s entry in the register?|提醒前台，还是拍下韦尔的入住记录？|提一提個前台，定影低韋爾嘅入住紀錄？',
@@ -75,15 +75,15 @@ export const sprint = [
  [
   'Safiya: Drone’s under the terminal. Papers on board.|萨菲娅：无人机飞到航站楼下面了。文件在机上。|莎菲雅：航拍機喺客運大樓下面，載住份文件。',
   'Irena: Bank fax just in. All 48 fares reimbursed.|伊雷娜：银行传真到了。船厂报销了全部48笔车费。|伊蓮娜：收到銀行份傳真喇。船廠報銷晒48筆車錢。',
-  'Irena: Those signatures on my wage certificate secured a loan.|伊雷娜：同一批签名，又凭我开的工资付清证明办下了贷款。|伊蓮娜：同一批簽名，憑我張出糧證明又借到筆錢。',
+  'Irena: The bank lent money against those 48 signatures.|伊雷娜：银行凭那48个签名发放了贷款。|伊蓮娜：銀行靠嗰48個簽名批咗筆貸款。',
   'Safiya: For Ostra’s flood wall? Mum lives behind it.|萨菲娅：拿去修奥斯特拉的防洪墙了？我妈就住在墙后。|莎菲雅：攞去起奧斯特拉幅防洪牆？我阿媽就住喺牆後面。',
-  'Pilot: Who gets your airport train seat? Nurse or messenger?|机师：你的机场快线座位让给护士还是信使？|機師：你個機場快綫位讓畀護士定信差？',
+  'Your last express seat. A nurse for the clinic or the bank courier for Irena?|快车最后一席。给赶去诊所的护士，还是给伊雷娜送文件的信使？|快綫最尾個位。畀趕返診所嘅護士，定送文件畀伊蓮娜嘅信差？',
   'Safiya: Mum wouldn’t make a painter pay for her wall.|萨菲娅：我妈不会让一个油漆工替她掏钱修墙。|莎菲雅：我阿媽點會要個油漆工幫佢畀錢起牆呀？'
  ],
  [
   'Irena: Wednesday, 17:00. Eno uploaded the cropped signatures.|伊雷娜：周三17:00，埃诺上传了裁好的签名。|伊蓮娜：星期三17:00，埃諾上載咗裁好嘅簽名。',
   'At six, someone moved them into “Wages received”.|六点，有人把签名移进了“已收工资”文件夹。|六點，有人將啲簽名搬入「已收人工」個資料夾。',
-  'Irena: My rule attached them. Thursday at nine, I signed.|伊雷娜：我设的规则自动附上了签名。周四九点，我签字批准了。|伊蓮娜：我定嘅規矩自動夾埋啲簽名。星期四九點，我簽名批咗。',
+  'Irena: Thursday, nine sharp. Who signed off on all 48?|伊雷娜：周四九点整。谁批准了这48份文件？|伊蓮娜：星期四九點正。邊個批晒呢48份？',
   'Eno: Vale offered me a job if I keep quiet.|埃诺：韦尔说，只要我不作证，就给我一份工作。|埃諾：韋爾話，我唔出聲就畀份工我。',
   'An anonymous summary or a signed record naming Eno?|要匿名摘要，还是有埃诺姓名的签署版记录？|要匿名摘要，定攞有埃諾個名嘅簽署版紀錄？',
   'Irena: I withdraw my approval. Yan, here’s my signed correction.|伊雷娜：我撤回审批。阿欣，这是我签的更正书。|伊蓮娜：我撤回批核。阿欣，呢份係我簽嘅更正書。'
@@ -125,8 +125,16 @@ export function subtitle(s,beat){
  if(m===2&&beat===5&&!s.done[10])line='Eno can’t reach the rail.|埃诺够不到栏杆。|埃諾掂唔到欄杆。'
  if(m===2&&beat===5&&s.done[10]&&!s.ringAt&&s.t<25.17)line='Control: Another crew is pulling alongside.|调度：接应船正靠近。|控制室：接應船埋緊嚟。'
  if(m===2&&beat===5&&s.done[10]&&!s.ringAt&&s.t>=25.17)line='Backup crew: He’s safe. Eno says payroll meant to shred U48.|接应船：人救上来了。埃诺说工资组要销毁U48。|接應船：救咗佢上船。埃諾話出糧嗰班人要碎咗U48啲嘢。'
+ if(m===4&&beat===5&&s.record[4]===0)line='Guard: Thanks for the hand. A passenger found my bag.|邮务员：谢谢你扶我。乘客捡到了我的袋子。|郵務員：唔該你扶我。有乘客執返個袋。'
+ if(m===4&&beat===5&&s.record[4]===1)line='Guard: You saved the stamp. I caught the rail.|邮务员：你保住了印章。我抓住了扶手。|郵務員：你保住個印。我捉到扶手喇。'
+ if(m===5&&beat===5&&s.t<25.3&&s.record[5]===0)line='Skipper: Clear of the rocks. Pass us to patrol.|船长：离开礁石了。把我们交给巡逻艇。|船長：離開石灘喇。交畀巡邏艇啦。'
+ if(m===5&&beat===5&&s.t<25.3&&s.record[5]===1)line='Pilar: The paper’s safe. Patrol can take the line.|皮拉尔：存根没事了。巡逻艇来接绳。|皮拉爾：底單冇事。巡邏艇嚟接纜。'
  if(m===4&&beat===5&&s.done[8])line='Yan: The pages are wet. Every scan cuts off the top.|阿欣：纸湿了。每张扫描件都缺了上面一截。|阿欣：啲紙濕晒。張張掃描檔最頂都少咗一截。'
+ if(m===10&&beat===3)line=s.t<17.2&&s.combat.resolved[3]!==1?
+ 'Irena: Open the nine o’clock approval.|伊雷娜：打开九点那条审批。|伊蓮娜：開九點嗰項批核睇吓。':
+ 'Irena: My signature. My rule attached all 48.|伊雷娜：是我签的。我的规则自动附上了全部48份。|伊蓮娜：係我簽嘅。我條規則自動夾埋晒48份。'
  if(beat===4&&m!==11&&s.done[7])line=replies[m][s.record[m]]||''
+ if(m===10&&beat===4&&!s.done[7])line='Eno: Vale offered me a job if I keep quiet.|埃诺：韦尔说，只要我不出声就给我工作。|埃諾：韋爾話，只要我唔出聲就畀份工我。'
  if(beat===4&&m===11&&s.done[7])line=s.record[11]===1?'Public hearing requested|已申请公开听证|申請咗公開聆訊':'Names sealed|姓名已封存|人名保密'
  return line
 }
