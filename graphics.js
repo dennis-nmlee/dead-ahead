@@ -1,21 +1,27 @@
+import {streaming,bindSurface,stopStream} from './stream45.js?v=45'
+import {compact} from './quality45.js?v=45'
 import * as T from './three.js'
-import {footprint,texture,finishShader} from './surfaces.js?v=44'
+import {footprint,texture,finishShader,forgetSheets} from './surfaces.js?v=45'
 import {model} from './models.js?v=36'
 const V=T.Vector3,M=T.Matrix4,cache={},tiles={},cube=new T.BoxGeometry()
 const mat=i=>{
  if(tiles[i])return tiles[i]
  const p={vertexColors:true,side:T.DoubleSide}
- if(i>=0)p.map=texture(T,i)
- if(i===-2||i>=0&&i<4)return tiles[i]=new T.MeshBasicMaterial(p)
+ if(i>=0)p.map=texture(T,i,streaming())
+ const install=tile=>{
+  bindSurface(i,tile,()=>texture(T,i))
+  return tiles[i]=tile
+ }
+ if(i===-2||i>=0&&i<4||i===28)return install(new T.MeshBasicMaterial(p))
  const tile=new T.MeshPhongMaterial({...p,shininess:i===19||i===17?6:i===13?62:i===14?76:i===12?5:i===4?56:i===5?46:32,specular:i===12?0x040404:i===4?0x75899d:i===5?0x56585b:0x2a2f35})
- if(i>=13){
+ if(i>=13&&!compact()){
   // Reuse the mipmapped colour texture for grazing-light relief.
   tile.bumpMap=p.map
-  tile.bumpScale=([.002,.0006,.0007,.0004,.003,.003,.019,.002][i-13])
+  tile.bumpScale=([.002,.0006,.0007,.0004,.003,.003,.019,.002,.004,.0003,.0014,.001,.00018,.00045,.0005,.001][i-13])
  }
  tile.onBeforeCompile=finishShader
- tile.customProgramCacheKey=()=>'surface-v1'
- return tiles[i]=tile
+ tile.customProgramCacheKey=()=>compact()?'surface-v45-lite':'surface-v45'
+ return install(tile)
 }
 // Bake each multi-part object once. Share one draw per material, preserving
 // the finish of individual lamps, glazed windows, steel parts and cloth.
@@ -30,13 +36,13 @@ function write(b,g,m,c,light=1,part=null,face=null){
   const depth=v.z,height=v.y,across=v.x
   v.fromBufferAttribute(n,i).applyNormalMatrix(nm);b.n.push(v.x,v.y,v.z)
   // Faint contact darkening under cornices and along lower wall edges.
-  const ao=light*(box&&light===1&&Math.abs(v.y)<.2?.84+.16*V0:1)
+  const ao=light*(light!==1||k===-2?1:box&&Math.abs(v.y)<.2?.78+.22*V0:v.y<-.2?.74:1)
   b.c.push(c.r*ao,c.g*ao,c.b*ao)
   b.f.push(box?U*2-1:0,box?V0*2-1:0,shine,light>1?1:0)
   if(face&&k>=0){
    const [W,H,D,X,Y,Z]=face,nx=n.getX(i),ny=n.getY(i)
    const [tx,ty]=footprint[k],w=nx?D:W,h=ny?D:H
-   if(k<4){
+   if(k<4||k===28){
     // Always show a complete window group, even on partial floors. On
     // small art prints keep the whole image, while tower walls repeat.
     b.u.push(U*Math.max(1,Math.round(w/tx)),V0*Math.max(1,Math.round(h/ty)))
@@ -51,9 +57,16 @@ function write(b,g,m,c,light=1,part=null,face=null){
 function geometry(b){
  const g=new T.BufferGeometry()
  for(const [k,v] of Object.entries({position:b.p,normal:b.n,color:b.c,uv:b.u,finish:b.f}))g.setAttribute(k,new T.Float32BufferAttribute(v,k==='uv'?2:k==='finish'?4:3))
+ // Quantise static, normalised channels only. Preserve world positions,
+ // HDR tints, texture frequency and all ray and animation geometry.
+ if(streaming()){
+  g.setAttribute('normal',new T.Int8BufferAttribute(Int8Array.from(b.n,x=>Math.round(Math.max(-1,Math.min(1,x))*127)),3,true))
+  g.setAttribute('finish',new T.Int8BufferAttribute(Int8Array.from(b.f,(x,i)=>Math.round(127*x*(i%4===2?.7:1))),4,true))
+  if(b.c.every(x=>x>=0&&x<=1))g.setAttribute('color',new T.Uint8BufferAttribute(Uint8Array.from(b.c,x=>Math.round(x*255)),3,true))
+ }
  g.setIndex(b.i);g.computeBoundingBox();return g
 }
-const batch=(k=-1)=>({p:[],n:[],u:[],i:[],c:[],f:[],k,shine:k>=13?[.28,.9,.12,.23,.05,.08,.025,.45][k-13]:k===12?0:k===9?.03:k>=7?.77:k===5?.42:.24})
+const batch=(k=-1)=>({p:[],n:[],u:[],i:[],c:[],f:[],k,shine:k>=13?[.28,.9,.12,.23,.05,.08,.025,.45,.73,.79,.38,.04,.96,.31,.20,.84][k-13]:k===12?0:k===9?.03:k>=7?.77:k===5?.42:.24})
 export function proto(name){
  if(cache[name])return cache[name]
  const obj=model(name),b=batch()
@@ -117,3 +130,15 @@ export class Block {
  }
 }
 export function release(group){group.traverse(o=>{if(o.userData.local)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});group.removeFromParent()}
+
+// Scope the reusable prop and type caches to a single mission. Re-entering
+// another location must not retain the last city's names or its GPU buffers.
+export function clearKit(){
+ for(const item of Object.values(cache))item.g.dispose()
+ for(const key in cache)delete cache[key]
+ for(const [k,m] of Object.entries(tiles)){
+  m.map?.dispose();m.dispose();delete tiles[k]
+ }
+ for(const material of signs.values()){material.map?.dispose();material.dispose()}
+ signs.clear();forgetSheets();stopStream()
+}

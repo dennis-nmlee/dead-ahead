@@ -1,25 +1,31 @@
+import {radiance,power,streaming} from './stream45.js?v=45'
+import {compact} from './quality45.js?v=45'
+import {ShaderChunk} from './three.js'
 // Distances in metres covered by one repeat. A facade spans five to six
 // floors. Service finishes keep the same scale across unequal wall sections.
 export const footprint=[
  [20,19],[17,18],[22,19],[16,16],[4.8,4.8],[3,3],[2.4,3.2],[2.8,3.9],
  [3.2,4.8],[4.8,3.2],[2,2],[2.4,2.4],[1.28,1.28],
  [1.4,1.4],[.85,.85],[1.6,1.6],[.48,.48],
- [2,2],[3,3],[6,6],[2,2]
+ [2,2],[3,3],[6,6],[2,2],
+ [.46,.46],[1.2,1.2],[2.8,2.8],[3.6,3.6],[.56,.56],[1.2,1.2],[2.4,2.4],[18,20]
 ]
 const books=new Map()
+export const forgetSheets=()=>books.clear()
 function sheet(name){
  if(!books.has(name)){
   const img=new Image()
-  books.set(name,new Promise(done=>{img.onload=()=>done(img)}))
+  books.set(name,new Promise(done=>{img.onload=()=>done(img);img.onerror=()=>{books.delete(name);done(null)}}))
   img.src=new URL(name,import.meta.url).href
  }
  return books.get(name)
 }
 // These physically separate tiles have their own mip chains. The old
 // atlas offsets let distant windows bleed into masonry and timber.
-export function texture(T,i){
+export function texture(T,i,stub=false){
  if(typeof document==='undefined')return null
- const pad=document.createElement('canvas'),N=pad.width=pad.height=i>=13||i<8?512:256
+ const pad=document.createElement('canvas')
+ const N=pad.width=pad.height=i>=13||i<8?stub?4:compact()?256:512:256
  const ctx=pad.getContext('2d')
  const map=new T.CanvasTexture(pad)
  map.wrapS=map.wrapT=T.RepeatWrapping
@@ -30,9 +36,11 @@ export function texture(T,i){
   return map
  }
  const j=i>=13?(i-13)%4:i
- ctx.fillStyle=i>=13?['#775036','#bcbfc3','#b8afa5','#293945','#a89e93','#57575a','#756c5f','#c4c0bb'][i-13]:['#355265','#6c737a','#504741','#8d735c','#565752','#aaa9a6','#875634','#828381'][i]
+ ctx.fillStyle=i>=13?['#775036','#bcbfc3','#b8afa5','#293945','#a89e93','#57575a','#756c5f','#c4c0bb','#494f55','#96a2a4','#818965','#c4bab0','#b2b9be','#644132','#3b434a','#3c5771'][i-13]:['#355265','#6c737a','#504741','#8d735c','#565752','#aaa9a6','#875634','#828381'][i]
  ctx.fillRect(0,0,N,N)
- sheet(i>=17?'quarry44.webp':i>=13?'workshop44.webp':i<4?'build.webp':'materials.webp').then(img=>{
+ if(stub)return map
+ sheet(i>=25?'joinery45.webp':i>=21?'forged45.webp':i>=17?'quarry44.webp':i>=13?'workshop44.webp':i<4?'build.webp':'materials.webp').then(img=>{
+  if(!img)return
   const w=img.width/2,h=img.height/2,tx=j%2,ty=(j>>1)&1
   ctx.drawImage(img,tx*w+4,ty*h+4,w-8,h-8,0,0,N,N)
   // Align opposite borders of natural materials using a feathered mirror.
@@ -111,9 +119,18 @@ function finish(i,c,n){
 // create subpixel edge glints and camera-dependent reflections on metal.
 // Keep the stroke thin and fade it on distant faces to avoid scintillation.
 export function finishShader(shader){
- shader.vertexShader='attribute vec4 finish;varying vec4 vFinish;\n'+shader.vertexShader.replace(
-  '#include <begin_vertex>','#include <begin_vertex>\n vFinish=finish;')
- shader.fragmentShader='varying vec4 vFinish;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.uniforms.roomMap45=radiance;shader.uniforms.roomPower45=power
+ const cheap=compact()
+ const normalizeFinish=streaming()?' vFinish.z*=1.428571;':''
+ shader.vertexShader='attribute vec4 finish; varying vec4 vFinish;\n'+shader.vertexShader.replace(
+  '#include <begin_vertex>','#include <begin_vertex>\n vFinish=finish;'+normalizeFinish)
+ const relief=ShaderChunk.normal_fragment_maps.replace(
+  'mapN.xy *= normalScale;',`smooth45=mapN.z*.5+.5;
+   mapN.z=sqrt(max(.08,1.-dot(mapN.xy,mapN.xy)));
+   mapN.xy *= normalScale;`)
+ shader.fragmentShader='uniform sampler2D roomMap45; uniform float roomPower45; varying vec4 vFinish;\n'+shader.fragmentShader
+  .replace('#include <normal_fragment_maps>','float smooth45=.54;\n'+relief)
+  .replace('#include <opaque_fragment>',`
    vec2 grad=max(fwidth(vFinish.xy),vec2(.000001));
    vec2 dist=(1.-abs(vFinish.xy))/grad;
    float rim=1.-smoothstep(.05,1.35,min(dist.x,dist.y));
@@ -124,8 +141,18 @@ export function finishShader(shader){
    float sky=smoothstep(-.16,.6,refl.y);
    float rail=max(.0,1.-abs(refl.y-.36)*4.);
    vec3 sheen=mix(vec3(.012,.021,.036),vec3(.11,.16,.205),sky)+rail*vec3(.09,.10,.102);
-   outgoingLight+=vFinish.z*sheen*(.27+fresnel*fresnel);
+   float finish45=vFinish.z*(.62+.70*smooth45);
+   vec3 D=inverseTransformDirection(refl,viewMatrix);
+   vec2 env45=vec2(atan(D.z,D.x)*.159154943+.5,asin(clamp(D.y,-1.,1.))*.318309886+.5);
+   float blur45=${cheap?'1.6':'clamp(6.4-2.8*finish45-3.7*smooth45,.15,6.0)'};
+   vec3 reflected45=textureLod(roomMap45,env45,blur45).rgb;
+   reflected45*=reflected45;
+   reflected45=min(vec3(2.4),reflected45/max(1.-reflected45,vec3(.09)));
+   sheen=mix(sheen,.22*sheen+.94*reflected45,roomPower45);
+   outgoingLight+=finish45*sheen*(.17+.66*fresnel*fresnel);
    outgoingLight+=vFinish.w*diffuseColor.rgb*.94;
-   outgoingLight+=rim*vec3(.045,.059,.07)*(.72+vFinish.z)*clamp(normal.y*.47+.67,.22,1.);
+   outgoingLight+=rim*vec3(.036,.046,.058)*(.64+vFinish.z)*clamp(normal.y*.47+.67,.22,1.);
+   // Wide shoulder on intense direct highlights. Preserve warm lamps.
+   outgoingLight=outgoingLight*(1.04+.05*smooth45)/(1.+.14*outgoingLight);
    #include <opaque_fragment>`)
 }

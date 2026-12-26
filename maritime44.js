@@ -1,8 +1,9 @@
+import {radiance,power} from './stream45.js?v=45'
 // Senda, 44 m car / passenger ferry. Coordinates are metres, bow toward +X.
 // The waterline sits at y=0 and the promenade at 3.3. One indexed batch
 // carries the fixed outfitting, deckhouse glazing and formed hull plates.
 import * as T from './three.js'
-import {prop} from './graphics.js?v=44'
+import {prop} from './graphics.js?v=45'
 const {PI:pi,cos,sin}=Math,V=T.Vector3,M=T.Matrix4
 const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,8,1,true)
 const circle=new T.CylinderGeometry(1,1,1,16),orb=new T.SphereGeometry(1,12,7)
@@ -21,10 +22,11 @@ function paint(h){
  const mat=new T.MeshPhongMaterial({vertexColors:true,shininess:35,specular:0x29343a,side:T.DoubleSide})
  mat.customProgramCacheKey=()=>'senda-44-plate'
  mat.onBeforeCompile=s=>{
+  s.uniforms.roomMap45=radiance;s.uniforms.roomPower45=power
   s.uniforms.sky44={value:new T.Color(h.palette[1])}
   s.uniforms.sun44={value:new T.Color(h.palette[2])}
   s.vertexShader='attribute float part; varying float part44; varying vec3 p44;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n part44=part;p44=position;')
-  s.fragmentShader='varying float part44; varying vec3 p44; uniform vec3 sky44,sun44;\n'+s.fragmentShader.replace('#include <opaque_fragment>', `
+  s.fragmentShader='uniform sampler2D roomMap45; uniform float roomPower45; varying float part44; varying vec3 p44; uniform vec3 sky44,sun44;\n'+s.fragmentShader.replace('#include <opaque_fragment>', `
    vec3 q=p44;
    vec3 E=normalize(vViewPosition);
    vec3 R=inverseTransformDirection(reflect(-E,normal),viewMatrix);
@@ -32,6 +34,12 @@ function paint(h){
    float shine=smoothstep(-.09,.4,R.y);
    vec3 reflected=mix(vec3(.033,.065,.085),mix(sky44,vec3(.08,.19,.32),.48),shine);
    float band=smoothstep(.0,.06,R.y)*(1.-smoothstep(.055,.19,R.y));
+   if(roomPower45>.01){
+    vec2 coord45=vec2(atan(R.z,R.x)*.15915494+.5,asin(clamp(R.y,-1.,1.))*.31830989+.5);
+    vec3 c45=textureLod(roomMap45,coord45,2.1).rgb;
+    c45*=c45;
+    reflected=mix(reflected,min(vec3(1.3),c45/max(1.-c45,vec3(.09))),roomPower45*.54);
+   }
    reflected+=band*sun44*.34;
    float run=q.x+q.z;
    float streak=.44*sin(run*17.)+.17*sin(run*79.)+.39*sin(run*4.9);
@@ -42,6 +50,12 @@ function paint(h){
    float line=max(seams.x,seams.y)*(1.-smoothstep(.025,.11,max(w.x,w.y)));
    if(part44<.5){
     float wet=1.-smoothstep(.15,.97+streak*.21,q.y);
+    float scale45=1.-smoothstep(.015,.092,fwidth(run));
+    float pin45=abs(fract(.307*run)-.5);
+    float scuff45=scale45*smoothstep(.31,.7,streak)*(1.-smoothstep(.001,.13,pin45));
+    float chine45=1.-smoothstep(.01,.25,abs(q.y+.064*streak-.33));
+    outgoingLight=mix(outgoingLight,vec3(.125,.077,.036),.44*scuff45+.21*chine45);
+    reflected+=wet*vec3(.027,.047,.061)*(.35+.65*cos(17.*q.y+3.*streak+6.*R.x));
     outgoingLight*=vec3(.74,.79,.89)+smoothstep(.4,3.,q.y)*.36+dent-.14*line;
     outgoingLight=mix(outgoingLight,reflected,.034+wet*.11+rim*.22);
     outgoingLight+=vec3(.018,.03,.031)*(1.-smoothstep(.016,.71,q.y));
@@ -343,7 +357,7 @@ function lettering(h){
  mark(512,78,-20.86,1.17,0,'P O R T   O F   S E N D A',2.37,'bold 57px Arial',-pi/2)
 }
 export function buildFerry(h){
- const boat=h.boat=new T.Group(),b=new Yard(h.soft)
+ const boat=h.boat=new T.Group(),b=new Yard(h.soft||h.coarse)
  h.scene.add(boat);boat.name='Senda ferry'
  hull(b)
  accommodation(b,0,-1.96,30.7,8.31)
@@ -354,7 +368,7 @@ export function buildFerry(h){
  for(const [name,x,y,z,angle,scale] of [['winch',16.24,3.3,0,pi/2,.81],['mooring',19.71,3.3,1.01,pi/2,.7],['mooring',19.71,3.3,-1.01,pi/2,.7],['lifeRing',-13,4,5.14,0,.8],['lifeRing',10,4,5.14,0,.8]]){
   const o=prop(name);o.position.set(x,y,z);o.rotation.y=angle;o.scale.setScalar(scale);boat.add(o)
  }
- const radar=new Yard(h.soft)
+ const radar=new Yard(h.soft||h.coarse)
  radar.box(0,0,0,2.98,.21,.29,ice,metal)
  radar.box(0,.14,0,2.69,.09,.21,nickel,metal)
  h.radar=radar.emit(h,boat,'Rotating navigation radar');h.radar.position.set(9,12.49,0)
@@ -393,7 +407,7 @@ function fresnel(mat){
  mat.customProgramCacheKey=()=>'senda-44-optics'
 }
 export function buildSignal(h){
- const b=new Yard(h.soft),g=h.pole=new T.Group();g.position.set(-8,2,9.05);h.scene.add(g)
+ const b=new Yard(h.soft||h.coarse),g=h.pole=new T.Group();g.position.set(-8,2,9.05);h.scene.add(g)
  b.pipe(0,.05,0,0,5.02,0,.082,mid,metal,true)
  for(let j=0;j<3;j++){
   const y=j*.21

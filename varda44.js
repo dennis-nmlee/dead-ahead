@@ -449,12 +449,18 @@ export function shadow(parent,x,y,z,w,h){
 
 // The road catches a strip of warm sky, with darker wheel ruts and
 // dappled shade from the evenly spaced plane trees along the shops.
-let streetMaterial
 export function street(asphalt,parent){
  const group=asphalt.finish()
  parent.add(group)
- if(!streetMaterial){
-  streetMaterial=new T.MeshBasicMaterial({map:group.children[0].material.map,vertexColors:true})
+ const source=group.children[0].material
+ const streetMaterial=new T.MeshBasicMaterial({map:source.map,vertexColors:true})
+ // The atlas may resolve after the road was built. Follow it through the
+ // fallback, base and full-detail stages without retaining a previous city.
+ streetMaterial.onBeforeRender=()=>{
+  source.onBeforeRender()
+  streetMaterial.map=source.map
+ }
+ {
   streetMaterial.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 atRoad;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n atRoad=position;')
    shader.fragmentShader='varying vec3 atRoad;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`

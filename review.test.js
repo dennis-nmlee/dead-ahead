@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {begin,next,fresh,read} from './state.js?v=36'
-import {plan,relays,shoot,settle} from './salvo.js?v=36'
+import {plan,relays,shoot,settle} from './salvo.js?v=45'
 import {active,resolve} from './encounters.js?v=36'
 import {subtitle} from './sprint.js?v=36'
-import {onboard} from './rescue35.js?v=36'
+import {onboard} from './rescue35.js?v=45'
 const stage=m=>begin({...fresh(9),m})
 
 test('only three FPV stages have relay shots and only losses there consume protection',()=>{

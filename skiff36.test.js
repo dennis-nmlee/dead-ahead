@@ -2,9 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera} from './three.js'
 import {project,pick} from './picking.js?v=36'
-import {release} from './graphics.js?v=44'
-import {instruction,schedule,skiff,react} from './skiff36.js?v=36'
-import {waves} from './salvo.js?v=36'
+import {release} from './graphics.js?v=45'
+import {instruction,schedule,skiff,react} from './skiff36.js?v=45'
+import {waves} from './salvo.js?v=45'
 const plan=waves[5].flatMap(([a,b],i)=>schedule(5,i,a,b,false)).map((p,serial)=>({...p,serial}))
 const rig=()=>({c:new PerspectiveCamera(),opt:{},r:{render(scene){scene.updateMatrixWorld()}}})
 

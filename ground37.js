@@ -1,9 +1,10 @@
-import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp} from './sets44.js?v=44'
-import {actor,perform} from './actors43.js?v=44'
+import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=45'
+import {compact} from './quality45.js?v=45'
+import {actor,perform} from './actors43.js?v=45'
 // Physical staging for the five walking interiors and the quay.
 // All measurements are in metres. Furniture stays fixed as the lens travels.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=44'
+import {Block,prop} from './graphics.js?v=45'
 import {point,ease,speeds} from './routes.js?v=36'
 const V=T.Vector3
 const gold=0xfebb38,ink=0x172637,trim=0x829599,ivory=0xeae2c8
@@ -15,10 +16,20 @@ const build=(parent,x,y,z,fill)=>{
 }
 const arrival={3:11.9,4:10.9,8:10.75,10:8.4,11:12.65}
 const shadeGeo=new T.CircleGeometry(1,18),shadeMat=new T.MeshBasicMaterial({color:0x0c1219,transparent:true,opacity:.26,depthWrite:false})
+// Two depths in a single soft patch. The inner contact holds the shoes
+// down while the broader skirt fades into the depot floor.
+shadeMat.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec2 contact;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncontact=position.xy;')
+ shader.fragmentShader='varying vec2 contact;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  float shade=1.-smoothstep(.12,1.,dot(contact,contact));
+  vec2 foot=vec2(abs(contact.x)-.25,contact.y+.1);
+  diffuseColor.a*=shade*(.83+1.1*(1.-smoothstep(.0,.18,dot(foot,foot))));
+  #include <opaque_fragment>`)
+}
 function shadow(r,o){
  const contact=place(r,new T.Mesh(shadeGeo,shadeMat),0,.013,0)
  contact.rotation.x=-Math.PI/2
- contact.scale.set(.44,.29,1)
+ contact.scale.set(.54,.40,1)
  o.userData.contact=contact
 }
 function play(o,t,pose){
@@ -43,7 +54,7 @@ function stage(w){
  const ahead=new V(...point(m,h-.4));r.lookAt(ahead)
  const kit={r}
  const human=(name,x,z,k=1,yaw=0)=>{
-  const o=place(r,actor(name,true,m),x,.008,z,yaw,k)
+  const o=place(r,actor(name,!(compact()&&((m===8&&name==='worker')||m===3)),m),x,.008,z,yaw,k)
   shadow(r,o)
   return o
  }
@@ -122,6 +133,8 @@ function stage(w){
   coachDetails(kit.bus,r)
   kit.family=[human('courier',.37,3.65,1,-.23),human('worker',-.28,3.35,.96,.12)]
   kit.family.push(place(r,prop('suitcase'),.87,.016,3.68,0,.85))
+  shadow(r,kit.family[2])
+  kit.family[2].userData.contact.scale.set(.234,.153,1)
   desk(1.68,false)
   kit.driver=human('guard',.58,-.61,1,-.48)
   build(r,0,.97,0,b=>{
@@ -130,7 +143,7 @@ function stage(w){
    b.plane('MIREN',-.342,.17,.236,.278)
    b.box(.1,.023,-.02,.38,.052,.21,ink)
    b.box(.1,.046,-.02,.336,.014,.18,gold,-2)
-   b.add('bag',.6,0,0,Math.PI*.7,.69)
+   depotBag(b)
   })
   kit.log=place(r,prop('radio'),.1,1.024,0,0,1.79)
  }else if(m===10){
@@ -165,6 +178,16 @@ function stage(w){
   })
   desk(2.48,false)
   kit.officer=human('guard',.48,-.73,1,-.32)
+  // The pen is waiting on the counter from the beginning of the shot.
+  kit.pen=build(r,.523,.98,.01,b=>{
+   const pin=new T.CylinderGeometry(1,1,1,10)
+   b.form(pin,0,.077,0,.006,.124,.006,0x101921)
+   b.form(pin,0,.022,0,.0065,.009,.0065,gold)
+   b.form(pin,0,.128,0,.0065,.005,.0065,gold)
+   b.form(pin,0,.007,0,.003,.016,.003,0x8e867a)
+   b.box(.006,.12,0,.004,.042,.002,gold)
+   pin.dispose()
+  })
   portDesk(r)
   kit.stamp=build(r,0,1.039,.05,timestamp)
   kit.seal=build(r,0,1.040,.09,b=>{b.plane('17:42   U48',0,0,0,.49,0,'#ffc6a6')})
@@ -192,10 +215,13 @@ export function walking(w,s,id,rig){
   k.mail[1].position.y=1.16+.13*grab;k.mail[1].position.z=.19*grab
   const choice=at(7),worried=window(17.5,22.74),warn=s.record[3]===0?choice:0
   const point=window(8.43,15.2)*(1-grab)
+  // Step behind the trolley and actually indicate 806 on the right.
+  const near=window(7.16,17.6,1.22)
+  k.clerk.position.set(-.72+.325*near,.008,-.72+.245*near)
   k.clerk.rotation.y=.41+.29*point-.31*worried+.32*choice
-  play(k.clerk,t,{look:-.36*worried+.25*point-.34*warn,nod:.32*point+.38*grab*(1-worried)+.23*warn*Math.sin(t*5.8),
-   lean:.1*worried+.07*point,talk:window(0,3.43)+window(17.57,21.2),
-   reach:{1:[.28,1.3,.46,point],'-1':[-.12,1.34,.22,worried]}})
+  play(k.clerk,t,{look:-.36*worried+.25*point-.34*warn,nod:.26*point+.29*grab*(1-worried)+.17*warn*Math.sin(t*5.8),
+   lean:.1*worried+.07*point,talk:window(0,3.43)+window(17.57,21.2),weight:point-.8*worried,
+   reach:{1:[.31,1.553,.544,point],'-1':[-.12,1.34,.22,worried]},hands:{1:[1.74,-.36,-.06,point]}})
   push(.43-.36*view,1.58,2.67-1.22*view,-.21+.21*view,1.22+.084*view,0,53-19*view,46-.1*view,6,4)
   if(id===5)k.mail.forEach((o,i)=>offer(o,i,0,.164,.2))
  }else if(m===4){
@@ -211,10 +237,10 @@ export function walking(w,s,id,rig){
   const walk=ease(move*13)*ease((1-move)*13)
   k.guard.rotation.y=3.19*turn+.56*search+.23*slide
   play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.34*stumble+.13*brake,
-   duck:.17*stumble+.057*brake,roll:.16*stumble-.08*brake,twist:.23*brake,
+   duck:.17*stumble+.057*brake,roll:.16*stumble-.08*brake,twist:.23*brake,brace:stumble,weight:-.53*stumble+.46*search,
    nod:.18*search+.12*answer*(1-move)+.19*saved,look:.19*search-.36*stumble+.097*Math.sin(4.88*t)*stumble,
    talk:window(9.5,12.8)+window(18.3,20.6),
-   reach:{1:[.5,.9,.27,search*(1-slide)],'-1':[-.29,1.19+brake*.22+.044*Math.sin(4.8*t)*stumble,.66,stumble+grip*(1-stumble)]}})
+   hands:{1:[1.91,.27,.02,search*(1-slide)]},reach:{1:[.5,.9,.27,search*(1-slide)],'-1':[-.29,1.19+brake*.22+.044*Math.sin(4.8*t)*stumble,.66,stumble+grip*(1-stumble)]}})
   kitArm(k,grip)
   const out=s.record[4]===1?grab:0
   k.bag.position.set(.31+.08*slide-.18*out,.15+.14*at(5)-.238*slide+.69*out,.04+.63*slide+.32*out)
@@ -236,20 +262,32 @@ export function walking(w,s,id,rig){
    const dx=i?-1.93:-1.09,dz=i?-1.46:-2.38,offset=i?-.28:.37
    o.position.set(offset+dx*travel,.008,(i?3.35:3.65)+dz*travel)
    o.rotation.y=(i?.27:-.25)*(1-ease((u+.26)/.88))+Math.atan2(dx,dz)*ease((u+.26)/.88)
-   const reach=i?{}:{'-1':[-.29,1.58+.05*Math.sin(t*6),.29,wave],1:[.36,.94,-.17,.99]}
-   play(o,t,{seed:i*2.68,walk:walking,distance:travel*Math.hypot(dx,dz),look:i?.54*wave:-.48*window(1.35,3.23),
-    nod:.12*wave+.11*walking,talk:i?window(9.24,12.77):0,reach})
+   const greet=wave*(.78+.22*Math.sin(t*4.8)),turnBack=window(18.45,22,1)
+   const wait=window(3.12,call+.16,.86),explain=window(9.24,12.77)
+   const reach=i?{1:[.13,1.14+.04*Math.sin(5*t),.33,.7*wait+.67*explain*(1-walking)]}:
+    {'-1':[-.245+.042*Math.sin(t*5.1),1.55+.045*greet,.24,wave],1:[.35,.955-.016*walking,-.194,.997]}
+   play(o,t,{seed:i*2.68,signal:i?0:wave,walk:walking,distance:travel*Math.hypot(dx,dz),
+    look:i?.38*wave-.46*explain:-.35*window(1.35,3.23)+.43*turnBack,
+    twist:i?-.12*wait:.066*wave+.28*turnBack,weight:i?.65*wait:-.68*wave,
+    lean:.043*wait+.03*walking,nod:.08*wave+.07*walking,talk:i?explain:turnBack,reach,
+    hands:i?{}:{'-1':[-.08,-.24,.36*Math.sin(t*5.1),wave],1:[Math.PI,.01,0]}})
    if(!i){
-    const bag=k.family[2]
-    // Projection onto world ground keeps both wheels at the same height.
+    const bag=k.family[2],tilt=.122*walking
+    // The handle stays in her right palm. The wheel axle stays on the ground.
     bag.position.set(.35,.006,-.12-.109*walking).applyQuaternion(o.quaternion)
     bag.position.x+=o.position.x;bag.position.z+=o.position.z
-    bag.rotation.set(.14*walking,o.rotation.y,0,'YXZ')
+    bag.rotation.set(tilt,o.rotation.y,0,'YXZ')
+    const c=bag.userData.contact
+    c.position.x=bag.position.x;c.position.z=bag.position.z;c.rotation.z=o.rotation.y
    }
   }
-  const answer=at(5),point=window(10.3,18.8)
-  play(k.driver,t,{look:-.36*window(6,10)+.34*answer,lean:.18*point,nod:.28*point+.14*answer*Math.sin(t*4.4),
-   reach:{'-1':[-.21,1.11,.48,point*(1-answer)]}})
+  const answer=at(5),point=window(10.3,18.8,.85),handoff=point*(1-answer)
+  const attend=window(6.1,10.42,.86),confirm=window(18.52,21.63,.78)
+  const pulse=window((s.at[5]??40)+.15,(s.at[5]??40)+1.19,.33)
+  play(k.driver,t,{look:-.58*attend+.32*answer-.34*confirm,lean:.22*point,nod:.29*handoff+.115*pulse+.12*confirm,
+   weight:-.73*point+.32*attend,twist:-.14*point,brace:point,
+   hands:{'-1':[1.86,-.055,.06,handoff],1:[1.9,-.1,-.05,point]},
+   reach:{'-1':[-.15,1.235,.571,handoff],1:[.18,1.064,.35,point*.98]}})
   k.log.rotation.y=-.68*at(5);k.log.position.y=1.024+at(5)*.16
   push(.19+.28*step,1.57,7.31-5.06*step-.88*log,.02+.13*step,1.17+.115*step,2.94-2.94*step,50-16*log,40+13*step-5*log,1.25,3.01)
   if(id===1)for(const o of k.family.slice(0,2))offer(o,0,0,1.09,0)
@@ -264,12 +302,37 @@ export function walking(w,s,id,rig){
   const gate=at(1,1.15,8.68),pull=ease((t-18)/3.6)
   k.arm.rotation.z=gate*1.53
   k.button.position.z=.33-.065*gate
-  const stamped=at(5,.62)
-  k.stamp.position.set(-.65*stamped,1.039+.301*Math.sin(Math.PI*stamped)-.004*stamped,.05)
+  const stamped=at(5,.62),lift=Math.sin(Math.PI*stamped),strike=at(5,.10)*(1-at(5,.22))
+  const age=t-(s.at[5]??45),press=window(11.42,19.67,.93)*(1-ease((age-.74)/.62))
+  k.stamp.position.set(-.65*stamped,1.039+.21*lift-.004*stamped,.05)
   k.seal.visible=stamped>.25
-  const reach=window(12.3,19.38,.71)*(1-stamped)
-  play(k.officer,t,{seed:1.69,nod:.24*reach+.15*Math.sin(Math.PI*stamped),lean:.29*reach+.12*window(19.3,21.5),
-    look:-.34*reach+.27*window(19.71,24.2),twist:-.21*reach,reach:{'-1':[-.24,1.38,.59,reach],1:[.34,1.24,.48,window(20.14,23.7)]}})
+  // Follow the press from the receipt to the ink pad. The claim officer
+  // steps sideways rather than stretching an arm past its natural reach.
+  const officer=k.officer,arrive=ease((t-9.74)/2.24),returning=ease((age-1.1)/1.53)
+  const sidestep=stamped*(1-returning)
+  officer.position.set(.48-.18*arrive-.645*sidestep,.008,-.73+.198*arrive)
+  officer.rotation.y=-.32+.19*arrive-.106*press+.25*sidestep
+  const sideStep=(d,offset)=>{
+   const out=ease((age-offset)/.418),back=ease((age-1.08-offset*2.1)/.75)
+   const slide=.645*(sidestep-out+back),rise=Math.sin(Math.PI*out)+Math.sin(Math.PI*back)
+   return [.139*d+slide,.085+.062*rise,.033*d]
+  }
+  const local=(x,y,z,amount)=>[...new V(x,y,z).sub(officer.position).applyQuaternion(officer.quaternion.clone().invert()).toArray(),amount]
+  // Yan asks for a signature after filing. Lift the pen only once her
+  // question begins. The movement records receipt, not the hearing result.
+  const seek=window(27.56,30.52,.43),pen=ease((t-28.23)/.51),write=ease((t-28.81)/.94)
+  const scratch=Math.sin(37*write),surface=1.043+.003*scratch
+  const px=.523-.444*pen+.126*write,py=.977+(surface-.977)*pen+.096*Math.sin(Math.PI*pen),pz=.014-.141*pen+.008*scratch
+  k.pen.position.set(px,py,pz)
+  k.pen.rotation.set(-1.57+.91*pen,-.18,-.26*pen)
+  const wrist=local(k.stamp.position.x,k.stamp.position.y+.385-.023*strike,-.045,press)
+  const writing=local(px+.042,py+.07,pz-.085,seek)
+  const explain=window(20.24,24.9,.76)*(1-seek),listen=window(22.18,27.89)
+  play(officer,t,{seed:1.69,nod:.125*press+.21*lift+.056*listen+.2*seek,lean:.237*press+.24*seek+.051*explain,
+    look:-.16*press+.18*explain+.17*listen-.18*seek,twist:-.075*press,weight:-.24*press+.33*explain,
+    feet:{'-1':sideStep(-1,-.07),1:sideStep(1,.285)},
+    hands:{'-1':[1.62,-.05,.045,press],1:[1.87,-.17,-.13,seek]},
+    reach:{'-1':wrist,1:seek?writing:[.28,1.235+.036*Math.sin(3*t),.43,explain]}})
   push(k.gateX-.38,1.44,speeds[m]*(arrival[m]-7.8)+2.24,k.gateX-.52,1.1,speeds[m]*(arrival[m]-7.8),44,39,1.5,2.68)
   push(.224+.476*pull,1.592,1.127+1.883*pull,.175*pull,1.238+.142*pull,0,39+14*pull,42+14*pull,8.65,4.26)
   if(id===1)offer(k.button,1,0,0,.08)

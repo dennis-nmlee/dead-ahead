@@ -1,7 +1,9 @@
+import {compact} from './quality45.js?v=45'
+import {depot,coachSkin,consoleDetail,gateFinish,claimsCounter} from './sets45.js?v=45'
 // Close-up props for the evacuation, audit and port filing.
 // Work at desk height in metres. Batch mechanical parts by finish.
 import * as T from './three.js'
-import {Block} from './graphics.js?v=44'
+import {Block} from './graphics.js?v=45'
 const sides=[-1,1],ink=0x17232b,blue=0x204b59,steel=0x9cabb0,cream=0xe5e1d5,
  gold=0xe6a747,black=0x0c161c,lit=0xffe0a5,red=0x991f17,pi=Math.PI
 const pin=new T.CylinderGeometry(1,1,1,12),tube=new T.CylinderGeometry(1,1,1,32)
@@ -17,16 +19,18 @@ const slab=(b,x,y,z,w,h,d,c,r=.01)=>{
 function label(parent,x,y,z,w,h,paint,rx=0){
  if(typeof document==='undefined')return
  const canvas=document.createElement('canvas')
- canvas.width=1024;canvas.height=Math.ceil(1024*h/w)
+ const width=compact()?512:1024,height=Math.ceil(width*h/w)
+ canvas.width=width;canvas.height=height
  const c=canvas.getContext('2d')
  if(typeof c?.createLinearGradient!=='function'||!c.createLinearGradient(0,0,1,1)?.addColorStop)return
- paint(c,canvas.width,canvas.height)
+ if(width<1024)c.scale(width/1024,width/1024)
+ paint(c,1024,Math.ceil(1024*h/w))
  const tex=new T.CanvasTexture(canvas)
- tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=compact()?1:4
  const g=new T.PlaneGeometry(w,h),mat=new T.MeshBasicMaterial({map:tex})
  const obj=new T.Mesh(g,mat);obj.position.set(x,y,z);obj.rotation.x=rx
  obj.userData.local=true;parent.add(obj)
- g.addEventListener('dispose',()=>{tex.dispose();mat.dispose()})
+ g.addEventListener('dispose',()=>{tex.dispose();mat.dispose();canvas.width=canvas.height=1})
  return obj
 }
 const contact=new T.PlaneGeometry(),falloff=new T.ShaderMaterial({
@@ -58,11 +62,19 @@ export function ledgerRow(b,i,revealed=false){
   g.fillStyle='#6c8a95'
   for(let j=0;j<32;j++)g.fillRect(863+j*4,48,1+(j*7%3),j%3?30:38)
   g.font='24px monospace';g.fillText(['UP / 48','PAY / 48','ID / 01'][i],868,120)
+  g.save()
+  const gloss=g.createLinearGradient(0,0,w*.92,0)
+  gloss.addColorStop(0,'#d6faf712');gloss.addColorStop(.333,'#d6faf702')
+  gloss.addColorStop(.67,'#d6faf708');gloss.addColorStop(.68,'#c6f0fa03')
+  gloss.addColorStop(.94,'#d6faf70e');gloss.addColorStop(1,'#c8d7f404')
+  g.fillStyle=gloss;g.fillRect(0,0,w,h)
+  g.restore()
   g.fillStyle='#c1e8ff0a'
   for(let j=1;j<h;j+=4)g.fillRect(0,j,w,1)
  })
 }
 export function terminal(b){
+ consoleDetail(b)
  // A deep-set display, ventilation slots, swivelling stand and a split keyboard.
  slab(b,0,.008,-.056,.68,.024,.4,ink)
  b.box(0,.23,-.083,.124,.42,.13,steel,14)
@@ -94,6 +106,7 @@ export function terminal(b){
  shade(b.group,0,.003,.093,.92,.45)
  shade(b.group,.98,.001,0,.54,.7)
  // Surface light falls on the papers when the ledger is opened.
+ if(compact())return
  const spill=new T.PointLight(0x94cce5,.49,1.32)
  spill.position.set(.32,.48,.13);b.group.add(spill)
 }
@@ -176,6 +189,7 @@ export function portDesk(r){
  }
  box(0,.018,-.26,3.53,.035,2.79,0xa8b4bb,17)
  for(let j=0;j<2;j++)box(0,.061,-.221+1.212*j,3.39,.009,.041,gold)
+ claimsCounter(canopy)
  r.add(canopy.finish())
  const warm=new T.PointLight(0xffcf91,2.6,4.8)
  warm.position.set(-.41,2.35,-.25);r.add(warm)
@@ -204,6 +218,7 @@ export function gateDetail(root){
  b.box(x,1.343,.297,.425,.023,.252,ink)
  b.box(x,.808,.307,.366,.02,.086,steel)
  for(let j=0;j<12;j++)b.box(x-.154+j*.028,.70,.28,.018,.065,.023,j%2?ink:gold,-1,0,.26)
+ gateFinish(b)
  root.add(b.finish())
 }
 export function coachDetails(bus,r){
@@ -237,6 +252,7 @@ export function coachDetails(bus,r){
  b.box(0,.478,-5.502,2.277,.158,.102,0x1e2a33)
  b.box(0,1.15,-5.487,1.969,.055,.035,cream)
  b.box(0,2.977,-5.431,1.11,.052,.059,0xff5332,-2)
+ coachSkin(b)
  bus.add(b.finish())
  shade(bus,0,.042,0,3.9,14.1)
  const q=new Block()
@@ -251,6 +267,7 @@ export function coachDetails(bus,r){
   q.add('suitcase',x+.42,.03,-1.37,.11,.84)
   q.add('bag',x,.012,-1.3,.17,.77)
  }
+ depot(q,r)
  r.add(q.finish())
 }
 // The serial, amount, signature and ink mark have to survive the moving close-up.
@@ -289,4 +306,36 @@ export function fareCopy(parent){
   g.font='bold 30px monospace';g.fillText('048 / 048',52,722)
   for(let x=800;x<972;x+=7)g.fillRect(x,563,2+Math.sin(x)*2,147)
  })
+}
+// Weathered document satchel. It rests entirely on the right of the radio.
+export function depotBag(b){
+ const x=.611,z=.071,hide=0x67432b,trim=0x39291c
+ slab(b,x,.017,z,.347,.029,.197,trim,.028)
+ const shape=new T.Shape()
+ shape.moveTo(-.145,.006)
+ shape.quadraticCurveTo(-.186,.081,-.166,.157)
+ shape.quadraticCurveTo(-.151,.213,-.123,.218)
+ shape.quadraticCurveTo(0,.246,.125,.219)
+ shape.quadraticCurveTo(.167,.211,.172,.154)
+ shape.quadraticCurveTo(.181,.074,.151,.007)
+ shape.closePath()
+ const shell=new T.ExtrudeGeometry(shape,{depth:.148,bevelEnabled:true,bevelSegments:compact()?1:2,curveSegments:compact()?2:4,bevelSize:.014,bevelThickness:.019})
+ b.form(shell,x,.02,z-.074,1,1,1,hide)
+ b.box(x,.181,z+.095,.293,.099,.011,0x855837,16)
+ b.box(x,.133,z+.101,.287,.007,.012,trim)
+ b.box(x,.191,z+.103,.083,.016,.004,0xb99853)
+ if(!compact())for(let j=0;j<16;j++)b.box(x-.127+.017*j,.15,z+.102,.009,.002,.002,0xd2b680)
+ for(const side of sides){
+  const a=x+side*.095
+  b.box(a,.125,z+.106,.028,.18,.014,trim)
+  b.box(a,.113,z+.117,.038,.033,.007,0xe1bb70)
+  b.box(a,.113,z+.121,.029,.022,.004,trim)
+  b.box(a,.116,z+.125,.006,.023,.004,0xeac084)
+  b.box(a,.217,z+.068,.028,.012,.093,trim)
+  b.box(a,.257,z,.029,.045,.036,trim)
+  b.box(a,.271,z,.035,.014,.041,0xb78b44)
+ }
+ const arc=new T.TorusGeometry(.091,.012,6,16,pi)
+ b.form(arc,x,.275,z,1,.61,1,trim)
+ shade(b.group,x,.002,z,.516,.367)
 }

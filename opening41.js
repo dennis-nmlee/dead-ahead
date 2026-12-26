@@ -2,8 +2,8 @@
 // are in this fixed street frame, independent of the moving van and lens.
 import * as T from './three.js'
 import {ease,clamp} from './routes.js?v=36'
-import {tailor,wardrobe} from './cast44.js?v=44'
-import {Block} from './graphics.js?v=44'
+import {tailor,wardrobe} from './cast44.js?v=45'
+import {Block} from './graphics.js?v=45'
 const V=T.Vector3,up=new V(0,1,0),dirs=[-1,1],pi=Math.PI
 const gate=(t,a,b)=>ease((t-a)/(b-a))
 const ink=0x14202c,silver=0xc0d1d5,navy=0x334450,orange=0xeb5622,glove=0x382e26

@@ -1,11 +1,11 @@
-import {timestamp} from './sets44.js?v=44'
+import {timestamp} from './sets44.js?v=45'
 import {woodland} from './conifer44.js?v=44'
-import {actor,perform,ensemble} from './actors43.js?v=44'
-import {underpass} from './dash40.js?v=44'
+import {actor,perform,ensemble} from './actors43.js?v=45'
+import {underpass} from './dash40.js?v=45'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=44'
+import {Block,prop,release} from './graphics.js?v=45'
 import {ease,rand} from './routes.js?v=36'
 import {project} from './picking.js?v=36'
 const V=T.Vector3,pi=Math.PI,sides=[-1,1],S=(t,a,b)=>ease((t-a)/(b-a))

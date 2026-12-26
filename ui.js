@@ -1,6 +1,6 @@
 import {accounts,titles,epilogues} from './journal44.js?v=44'
 import {filmed} from './witness41.js?v=41'
-import {review39} from './extension39.js?v=44'
+import {review39} from './extension39.js?v=45'
 import {words} from './words38.js?v=38'
 import {enabled} from './narration38.js?v=39'
 import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
@@ -21,7 +21,7 @@ const why=[
  'You protected Eno in Varda and sealed the names at the port. The full file and the crew’s support persuaded him to sign.|你在瓦尔达保护了埃诺，到港后又封存了姓名。证据齐全，工友也支持，他终于愿意签名。|你喺華達保護咗埃諾，到碼頭又封存咗人名。有齊證據同工友支持，佢終於肯簽名。'
 ]
 const day=m=>['Fri|周五|星期五','Sat|周六|星期六','Sun|周日|星期日'][Math.floor(m/4)]
-const chapterArt=i=>'background-image:url(frame44-'+num(i)+'.webp);background-position:center;background-size:cover'
+const chapterArt=i=>'background-image:url(frame44-'+num(i)+'.webp?v=45);background-position:center;background-size:cover'
 const decision=(s,m)=>m===11&&s.defaultSealed?'Names sealed by default|默认封存姓名|自動封存人名':choices[m][s.record[m]]||(['Porter or van|搬运工或货车|搬運工定貨車','Crew or flight|工友或航班|工友定航班','Raft or case|救生筏或箱子|救生筏定箱','Clerk or register|前台或登记簿|前台定登記簿','Guard or mailbag|邮务员或邮袋|郵務員定郵袋','Skiff or papers|小艇或文件|小艇定文件','Crew or order|工友或指令|工友定指令','Coach or log|大巴或记录|旅巴定紀錄','Family or statement|家属或口供|屋企人定口供','Union or bank|工会或银行|工會定銀行','Eno’s name|埃诺的名字|埃諾個名','Filing|提交|遞交'][m])
 const fold=(title,body)=>'<details class="notes"><summary>'+title+'</summary><div class="inside">'+body+'</div></details>'
 export function graph(routes){

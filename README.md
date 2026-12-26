@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=44) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=44&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=45) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=45&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -12,6 +12,18 @@ Follow a courier, a union driver, a surveyor and an auditor through six fictiona
 
 **English · 简体中文 · 香港粵語**
 
+**Light on the water · v45**
+
+Watch the mill lights break across the floodwater, follow the painter past the coach bays, and look for the date press at the port. Auto chooses a lighter rendering path for older phones. The full campaign still runs in the browser and uses your existing local save.
+
+<p>
+<img src="frame44-07.webp" width="32%" alt="The FPV drone banks between the mill turbines">
+<img src="frame44-09.webp" width="32%" alt="Workers gather in the coach bays beneath the Miren mountains">
+<img src="frame44-11.webp" width="32%" alt="Reading the audit terminal in the archive">
+</p>
+
+[Graphics, download sizes and measured results](REVIEW45.md) · [Fly through the mill](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=mill)
+
 **The painter’s copy** · A yellow ticket, an ink mark and a missing line of type. Take a closer look at what the workers signed. Each of the twelve chapters now includes a personal account and a report. Open the small headings to read at your own pace. After the harbour film, **Read the full story** collects your decisions and the ending you reached. Narration still covers the shorter summaries and action.
 
 <p>
@@ -20,7 +32,7 @@ Follow a courier, a union driver, a surveyor and an auditor through six fictiona
 <img src="frame44-12.webp" width="32%" alt="The port officer reaches for the date stamp">
 </p>
 
-[The new 3D sets and story](REVIEW44.md) · [Miren road preview](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=miren) · [Senda hearing preview](https://dennis-nmlee.github.io/dead-ahead/?v=44&finale=1)
+[The new 3D sets and story](REVIEW44.md) · [Miren road preview](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=miren) · [Senda hearing preview](https://dennis-nmlee.github.io/dead-ahead/?v=45&finale=1)
 
 **The ten-past-twelve handover** · The bank courier wants a time-stamped recording. Sync your drone to the clock, slip under the cable car and climb the tower. From the apartment, wait for the orange case. If you catch the rider and choose a recipient, your report includes the actual frame from your flight.
 
@@ -30,7 +42,7 @@ Follow a courier, a union driver, a surveyor and an auditor through six fictiona
 <img src="pass41.jpg" width="30%" alt="Choosing a lane on the mountain pass with the coach visible in the mirror">
 </p>
 
-[Try the river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=varda) · [See the latest playtest notes](REVIEW44.md)
+[Try the river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=varda) · [See the current test results](REVIEW45.md)
 
 **Follow LU 407** · Find the yellow case inside the van. Watch the doors swing shut and catch the number as it leaves. Once Pilar picks you up, the radio comes into view on her dashboard. Keep an eye on the road. Two vans in the same livery are on their way to the airport.
 
@@ -66,12 +78,12 @@ Each link opens a single chapter in memory. Replays, setting changes and exits h
 
 | Chapter | Journey |
 | --- | --- |
-| [Luma in the rain](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=rain) | Photograph the disputed delivery. Decide whether to help the porter, then use the radio in Pilar’s car. |
-| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
-| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
-| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
-| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
-| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=44&flight=varda) | Synchronise with the bank clock, thread the cable cars, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
+| [Luma in the rain](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=rain) | Photograph the disputed delivery. Decide whether to help the porter, then use the radio in Pilar’s car. |
+| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
+| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
+| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
+| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
+| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=45&flight=varda) | Synchronise with the bank clock, thread the cable cars, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
 
 <p>
 <img src="harbour37.jpg" width="31%" alt="Eno overboard at the harbour">
@@ -107,6 +119,8 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 
 | Files | Responsibility |
 | --- | --- |
+| quality45.js, stream45.js | Device selection, adaptive resolution and progressive ETC2 upload |
+| water45.js, sets45.js, horizon45.js | Reflections, late chapter architecture and atmospheric backgrounds |
 | journal44.js, actOne44.js through actThree44.js, epilogues44.js | Trilingual chapter accounts, earned epilogues and journal titles |
 | sets44.js, cast44.js, maritime44.js | Fare receipt, coach, audit terminal, date presses, character meshes and the Senda ferry |
 | ridge44.js, conifer44.js, varda44.js | Mountain backdrop, instanced evergreens, river city and rider |
@@ -136,6 +150,12 @@ python3 -m pip install playwright
 python3 -m playwright install chromium webkit
 python3 browser.py
 python3 journal44.py
+python3 cues45.py
+python3 interrupt45.py
+python3 safari45.py
+python3 residency45.py 1 2
+python3 profile45.py high
+WEBKIT=1 FRAMES=18 python3 profile45.py auto
 python3 layout37.py
 python3 layout39.py
 python3 outcomes.py
@@ -157,4 +177,4 @@ The test suite includes earlier engine modules preserved for regression testing.
 
 The game uses stylised geometry and short authored routes. The three flights and two road journeys branch spatially. Some quieter scenes have one path, with choices affecting records or relationships. The story cuts between chapters. Phone and paper panels briefly cover the scene. The software fallback simplifies lighting, water and particles. Physical iPhone playback, device frame rates and mainland China connectivity have not been verified. The host must be reachable on the player's network.
 
-An original Dennis Lee project developed with AI assistance for writing, translation, code, tests, artwork and sound. Screenshots and clips come from the game. OpenAI Image supplied the illustrated assets, the original evidence inserts, the two original contact sheets plus four new photographic details and six epilogue portraits. The mountain panorama and two surface sheets in v44 also use original OpenAI Image artwork. The briefing cards are in-engine captures made with capture44.py. OpenAI Sound supplied the synthetic English narrator and seven original musical cues, mixed dynamically. Browser synthesis adds effects. All characters and events are fictional. The vendored Three.js r170 module uses the [MIT licence](THREE-LICENSE.txt).
+An original Dennis Lee project developed with AI assistance for writing, translation, code, tests, artwork and sound. Screenshots and clips come from the game. OpenAI Image supplied the illustrated assets, the original evidence inserts, the two original contact sheets plus four new photographic details and six epilogue portraits. The mountain panorama and two surface sheets in v44 also use original OpenAI Image artwork. The two new v45 material sheets and the Luma and Senda skyline paintings use original OpenAI Image artwork. Light probes are rendered from these 3D sets. The briefing cards are in-engine captures made with capture44.py. OpenAI Sound supplied the synthetic English narrator and seven original musical cues, mixed dynamically. Browser synthesis adds effects. All characters and events are fictional. The vendored Three.js r170 module uses the [MIT licence](THREE-LICENSE.txt).

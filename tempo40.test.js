@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh} from './state.js'
 import {current,takes,begin,advance,apply} from './take37.js?v=37'
-import {auxiliary,act39,newRun,cue39,step39,transition} from './extension39.js?v=43'
+import {auxiliary,act39,newRun,cue39,step39,transition} from './extension39.js?v=45'
 import {routeDelta,extraDelta} from './tempo40.js'
 import {clips39} from './script39.js?v=39'
 

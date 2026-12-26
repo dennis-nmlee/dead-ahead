@@ -1,11 +1,13 @@
+import {secondShot,startStream} from './stream45.js?v=45'
+import {compact,selectQuality} from './quality45.js?v=45'
 import {airReply} from './rhythm43.js?v=43'
 import {witness} from './witness41.js?v=41'
 import {printFrame} from './focus40.js?v=40'
-import {routeDelta,extraDelta} from './tempo40.js?v=44'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=44'
-import {harbour,clearHarbour} from './harbour39.js?v=44'
-import {approach,clearApproach} from './approaches39.js?v=44'
-import {objects,clearObjects} from './objects39.js?v=44'
+import {routeDelta,extraDelta} from './tempo40.js?v=45'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=45'
+import {harbour,clearHarbour} from './harbour39.js?v=45'
+import {approach,clearApproach} from './approaches39.js?v=45'
+import {objects,clearObjects} from './objects39.js?v=45'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=39'
@@ -16,9 +18,9 @@ import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
 import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=43'
-import {ui,num,lang} from './ui.js?v=44'
+import {ui,num,lang} from './ui.js?v=45'
 import {sound} from './audio.js?v=43'
-import {World} from './world.js?v=44'
+import {World} from './world.js?v=45'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -46,17 +48,13 @@ const insert=document.createElement('div')
 insert.id='insert39';hud.append(insert)
 let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
 const preload=new Image(),portraits=new Image()
-const surfaceCache=new Map()
+
 function prefetch(m){
  if(!Number.isInteger(m)||m>11)return
- // Only fetch detailed surfaces as their first chapter comes into view.
- const textures=m===7?['quarry44.webp','miren44.webp','workshop44.webp']:
-  [6,8,9,10,11].includes(m)?['quarry44.webp','workshop44.webp']:
-  [3,4,5].includes(m)?['workshop44.webp']:[]
- for(const name of textures)if(!surfaceCache.has(name)){
-  const image=new Image();surfaceCache.set(name,image)
-  image.onerror=()=>surfaceCache.delete(name)
-  image.src=new URL(name,import.meta.url).href
+ // Defer detail requests to the renderer until a surface is in view.
+ if(m===7||m===8){
+  const plate=new Image()
+  plate.src=new URL('miren44.webp',import.meta.url).href
  }
  proof.warm(m)
  still.preload(m)
@@ -65,7 +63,12 @@ function prefetch(m){
  narrator.warm(m<7?13:14)
 }
 function clearSets(){
- if(world){clearObjects(world);clearApproach(world);clearHarbour(world)}
+ if(world){
+  for(const item of [world.objects39,world.approach39,world.harbour39]){
+   if(item?.scene&&item.scene!==world.tour?.scene)world.retire(item.scene)
+  }
+  clearObjects(world);clearApproach(world);clearHarbour(world)
+ }
 }
 opt.narration??=true
 opt.voice??=.9
@@ -117,6 +120,7 @@ function menu(name,redraw=false){
  mode=name;serial++
  if(mode==='pause')pausedBranch=true
  if(['home','intro','debrief','summary','final'].includes(mode))pausedBranch=false
+ if(world?.scene&&['home','summary','intro','debrief'].includes(mode)){clearSets();world.empty()}
  scoreForPage()
  document.documentElement.lang=['en','zh-Hans','zh-HK'][opt.lang]
  document.documentElement.classList.toggle('still',opt.reduce)
@@ -128,7 +132,19 @@ function menu(name,redraw=false){
  if(mode==='debrief')proof.mount(page,s)
  page.scrollTop=top
  if(mode==='home'||mode==='intro')narrator.warm(idx)
- if(mode==='intro')prefetch(idx)
+ if(mode==='intro'){
+  prefetch(idx)
+  // Wait for the menu to paint before probing GPU formats. Starting the
+  // scene immediately always wins over this speculative, cancellable work.
+  const revision=serial
+  setTimeout(()=>{
+   if(serial!==revision||mode!=='intro'||globalThis.baking45)return
+   try{
+    world??=new World(view,opt)
+    selectQuality(opt);startStream(world.r,idx)
+   }catch{} // beginPlay handles the non-WebGL path and recovery
+  },90)
+ }
  if(mode==='debrief'&&flight==null)narrator.warm(idx+1)
  if(mode==='final')filmLoop()
  if(mode==='summary')clearSets()
@@ -146,9 +162,10 @@ function beginPlay(){
  lastLine=null
  narrator.warm(s.m)
  try{
-  world??=new World(view)
-  if(world.m!==s.m||elapsed(s)===0){clearSets();world.load(s,opt)}
+  world??=new World(view,opt)
+  if(!world.scene||world.m!==s.m||elapsed(s)===0||world.activeQuality!==opt.quality){clearSets();world.load(s,opt)}
   else world.resize()
+  world.activeQuality=opt.quality
  }
  catch(err){console.error(err);page.innerHTML='<div class="shell">'+t('3D could not start. Enable WebGL 2 and reload.|请启用 WebGL 2 并重新加载。|請開啟 WebGL 2 再重新載入。')+'</div>';return}
  s.combat.assist??=opt.assist
@@ -181,7 +198,8 @@ function beginPlay(){
  const frame=now=>{
   if(mode!=='play'||id!==serial)return
   const dt=last?Math.max(0,(now-last)*.001):0
-  last=now;tick(dt)
+  if(compact()&&dt>0&&dt<.030){requestAnimationFrame(frame);return}
+  last=now;world.pace(dt);tick(dt)
   if(mode==='play')requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame)
@@ -216,14 +234,16 @@ function freeze(value){
 }
 function filmLoop(){
  const revision=serial, result=ending(s)
- world??=new World(view)
+ world??=new World(view,opt)
  if(!world.scene)world.load(s,opt)
  filmLast=0
  const run=now=>{
   if(mode!=='final'||revision!==serial)return
   const dt=filmLast?(now-filmLast)/1000:0
+  if(compact()&&dt>0&&dt<.030){requestAnimationFrame(run);return}
   filmLast=now
   if(!frozen){
+   world.pace(dt)
    const before=movieTime
    movieTime+=dt
    const clearance=[0,3,10,3,5,9][result]
@@ -472,6 +492,7 @@ function put(id,value){
  if(node._last!==value||!node.firstChild&&value){node.innerHTML=value;node._last=value}
 }
 function drawExtra(id){
+ secondShot(s)
  const t=s.extra
  if(s.phase==='lead')return approach(world,s,t,id)
  if(s.m===11){harbour(world,-1,t,opt.reduce);return []}
@@ -487,7 +508,7 @@ function matchCut(){
  if(s.phase==='tail')world.leaveStreet()
  if(s.phase==='tail'&&s.m===11){sound.verdict();narrator.warm(12)}
  else if(s.phase==='tail'&&!idx)sound.scene(0,'tail')
- else if(s.phase==='route'){sound.scene(idx,'route');clearApproach(world);narrator.warm(idx)}
+ else if(s.phase==='route'){sound.scene(idx,'route');if(world.approach39&&idx!==9)world.retire(world.approach39.scene);clearApproach(world);narrator.warm(idx)}
  hud.dataset.shot=s.phase
  hud.dataset.kind=''
  if(!opt.reduce&&idx!==9)hud.animate([{background:'#040e16'},{background:'transparent'}],{duration:450})

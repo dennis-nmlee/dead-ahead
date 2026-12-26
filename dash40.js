@@ -2,7 +2,7 @@
 // windscreen move as a unit through the underpass alongside the Luma viaduct.
 import * as T from './three.js'
 import {postalVan} from './van40.js?v=40'
-import {Block,prop} from './graphics.js?v=44'
+import {Block,prop} from './graphics.js?v=45'
 import {ease,rand} from './routes.js?v=36'
 const V=T.Vector3,ink=0x15222e,concrete=0x868787,metal=0x93a6af
 const lane=d=>9*Math.sin(.024*d)-.4*Math.sin(.062*d)

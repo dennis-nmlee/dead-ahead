@@ -17,7 +17,7 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 SETUP = """async () => {
- const {ui}=await import('./ui.js?v=44')
+ const {ui}=await import('./ui.js?v=45')
  const {newSave,begin}=await import('./state.js?v=36')
  const {story,endings,consequences}=await import('./story.js?v=43')
  const {accounts,epilogues,titles}=await import('./journal44.js?v=44')

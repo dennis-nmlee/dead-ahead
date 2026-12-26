@@ -1,5 +1,5 @@
 import {woodland} from './conifer44.js?v=44'
-import {rockSurface} from './ridge44.js?v=44'
+import {rockSurface} from './ridge44.js?v=45'
 // The Miren pass follows a cut through fractured slate. Rock faces are sampled
 // at the same intervals as the tarmac, including on both sides of every fork.
 import * as T from './three.js'

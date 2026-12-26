@@ -1,6 +1,6 @@
 // One new authored shot per chapter. Keep its clock independent of the
 // existing motion splines and from the mail case's chain of custody.
-import {revealAt} from './cable41.js?v=44'
+import {revealAt} from './cable41.js?v=45'
 import {followups} from './lines39.js?v=43'
 import {extraWords} from './script39.js?v=39'
 export const flights=[2,6,9]

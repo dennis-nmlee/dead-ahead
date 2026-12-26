@@ -1,9 +1,12 @@
-import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=44'
-import {ensemble} from './actors43.js?v=44'
+import {finalProbe} from './stream45.js?v=45'
+import {compact} from './quality45.js?v=45'
+import {reflectionUniforms,reflectable,lookingGlass,ripple45} from './water45.js?v=45'
+import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=45'
+import {ensemble} from './actors43.js?v=45'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=44'
+import {Block,prop,release} from './graphics.js?v=45'
 import {ease,clamp,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,{cos,sin,abs}=Math
 const sides=[-1,1], steel=0x536879, oil=0x142836, brass=0xffbb45, ice=0xe8ebdb, rust=0xeb5b38
@@ -73,12 +76,13 @@ function sky(h){
 }
 // The software rasteriser samples the same plane using its depth-tested
 // water routine. In WebGL two wave trains distort the reflection band.
-function ocean(h){
+function ocean(h,world){
  const values=h.palette.map(v=>new T.Color(v).convertLinearToSRGB())
  const mat=new T.ShaderMaterial({
-  uniforms:{water:{value:new T.Color(h.palette[3])},deep:{value:values[3]},sky:{value:values[1]},fire:{value:values[2]},sun:{value:h.sun},boat:{value:new T.Vector2()},clock:{value:0},power:{value:0}},
+  uniforms:{...reflectionUniforms(),water:{value:new T.Color(h.palette[3])},deep:{value:values[3]},sky:{value:values[1]},fire:{value:values[2]},sun:{value:h.sun},boat:{value:new T.Vector2()},clock:{value:0},power:{value:0}},
   vertexShader:'varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}',
   fragmentShader:`
+  ${ripple45}
   varying vec3 v;
   uniform vec2 boat;
   uniform vec3 deep,sky,fire;
@@ -105,6 +109,9 @@ function ocean(h){
    // A broken virtual silhouette below the ferry rather than a second render pass.
    float mirror=(1.-smoothstep(19.,24.,abs(h.x-5.*eye.x+3.*j)))*(1.-smoothstep(5.,16.,abs(h.y)+j*13.));
    c=mix(c,vec3(.04,.15,.18)+vec3(.4,.46,.44)*smoothstep(7.,10.,h.y+j*5.),mirror*.72);
+   float fresnel=pow(1.-clamp(eye.y,0.,1.),2.);
+   vec3 physical=waveColour(c*c,v,vec2(j*.029+.003*swell,.126*j+.009*(m-.5)),.31+fresnel*.46);
+   c=sqrt(max(physical,vec3(.0)));
    float edge=abs(h.y)-max(0.,min(5.3,(22.6-h.x)*.66))-max(0.,-h.x-13.)*.19;
    float wake=(1.-smoothstep(.05,2.2,abs(edge+.41*swell+2.*j)))*smoothstep(-60.,-18.,h.x)*(1.-smoothstep(21.,25.,h.x));
    float froth=1.-smoothstep(0.,1.,length((h+vec2(23.,0.))/vec2(10.,5.)));
@@ -119,13 +126,19 @@ function ocean(h){
    float frothTrail=(1.-smoothstep(3.,10.,abs(h.y+1.9*j)))*smoothstep(-58.,-17.,h.x)*(1.-smoothstep(-22.,-18.,h.x));
    float crest=clamp((wake*.84+froth*.93+frothTrail*.62)*power,0.,1.);
    float foam=crest*(.24+.68*churn+.31*roll)+smoothstep(.41,.89,crest*churn)*.41;
-   c=mix(c,vec3(.69,.87,.9),min(foam,.97));
+   float contact=1.-smoothstep(.04,.7,abs(edge+.115*swell+.3*j));
+   contact*=smoothstep(-24.,-21.,h.x)*(1.-smoothstep(22.,23.,h.x));
+   c*=1.-.27*contact;
+   foam+=contact*smoothstep(.17,.63,churn)*(.19+.45*power);
+   c=mix(c,vec3(.72,.91,.92),min(foam,.97));
    c+=vec3(.21,.25,.27)*smoothstep(.32,.64,churn*roll*crest);
    c=mix(c,sky,.29*smoothstep(35.,145.,length(cameraPosition-v)));
    gl_FragColor=vec4(c,1.);
   }`})
  const sea=mesh(h,h.scene,new T.PlaneGeometry(510,395),mat,15,0,-84);sea.rotation.x=-pi/2
  h.sea=mat.uniforms
+ reflectable(h.boat.children[0])
+ h.mirror=lookingGlass(world,h.scene,h.c,sea,h.sea)
 }
 function shade(h,x,z,w,l,parent=h.scene,angle=0){
  const g=new T.CircleGeometry(1,18)
@@ -146,14 +159,14 @@ function shore(h){
  // Old city, breakwater, harbour entrance, two cargo berths and viaduct.
  b.box(-58,.3,-109,300,2,38,steel)
  b.box(145,.5,-117,93,2.4,38,steel)
- if(!h.soft)shoreline(h,rand)
+ if(!h.soft&&!h.coarse)shoreline(h,rand)
  else for(let i=0;i<53;i++){
   const x=i*7-176,height=5+rand(i,10)**2*32,z=-105-rand(i,11)*26
   if(x>58&&x<94)continue
   b.box(x,height*.38,z+5,6.32,height*.75,3.8,0x364a60)
   b.box(x,height*.5+1,z,6.72,height,8,rand(i,12)>.5?0x567082:0x696b72)
   if(height>21)b.box(x,height+2,z,4.5,2.3,4.9,steel)
-  for(let j=4;j<height;j+=h.soft?7.2:3.6)b.box(x,j,j<height*.75?z+6.98:z+4.08,5,.8,.14,rand(i,j*5)>.62?0xfac579:0x303f50,-2)
+  for(let j=4;j<height;j+=h.soft||h.coarse?7.2:3.6)b.box(x,j,j<height*.75?z+6.98:z+4.08,5,.8,.14,rand(i,j*5)>.62?0xfac579:0x303f50,-2)
  }
  for(let j=0;j<2;j++){
   b.box(-97,-.15,-46-j*28,79,2.7,23,steel)
@@ -256,7 +269,7 @@ function activity(h){
  // Glints and bow spray are actual camera-independent fragments.
  const g=new T.CircleGeometry(.5,7)
  g.rotateX(-pi/2)
- for(const [n,key,c] of [[h.soft?58:155,'foam',0xd7edef],[h.soft?40:146,'glints',0xffd18c]]){
+ for(const [n,key,c] of [[h.soft||h.coarse?58:155,'foam',0xd7edef],[h.soft||h.coarse?40:146,'glints',0xffd18c]]){
   const mat=new T.MeshBasicMaterial({color:c,side:T.DoubleSide})
   const cells=h[key]=put(h.scene,new T.InstancedMesh(g.clone(),mat,n))
   h.materials.add(mat);cells.frustumCulled=false;cells.userData.local=true
@@ -278,6 +291,7 @@ function activity(h){
 function createHarbour(world,id){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.115,420)
  const h=world.harbour39={scene,c:camera,id,materials:new Set(),palette:palettes[id+1],soft:!!world.r.software,sun:[.12,-.31,.14,.83,-.56,1.35,-.94][id+1],alt:id===5?.205:id===3?.09:.143,lamps:[]}
+ h.coarse=!!world.r.isWebGLRenderer&&compact()
  scene.background=new T.Color(h.palette[1])
  scene.fog=new T.FogExp2(h.palette[1],id===-1?.0068:.0054)
  scene.add(new T.HemisphereLight(id<0?0xd5deee:0xfff5e2,0x577890,id<0?1.13:1.46))
@@ -286,7 +300,7 @@ function createHarbour(world,id){
   // Near objects lead the CPU z-buffer; reserve sky fill for uncovered pixels.
  buildFerry(h);buildSignal(h)
  if(!h.soft)halos(h)
- shore(h);activity(h);ocean(h)
+ shore(h);activity(h);ocean(h,world)
  if(typeof document!=='undefined')h.sky=sky(h)
  return h
 }
@@ -420,6 +434,7 @@ function life(h,t,reduce){
  h.foam.instanceMatrix.needsUpdate=true
 }
 export function harbour(world,endingId,seconds,reduce=false){
+ finalProbe(endingId)
  if(world.harbour39?.id!==endingId)clearHarbour(world)
  const h=world.harbour39||createHarbour(world,endingId)
  const t=Math.max(0,seconds)
@@ -428,6 +443,7 @@ export function harbour(world,endingId,seconds,reduce=false){
  life(h,t,reduce)
  illuminate(h)
  h.c.updateMatrixWorld()
+ h.mirror(t)
  ensemble(h.scene,h.c,t,'quay')
  world.r.render(h.scene,h.c)
  return h

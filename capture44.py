@@ -18,7 +18,8 @@ window.setUp44=async([m,t])=>{
  if(!world.r.isWebGLRenderer)throw Error('Expected WebGL')
 }
 window.ready44=()=>s.m!==7||!!world.road?.horizon?.visible
-window.still44=()=>{
+window.still44=async()=>{
+ await (await import('./stream45.js?v=45')).settled()
  tick(0)
  return view.toDataURL('image/webp',.94).split(',')[1]
 }
@@ -38,6 +39,7 @@ def run():
         for m in chapters:
             page.evaluate('setUp44',[m,TIMES[m]])
             page.wait_for_function('ready44()',polling=100,timeout=15000)
+            if m==0:page.wait_for_timeout(5000)
             page.wait_for_load_state('networkidle')
             data=base64.b64decode(page.evaluate('still44()'))
             assert not errors,errors

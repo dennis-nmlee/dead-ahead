@@ -1,3 +1,4 @@
+import {machineRoom} from './sets45.js?v=45'
 import {point,amp} from './routes.js?v=36'
 
 // Metres. The train body stays in the camera's reference frame. A periodic
@@ -58,14 +59,15 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   b.plane(text,X,Y,Z+.05,size,0,office?'#91e1e5':'#f2c174')
  }
  // Each chunk spans the entire building shell. Soffits hide changes in height.
- box(0,-.104,z,W*2+.04,.2,L+.01,rail?0xe6d8bb:plant?0x98978a:lodge?0xffdbb9:0xe0e7e8,rail?6:5)
- box(0,h+.12,z,W*2,.24,L+.04,rail?white:plant?steel:lodge?0x99755b:0xb3c1c8,plant?7:-1)
+ box(0,-.104,z,W*2+.04,.2,L+.01,rail?0xe6d8bb:plant?0x98978a:lodge?0xffdbb9:0xa8b4b6,rail?6:office?11:5)
+ box(0,h+.12,z,W*2,.24,L+.04,rail?white:plant?steel:lodge?0x99755b:0x96a9b2,plant?7:office?27:-1)
  if(!rail){
   const H=(plant?9.1:lodge?6.6:4.8), low=(plant?8.8:lodge?4.42:3.6)
   box(0,(low+H)/2,z+L/2,W*2,H-low+.15,.39,lodge?mahogany:iron)
   box(0,h-.13,z+L/2,W*2,.33,.56,lodge?bronze:steel)
  }
- for(const d of [-1,0,1]){
+ if(office&&i>=0&&i<=2)machineRoom({b,x,z,L,h,i,edge})
+ if(!office)for(const d of [-1,0,1]){
   // The approached forks stay readable even when a route is hidden by a column.
   if(!plant){
    const base=d===-1&&lodge?0x21453d:d===1&&lodge?0x28374a:tint
@@ -124,7 +126,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   const windowed=office?(q>0||j===0||j===4):lodge?((q<0&&j!==3)||j===2):j===0||j===4
   // Exterior returns are set behind the mullions, giving a view across the street.
   if(windowed){
-   box(line+q*9,h/2,z,1,h*2.5,L+.02,office?0x99c5ce:0xfbc499,lodge?0:2)
+   box(line+q*9,h/2,z,1,h*2.5,L+.02,office?0xb7bbcc:0xfbc499,lodge?0:office?28:2)
    panel(line,z,.25,L+.01,.66,lodge?mahogany:iron)
    box(line,h-.52,z,.26,1.05,L+.01,lodge?mahogany:iron)
    box(line,.67,z,.43,.08,L+.02,lodge?bronze:steel)
@@ -148,7 +150,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   if(nose||full)arch(q,front-.27,plant?.72:.49,plant?3.23:1.98)
   if(lodge)salon(q)
   else if(plant)workshop(q)
-  else archive(q)
+  else if(i!==0&&i!==1)archive(q)
  }
  if(plant) gantry()
  else if(lodge)gallery()
@@ -246,7 +248,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   box(0,h-.1,z-L/2,W*2,.26,.14,steel)
   for(let u=-3;u<=3;u++)box(x+u*width/6,h-.07,z,.04,.145,L-.1,steel)
   for(const q of sides){
-   down(x+q*1.27,z,h-.08,.21,L-.68)
+   if(i<0||i>2)down(x+q*1.27,z,h-.08,.21,L-.68)
    if(full)down(at(q),z,h-.13,.48,L-.68)
   }
   if(nose||full){

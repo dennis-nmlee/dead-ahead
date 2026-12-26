@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {begin,fresh} from './state.js?v=36'
 import {score} from './rhythm.js?v=36'
 import {active,resolve} from './encounters.js?v=36'
-import {Block,release} from './graphics.js?v=44'
-import {insert} from './insert36.js?v=36'
+import {Block,release} from './graphics.js?v=45'
+import {insert} from './insert36.js?v=45'
 import {pick,project} from './picking.js?v=36'
-import {incoming,shoot,settle} from './salvo.js?v=36'
+import {incoming,shoot,settle} from './salvo.js?v=45'
 
 test('photos can be taken out of order and recovered on a later pass',()=>{
  const s=begin(fresh(1))
@@ -56,7 +56,7 @@ test('choosing confidentiality is distinct from missing the final filing',()=>{
  assert.equal(s.record[11],0)
 })
 
-import {ui} from './ui.js?v=36'
+import {ui} from './ui.js?v=45'
 test('the first verdict card explains damage even when all proof targets were met',()=>{
  const s=begin({...fresh(90),m:11,hp:28,support:4,record:[1,1,0,1,0,0,1,0,1,1,1,0],proof:[0,1,2,3,4,6,7]})
  for(const lang of [0,1,2]){

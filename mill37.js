@@ -1,9 +1,11 @@
-import {actor,perform} from './actors43.js?v=44'
+import {compact} from './quality45.js?v=45'
+import {reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=45'
+import {actor,perform} from './actors43.js?v=45'
 import {millShot} from './rhythm43.js?v=43'
 // Ostra. Coordinates in metres. An uninterrupted flight from the tank farm,
 // through one of two intake stacks, to the broken ridge of the rolling hall.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=44'
+import {Block,prop} from './graphics.js?v=45'
 import {rand,ease,clamp} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,TAU=pi*2,rad=pi/180
 const ink=0x101e28,slate=0x354753,steel=0x839399,rust=0xaf4929,gold=0xed9323,hot=0xff5c1a,cold=0xa4eeff
@@ -29,7 +31,8 @@ function label(b,str,x,y,z,w,h,color='#ffe49b',bg='#0b1921'){
  part.scale.set(w,h,1);b.group.add(part)
 }
 const labels=new Map(),rect=new T.PlaneGeometry()
-const cylinder=new T.CylinderGeometry(1,1,1,24)
+const cylinder=new T.CylinderGeometry(1,1,1,20)
+const tinyPipe=new T.CylinderGeometry(1,1,1,9),iron45=0x536573
 const metal=new T.MeshPhongMaterial({specular:0x475361,shininess:29})
 // Each assembly batches pipes and shafts with per-instance enamel colours.
 function pipework(root){
@@ -39,7 +42,7 @@ function pipework(root){
   q.scale.set(r,h,r);q.updateMatrix()
   all.push([q.matrix.clone(),new T.Color(col)])
  },end(){
-  const m=new T.InstancedMesh(cylinder,metal,all.length)
+  const m=new T.InstancedMesh(compact()?tinyPipe:cylinder,metal,all.length)
   all.forEach(([a,col],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,col)})
   root.add(m)
  }}
@@ -91,6 +94,7 @@ function weather(scene,fx){
   uniforms:fx,
   vertexShader:`varying vec3 pt;void main(){pt=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);}`,
   fragmentShader:head+`
+  ${ripple45}
   uniform vec3 water;
   uniform float front;
   void main(){
@@ -111,6 +115,12 @@ function weather(scene,fx){
    col+=pow(max(0.,dot(refl,normalize(vec3(.35,.18,-1.)))),48.)*(1.-inside)*vec3(1.,.52,.27);
    col+=vec3(.49,.74,.84)*smoothstep(.22,.42,rip);
    col=mix(col,vec3(.73,.94,.98),smoothstep(.73,1.,n(uv*.5)+.3*c)*(1.-smoothstep(0.,6.,abs(pt.z-front))));
+   float fresnel=pow(1.-clamp(-d.y,0.,1.),2.);
+   col=waveColour(col,pt,vec2(.013*(b-.5)+.006*rip,.093*rip+.018*(c-.5)),.31+.47*fresnel);
+   float wake=abs(abs(pt.x)-11.3+.3*(b-.5));
+   float froth=(1.-smoothstep(.0,.81,wake))*smoothstep(.27,.88,a*.52+b*.48+.26*c);
+   col=mix(col,vec3(.54,.76,.83),froth*.68);
+   col*=1.-.43*smoothstep(8.8,12.,abs(pt.x));
    col+=flash*vec3(.23,.32,.47);
    col=mix(col,haze,1.-exp(-pow(dist*mix(.009,.029,inside),2.)));
    gl_FragColor=vec4(col,1.);
@@ -199,6 +209,7 @@ function arc(scene,x,y,z,r){
  }
 }
 function yard(root,smoke,glow){
+ const far=new Block()
  const {rod,end}=pipework(root)
  build(root,(box,b)=>{
   function chimney(x,z,h,r){
@@ -238,19 +249,19 @@ function yard(root,smoke,glow){
    for(const y of [3,4.37])rod(side*11.75,y,54,.054,108,gold,'z')
    for(let j=0;j<8;j++)b.add('container',side*(8+rand(j,side)),rand(j,77)*.72-1,j*13+13,rand(28,j)*.27)
    b.add('crane',side*23,0,side===1?31:76,-side*1.17,1.25)
-   for(let i=0;i<34;i++){
+   for(let i=0;i<(compact()?17:34);i++){
     const x=side*rand(557,i)*165,z=-209-rand(i,485)*92
     const h=5+rand(i,side+93)*38
     const width=7+rand(i,12)*9
     box(x,h*.5,z,width,h,16,0x70848c,8)
     box(x,h,z,width+.41,.63,16.41,ink)
     for(let k=-2;k<=2;k++)box(x+k*width*.18,h-2,z+8.05,width*.16,1.24,.12,k%2?0xffbd57:ink,-2)
-    if(i%4===1)b.add('antenna',x,h,z)
+    if(i%4===1)far.add('antenna',x,h,z)
     if(i%3===0)rod(x,h,z,1.21,35,slate)
    }
-   for(let i=0;i<8;i++)b.add('tank',side*(23+rand(68,i)*34),0,-159-i*10,0,1.23)
-   b.add('crane',side*21,0,-211,side*1.43,1.42)
-   b.add('tug',side*4,0,-224+side*9,side*1.25,1.34)
+   for(let i=0;i<8;i++)far.add('tank',side*(23+rand(68,i)*34),0,-159-i*10,0,1.23)
+   far.add('crane',side*21,0,-211,side*1.43,1.42)
+   far.add('tug',side*4,0,-224+side*9,side*1.25,1.34)
    for(let j=0;j<10;j++){
     const x=side*47-2.7*j*side
     box(x,2.13,-221+j*.96,2.91,5,18,0x657988,17)
@@ -276,16 +287,28 @@ function yard(root,smoke,glow){
   for(let j=0;j<5;j++)b.add('pallet',-5-j,-.03,50-j,.7*j)
  })
  end()
+ const horizon=far.finish();root.add(horizon)
+ return horizon
 }
 function intake(root,glow){
  build(root,(box,b)=>{
   // Leave two 4.8 m ducts through a physical wall.
-  box(0,3.67,0,47,9.86,1,slate,9)
-  box(0,20,0,47,13.2,1,0x688088,8)
+  box(0,3.67,0,47,9.86,1,0x667884,24)
+  box(0,20,0,47,13.2,1,0x8fa4af,22)
   box(0,11,0,1.6,4.8,1,ink)
   for(const x of [-14.55,14.55])box(x,11,0,17.9,4.8,1,0x496171,20)
   box(0,17.4,.72,47,5,.4,ink,11)
   label(b,'OSTRA   /   06',0,17.32,1.01,15,3.4,'#f1e7cf')
+  // Rolled outer flanges and louvred intake vents catch the route lights.
+  for(let j=-9;j<=9;j++){
+   const x=j*2.43
+   box(x-.96,22.96,.84,.06,3.32,.09,steel)
+   box(x+.96,22.96,.84,.06,3.32,.09,steel)
+   box(x,22.97,.84,2.23,.082,.09,ink)
+   box(x,15.02,.93,2.41,.16,.18,0x2b3c43)
+   box(x,19.96,.94,2.41,.16,.18,0x849da6)
+   if(Math.abs(j)>3)box(x,5.61,.593,1.82,5.44,.12,0x607881,21)
+  }
   for(let j=-9;j<=9;j++){
    box(j*2.43,23.01,.63,2.22,3.4,.25,!(j%4)?0xf6cc81:0x334451,-2)
    box(j*2.43,25.12,.75,2.35,.28,.33,rust)
@@ -296,8 +319,8 @@ function intake(root,glow){
    box(x,7.28,.63,5,.98,.45,paint)
    for(let j=0;j<11;j++)box(x-2+j*.4,7.28,.875,.19,1,.04,ink,-1,0,-.44)
    for(const v of sides){
-    box(x,11+v*2.65,-5.27,5.21,.51,13.72,paint,11)
-    box(x+v*2.65,11,-5.27,.51,4.81,13.72,paint,11)
+    box(x,11+v*2.65,-5.27,5.21,.51,13.72,paint,22)
+    box(x+v*2.65,11,-5.27,.51,4.81,13.72,paint,22)
    }
    for(let k=0;k<7;k++){
     const z=1.58-k*2.18
@@ -308,6 +331,10 @@ function intake(root,glow){
      box(x+v*2.33,11,z+.16,.18,4.97,.04,led,-2)
      box(x+v*1.98,12.98,z,1.57,.42,.4,slate,-1,0,-v*.785)
      box(x+v*1.98,9.02,z,1.57,.42,.4,slate,-1,0,v*.785)
+     if(!k){
+      box(x+v*2.59,11,z,.19,5.77,.47,0x607884,22)
+      for(let i=-4;i<=4;i++)box(x+v*2.59,11+i*.59,z+.23,.103,.103,.061,ink)
+     }
      if(!k)glow(x+v*2.32,11,z+.3,4,6,led,.71)
     }
    }
@@ -323,7 +350,7 @@ function intake(root,glow){
 function hall(root,glow,smoke){
  const {rod,end}=pipework(root),fans=[]
  build(root,(box,b)=>{
-  box(0,26,-63,45,.72,126,0x496171,20)
+  box(0,26,-63,45,.72,126,0x66828c,22)
   box(-12.5,26,-139,20,.72,26,0x496171,20)
   box(18,26,-139,9,.72,26,0x496171,20)
   box(0,13,-152,45,26,.82,0x496171,20)
@@ -369,12 +396,16 @@ function hall(root,glow,smoke){
   // Exposed axial cooling fans above the generator jackets.
   for(const [x,z] of [[-9.3,-37],[10,-39],[-9.6,-61],[9,-70],[-10,-93],[10,-107],[-8,-136]]){
    const y=6.64
-   box(x,2.35,z-2,7.73,6,5.9,slate,11)
+   box(x,2.35,z-2,7.73,6,5.9,0x6d858e,23)
    rod(x,y,z-2.6,4.56,6.9,steel,'z')
    rod(x,y,z+.56,4.75,1.48,rust,'z')
    rod(x,y,z+1.16,4.43,.58,ink,'z')
    rod(x,y,z+1.47,.85,.79,steel,'z')
    rod(x,y,z+1.91,.5,.16,gold,'z')
+   for(let d of sides){
+    box(x+d*3.05,2.82,z+1.64,.49,4.2,.43,0x706b62,23)
+    box(x+d*3.05,3.65,z+1.88,.58,.41,.15,gold)
+   }
    for(let j=0;j<20;j++){
     const a=TAU*j/20
     box(x+4.54*Math.cos(a),y+4.54*Math.sin(a),z+1.4,.36,.16,.12,j%2===0?gold:steel,-1,0,a)
@@ -394,6 +425,7 @@ function hall(root,glow,smoke){
    box(0,15.91,z,39,2.45,2.6,0xcc7119,8)
    box(0,14.55,z,39,.25,2.98,ink)
    const x=z===-107?7.9:z===-63?2:-4.8
+   crane(b,x,z)
    for(const d of sides)box(x+d,11.72,z,.05,6,.05,steel)
    box(x,8.82,z,3.7,.63,1,gold)
    for(let j=0;j<8;j++)box(x-1.53+j*.44,8.82,z+.51,.23,.67,.05,ink,-1,0,-.42)
@@ -407,9 +439,73 @@ function hall(root,glow,smoke){
  end()
  return fans
 }
+// A second, very sparse shell carries the reflections. The high-frequency
+// rivets, cases and handrails are too small to survive the moving ripples.
+function reflectedHall(scene){
+ const shell=build(scene,(box,b)=>{
+  box(0,13.6,0,47,27.2,1,0x273745)
+  for(const d of sides){
+   box(12.2*d,10.1,-76,.6,20.2,152,0x192832)
+   box(12.2*d,2.6,51,.6,5.2,103,0x384555)
+   for(let i=0;i<12;i++){
+    const z=-6-12*i
+    box(11*d,12.9,z,3.61,.59,.77,i%3?cold:hot)
+    box(11*d,2.2,z,1.4,1.21,2.31,hot)
+    box(11*d,5,z+.7,3.18,10,.76,i%3?0x18242d:rust)
+   }
+   box(3.2*d,11,1,4.8,4.8,.21,d===1?0x22bdee:0xdf3b22)
+   for(let j=0;j<7;j++)box(8.4*d,1,13+j*13,2.5,3,6.2,(j+d)%3?rust:0x294756)
+  }
+  for(const z of [78,34])box(0,z===78?10:18,z,43,2.73,4.6,0x445362)
+  for(const z of [-42,-63,-107])box(0,15.91,z,39,2.45,2.6,gold)
+  box(.8,.53,-52,22,.74,1.54,0x1c2b35)
+  box(.8,.59,-51.14,22,.21,.05,gold)
+  for(const [x,z] of [[5,-37],[-6,-56],[4,-66],[-6,-88],[7,-102]])box(x,2,z,2,4,1,hot)
+ })
+ shell.traverse(o=>{o.layers.set(18);o.raycast=()=>{}})
+}
+function conduit(b){
+ // Stamped knockout holes and braided power feeds exit beneath the panel.
+ const stem=compact()?tinyPipe:cylinder
+ for(const d of sides){
+  b.box(.748*d,6.411,-27.847,.017,1.62,.021,ink)
+  b.box(.661*d,6.395,-27.854,.05,1.11,.017,slate,22)
+  b.box(.506*d,6.349,-27.823,.067,.61,.014,0x121c22)
+  for(let j=0;j<7;j++){
+   const y=6.09+j*.083
+   b.form(stem,.509*d,y,-27.811,.019,.012,.019,steel,pi/2)
+   b.box(.509*d,y,-27.804,.023,.003,.004,ink,-1,0,d*.55)
+  }
+  for(let i=0;i<3;i++){
+   const x=(.17+i*.168)*d
+   b.form(stem,x,5.105,-28.275,.047,.824,.047,ink)
+   b.form(stem,x,5.454,-28.275,.086,.126,.086,steel)
+   b.form(stem,x,5.406,-28.275,.09,.038,.09,gold)
+  }
+  for(let j=0;j<6;j++){
+   b.box(1.01*d,6.87-j*.201,-28.474,.072,.073,.49,0x64737a,22)
+   b.box(1.01*d,6.83-j*.201,-28.474,.072,.007,.49,ink)
+  }
+  b.box(.311*d,5.71,-27.891,.52,.051,.019,0x273542)
+ }
+}
+function crane(b,x,z){
+ for(const d of sides){
+  b.box(x+d*.78,15.6,z+1.29,.26,2.12,.23,0x67462a)
+  b.box(x+d*.78,14.61,z+1.37,.91,.28,.33,ink)
+  b.form(tinyPipe,x+d*.85,13.82,z,.28,1.18,.28,iron45,0,0,pi/2)
+  b.form(tinyPipe,x+d*.85,9.12,z,.43,.72,.43,0xe7b453,pi/2)
+  b.form(tinyPipe,x+d*.85,9.12,z+.37,.21,.06,.21,iron45,pi/2)
+  b.form(tinyPipe,x+d*.85,9.12,z+.48,.083,.09,.083,steel,pi/2)
+ }
+ b.box(x,13.61,z,3.66,.33,1.44,0xac6035)
+ b.box(x,13.43,z,3.35,.133,1.28,ink)
+ b.box(x,8.25,z,.44,.62,.45,iron45)
+ b.form(new T.TorusGeometry(.57,.129,7,17,1.5*pi),x,7.79,z,1,1,1,steel,0,0,pi*.45)
+}
 function control(root,glow){
  build(root,(box,b)=>{
-  box(-5.91,5.2,-29,13.79,.49,2.78,slate,10)
+  box(-5.91,5.2,-29,13.79,.49,2.78,0x557079,21)
   box(-5.91,5.24,-27.59,13.79,.21,.07,gold)
   for(const x of [-11.2,-5.65,.49]){
    box(x,2,-29,.41,6,.56,steel)
@@ -417,13 +513,14 @@ function control(root,glow){
   }
   box(-5.61,6.36,-29.7,12.76,.069,.069,gold)
   for(let j=0;j<4;j++)b.add('generator',-1.94-j*1.95,5.46,-28.63)
-  box(0,6.48,-28.56,1.76,2.05,.91,slate,20)
+  conduit(b)
+  box(0,6.48,-28.56,1.76,2.05,.91,0x98aebd,23)
   box(0,6.47,-28.07,1.64,1.87,.12,0x161f27)
   box(0,6.47,-28,1.59,1.82,.054,0xc28427,14)
-  box(0,6.45,-27.959,1.44,1.67,.036,0xa7b3be,20)
-  box(0,6.36,-27.928,1.37,1.29,.046,0x435865,14)
+  box(0,6.45,-27.959,1.44,1.67,.036,0xb7c4c6,22)
+  box(0,6.36,-27.928,1.37,1.29,.046,0x617784,22)
   box(0,6.36,-27.893,1.26,1.21,.043,0x0b151e)
-  box(0,6.36,-27.86,1.21,1.15,.043,0x344853,14)
+  box(0,6.36,-27.86,1.21,1.15,.043,0x566c74,21)
   for(const d of sides){
    // Galvanised hinge, rubber gasket and the two slotted switch guides.
    box(.76*d,6.45,-27.927,.042,1.85,.057,0x4a5661,14)
@@ -525,11 +622,18 @@ function control(root,glow){
 function conveyor(root){
  const y=.86,z=-52
  build(root,(box,b)=>{
-  box(.8,y-.39,z,22,.71,1.54,slate,11)
+  box(.8,y-.39,z,22,.71,1.54,slate,22)
+  for(let j=0;j<21;j++){
+   const x=-9+j
+   box(x,y-.104,z+.774,.842,.109,.025,0x223444,21)
+   box(x,y-.542,z+.778,.911,.113,.029,0x1e3040)
+   box(x,y-.471,z+.778,.931,.025,.051,steel)
+   for(let d of sides)b.form(tinyPipe,x+.39*d,y-.546,z+.81,.034,.034,.034,steel,pi/2)
+  }
   box(.8,y-.27,z+.8,22,.125,.053,gold)
   box(.8,y-.27,z+.836,2.12,.18,.036,ink)
   for(let i=0;i<11;i++)box(-.09+i*.18,y-.27,z+.861,.071,.199,.02,gold,-1,0,-.49)
-  for(let i=0;i<90;i++)box(-10+i*.241,y-.029,z,.226,.058,1.53,0x1b2932,10)
+  for(let i=0;i<90;i++)box(-10+i*.241,y-.029,z,.226,.058,1.53,0x253947,21)
   for(let i=0;i<15;i++)box(-9.8+i*1.5,.23,z,.25,.9,1.53,ink)
   for(const d of sides){
    for(let j=0;j<4;j++)b.add(j%2?'toolbox':'crate',1+d*(4+j*1.57),y,z,.16*j)
@@ -600,6 +704,16 @@ function landing(root,glow){
    glow(-8.54+j*1.35,8.63,-107.14,2.4,4,hot,.62)
   }
   box(-4.52,10.53,-106.13,10,.21,4.1,ink)
+  for(let j=0;j<6;j++){
+   const x=-8.54+j*1.35
+   box(x,8.61,-107.49,1.29,.079,.081,0x40291d)
+   box(x,8.65,-107.49,.068,2,.061,0x40291d)
+   box(x,7.64,-107.37,1.36,.126,.34,0x374444)
+   box(x,9.68,-107.37,1.36,.126,.34,0x8b5837)
+   box(x,10.31,-104.33,.96,.07,.09,j%2?hot:cold,-2)
+  }
+  box(-6.92,6.52,-104.2,10.2,.23,.48,0x9fa6a4,21)
+  for(let j=0;j<4;j++)box(-11.65+j*2.72,5.68,-104.69,.194,3.1,.16,steel,-1,0,-.79)
 
   // Jagged skylight remnants around the updraft.
   for(let i=0;i<13;i++){
@@ -614,7 +728,7 @@ function landing(root,glow){
   b.add('antenna',-7,26,-139)
  })
  for(let j=0;j<3;j++){
-  const person=actor('worker')
+  const person=actor('worker',false)
   person.position.set(-5.73+j*1.83,7.092,-105.13-.45*(j%2))
   root.add(person);team.push(person)
  }
@@ -623,13 +737,13 @@ function landing(root,glow){
   const wood=i%3===1
   const z=i<9?-92+3.12*i:43+(i-9)*5.8
   const x=(i%2?1:-1)*(i<9?1+rand(i,2)*4:4+rand(i,2)*2)
-  const o=mount(root,wood?'pallet':'drum',x,0,z)
+  const o=mount(root.parent,wood?'pallet':'drum',x,0,z)
   debris.push({o,x,z,wood})
  }
  return {team,alarm,debris}
 }
 function flood(root,fx){
- const width=66,depth=18
+ const width=compact()?38:66,depth=compact()?11:18
  const g=new T.PlaneGeometry(26,12,width,depth).rotateX(-pi/2)
  const p=g.attributes.position,colors=[]
  for(let j=0;j<p.count;j++){
@@ -726,17 +840,19 @@ function setup(w){
  const fire=new T.PointLight(0xff4e11,60,14)
  scene.add(sun,skyLight,beam,fire)
  const fx={
-  tick:{value:0},flash:{value:0},inside:{value:0},front:{value:-160},
+  ...reflectionUniforms(),tick:{value:0},flash:{value:0},inside:{value:0},front:{value:-160},
   grain:{value:noise},water:{value:new T.Color(0x063954)},haze:{value:scene.background}
  }
  const smoke=mist(scene,fx,0),glow=mist(scene,fx,1)
  const outside=new T.Group(),interior=new T.Group(),entrance=new T.Group()
  scene.add(outside,interior,entrance)
- yard(outside,smoke.add,glow.add)
+ const horizon=yard(outside,smoke.add,glow.add)
  intake(entrance,glow.add)
  const rotors=hall(interior,glow.add,smoke.add)
- const controlRoom=control(interior,glow.add),cases=conveyor(interior)
- const workers=landing(interior,glow.add)
+ const controls=new T.Group(),belt=new T.Group(),balcony=new T.Group()
+ interior.add(controls,belt,balcony)
+ const controlRoom=control(controls,glow.add),cases=conveyor(belt)
+ const workers=landing(balcony,glow.add)
  const surge=flood(interior,fx)
  const fires=[
    [7.88,13,98,5.8],[-6.62,2.58,53,3.37],[7,10.2,2,3.61],
@@ -755,8 +871,10 @@ function setup(w){
  })
  smoke.end();glow.end()
  const weatherFx=weather(scene,fx)
+ if(!compact()&&w.r?.isWebGLRenderer)reflectedHall(scene)
+ const mirror=lookingGlass(w,scene,c,weatherFx.water,fx)
  if(w.r?.software)weatherFx.sky.visible=false
- return {owner:w.scene,scene,c,skyLight,sun,beam,fire,fx,entrance,outside,interior,rotors,fires,controlRoom,cases,workers,surge,...weatherFx}
+ return {mirror,horizon,controls,balcony,belt,owner:w.scene,scene,c,skyLight,sun,beam,fire,fx,entrance,outside,interior,rotors,fires,controlRoom,cases,workers,surge,...weatherFx}
 }
 const outdoors=new T.Color(0x849dac),indoors=new T.Color(0x1d3543)
 function animate(r,s,k,quality){
@@ -770,8 +888,14 @@ function animate(r,s,k,quality){
  fx.inside.value=inside;fx.tick.value=t*(.38+.62*k);fx.flash.value=flash
  scene.background.copy(outdoors).lerp(indoors,inside)
  scene.fog.color.copy(scene.background);scene.fog.density=.0096+inside*.019
- r.outside.visible=t<8.72||t>25.74
- r.entrance.visible=t<9.5;r.interior.visible=t>4.65
+ // Visibility follows hard occlusion by the intake, service platforms
+ // and solid wall. Preserve every active target through its full window.
+ r.controls.visible=t>7.94&&t<15.21
+ r.belt.visible=t>8.56&&t<21.39
+ r.balcony.visible=t>14.45
+ r.horizon.visible=t>25.74
+ r.outside.visible=t<8.41||t>25.74
+ r.entrance.visible=t<9.5;r.interior.visible=t>6.35&&t<27.8
  sky.position.copy(c.position)
  rain.visible=k>0&&inside<.98&&quality!==1
  rain.material.opacity=.29*(1-inside);rain.position.copy(c.position);rain.position.y-=t*16%8
@@ -832,7 +956,8 @@ function animate(r,s,k,quality){
   const distance=turn*Math.min(4.72,Math.max(0,a-(warn?.97:1.94))*1.86)
   p.position.x=-5.73+i*1.83-distance
   p.rotation.y=(.48-i*.18)*(1-turn)-turn*1.571
-  perform(p,clock,{seed:i*1.06,nod:.09*Math.sin(4*clock)-.12*signal,lean:.11*turn,look:.31*Math.sin(clock*1.9),
+  p.visible=c.position.z<-56&&c.position.z>-109
+  if(p.visible)perform(p,clock,{seed:i*1.06,nod:.09*Math.sin(4*clock)-.12*signal,lean:.11*turn,look:.31*Math.sin(clock*1.9),
    walk:distance>=4.72?0:turn,distance,
    reach:{1:[.4+.18*Math.sin(8*clock),1.82,.22,signal]}})
 
@@ -844,7 +969,7 @@ export function mill(w,s,id){
  const r=w.cut=w.tour,k=w.opt.reduce?0:1
  view(r.c,w.c.aspect,millShot(s).travel,s.routes?.[0],k)
  animate(r,s,k,w.opt.quality)
- r.scene.updateMatrixWorld();w.r?.render(r.scene,r.c)
+ r.scene.updateMatrixWorld();r.mirror(s.t,r.c.position.z>-127&&Math.abs(r.c.position.z+26)>2.1);w.r?.render(r.scene,r.c)
  if(s.done?.[id])return []
  if(id===0)return [target(r.controlRoom.lever,0,.426,.119)]
  if(id===5)return [target(r.cases.log,0,.251,.336),target(r.cases.decoy,0,.251,.336,0)]

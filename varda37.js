@@ -1,8 +1,9 @@
-import {rims,rider,mechanics,shell,officer,faceDetail,sleeve,palm,booths,bankDetail,waterline,shopfront,parlour,crown,finishTrees,shadow,street} from './varda44.js?v=44'
+import {compact} from './quality45.js?v=45'
+import {rims,rider,mechanics,shell,officer,faceDetail,sleeve,palm,booths,bankDetail,waterline,shopfront,parlour,crown,finishTrees,shadow,street} from './varda44.js?v=45'
 // Varda, the Willow quay. Metres, Y up. All moving pieces take their phase
 // from the same clock, including the short stretch of time at the crossing.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=44'
+import {Block,prop} from './graphics.js?v=45'
 import {ease,rand,clamp} from './routes.js?v=36'
 
 const V=T.Vector3,pi=Math.PI,sin=Math.sin,cos=Math.cos,sides=[-1,1]
@@ -832,14 +833,14 @@ function receiver(scene,side){
 export function vardaStage(w){
  if(w.tour)return w.tour
  const scene=new T.Scene(),c=new T.PerspectiveCamera(59,w.c.aspect,.066,450)
- const low=w.opt.quality===1||w.r.software
+ const low=compact()||w.opt.quality===1||w.r.software
  scene.background=new T.Color(0xffe1b4);scene.fog=new T.FogExp2(0xf9d7ab,.0085)
  scene.add(new T.HemisphereLight(0xfff8ef,0x90a4bf,1.86))
  const key=new T.DirectionalLight(0xffe4bf,2.23);key.position.copy(sun);scene.add(key)
  const tower=new T.Group(),park=new T.Group(),home=new T.Group(),quay=new T.Group()
  scene.add(tower,park,home,quay)
  const bins=[],frustum=new T.Frustum(),vp=new T.Matrix4()
- for(const region of [tower,park,home,quay])region.userData.span=w.r.software?19:low?44:0
+ for(const region of [tower,park,home,quay])region.userData.span=w.r.software?19:0
  ironwork(tower);gardens(park,low)
  const sky=mesh(scene,new T.SphereGeometry(397,24,12),heavens)
  sky.visible=!w.r.software;sky.raycast=()=>{}

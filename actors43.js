@@ -1,9 +1,10 @@
 // A single skinned draw per person. Each vertex belongs to one rigid part,
 // so a bent elbow cannot pull a stripe or a pocket off the coat. Bone spans
 // are derived from planted contacts rather than from screen coordinates.
+import {compact} from './quality45.js?v=45'
 import * as T from './three.js'
-import {costumes,tailor,wardrobe} from './cast44.js?v=44'
-import {proto} from './graphics.js?v=44'
+import {costumes,tailor,wardrobe} from './cast44.js?v=45'
+import {proto} from './graphics.js?v=45'
 import {ease} from './routes.js?v=36'
 const V=T.Vector3,M=T.Matrix4,Q=T.Quaternion,E=T.Euler
 const pi=Math.PI,{sin,cos}=Math,sides=[-1,1],up=new V(0,1,0)
@@ -13,13 +14,26 @@ const templates=new Map(),rigs=new WeakMap()
 function pattern(role,detail=true,chapter){
  const variant=(role==='guard'&&[8,11].includes(chapter)||role==='courier'&&chapter===8)?chapter:0
  const key=role+Number(detail)+'-'+variant
- if(!templates.has(key))templates.set(key,tailor(role,detail,variant))
+ if(!templates.has(key)){
+  // Templates contain only immutable CPU data. Keep a small garment rack,
+  // allowing an old pattern to disappear once the last actor leaves.
+  while(templates.size>=(compact()?5:10))templates.delete(templates.keys().next().value)
+  templates.set(key,tailor(role,detail,variant))
+ }
  return templates.get(key)
 }
 // Do not deform the prototype held by the renderer. Each copy carries
 // its own dynamic position and normal buffers, with a fixed broad phase.
 export function actor(role,detail=true,chapter){
- const src=pattern(role,detail,chapter),g=src.g.clone()
+ const src=pattern(role,detail,chapter),g=new T.BufferGeometry()
+ // Dynamic arrays and GPU objects belong to the actor. Share only immutable
+ // CPU storage to avoid cloning every index and clothing panel in a crowd.
+ for(const [name,a] of Object.entries(src.g.attributes)){
+  const stream=name==='position'||name==='normal'
+  g.setAttribute(name,new T.BufferAttribute(stream?new Float32Array(a.array.length):a.array,a.itemSize,a.normalized))
+ }
+ g.setIndex(new T.BufferAttribute(src.g.index.array,1))
+ g.boundingSphere=src.g.boundingSphere.clone()
  for(const name of ['position','normal'])g.attributes[name].setUsage(T.DynamicDrawUsage)
  const o=new T.Mesh(g,cloth);o.name=role;o.userData.local=true
  rigs.set(o,src)
@@ -46,9 +60,10 @@ export function perform(o,t,opts={}){
  if(!src)return
  const {p,n,spans}=src,attr=o.geometry.attributes,P=attr.position.array,N=attr.normal.array
  const {seed=0,walk=0,distance=0,look=0,nod=0,lean=0,roll=0,twist=0,duck=0,talk=0,reach={}}=opts
- const clock=t+seed,breath=sin(clock*2.53),beat=distance*pi/.57
- const hips=new V(.019*sin(.97*clock)+.026*walk*cos(beat),.898+.005*breath-duck+walk*(-.018-.024*cos(beat*2)),0)
- const rot=turn(.025+lean+.068*walk+.012*breath,twist+.12*walk*cos(beat),roll+.018*sin(clock*1.3))
+ const clock=t+seed,breath=sin(clock*2.53+.18*sin(clock*.74)),beat=distance*pi/.57
+ const weight=(opts.weight??0)*(1-walk),brace=opts.brace??0
+ const hips=new V(.013*sin(.97*clock)+.027*walk*cos(beat)+.049*weight,.898+.005*breath-duck+walk*(-.018-.024*cos(beat*2)),0)
+ const rot=turn(.025+lean+.068*walk+.012*breath,twist+.12*walk*cos(beat),roll+.014*sin(clock*1.3)+.042*weight+.025*walk*sin(beat))
  const matrix=new M()
  function stamp(key,pivot,q,length=1){
   const [start,end]=spans[key],a=matrix.makeRotationFromQuaternion(q).elements
@@ -66,15 +81,20 @@ export function perform(o,t,opts={}){
  }
  stamp('body',hips,rot)
  const head=new V(0,.578,0).applyQuaternion(rot).add(hips)
- const face=rot.clone().multiply(turn(nod+.034*sin(clock*3.3)+talk*.048*sin(clock*6.2),look+.088*sin(clock*1.42),-.035*sin(clock*.82)))
+ // A glance settles first, followed by the chin. Breathing and speaking
+ // have different rhythms so that a character can stay quiet and alert.
+ const glance=.04*sin(clock*1.42)+.027*Math.tanh(5*sin(clock*1.9+.6))
+ const voice=talk*(.027*sin(clock*6.2)+.018*sin(clock*8.33))
+ const face=rot.clone().multiply(turn(nod+.018*sin(clock*3.3)+voice,look+glance,-.027*sin(clock*.82)-.06*weight))
  stamp('head',head,face)
- const blink=(.96-.12*talk-.045*sin(clock*3.83))*Math.min(1,Math.abs(sin(clock*.99+.13*sin(clock*2.3)))*13)
+ const blink=(.99-.085*talk-.024*sin(clock*3.83))*Math.min(1,Math.abs(sin(clock*.974+.24*sin(clock*1.43)+.72))*13)
  stamp('eyes',new V(0,.141,0).applyQuaternion(face).add(head),face,blink)
  stamp('lip',new V(0,.076,0).applyQuaternion(face).add(head),face,.18+talk*Math.abs(sin(14*clock))*(.68+.34*sin(4.73*clock)))
  for(const d of sides){
   const hip=new V(d*.105,0,0).applyQuaternion(rot).add(hips)
   const {lift,z,swing}=stride(distance,d)
-  const ankle=new V(.122*d,.085+lift*walk,.046*d*(1-walk)+z*walk)
+  const ankle=new V((.122+.058*brace)*d,.085+lift*walk,(.046+.031*brace)*d*(1-walk)+z*walk)
+  if(opts.feet?.[d])ankle.set(...opts.feet[d])
   const knee=bend(hip,ankle,new V(.16*d,0,1),.432,.43)
   span('thigh'+d,hip,knee,.428);span('shin'+d,knee,ankle,.428)
   stamp('shoe'+d,ankle,turn(.18*walk*sin(swing*2*pi),d*.1))
@@ -85,11 +105,18 @@ export function perform(o,t,opts={}){
   palm.applyQuaternion(rot).add(shoulder)
   if(reach[d])palm.lerp(new V(...reach[d]),reach[d][3]??1)
   if(palm.distanceTo(shoulder)>.557)palm.sub(shoulder).setLength(.557).add(shoulder)
-  const elbow=bend(shoulder,palm,new V(.52*d,-.9,-.62),.298,.264)
+  const pole=new V(.52*d,-.9,-.62)
+  if(opts.signal&&d<0)pole.lerp(new V(-.32,-1,.39),opts.signal)
+  const elbow=bend(shoulder,palm,pole,.298,.264)
   span('arm'+d,shoulder,elbow,.292)
   const q=span('wrist'+d,elbow,palm,.262)
   if(opts.grip&&d===-1)opts.grip.copy(palm)
   if(o.name==='witness'&&d===1)stamp('cup',palm.clone().add(new V(-.048,.031,.05)),turn(pi,0))
+  // Uncouple the wrist from the lower arm for holding the case,
+  // resting a palm on the counter and using a pen.
+  const target=opts.hands?.[d]
+  if(target)q.slerp(turn(target[0],target[1],target[2]),target[3]??1)
+  else if(o.name!=='witness'&&o.name!=='umbrella')q.multiply(turn(-.075+.06*sin(beat)*walk,.10*d,.08*d))
   stamp('hand'+d,palm,q)
  }
  attr.position.needsUpdate=true;attr.normal.needsUpdate=true
@@ -97,10 +124,12 @@ export function perform(o,t,opts={}){
 // Background groups retain the cheap district geometry at long range.
 // Only visible close-ups are promoted to individually animated bodies.
 // No stock still substitutes for the people in the camera's foreground.
-const casts=new WeakMap(),names=new Map()
+const casts=new WeakMap(),names=new WeakMap()
 const pos=new V(),frustum=new T.Frustum(),bounds=new T.Sphere(pos,1.6),view=new M()
 function cast(root){
- if(!names.size)for(const role of costumes.filter(k=>k!=='witness'))names.set(proto(role).g,role)
+ // Scene cleanup may retire a prototype and replace it in a later chapter.
+ // This lookup must neither pin the old buffers nor miss the replacement.
+ for(const role of costumes)if(role!=='witness')names.set(proto(role).g,role)
  const rows=[],sources=[]
  root.traverse(o=>{if(o.isInstancedMesh&&names.has(o.geometry))sources.push(o)})
  for(const src of sources){
@@ -124,7 +153,16 @@ export function ensemble(root,camera,t,stage){
  frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  for(const {o,role,seed} of rows){
   o.getWorldPosition(pos);pos.y+=.91
-  if(pos.distanceToSquared(camera.position)>22*22||!frustum.intersectsSphere(bounds))continue
+  const distance=pos.distanceToSquared(camera.position),small=compact()
+  if(distance>(small?16*16:22*22)||!frustum.intersectsSphere(bounds))continue
+  // On a phone these silhouettes occupy only a few dozen pixels.
+  // Keep live geometry, but share the pose over adjacent image frames.
+  const rate=distance>100?(small?10:16):small&&distance>36?16:0
+  if(rate){
+   const sample=Math.floor((t+seed)*rate)
+   if(o.userData.lastPose===sample)continue
+   o.userData.lastPose=sample
+  }else o.userData.lastPose=null
   if(!rigs.has(o)){
    const a=actor(role,false)
    rigs.set(o,rigs.get(a))
