@@ -39,3 +39,27 @@
 #hud[data-street=yes] #prints canvas{width:clamp(34px,12.5vw,72px)}
 @media(max-height:560px){#hud[data-street=yes] #prints canvas{width:48px}}
 #hud #lock{background:#061923}
+/* A single lower-third. Captions and gold time bars never compete. */
+#hud #sub{bottom:max(calc(8% + env(safe-area-inset-bottom)),28px);font-size:clamp(17px,4vw,21px)}
+#hud #cue{bottom:max(calc(8% + env(safe-area-inset-bottom)),28px);font-size:clamp(16px,4vw,21px);text-wrap:balance}
+#hud #cue span{padding:10px 17px 8px;line-height:1.26}
+#hud #cue span:after{height:3px;background:#ffc061}
+#hud #stats{opacity:.85}
+#hud #notice{pointer-events:none}
+#hud #prints:not(:empty){display:flex;visibility:visible;top:calc(76px + env(safe-area-inset-top))}
+#hud[data-kind=paper] #cue{bottom:max(4%,env(safe-area-inset-bottom))}
+@media(max-height:510px){
+ #hud #cue,#hud #sub{bottom:max(4%,env(safe-area-inset-bottom));font-size:16px}
+ #hud #cue span{padding:5px 12px}
+ #hud #prints{display:none!important}
+}
+#stats .late{font-size:12px;color:#ffc69d;font-weight:650}
+#targets .m10.choice{bottom:12%}
+@media(max-height:510px){
+ #targets .m10.choice{bottom:max(2%,env(safe-area-inset-bottom))}
+ #targets .m10 header{display:none}
+}
+
+/* Documents, route choices and the phone already own a clock. */
+#hud:is([data-kind=choice],[data-kind=fork],[data-kind=hold],[data-kind=paper]) #cue span:after{display:none}
+#hud:is([data-kind=choice],[data-kind=fork],[data-kind=hold],[data-kind=paper]) #cue span{border-left:3px solid #ffc061}

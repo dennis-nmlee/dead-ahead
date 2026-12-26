@@ -29,13 +29,8 @@ with sync_playwright() as pw:
     tap('home')
     tap('start')
     tap('go')
-    def touch(selector):
-        x,y=p.wait_for_function("""q=>{
-            const rect=document.querySelector(q)?.getBoundingClientRect()
-            return rect ? [rect.x+rect.width/2,rect.y+rect.height/2] : false
-        }""",arg=selector).json_value()
-        p.touchscreen.tap(x,y)
-    touch('#hud[data-kind=info] .target')
+    p.wait_for_function("document.querySelector('#hud[data-kind=mesh] #cue')?.textContent.includes('yellow')")
+    p.touchscreen.tap(218,445)
     p.locator('#pause').tap()
     before=saved()
     assert before['current']['hit']>0, before
@@ -47,14 +42,12 @@ with sync_playwright() as pw:
     assert before['current']==saved()['current']
     p.reload()
     tap('start')
-    touch('#hud[data-kind=fork] .target')
-    p.wait_for_function("document.querySelector('#hud[data-kind=shoot] #lock')?.textContent.length>0")
-    p.touchscreen.tap(218,445)  # painted yellow case on the moving van
-    assert not p.locator('.hostile').count()
-    p.wait_for_function("JSON.parse(localStorage['da.1']).current.combat.hits>0",timeout=3500)
+    p.wait_for_function("document.querySelector('#hud[data-kind=mesh] #cue')?.textContent.includes('19')")
+    p.touchscreen.tap(153,368)
+    p.wait_for_function("JSON.parse(localStorage['da.1']).current.proof.includes(0)",timeout=3500)
     p.evaluate("window.dispatchEvent(new Event('blur'))")
     p.locator('.pause').wait_for()
-    assert saved()['current']['routes'][0]==-1
+    assert saved()['current']['routes'][0]==0
     print('Touch, hit, pause, caption review, language, reload, resume, route, first photograph, interruption OK',flush=True)
     p.close()
     p=b.new_page(viewport={'width':1280,'height':720})

@@ -10,7 +10,7 @@ export function panel(e){
 }
 const contexts={
  1:{0:'Signal the lead van|提示前车|提一提前車',4:'Dispatch log · LU 407|调度记录 · LU 407|調度紀錄 · LU 407',9:'Ostra · Safiya|奥斯特拉 · 萨菲娅|奧斯特拉 · 莎菲雅'},
- 3:{0:'Incoming call · Vale|韦尔来电|韋爾來電',10:'Front desk · Vale|前台 · 韦尔|前台 · 韋爾',8:'Guest register|住客名册|住客名單'},
+ 3:{1:'Incoming call · Vale|韦尔来电|韋爾來電',10:'Front desk · Vale|前台 · 韦尔|前台 · 韋爾',8:'Guest register|住客名册|住客名單'},
  4:{8:'PM 48 · 36-048'},
  5:{0:'Senda · Rescue radio|森达 · 救援频道|森達 · 救援頻道',8:'Patrol boat|巡逻艇|巡邏艇'},
  10:{0:'Incoming call · Vale|韦尔来电|韋爾來電',8:'Audit record|审计文件|核數紀錄',9:'Wage certificate|工资证明|出糧證明'},
@@ -22,7 +22,7 @@ const captions={
  6:['Get welders out|疏散焊工|帶焊工走','Keep Vale’s order|保留韦尔的指令|留低韋爾嘅指令'],
  7:['Lead them out|带路撤离|帶佢哋走','Keep signed list|保留签名册|留低簽名冊'],
  8:['Keep families together|让家属同车|畀屋企人同車','Record the welder|录下焊工证词|錄低焊工口供'],
- 9:['Medical help|照顾伤员|照顧傷者','Send the papers|送交文件|送份文件'],
+ 9:['Keep names private|姓名保密|姓名保密','Certify the copy|认证副本|核實副本'],
  10:['Protect his job|保住他的工作|保住佢份工','Get signed proof|取得签名证据|攞到簽名證明'],
  11:['Protect identities|保护身份|保護身份','Expose names|公开姓名|公開人名']
 }

@@ -1,13 +1,12 @@
-import {convoy} from './convoy36.js?v=36'
-import {skiff} from './skiff36.js?v=36'
-import {insert} from './insert36.js?v=36'
-import {watch,onboard} from './rescue35.js?v=36'
+import {road} from './road37.js?v=37'
+import {sea} from './skiff36.js?v=37'
+import {dock} from './dock37.js?v=37'
+import {mill} from './mill37.js?v=37'
+import {varda} from './varda37.js?v=37'
+import {walking} from './ground37.js?v=37'
 import {lens} from './cinema.js?v=36'
 import {pursuit} from './pursuit.js?v=36'
-import {flight} from './flight35.js?v=36'
-import {observe} from './observe35.js?v=36'
 import {project} from './picking.js?v=36'
-import {setPiece,sway} from './chase.js?v=36'
 import {Software} from './software.js?v=36'
 import {railView} from './interiors.js?v=36'
 import * as T from './three.js'
@@ -29,7 +28,8 @@ export class World{
  load(s,opt){
   if(this.scene)release(this.scene)
   if(this.launch){release(this.launch.scene);this.launch=null}
-  for(const key of ['convoy','insert']){
+  this.road=null;this.ground=null
+  for(const key of ['tour']){
     if(this[key])release(this[key].scene)
     this[key]=null
   }
@@ -41,7 +41,7 @@ export class World{
   scene.add(new T.HemisphereLight(0xfff8ef,0x8c9bab,m===0||m===11?1.26:1.94))
   const key=new T.DirectionalLight(0xffedd2,1.95);key.position.set(-5,9,4);scene.add(key)
   this.fill=new T.PointLight(0xffcf84,6,8);scene.add(this.fill)
-  this.actor=prop(actors[m]);if(!this.flying)scene.add(this.actor)
+  this.actor=prop(actors[m]);if(!this.flying)scene.add(this.actor);this.actor.visible=m===0
   this.walker=[0,3,4,8,10,11].includes(m)
   if(this.walker){
    const mesh=this.actor
@@ -55,7 +55,7 @@ export class World{
   }))
   this.foot.rotation.x=-Math.PI/2;this.foot.userData.local=true
   this.foot.scale.set(this.walker?1.65:4,this.walker?1.1:m===7?13:6,1)
-  if(![2,5,6,9].includes(m))scene.add(this.foot)
+  if(m===0)scene.add(this.foot)
   if([0,1,7,11].includes(m)){
    const g=new T.BufferGeometry(),p=[]
    for(let i=0;i<560;i++){
@@ -73,7 +73,7 @@ export class World{
   this.r.setPixelRatio(Math.min(devicePixelRatio,quality===2?2:quality===1?.72:this.level))
   this.r.setSize(w,h,false);c.aspect=w/h;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
- draw(s,items=[],dt=.016,swarm=[]){
+ draw(s,id=null,dt=.016){
   const {scene,c,m,r,opt}=this,t=s.t,low=opt.quality===1||(!opt.quality&&this.level<.95),reduce=opt.reduce
   if(!opt.quality){
    this.frames.push(dt)
@@ -83,59 +83,33 @@ export class World{
     this.frames=[];if(next!==this.level){this.level=next;this.resize()}
    }
   }
-  const i=Math.floor(t/6),end=i+Math.ceil(distances[m]/speeds[m]/6*(low?.86:1.1))
+  this.cut=null
+  if(this.flying||m===5){
+   const raw=({2:dock,5:sea,6:mill,9:varda})[m](this,s,id)
+   return project(raw,this.cut.c)
+  }
+  const interior=[3,4,8,10,11].includes(m)
+  const forward=interior?Math.min(9,t):t
+  const i=Math.floor(forward/6),end=i+Math.ceil(distances[m]/speeds[m]/6*(low?.86:1.1))
   for(let k in this.pool)if(+k<i-1||+k>end){release(this.pool[k]);delete this.pool[k]}
   for(let k=i-1;k<=end;k++)if(!this.pool[k])scene.add(this.pool[k]=block(m,k,s.seed))
-  if(this.flying)for(const k in this.pool){
-   const start=+k*6
-   this.pool[k].visible=t<start+6.35&&(start-t)*speeds[m]<distances[m]*1.14
-  }
-  this.cut=null
-  if(onboard(s))return watch(this,s,items)
-  const air=this.flying,boat=m===5,h=height[m],bob=reduce?0:boat?.14*Math.sin(t*2):this.fast?.011*Math.sin(12*t):.03*Math.sin(t*10)
   const rig=lens(s,reduce)
-  this.kick*=Math.exp(-dt*7)
-  c.fov=(c.aspect<.82?rig.fov:rig.wideFov)+(reduce?0:this.kick*2)
-  c.updateProjectionMatrix()
+  let pts=[]
+  if(interior)pts=walking(this,s,id,rig)
+  if(m===4)for(const chunk of Object.values(this.pool))railView(chunk,t,reduce)
+  this.kick*=Math.exp(-dt*8)
+  c.fov=(c.aspect<.82?rig.fov:rig.wideFov)+(reduce?0:this.kick*.46)
   c.position.set(...rig.pos);c.lookAt(...rig.look);c.rotateZ(rig.roll)
-  if(!reduce)c.rotateX(this.kick*.027)
-  if(!reduce&&s.bank&&t-s.bank.t<1.16)c.rotateZ(s.bank.side*.112*Math.sin(Math.PI*(t-s.bank.t)/1.16)**2)
-  c.updateMatrixWorld()
+  if(m===0){
+   const capture=id===1||id===5?[{serial:id===1?0:1,side:1}]:[]
+   const pair=id===7?[{sceneId:7,side:0},{sceneId:7,side:1}]:[]
+   pts=pursuit(this,s,capture,pair)
+  }
+  if(m===1||m===7)pts=road(this,s,id)
+  c.updateProjectionMatrix();c.updateMatrixWorld()
   this.fill.position.copy(c.position);this.fill.position.y+=1
   if(this.rain){this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
-  if(!air){
-  if(m===1){
-   const goal=s.combat.hits>=3?1:0
-   this.closing=(this.closing||0)+(goal-(this.closing||0))*(1-Math.exp(-dt*2))
-  }
-  const lead=m===1?1.52-.62*this.closing:this.fast?2.4:5.3,tt=t+lead+Math.sin(t*.35)*(m===1?.16:this.fast?.62:1.6)
-  const follow=d=>point(m,d,(s.routes[0]||0)*ease((t-(s.turnTime??0))/1.6))
-  const a=new V(...follow(tt));a.x+=this.fast?1.6:m===4||m===6?.74:1.02;a.y+=m===9?h-16:m===2?-at(s,tt)[1]:Math.abs(bob)*1.5
-  this.actor.position.copy(a);const aim=new V(...follow(tt+.25));aim.x+=a.x-follow(tt)[0];this.actor.lookAt(aim.setY(a.y));this.actor.rotateZ(bob*.68)
-  this.foot.position.copy(a);this.foot.position.y=at(s,tt)[1]+.045
-  if(this.walker){
-   const pos=this.actor.geometry.attributes.position,A=pos.array,B=this.baseLeg
-   const phase=tt*speeds[m]*4.25,step=m===4?.04:m===8||m===11?.11:.19
-   for(let i=0;i<A.length;i+=3){
-    const y=B[i+1],x=B[i],k=Math.sign(x),r=clamp((.87-y)/.78)
-    if(y<.87){
-     A[i+2]=B[i+2]+r*k*(.32*Math.sin(phase)-step)
-     A[i+1]=y+r*Math.max(0,k*Math.cos(phase))*.13
-    }
-   }
-   pos.needsUpdate=true
-  }
-  }
-  if(m===4)for(const chunk of Object.values(this.pool))railView(chunk,t,reduce)
-  const close=insert(this,s,items)
-  if(close)return project(close,this.cut.c)
-  const subjects=m===0?pursuit(this,s,swarm,items):
-    air?flight(this,s,swarm,dt):
-    m===1||m===7?convoy(this,s,swarm,dt):
-    boat?skiff(this,s,swarm,items,dt):observe(this,s,swarm,dt)
-  if(this.cut)return project(subjects,this.cut.c)
-  const list=setPiece(this,s,items,dt)||[]
   r.render(scene,c)
-  return list.length?list:project(subjects,c)
+  return project(pts,c)
  }
 }

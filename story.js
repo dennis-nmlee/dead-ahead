@@ -9,12 +9,12 @@ export const aims = [
  'Auditor · Check the scanner log|审计员 · 核查扫描记录|核數師 · 查掃描紀錄',
  'Surveyor · Get the depot’s stamped list|勘测员 · 取车场盖章的名单|測量員 · 攞車廠蓋印嘅名單',
  'Union driver · Get the families to school|工会司机 · 把大家送到学校避险|工會司機 · 送大家去學校暫避',
- 'Surveyor · Deliver the original list to Varda|勘测员 · 把名单原件送到瓦尔达|測量員 · 送名單正本去華達',
+ 'Surveyor · Follow the bank courier|勘测员 · 跟上银行信使|測量員 · 跟實銀行信差',
  'Auditor · Trace the signatures in payroll|审计员 · 追查工资表签名的来源|核數師 · 查糧單啲簽名點嚟',
  'Courier · File the claim before six|快递员 · 六点前提交申诉|速遞員 · 六點前交申訴書',
 ]
 export const clues = [
- 'Old badge|旧工牌|舊職員證','Van log|行车记录|行車紀錄','Pier photo|泊位照片|泊位相','Delivery slip|送件单|送件單','Ticket stub|车票存根|車飛存根','Carbon copy|复写联|黃色底單','Scan times|扫描时间|掃描時間','Coach list|乘车名单|乘車名單','Bus radio log|车队通话记录|車隊通話紀錄','Bank fax|银行传真|銀行傳真','Audit trail|操作记录|操作紀錄','Port timestamp|港口时间戳|收件時間',
+ 'Old badge|旧工牌|舊職員證','Van log|行车记录|行車紀錄','Pier photo|泊位照片|泊位相','Delivery slip|送件单|送件單','Witness stamp|见证印章|見證印章','Carbon copy|复写联|黃色底單','Scan times|扫描时间|掃描時間','Coach list|乘车名单|乘車名單','Bus radio log|车队通话记录|車隊通話紀錄','Bank register|银行登记簿|銀行登記冊','Audit trail|操作记录|操作紀錄','Port timestamp|港口时间戳|收件時間',
 ]
 export const choices = [
  ['Help porter|扶搬运工|扶搬運工','Track van|追踪货车|追蹤貨車'],
@@ -26,7 +26,7 @@ export const choices = [
  ['Alert crew|提醒工人|提工友','Copy order|拍下指令|影低指示'],
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],
  ['Seat together|安排同车|安排同車','Take statement|录口供|錄口供'],
- ['Seat nurse|让给护士|讓畀護士','Seat messenger|让给信使|讓畀信差'],
+ ['Union rep|工会代表|工會代表','Bank stamp|银行盖章|銀行蓋印'],
  ['Keep Eno private|为埃诺保密|幫埃諾保密','Name Eno|写出埃诺的名字|寫低埃諾個名'],
  ['Seal names|封存姓名|保密姓名','File in public|公开提交|公開提交'],
 ]
@@ -58,7 +58,7 @@ Someone used my old badge to send the case to Bellac. Whoever it was, they knew 
 `),
 chapter(`
 The last collection|最后一趟收件|最後一轉收件
-I’m Pilar. Yan’s beside me in the union car. My daughter painted the ferry’s hull. She’s one of the forty-eight. If that ship sails on Sunday, our best security for her wages sails with it.|我是皮拉尔。阿欣坐在工会车的副座。我女儿负责给船身刷漆，也是那48人之一。周日渡轮一开走，追讨工资最大的保障也就没了。|我係皮拉爾。阿欣坐喺工會架車隔籬位。我個女幫隻船髹油，都係嗰48人之一。星期日隻船一走，追糧最大嘅保障就冇埋。
+I’m Pilar. My daughter painted the ferry. She’s one of the 48. With proof, the port can hold the ship until the yard pays. Once it sails on Sunday, we lose that chance.|我是皮拉尔。女儿给那艘渡轮刷漆，也是被欠薪的48人之一。有证据，港口就能扣船，直到船厂付清工资。周日船一开就晚了。|我係皮拉爾。我個女幫隻船髹油，都係畀人欠薪嗰48人之一。有證據，碼頭就可以扣船扣到船廠出糧為止。星期日隻船一走就太遲喇。
 Pilar: Belt on. Only one of these dents is mine.|皮拉尔：系好安全带。车上这么多坑，只有一个是我撞的。|皮拉爾：扣好安全帶。架車咁多凹痕，得一個係我撞㗎。
 Yan: The van’s heading for the freight terminal. That’s the airport road.|阿欣：货车上了机场路，正往货运站开。|阿欣：貨車上咗機場路，去緊貨運站。
 Pilar: I’ll call the driver. Everybody in town has borrowed my jumper cables.|皮拉尔：我来打给司机。城里的司机都借过我的搭电线。|皮拉爾：等我打畀個司機。成個城啲司機都借過我嗰對過江龍。
@@ -74,7 +74,7 @@ Pilar: We can’t follow him airside. Yan, book yourself a train to Bellac.|皮�
 I call Safiya. She flies a survey drone over Ostra’s docks.|我拨通萨菲娅的电话。她用无人机勘测奥斯特拉的码头。|我打畀莎菲雅。佢喺奧斯特拉碼頭用航拍機做測量。
 Safiya: The mail plane lands by the water. I’ll watch the transfer.|萨菲娅：邮机在水边降落。交接的时候我帮你盯着。|莎菲雅：郵機喺水邊降落。交收嗰陣我幫你睇住。
 Pilar: I’ll head home to Senda. Call if he so much as sneezes.|皮拉尔：我先回森达。他打个喷嚏也要告诉我。|皮拉爾：我返森達先。佢打個乞嗤都要話我知。
-The case makes its flight. Yan takes the train to intercept it in Bellac. In Ostra, Safiya knows to look for a clerk walking out to the mail plane.|箱子赶上了航班。阿欣坐火车去贝拉克拦件。在奥斯特拉，萨菲娅要找的是走向邮机接货的文员。|箱嘢趕到上機。阿欣搭火車去貝拉克截件。喺奧斯特拉，莎菲雅要搵行去郵機接貨嗰個文員。
+The case leaves Luma by air. Yan takes the direct train to Bellac. In Ostra, Safiya will follow the case from the airstrip to the pier.|箱子从卢马空运出去。阿欣坐直达列车赶往贝拉克。萨菲娅会在奥斯特拉从机场跟到码头。|個箱由盧馬空運出去。阿欣坐直通車去貝拉克。莎菲雅會喺奧斯特拉由機場跟到碼頭。
 `),
 chapter(`
 Person in the water|有人落水|有人跌咗落水
@@ -158,7 +158,7 @@ My girl signed for thirty-six crowns. Her pay slip says she received four thousa
 `),
 chapter(`
 The top drawer|最上面的抽屉|最頂嗰格
-The metal shop is under water. I’m Irena. I’ve sent our inspection drone in to lift the yellow cases off the belt. Payroll kept the scanner log upstairs.|金工车间进水了。我是伊雷娜，正派巡检无人机进去取出传送带上的黄箱。工资组把扫描记录放在了楼上。|五金工場水浸。我係伊蓮娜，派咗巡查用嘅航拍機入去，拎返輸送帶上面啲黃箱。出糧嗰組將掃描紀錄擺咗喺樓上。
+The metal shop is under water. I’m Irena. I’ve sent our inspection drone in to lift a yellow case off the belt. Payroll kept the scanner log upstairs.|金工车间进水了。我是伊雷娜，正派巡检无人机进去取出传送带上的黄箱。工资组把扫描记录放在了楼上。|五金工場水浸。我係伊蓮娜，派咗巡查用嘅航拍機入去，拎返輸送帶上面啲黃箱。出糧嗰組將掃描紀錄擺咗喺樓上。
 Irena: Eno, I’ve got the office camera. Where’s the scanner log?|伊雷娜：埃诺，我能看到办公室监控了。扫描记录在哪？|伊蓮娜：埃諾，睇到辦公室個鏡頭喇。掃描紀錄喺邊？
 Eno: Top drawer. Behind the birthday cards.|埃诺：最上面的抽屉。生日卡后面。|埃諾：最頂嗰格櫃桶，生日卡後面。
 A card from the welders. Forty-eight little drawings of Eno’s moustache.|焊工送的卡片上，画了48对埃诺的小胡子。|焊工送嗰張卡，畫咗48對埃諾嘅八字鬚。
@@ -217,24 +217,24 @@ Daughter: I’ll come with you. You always promise more than you can deliver.|�
 We’re off the slope. The crew authorise Yan to file either way, but some won’t testify in public. Eno asks to speak to Irena before she names him. Ten hours until the ferry’s release.|我们撤下了山坡。工友们授权阿欣选择提交方式，但有人不愿公开作证。埃诺希望伊雷娜点名之前先跟他谈。离放船还有十小时。|大家撤離咗山坡。工友授權阿欣揀點樣交，但有人唔肯公開作證。埃諾想伊蓮娜開佢名之前同佢傾吓。仲有十個鐘就放船。
 `),
 chapter(`
-The last express seat|快车最后一个座位|快車最後一個位
-We’ve landed at Varda. I’m Safiya. The plane’s stuck on the apron, so I’m flying the stamped papers under the terminal by drone. Irena needs them at the bank by two. A colleague is picking me up.|我是萨菲娅。我们在瓦尔达落地了。飞机困在停机坪上，我改用无人机从航站楼底下把盖章原件送出去。伊雷娜两点前得在银行拿到。同事会来接我。|我係莎菲雅。我哋喺華達落咗地，架機困喺停機坪。我要用航拍機經客運大樓底送份蓋咗印嘅正本出去。伊蓮娜兩點前喺銀行要用。有同事嚟接我。
-Safiya: I’m taking the drone under the service deck.|萨菲娅：我让无人机从维修平台底下穿过去。|莎菲雅：我放部航拍機喺維修平台底穿過去。
-Irena: The bank matched all forty-eight fares. It just sent me a fax.|伊雷娜：银行核对了全部48笔车费。刚给我发了传真。|伊蓮娜：銀行對齊晒48筆車錢。啱啱傳真咗畀我。
-Safiya: A fax?   Irena: It’s quite the occasion.|萨菲娅：传真？　伊雷娜：难得一见吧。|莎菲雅：傳真？　伊蓮娜：好難得呀。
-The bank kept the travel claims separately from the wage report.|银行把交通报销和工资报告分开存档。|銀行將車費單同出糧報告分開存檔。
-Same forty-eight serial numbers. The bank paid the company back for the fares.|同样的48个编号。银行已经把车费报销给了公司。|同樣嗰48個編號。銀行已經發還咗啲車費畀公司。
-Irena: Then it lent the yard money against my certificate that wages were paid.|伊雷娜：然后银行凭我签的工资付清证明，又给船厂放了贷款。|伊蓮娜：跟住銀行憑我簽嗰張出糧證明，再借咗筆錢畀船廠。
-Safiya: There’s enough in that loan to pay everyone twice. Where did it go?|萨菲娅：那笔贷款够发两轮工资了。钱去哪了？|莎菲雅：筆貸款夠出兩次糧。啲錢去咗邊？
-Irena: To the builder working on Ostra’s flood wall.|伊雷娜：给了正在修建奥斯特拉防洪墙的承建商。|伊蓮娜：畀咗幫奧斯特拉起緊防洪牆嗰間公司。
-I surveyed that wall last month. My mother lives behind it.|上个月那道墙是我勘测的。我母亲就住在墙后。|上個月係我去度嗰幅牆。我阿媽就住喺牆後面。
-Pilot: Since you’ve got a lift, who gets your seat on the express shuttle?|机师：既然有人接你，你那张市区快车票让给谁？|機師：既然有人嚟接你，張市區快車飛讓畀邊個？
-Two passengers need it. A nurse changing shifts, and a messenger carrying bank records.|机上两人都想要快车票。一个是赶去接班的护士，一个是送银行文件的信使。|機上有兩個人想要張飛。一個係趕住接更嘅護士，一個係送銀行文件嘅信使。
-The local shuttle takes another hour. Irena needs those bank records too.|普通班车得多坐一小时。伊雷娜也需要那份银行文件。|普通班車要坐多個鐘。伊蓮娜都要用嗰份銀行文件。
-Safiya: Irena, if they call in that loan, can they finish the wall?|萨菲娅：伊雷娜，要是银行收回贷款，墙还能完工吗？|莎菲雅：伊蓮娜，如果銀行追返筆貸款，幅牆起唔起得完？
-Irena: I don’t know. I’m sorry.|伊雷娜：我不知道。对不起。|伊蓮娜：我唔知。對唔住。
+The orange box|橙色尾箱|橙色尾箱
+I’m Safiya, above Varda’s river. A bank courier has the receipt register. He’s asked me to follow him by drone and confirm the handover. The union lent us an empty flat overlooking the quay.|我是萨菲娅，正在瓦尔达河畔。银行信使带着收据登记簿，请我用无人机跟拍，确认交接。工会借给我们一套能看见河岸的空房。|我係莎菲雅，喺華達河邊。銀行信差帶住本收據登記冊，叫我用航拍機跟住佢，睇實交收。工會借咗間望到河邊嘅空屋畀我哋。
+Safiya: Company car below. I need an empty balcony.|萨菲娅：下面有公司的车。得找个没人的露台。|莎菲雅：下面係公司車。搵個冇人嘅露台。
+Irena: Blue shutters. The owner left both windows open.|伊雷娜：蓝色百叶窗。房主把两边的窗都打开了。|伊蓮娜：藍色百葉窗。屋主開咗兩邊窗。
+Safiya: There goes the patrol. Who am I looking for?|萨菲娅：巡逻车开过去了。我要找谁？|莎菲雅：架巡邏車走咗喇。我要搵邊個？
+Irena: Our bank courier has the orange box.|伊雷娜：银行信使的车有橙色尾箱。|伊蓮娜：銀行信差架車有個橙色尾箱。
+Courier: White wing on the back. I’m taking the river road.|信使：尾箱后面有个白翅膀。我走滨河路。|信差：尾箱後面有隻白色翼。我行河邊條路。
+The bank checked my stamped list against the register. All forty-eight fares match.|银行拿我那份盖了章的名单核对登记簿，48笔车费全对上了。|銀行攞我份蓋咗印嘅名單對登記冊，48筆車錢對齊晒。
+Irena: Every one of those signatures appears again in the yard’s wage report.|伊雷娜：这些签名，一个不漏，全都出现在船厂的工资报告里。|伊蓮娜：啲簽名一個都冇少，全部又喺船廠份出糧報告度出現。
+The bank released a loan when the yard certified everyone had been paid.|船厂证明工资全数付清后，银行就放了款。|船廠證明出齊糧，銀行就放咗筆貸款。
+A payment goes straight to a builder in Ostra. I know the site number by heart.|一笔钱直接转给了奥斯特拉的承建商。那个工地编号我倒背如流。|有筆錢直接過咗畀奧斯特拉個承建商。個地盤編號我背都背得出。
+Safiya: The loan paid for Mum’s flood wall.|萨菲娅：贷款拿去修妈妈家的防洪墙了。|莎菲雅：筆貸款用嚟整阿媽屋企道防洪牆。
+I surveyed it last month. Mum brought lunch for the whole crew.|上个月我去测量那道墙，妈妈给全队送了午饭。|上個月我去度嗰幅牆，阿媽帶咗成隊人嘅晏晝飯嚟。
 Safiya: Mum would say a painter shouldn’t have to buy her a wall.|萨菲娅：我妈会说，不能要个油漆工替她付修墙的钱。|莎菲雅：我阿媽會話，冇理由要個油漆工幫佢畀錢起牆。
-The drone drops off the stamped list. My colleague gets me to Irena with the bank reference. Those same signatures secured a loan for the flood wall protecting my mother’s home.|无人机送到了盖过章的名单。同事载我去见伊雷娜，我把银行编号交给她。那些签名给防洪墙换来了一笔贷款，墙后就是我妈的家。|航拍機送到份蓋咗印嘅名單。同事車我去見伊蓮娜，我交咗個銀行編號畀佢。嗰啲簽名借到錢起防洪牆，幅牆後面就係我阿媽間屋。
+Courier: The union rep’s on the bank steps. Shall I give her the sealed register?|信使：工会代表就在银行台阶上。密封的登记簿交给她吗？|信差：工會代表喺銀行門口等緊。本登記冊封好咗，交畀佢？
+Irena: She can check the names privately. The bank desk can stamp a copy for the port.|伊雷娜：她能私下核对姓名。去银行柜台能给副本盖章，交给港口。|伊蓮娜：佢可以私下對名。去銀行櫃位就可以幫份副本蓋印，交去碼頭。
+Courier: They close at half past. Which one first?|信使：柜台十二点半关门。先去哪边？|信差：櫃位十二點半就閂。去邊度先？
+The register links all 48 fare signatures to a loan. That money built the flood wall protecting Mum’s house. I send Irena the reference so she can trace the approval.|登记簿显示，48个车费签名都用来贷款了。钱拿去修了保护妈妈家的防洪墙。我把编号发给伊雷娜查审批记录。|本登記冊寫明，48個車費簽名都用嚟借錢。筆錢起咗保護阿媽屋企嗰道防洪牆。我將編號傳畀伊蓮娜查批核紀錄。
 `),
 chapter(`
 The nine o’clock entry|九点的记录|九點嗰項紀錄
@@ -346,7 +346,7 @@ export const consequences = [
  ],
  [
   'The guard leans on your shoulder until his knee stops shaking.|邮务员扶着你的肩，直到膝盖不再发抖。|郵務員搭住你膊頭，等隻腳唔再震。',
-  'You spot the canvas bag under a seat before the stamp falls out.|印章掉出来之前，你在座位底下找到了帆布袋。|趁個印未跌出嚟，你喺櫈底搵到個帆布袋。',
+  'You save the guard’s stamp as the bag slides away.|邮袋滑落时，你保住了邮务员的印章。|郵袋跣走嗰陣，你保住咗郵務員個印。',
  ],
  [
   'The skiff is clear of the rocks when the patrol arrives.|巡逻艇到达时，小艇已经脱离礁石区。|巡邏艇嚟到嗰陣，隻小艇已經離開咗石灘。',
@@ -365,15 +365,15 @@ export const consequences = [
   'The welder describes the fare envelope down to its crooked staple.|焊工清楚描述了车费信封，连歪掉的订书钉都记得。|焊工講得出個車錢信封係點，連粒歪咗嘅釘都記得。',
  ],
  [
-  'The nurse reaches the city clinic in time to relieve the night shift.|护士及时赶到市区诊所，接替了夜班同事。|護士趕到去市區診所，接到夜更同事班。',
-  'The messenger puts a sealed bank file into Irena’s hands before her appointment.|银行信使赶在会面前把密封档案交给伊雷娜。|銀行信使趕喺見面前交咗份密封檔案畀伊蓮娜。',
+  'The rep takes the sealed register. Two welders agree to check the names in private.|工会代表接过密封的登记簿，两名焊工答应私下核对姓名。|工會代表接過密封嘅登記冊，兩個焊工肯私下對名。',
+  'A bank clerk stamps a copy of the register for Yan to file at the port.|银行柜员在登记簿副本上盖了章，阿欣能把它交给港口了。|銀行職員喺登記冊副本蓋咗印，阿欣可以交去碼頭。',
  ],
  [
   'Eno hears his name has been left off the circulating summary.|埃诺得知传阅的摘要里没有他的名字。|埃諾知道傳閱嗰份摘要冇寫佢個名。',
-  'The signed record shows exactly when Vale moved the signatures into payroll.|签署版记录列明韦尔将签名转入工资档案的准确时间。|簽署版紀錄寫明韋爾幾點將啲簽名放入出糧檔案。',
+  'Eno is named in the log. He uploaded the signatures at five. Vale moved them at six.|日志上写了埃诺的名字。他五点上传签名，韦尔六点转存。|簽署版寫明，埃諾五點上載簽名，韋爾六點將簽名搬入出糧檔案。',
  ],
  [
   'The officer folds the list of witnesses into a confidential envelope.|申诉员把证人名单折好，装进保密信封。|申訴員摺好證人名單，放入保密信封。',
-  'Your badge report goes up beside the crew list on the hearing board.|你的工牌报失记录和工友名单一起贴上了听证公告板。|你張證嘅報失紀錄同工友名單一齊貼咗上聆訊告示板。',
+  'The hearing board posts the crew list and your badge report. Eno’s part is open to scrutiny.|听证公告栏贴出了工人名单和你的工牌报告。埃诺经手的事也会被追问。|聆訊告示板貼咗工友名單同你份職員證報告。埃諾經手嘅事都要交代。',
  ],
 ]

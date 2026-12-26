@@ -11,6 +11,7 @@ const conclusions = ['430', '434', '043', '340', '143', '404']
 const bound = (x, a = 0, b = 1) => Math.min(b, Math.max(a, Number(x) || 0))
 let ctx, master, score, lowpass, duck, fx, noise, bed, delay
 let music = .72, effects = .85, mute = false, paused = false
+let moving = false, sheltered = false
 let mission = -1, tension = 0, running, incoming, stage = 0, schedule = '', revision = 0
 let nextStep = 0, nextDetail = 0, nextWarning = 0, step = 0, loadAfter = 0
 const time = () => ctx.currentTime
@@ -74,6 +75,7 @@ function pause(value) {
   else ctx.resume().catch(() => {})
 }
 function scene(index) {
+  moving=false;sheltered=false
   mission = index
   change(sequences[index] || '0')
 }
@@ -383,7 +385,7 @@ function setTension(level) {
   tension = v
   if (!ctx) return
   blend(lowpass.frequency, 7250 + v * 9000, .25)
-  if (bed) blend(bed.amp.gain, .7 + v*.6, .22)
+  if (bed) blend(bed.amp.gain, sheltered ? .18 : .7 + v*.6, .22)
 }
 
 // Scene foley. Constant sources get a slow drift in either pitch or spectral
@@ -456,7 +458,7 @@ function tick() {
   const t = time()
   if (music && !mute && !incoming && t >= loadAfter) load()
   if (mute || !effects || mission < 0 || ctx.state !== 'running') return
-  if (footSeconds[mission] && t >= nextStep - .11) {
+  if (moving && footSeconds[mission] && t >= nextStep - .11) {
     const p = (++step % 2 ? -.22 : .22) + Math.random()*.08
     const delay = Math.max(0,nextStep-t)
     const hard = [4,6,10].includes(mission)
@@ -532,4 +534,56 @@ function tick() {
   nextDetail = t + wait
 }
 
-export const sound = {unlock, mix, scene, event, pause, tension:setTension, ending}
+// Crossings are on the game clock. A restored save never repeats the previous geography.
+function travel(s,previous){
+ const {t,m}=s
+ moving=m===0?t<20||t>25:m===11?t<4||t>8.8&&t<12.7:t<({3:10,4:8,8:12,10:6.6}[m]||0)
+ if(!ctx||paused||!bed||mission!==m||mute||!effects)return
+ const inRoom=m===9&&t>10.72&&t<14.18
+ if(inRoom!==sheltered){
+  sheltered=inRoom
+  blend(bed.amp.gain,sheltered?.18:.7+tension*.6,.25)
+ }
+ const cross=a=>previous<a&&a<=t&&t-a<.7
+ const rush=(p,len,strength)=>{
+  grain('noise',405,2118,strength,len*.59,p,0,len*.31,.12,bed.amp)
+  grain('noise',2443,174,strength*.88,len*.67,-p,len*.41,len*.13,.21,bed.amp)
+ }
+ if(m===1){
+  if(cross(12.9))grain('noise',2334,771,.164,1.6,.32,0,.32,.02,bed.amp)
+  if(cross(26.16))rush(-.62,2.4,.22)
+ }
+ if(m===2){
+  if(cross(3.24)||cross(7.08))rush(s.routes[0]*.72,1.19,.24)
+  if(cross(15.87)){
+   grain('noise',314,4078,.36,.74,-.41,0,.19,.12,bed.amp)
+   grain('noise',2523,260,.35,1.83,-.16,.32,.17,.06,bed.amp)
+  }
+  if(s.ringAt&&cross(s.ringAt+.48))rush(.2,.63,.22)
+ }
+ if(m===4&&cross(18.58)){
+  grain('triangle',847,241,.058,2.16,.27,0,.42,.17,bed.amp)
+  rush(.36,1.3,.18)
+ }
+ if(m===6){
+  if(cross(7.84)||cross(14.66))rush(s.routes[0]*.66,1,.34)
+  if(s.at[0]&&cross(s.at[0]+.12))grain('triangle',417,61,.083,1.14,-.26,0,.025,.21,bed.amp)
+  if(cross(21.77))rush(-.52,3.47,.37)
+ }
+ if(m===9){
+  if(cross(.62)||cross(19.93))rush(-.39,2.65,.28)
+  if(cross(12.48)){
+   grain('triangle',120,222,.093,1.11,.7,0,.71)
+   grain('triangle',214,78,.094,1.32,-.66,.94,.15)
+  }
+  if(cross(14.77)||cross(26.8)){
+   grain('triangle',173,382,.074,1.62,.49,0,.57,.13,bed.amp)
+   grain('triangle',366,139,.061,1.71,-.59,1.36,.11,.11,bed.amp)
+  }
+  if(cross(21.98)||cross(23.62)){
+   rush(.27,.69,.28)
+   grain('sine',272,112,.11,.71,-.36,.15,.07,.52,bed.amp)
+  }
+ }
+}
+export const sound = {motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}

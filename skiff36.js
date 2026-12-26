@@ -150,9 +150,15 @@ function line(scene){
 }
 // Local wind ripples move across the stern even when the launch slows.
 // The two oriented footprints let each hull cast a shadow and trail foam.
+const wind=new Uint8Array(128*128)
+for(let i=0;i<wind.length;i++)wind[i]=rand(42,i)*255
+const chopMap=new T.DataTexture(wind,128,128,T.RedFormat)
+chopMap.wrapS=chopMap.wrapT=T.RepeatWrapping
+chopMap.minFilter=chopMap.magFilter=T.LinearFilter
+chopMap.needsUpdate=true
 const tide=new T.ShaderMaterial({
  fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),water:{value:new T.Color(0x145c68)},time:{value:0},
-  skiff:{value:new T.Vector4()},patrol:{value:new T.Vector4()}},
+  grain:{value:chopMap},skiff:{value:new T.Vector4()},patrol:{value:new T.Vector4()}},
  vertexShader:`
  #include <fog_pars_vertex>
  varying vec2 sea;
@@ -166,6 +172,8 @@ const tide=new T.ShaderMaterial({
  fragmentShader:`
  #include <fog_pars_fragment>
  uniform vec4 skiff,patrol;
+ uniform sampler2D grain;
+ float gust(vec2 p){return texture2D(grain,p/128.).r-.5;}
  uniform float time;
  uniform vec3 water;
  varying vec2 sea;
@@ -176,7 +184,7 @@ const tide=new T.ShaderMaterial({
   float r=length(q*vec2(1.,.43))+.042*chop;
   float keel=smoothstep(.5,1.57,r);
   float lip=1.-smoothstep(.04,.25,abs(r-1.));
-  float v=abs(abs(q.x)-.82+.195*q.y+.1*chop);
+  float v=abs(abs(q.x)-.82+.195*q.y+.092*chop);
   float foam=(1.-smoothstep(.06,.3,v))*smoothstep(-6.,-1.,q.y)*(1.-smoothstep(-1.,.44,q.y));
   return mix(color*(.28+.72*keel),vec3(.86,1.,.97),(.04+.55*hull.w)*(lip+foam)*(.6+.4*chop));
  }
@@ -184,7 +192,10 @@ const tide=new T.ShaderMaterial({
   vec3 view=normalize(cameraPosition-vec3(sea.x,0.,sea.y));
   float x=sea.x,z=sea.y;
   float swell=sin(2.3*x+.8*z+time)+sin(4.1*z+sin(x*2.1)-time*1.7);
-  float chop=sin(22.*z+swell*2.+sin(6.*x+time)+time)+.39*cos(39.*z+12.*x-3.*time);
+  vec2 uv=sea*vec2(1.4,4.77)+swell*.33;
+  float gusts=gust(uv+vec2(time,-1.3*time));
+  float chop=2.77*gusts+1.87*gust(uv*2.26+time*1.7)+1.31*gust(uv*7.13-time);
+  swell+=1.65*gusts;
   vec3 n=normalize(vec3(swell*.071,1.,chop*.13));
   float shine=pow(max(0.,dot(normalize(vec3(-.31,.42,-.85)),reflect(-view,n))),96.);
   vec3 col=mix(water*(1.+.18*swell),fogColor,.5*pow(max(0.,1.-dot(n,view)),3.));
@@ -343,4 +354,103 @@ export function skiff(w,s,swarm,items,dt){
  w.cut=r
  w.r.render(scene,c)
  return out
+}
+
+// One continuous look from the launch in chapter six. The copy moves from
+// its bag to the phone and back before the skiff's line catches the handle.
+export function sea(w,s,id){
+ const r=w.launch||port(w),t=s.t,k=w.opt.reduce?0:1
+ const {scene,c,bag,copy,phone,photo,lever,boat,patrol,flash,coil,papers}=r
+ w.cut=r
+ const pos=(o,x,y,z)=>o.localToWorld(new V(x,y,z))
+ const fade=(a,b)=>ease((t-a)/(b-a))
+ const bob=k*Math.sin(2.38*t),roll=k*Math.cos(1.85*t)
+ const lift=ease((t-(s.at?.[1]??8.35))/.77)
+ const desk=fade(9.22,11.46)*(1-fade(16.9,18.51))
+ const out=lift*(1-fade(18.19,19.04))
+ const choice=s.record?.[5],when=s.at?.[7]??26.85
+ const pull=choice===0?fade(when,when+1.87):0
+ const saved=choice===1?fade(when,when+1.04):0
+ const drop=choice===1?0:fade(when+.05,when+1.44)
+ const take=fade(27.11,28.66),leave=fade(28.4,30.85)
+ const snag=fade(19,20.88),tight=fade(20.73,21.65)
+ const ready=fade(1,4.03),inspect=fade(8.89,11.26)*(1-fade(16.51,18.58))
+ const warning=fade(16.58,18.91),compare=fade(19.6,21.55)
+ const pivot=fade(26.85,29.22)
+ const boatIn=fade(14.2,19.31)
+ const patrolIn=fade(18.6,27.04)
+ const ripple=.075*bob
+ // Keep the stern in launch coordinates. The two vessels close on the
+ // transom from different bearings. Their wakes rotate with their hulls.
+ boat.visible=patrol.visible=bag.visible=phone.visible=true
+ boat.position.set(-.86-1.42*boatIn+.12*roll+.94*pull-1.49*leave,-.059+ripple,-23.4+17.86*boatIn+.21*roll+1.68*pull-1.94*leave)
+ boat.rotation.set(.045*roll,.64-.45*pull-.43*leave,.114*bob)
+ boat.wave((2.44+.42*k*Math.sin(t*4.61))*(1-.91*Math.max(snag,pull)))
+ patrol.position.set(1.16+.19*roll-.19*leave,-.088-ripple*.76,-32.71+23.36*patrolIn-2.67*leave)
+ patrol.rotation.set(-.032*bob,-.033-.31*leave,.041*roll)
+ flash.visible=!k||Math.sin(t*9)>-.21
+ lever.rotation.x=-.47+1.3*pull-.9*take*pull
+ const water=tide.uniforms
+ water.time.value=t*k
+ water.skiff.value.set(boat.position.x,boat.position.z,boat.rotation.y,k*(2*boatIn*(1-boatIn)+3*pull*(1-pull)+leave))
+ water.patrol.value.set(patrol.position.x,patrol.position.z,patrol.rotation.y,k*(3*patrolIn*(1-patrolIn)+leave))
+ // When saved, the bag comes inboard. Losing it sends the same sheet
+ // over the transom. Its low edge clears the gunwale before it falls.
+ const falling=drop*drop
+ bag.position.set(-.32+.115*tight-.189*saved-.35*drop,1+.035*roll*tight+.46*Math.sin(saved*pi)+.21*Math.sin(drop*pi)-.96*falling,
+   .229-.096*tight+.462*saved-1.17*drop-.81*leave*drop)
+ bag.rotation.set(-.17*saved-.88*drop,-.06*roll-.17*saved,-.083*tight+.32*Math.sin(saved*pi)-.23*drop)
+ copy.position.copy(pos(bag,0,.475,.016))
+ copy.position.y+=.222*out
+ copy.position.z+=.267*out
+ copy.rotation.copy(bag.rotation)
+ copy.rotation.x-=.31*out
+ copy.position.lerp(new V(-.385,1.025+.14*Math.sin(pi*desk),.567),desk)
+ copy.rotation.x+=(-1.565-copy.rotation.x)*desk
+ copy.rotation.z+=.091*desk
+ phone.position.set(.031,1.026,.74)
+ phone.rotation.set(-pi*.5,0,-.13+.13*desk)
+ photo.visible=t>9.25
+ // The coil starts in the boatman's raised hand and falls over the handle.
+ // Once the patrol is alongside, the free end travels into the guard's hand.
+ const eye=pos(boat,0,.887,1.24),hand=pos(boat,.52,1.88,.41)
+ const handle=pos(bag,-.171,.333,.157),hook=new V(.441,1.29,.205)
+ const guard=pos(patrol,0,1.72,2.52)
+ const secure=choice===0?fade(when,when+.52):choice===1?fade(when,when+.36):drop
+ const knot=hand.lerp(handle,snag).lerp(hook,secure).lerp(guard,take)
+ knot.y+=1.24*Math.sin(snag*pi)+1.27*Math.sin(take*pi)
+ coil.position.copy(knot)
+ coil.rotation.set(-pi*.24*tight,roll*.18,pi*(snag+take)*1.63)
+ coil.scale.setScalar(.63)
+ if(coil.parent!==papers)papers.add(coil)
+ coil.visible=t>14
+ r.hawser(eye,knot,.39*(1-pull)+.06*roll,t>14)
+ r.tail(knot,hook,.17,tight>0&&secure<1)
+ r.bridle(eye,hook,.1,false)
+ // Blend viewing directions instead of distant look-at points. This keeps
+ // the horizon from snapping when focus moves down to the yellow carbon.
+ const home=new V(-.32+.045*roll,1.84+.019*bob,1.54)
+ const camera=new V(.72-.216*t,2.74+ripple,2.78).lerp(home,ready)
+ const head=new V(2,2.2,-19).sub(camera).normalize()
+ const paper=copy.position.clone().sub(camera).normalize()
+ const aim=head.lerp(paper,ready).normalize()
+ camera.lerp(new V(-.234+.008*roll,1.992+.014*bob,.852),inspect)
+ aim.lerp(new V(-.236,1.043,.565).sub(camera).normalize(),inspect).normalize()
+ const wide=new V(-.52+.047*roll,2.12+.043*bob,2.27)
+ camera.lerp(wide,warning)
+ const look=pos(boat,.12,1.48,.4).lerp(knot,.35*snag*(1-compare))
+ look.lerp(new V(-.67,1.19,-1.51),compare)
+ aim.lerp(look.sub(camera).normalize(),warning).normalize()
+ camera.lerp(new V(-.12+.067*roll,2.54+.036*bob,2.11),pivot)
+ aim.lerp(new V(-.69,1.23,-4.97).sub(camera).normalize(),pivot).normalize()
+ c.position.copy(camera);c.lookAt(camera.add(aim));c.rotateZ(.022*roll)
+ const narrow=54-12*ready+13*inspect+7*warning+5*pivot
+ const vertical=51-13*ready+2*inspect+6*warning
+ c.aspect=w.c.aspect
+ c.fov=360/pi*Math.atan(Math.max(Math.tan(vertical*pi/360),Math.tan(narrow*pi/360)/c.aspect))
+ c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
+ w.r.render(scene,c)
+ if(id===1)return [{object:copy,focus:copy.position.clone(),side:0}]
+ if(id===7)return [{object:boat,focus:pos(boat,0,1.39,.34),side:0},{object:papers,focus:copy.position.clone(),side:1}]
+ return []
 }

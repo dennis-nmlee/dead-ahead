@@ -30,97 +30,45 @@ DRIVER = """
 // Override the scheduler inside this module only. Step the actual frame loop.
 let pendingFrame, nowMs = 1000
 const requestAnimationFrame = fn => { pendingFrame = fn }
-function advance(ms) {
+function step(ms) {
   const frame = pendingFrame
   pendingFrame = null
   frame(nowMs += ms)
 }
-function tap(index) {
-  const target = wave ? pts.filter(p=>!p.mail)[index] : pts[index]
-  const {x,y}=target
-  if (wave && (document.querySelector('.hostile')||!target.object?.isObject3D)) throw Error('nonphysical target')
-  document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointerdown', {
-    clientX:x, clientY:y, bubbles:true, cancelable:true, pointerType:'touch', isPrimary:true
-  }))
-}
 window.checkSlowClock = () => {
-  world.r.render = () => {}
-  advance(0)
-  // 1 FPS, then frames spaced further apart than complete tap windows.
-  for (const ms of [1000, 1000, 7000, 5000, 11000, 4900]) advance(ms)
-  if (mode !== 'play' || Math.abs(s.t - 29.9) > .00001) throw Error('early finish')
-  advance(101)
-  if (s.t !== 30 || mode !== 'debrief' || Object.keys(s.done).length !== 9 || s.combat.lost !== 4 ||
-      s.record[0] !== 2 || s.routes[0] !== 0) throw Error('slow clock, missed fork or skipped choice')
+  step(0)
+  for(const ms of [1000,1000,7000,5000,11000,4900])step(ms)
+  if(Object.keys(s.done).length!==3||s.record[0]!==2)throw Error('late frame timeout')
+  step(200)
+  if(mode!=='debrief')throw Error('no debrief')
 }
-window.playChapter = ([chapter, choice, collect, render]) => {
-  const check = (ok, cause) => {
-    if (!ok) throw Error('Chapter ' + (chapter+1) + ' at ' + s.t + 's: ' + cause)
+window.playChapter=([chapter,choice,collect,draw])=>{
+ const renderer=world.r,original=renderer.render
+ const check=(ok,msg)=>{if(!ok)throw Error([chapter,s.t,msg].join(' '))}
+ let taps=0
+ step(0)
+ renderer.render=()=>{}
+ try{
+  for(let i=0;i<160&&mode==='play';i++){
+   step(200)
+   const e=displayed
+   if(mode!=='play'||!e||e.type==='hold'||(e.id===5&&!collect)||s.t<(e.a+e.b)*.5)continue
+   const p=pts.find(o=>e.id===7?o.side===choice:e.id===5?o.side===1:o.safe!==false)
+   check(p,'missing '+e.id+' '+JSON.stringify(pts.map(o=>[o.side,o.x,o.y])))
+   if(e.type==='mesh')check(p.object?.isObject3D,'mesh')
+   check(!document.getElementById('sub').textContent,'competing line')
+   const {x,y}=p
+   document.elementFromPoint(x,y).dispatchEvent(new PointerEvent('pointerdown',{
+     clientX:x,clientY:y,bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true
+   }))
+   check(s.at[e.id]!=null,'tap '+e.id+' '+x+' '+y+' '+(world.cut||world).c.position.toArray())
+   taps++
   }
-  check(mode === 'play' && s.m === chapter && s.t === 0, 'start')
-  const renderer = world.r, original = renderer.render
-  const seen = new Set()
-  let taps = 0, handovers = 0
-  try {
-    // Draw one frame per chapter on the first run.
-    if (render) advance(0)
-    renderer.render = () => {}
-    for (let step = 0; step < 180 && mode === 'play'; step++) {
-      advance(200)
-      if (mode !== 'play') break
-      while (wave && pts.some(p=>!p.mail)) {
-        const n=pts.length
-        tap(0)
-        taps++
-        check(pts.length<n, 'missed object ' + (pts[0]?.serial??'?')+' ')
-      }
-      const e = displayed
-      if (!e || e.u < .55 || seen.has(e.id)) continue
-      seen.add(e.id)
-      if (e.type === 'hold' || (!collect && ['proof','match'].includes(e.type))) continue
-      let index = 0
-      if (e.type === 'fork') {
-        const side = (chapter + e.j) % 2 ? 1 : -1
-        index = pts.findIndex(p => p.side === side)
-        if (index < 0) continue  // Closed lane. Wait to go straight.
-      }
-      if (e.type === 'choice') index = pts.findIndex(p => p.side === choice)
-      if (['match','belt','endorse'].includes(e.type)) index = pts.findIndex(p => p.side === 1)
-      if (e.type === 'bend') index = pts.findIndex(p => p.safe)
-      for (const p of pts) check(p.x > 0 && p.x < innerWidth && p.y > 0 && p.y < innerHeight,'offscreen target '+e.id)
-      check(index >= 0, 'missing target ' + e.id)
-      tap(index)
-      taps++
-      if (e.type === 'board') {
-        check(pts.length===2,'remaining passengers')
-        tap(1)
-        check(pts.length===1,'last passenger')
-        tap(0)
-        taps+=2
-      }
-      if (e.type === 'double') {
-        check(s.partial === 1, 'first tap ' + e.id)
-        advance(100)
-        if (e.hand) {
-          check(displayed.hand.name !== e.hand.name, 'handover object did not change')
-          check(displayed.hand.label !== e.hand.label, 'handover prompt did not change')
-          handovers++
-        }
-        tap(0)
-        taps++
-      }
-      check(s.done[e.id], 'unresolved tap ' + e.id)
-    }
-  } finally {
-    renderer.render = original
-  }
-  check(s.combat.hits === plan(chapter).length && s.combat.lost===0 && s.combat.shots===s.combat.hits,'all physical targets '+s.combat.hits+'/'+plan(chapter).length)
-  check(handovers === [1,1,0,0,0,0,0,0,0,0,1,1][chapter], 'handover count')
-  check(mode === 'debrief' && page.matches('.debrief'), 'debrief')
-  check(seen.size === score[chapter].length && Object.keys(s.done).length === score[chapter].length, 'event count')
-  check(s.record[chapter] === choice && s.proof.includes(chapter) === collect, 'decision')
-  check(s.routes.length === 1 && s.logs.length === chapter, 'route history')
-  return taps
+ }finally{renderer.render=original}
+ check(mode==='debrief'&&page.matches('.debrief'),'debrief')
+ check(s.record[chapter]===choice&&s.proof.includes(chapter)===collect,'decision')
+ check(s.routes.length===1&&(data.preview||s.logs.length===chapter),'history')
+ return taps
 }
 """
 
@@ -177,13 +125,23 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  74 encounters, 131 3D tasks, 4 handovers, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  38 opportunities, {taps} taps, summary and credits OK", flush=True)
 
     click('list')
     click('pick0')
     click('go')
     page.evaluate('checkSlowClock()')
-    print('30 seconds with stalled frames, no taps and 9 decisions and 4 photos OK', flush=True)
+    print('30 seconds with stalled frames, no taps and all 3 timeouts OK', flush=True)
+    previous = page.evaluate("localStorage['da.1']")
+    for slug, chapter in [('varda',9),('mill',6),('ostra',2)]:
+        page.goto(url+'?v=37&flight='+slug)
+        page.locator('[data-action=go]').wait_for()
+        click('go')
+        page.evaluate('playChapter',[chapter,0,True,True])
+        assert page.locator('[data-action=restart]').count()==1
+        assert page.evaluate("localStorage['da.1']") == previous
+        print(slug, 'standalone flight and unchanged campaign save OK',flush=True)
+    assert not errors,errors
 
 
 if __name__ == "__main__":

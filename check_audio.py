@@ -127,6 +127,10 @@ with server() as base, sync_playwright() as playwright:
     for i, mission in enumerate([1, 3, 5, 8, 11, 2, 4, 6, 7, 9, 10]):
         page.evaluate('(n) => {s.scene(n); s.tension(n/11)}', mission)
         page.wait_for_function(f'durations.length >= {i+2}')
+        page.evaluate('''m=>{
+          for(const t of ({1:[12.91],2:[3.25,15.9],6:[7.9,21.8],9:[.63,11,12.49,14.8,22,23.7]}[m]||[]))
+            s.motion({t,m,at:{},routes:[1]},t-.4)
+        }''',mission)
         page.wait_for_timeout(450)
     lengths = [round(d, 2) for d in page.evaluate('durations')]
     print('Decoded cue durations in seconds', lengths)
