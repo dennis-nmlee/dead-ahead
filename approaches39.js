@@ -1,3 +1,5 @@
+import {vardaStage} from './varda37.js?v=41'
+import {bankRun,crossing,linkPhase,clockTime} from './cable41.js?v=41'
 // Three launch runs. Coordinates and lens keys use metres and seconds. A key
 // has time, position, aim point, vertical field of view and optional bank.
 // The outgoing shots inherit the bearing and altitude of the original dives.
@@ -428,7 +430,7 @@ function varda(scene){
  const tram=put(scene,prop('tram'),2,0,168,1,0)
  const cars=L.map(s=>put(scene,prop(s===1?'taxi':'car'),s*4.35,0,0,1,s===1?0:pi))
  batch(scene,b=>{
-  b.box(0,-.5,85,585,.99,539,stone,9)
+  b.box(0,-.5,156,585,.99,216,stone,9)
   b.box(0,.01,169,14,.036,195,0x675e5c,9)
   for(const s of L){
    b.box(s*7,.13,169,.31,.28,195,linen)
@@ -511,43 +513,21 @@ function varda(scene){
    const a=i*pi/30
    b.box(sin(a)*4.19,cos(a)*4.19,.4,i%5?.063:.19,i%5?.29:.78,.15,iron,-2,0,-a)
   }
-  // Sunday 12:10. The surveyor stamps her recording against local time.
-  for(const [a,l] of [[pi/36,2.41],[pi/3,3.61]])b.box(.5*l*sin(a),.5*l*cos(a),.53,.23,l,.12,dark,-2,0,-a)
  })
+ const clockHands=[2.41,3.61].map(l=>batch(clock,b=>b.box(0,.5*l,.53,.23,l,.12,dark,-2)))
  const hand=batch(clock,b=>b.box(0,1.23,.67,.063,4.54,.07,red,-2))
  disc(clock,.37,.28,rust,0,0,.71)
- // Iron legs taper toward the open observation platform in the following shot.
- const rim=y=>4.4+17.4*((96-y)/96)**2.08
- for(let i=0;i<16;i++)batch(scene,b=>{
-  const y=i*6,r=rim(y),u=rim(y+6),w=(r+u)/2
-  for(const s of L)for(const d of L){
-   const leg=put(scene,new T.Group(),s*w,y+3,d*w)
-   leg.rotation.y=s*d*pi/4
-   batch(leg,k=>k.box(0,0,0,1.21,Math.hypot(6,(r-u)*Math.SQRT2)+.54,1.21,0x89432f,11,0,s*Math.atan2((r-u)*Math.SQRT2,6)))
-   b.box(s*w,y,0,.26,.36,2*r,iron)
-   b.box(0,y,d*w,2*r,.36,.26,iron)
-   b.box(s*w,y+3,d*w/2,Math.hypot(w,6),.25,.22,rust,11,pi/2,s*d*Math.atan2(6,w))
-   b.box(d*w/2,y+3,s*w,Math.hypot(w,6),.25,.22,rust,11,0,-s*d*Math.atan2(6,w))
-  }
- })
- batch(scene,b=>{
-  for(const s of L){
-   b.box(0,96,s*5.27,12.64,.45,2.67,iron)
-   b.box(s*5.27,96,0,2.67,.45,12.64,iron)
-   b.box(0,97.34,s*4.04,8.15,.123,.123,gold)
-   b.box(s*4.04,97.34,0,.123,.123,8.15,gold)
-   for(let i=-8;i<=8;i++){
-    b.box(i*.49,96.82,s*4.04,.064,1.04,.064,rust)
-    b.box(s*4.04,96.82,i*.49,.064,1.04,.064,rust)
-   }
-   for(const d of L)b.box(s*4.44,97.53,d*4.44,.85,3.16,.85,rust)
-  }
- })
- return {target:clock,animate(t,k,hit){
+ const tramway=crossing(scene)
+ return {target:clock,tramway,animate(t,k,hit,p,run){
+  tramway.slide(t,run,k)
   tram.position.z=168+t*7
   cars.forEach((o,i)=>o.position.z=i?87+t*11:95+Math.max(0,9.8-t)*10)
+  // Approach at 12:09:30. The clock strikes as the dive begins.
+  const seconds=570+t
   hand.rotation.z=(30-t)*pi/30
-  face.material.color.set(hit>0?0x8dfae0:white)
+  clockHands[0].rotation.z=-seconds*pi/21600
+  clockHands[1].rotation.z=-seconds*pi/1800
+  face.material.color.set(hit>0&&hit<.84?0xffc665:white)
   birds(t,k)
   return clock.position
  }}
@@ -590,7 +570,7 @@ const routes={
 export function clearApproach(world){
  const r=world.approach39
  if(!r)return
- release(r.scene)
+ release(r.bank||r.scene)
  if(world.cut===r)world.cut=null
  world.approach39=null
 }
@@ -598,14 +578,23 @@ export function approach(world,s,t,id){
  const m=s.m
  if(world.approach39?.m!==m){
   clearApproach(world)
+  if(m===9){
+   const {scene,c,sky:heavens}=vardaStage(world)
+   const bank=new T.Group()
+   scene.add(bank)
+   world.approach39={scene,c,m,heavens,bank,...varda(bank)}
+  }else{
   const scene=new T.Scene(),c=new T.PerspectiveCamera(65,1,.055,550)
   const heavens=sky(scene,m)
-  world.approach39={scene,c,m,heavens,...({2:runway,6:pump,9:varda})[m](scene,world.r.software)}
+  world.approach39={scene,c,m,heavens,...({2:runway,6:pump})[m](scene,world.r.software)}
+  }
  }
  const r=world.cut=world.approach39,{scene,c,target,heavens}=r
- const [p,look,fov,roll]=sample(routes[m],t),k=world.opt.reduce?0:1
+ const run=m===9?linkPhase(t,clockTime(s)):0
+ const [p,look,fov,roll]=m===9?bankRun(sample,routes[m],t,s):sample(routes[m],t)
+ const k=world.opt.reduce?0:1
  const hit=s.at?.[20]==null?-1:t-s.at[20],acquired=phase(hit,0,1.2)
- const focus=r.animate(t,k,hit,p)
+ const focus=r.animate(t,k,hit,p,run)
  if(m===2){
   const a=phase(t,8.2,9.84)*phase(t,22.3,20.4)
   p.lerp(focus,.39*acquired*a)
@@ -623,14 +612,6 @@ export function approach(world,s,t,id){
   look.lerp(focus,phase(t,14,15)*phase(t,18.2,17))
   look.lerp(new V(-1.78,3.55,-12.8),glance)
   p.y+=9*(1-acquired)*phase(t,17.4,19.8)*phase(t,22,20)
- }
- if(m===9){
-  const crest=phase(hit,.35,4)*phase(t,20,17.8)
-  p.y+=10.3*crest
-  p.x-=4.8*crest
-  look.lerp(new V(0,41.9,72),crest)
-  const arc=phase(t,18,22)*phase(t,29,25)*(1-acquired)
-  p.x+=21*arc;p.z-=10*arc
  }
  c.position.copy(p)
  c.aspect=world.c.aspect
@@ -650,9 +631,16 @@ export function approach(world,s,t,id){
  c.fov=360/pi*Math.atan(lens)
  c.lookAt(look);c.rotateZ(k*roll)
  c.rotateY(Math.atan(2*offset*lens*Math.min(c.aspect,2)))
+ if(run>0){
+  const peak=phase(run,.04,.23),dive=phase(run,.865,1)
+  const ref=Math.max(tan,Math.tan(65*pi/360)/c.aspect)
+  const after=Math.max(tan,Math.tan((47+run*15)*pi/360)/c.aspect)
+  c.fov+=(360/pi*Math.atan(after+(ref-after)*dive)-c.fov)*peak
+  c.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.52,-.23,-.08*k,'YXZ')),dive)
+ }
  c.updateProjectionMatrix();c.updateMatrixWorld()
  scene.updateMatrixWorld()
- heavens.position.copy(p);heavens.material.uniforms.tick.value=t*k
+ heavens.position.copy(p);if(m!==9)heavens.material.uniforms.tick.value=t*k
  heavens.visible=!world.r.software
  world.r.render(scene,c)
  if(id!==20||hit>=0)return []

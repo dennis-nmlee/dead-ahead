@@ -77,7 +77,7 @@ Pilar: I’ll head home to Senda. Call if he so much as sneezes.|皮拉尔：我
 The case leaves Luma by air. Yan takes the direct train to Bellac. In Ostra, Safiya will follow the case from the airstrip to the pier.|箱子从卢马空运出去。阿欣坐直达列车赶往贝拉克。萨菲娅会在奥斯特拉从机场跟到码头。|個箱由盧馬空運出去。阿欣坐直通車去貝拉克。莎菲雅會喺奧斯特拉由機場跟到碼頭。
 `),
 chapter(`
-Person in the water|有人落水|有人跌咗落水
+The pier transfer|码头转运|碼頭轉運
 I’m Safiya, the harbour surveyor. Pilar’s mail plane just landed in Ostra. Eno, the payroll clerk, is moving U48 onto the boat for Bellac. My drone can follow him through the stacks.|我是港口测量员萨菲娅。皮拉尔追踪的邮机刚到奥斯特拉。工资文员埃诺在把 U48 搬上去贝拉克的船。我用无人机跟着他穿过货柜区。|我係港口測量員莎菲雅。皮拉爾追住架郵機啱啱到奧斯特拉。出糧部文員埃諾搬緊 U48 上船去貝拉克。我用航拍機跟佢穿過貨櫃場。
 Safiya: Ostra control, survey flight over the mail dock. How’s the wind?|萨菲娅：奥斯特拉调度，勘测机飞过邮运码头。风怎么样？|莎菲雅：奧斯特拉控制室，測量機飛過郵運碼頭。風勢點？
 Control: Gusts from the south. The storm’s turning inland.|调度：南面有阵风。风暴正往内陆移。|控制室：南面有陣風。個風暴吹緊入內陸。
@@ -218,7 +218,7 @@ We’re off the slope. The crew authorise Yan to file either way, but some won�
 `),
 chapter(`
 The orange box|橙色尾箱|橙色尾箱
-I’m Safiya, above Varda’s river. A bank courier has the receipt register. He’s asked me to follow him by drone and confirm the handover. The union lent us an empty flat overlooking the quay.|我是萨菲娅，正在瓦尔达河畔。银行信使带着收据登记簿，请我用无人机跟拍，确认交接。工会借给我们一套能看见河岸的空房。|我係莎菲雅，喺華達河邊。銀行信差帶住本收據登記冊，叫我用航拍機跟住佢，睇實交收。工會借咗間望到河邊嘅空屋畀我哋。
+I’m Safiya, above Varda’s river. A bank courier has the receipt register. He’s asked me to follow him by drone and confirm the handover. This bank financed the flood wall protecting Mum’s house. The union lent us an empty flat overlooking the quay.|我是萨菲娅，正在瓦尔达河畔。银行信使带着收据登记簿，请我用无人机跟拍，确认交接。这家银行出资修了保护我妈家的防洪墙。工会借给我们一套能看见河岸的空房。|我係莎菲雅，喺華達河邊。銀行信差帶住本收據登記冊，叫我用航拍機跟住佢，睇實交收。阿媽屋企出面道防洪牆，係呢間銀行借錢起嘅。工會借咗間望到河邊嘅空屋畀我哋。
 Safiya: Company car below. I need an empty balcony.|萨菲娅：下面有公司的车。得找个没人的露台。|莎菲雅：下面係公司車。搵個冇人嘅露台。
 Irena: Blue shutters. The owner left both windows open.|伊雷娜：蓝色百叶窗。房主把两边的窗都打开了。|伊蓮娜：藍色百葉窗。屋主開咗兩邊窗。
 Safiya: There goes the patrol. Who am I looking for?|萨菲娅：巡逻车开过去了。我要找谁？|莎菲雅：架巡邏車走咗喇。我要搵邊個？
@@ -357,7 +357,7 @@ export const consequences = [
   'You preserve the request for signature samples before the scanner goes dark.|扫描仪断电前，你保存了索要签名样本的指令。|掃描機斷電前，你留低咗要簽名樣本嗰個指示。',
  ],
  [
-  'The driver follows your tail lights all the way to the hostel turn.|司机跟着你的尾灯，一直开到宿舍路口。|個司機跟住你對尾燈，一路揸到宿舍路口。',
+  'You guide the coach round the bend. The driver takes the lead near the hostel.|你引导大巴驶过弯道。快到宿舍时，司机开到了前面。|你帶架旅巴過咗彎，差唔多到宿舍，司機就駛咗去前面帶路。',
   'The last page comes through with Pilar’s departure time in her handwriting.|最后一页传来了，上面有皮拉尔亲笔记下的发车时间。|尾頁傳到喇，上面有皮拉爾親手寫嘅開車時間。',
  ],
  [

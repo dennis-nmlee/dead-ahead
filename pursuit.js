@@ -3,6 +3,7 @@
 import * as T from './three.js'
 import {at,ease,clamp} from './routes.js?v=36'
 import {Block} from './graphics.js?v=36'
+import {makePorter,reaction,cabin} from './opening41.js?v=41'
 import {postalVan} from './van40.js?v=40'
 const V=T.Vector3,flat=new T.PlaneGeometry()
 const ink=0x16232a,metal=0x9fa5a3
@@ -65,7 +66,7 @@ function build(world){
  const pool=new T.Mesh(new T.CircleGeometry(.5,24),new T.MeshBasicMaterial({color:0x0b151c,transparent:true,opacity:.57,depthWrite:false}))
  pool.rotation.x=-Math.PI/2;pool.scale.set(2.4,5.98,1);pool.position.set(0,.039,-2.66);rack.add(pool)
  world.scene.add(rack)
- return {scene:world.scene,rack,van,crate,mark,badge,dest,reg:van.userData.plate,spot}
+ return {porter:makePorter(world),seat:cabin(world.scene),scene:world.scene,rack,van,crate,mark,badge,dest,reg:van.userData.plate,spot}
 }
 const gate=(t,a,b)=>ease((t-a)/(b-a))
 // Yan arrives on foot and bends in to check the load before the shutters
@@ -84,7 +85,7 @@ export function streetLens(s,reduce){
  const {origin,tail,right}=blocking(s),t=s.t,k=reduce?0:1
  const start=blocking({...s,t:0}).origin
  const approach=1-gate(t,-1.3,5.35),inspect=gate(t,6.25,12.2),read=inspect*(1-gate(t,16.9,18.38))
- const close=gate(t,17.94,20.62),trip=gate(t,19.8,21.25)*(1-gate(t,25,27.43))
+ const close=gate(t,17.94,20.11),trip=gate(t,18.8,20.03)*(1-gate(t,26.19,27.56))
  const chase=gate(t,25.14,30)
  const dist=3.34+6.34*approach+.90*(1-inspect)-.006*t
  const cam=start.clone().addScaledVector(tail,-dist).addScaledVector(right,-.55*read-.75*close+k*(-1.09*approach+.106*Math.sin(t*1.04)))
@@ -92,12 +93,22 @@ export function streetLens(s,reduce){
  cam.y=1.53-.37*read-.34*trip-.53*chase+k*(.02*Math.sin(t*1.08)+.035*approach*Math.cos(t*10))
  const look=origin.clone().addScaledVector(right,-.14*read-1.14*trip-.08+.34*chase)
  look.y=1.035+.23*approach+.071*read+.24*close-.39*trip-.66*chase
+ const {assist,film,age,rise,hold}=reaction(s)
+ const pull=assist?gate(age,0,.72)*hold:0,track=film?gate(age,0,.83)*hold:0
+ const enter=gate(t,26.32,27.59),sit=gate(t,27.68,29.05)
+ const drop=gate(t,20.18,20.95)*(1-rise)
+ cam.x+=trip*(-.27-.36*pull+.77*track)+enter*(.83-1.49*(1-sit))
+ cam.y+=.138*trip-.35*pull*drop+.46*chase-.02*sit-k*.22*Math.sin(Math.PI*sit)
+ cam.z-=assist?1.28*gate(age,0,.93):0
+ look.addScaledVector(right,trip*(.19-.43*pull+.97*track))
+ look.addScaledVector(right,.97*enter*(1-sit))
+ look.y+=trip*(.24-.41*drop+.32*pull*rise+.31*track)+.47*chase
  const f=gate(t,3,6)*(1-close)
- return {pos:cam.toArray(),look:look.toArray(),roll:k*(.018*Math.cos(t*.9)+.047*trip*Math.sin(t*2.08)-.065*chase),fov:79-6*f-6*read+11*trip+8*chase,wideFov:48-12*f-11*read+6*trip}
+ return {pos:cam.toArray(),look:look.toArray(),roll:k*(.018*Math.cos(t*.9)+.013*trip*Math.sin(t*2.08)-.082*Math.sin(Math.PI*sit)),fov:79-6*f-6*read+10*trip-6*pull-18*track+4*chase,wideFov:48-12*f-11*read+6*trip}
 }
 export function pursuit(world,s,swarm,items){
  const a=world.pursuit?.scene===world.scene?world.pursuit:world.pursuit=build(world)
- const {t}=s,{origin,tail,right}=blocking(s),{actor,foot}=world
+ const {t}=s,{origin,tail,right}=blocking(s),{actor}=a.porter
  a.rack.position.copy(origin)
  a.rack.rotation.y=Math.atan2(-tail.x,-tail.z)
  const shut=gate(t,18.1,19.66)
@@ -107,16 +118,16 @@ export function pursuit(world,s,swarm,items){
  a.badge.rotation.z=-.056+(world.opt.reduce?0:.035*Math.sin(t*4.42))
  const braking=t>19.42&&t<20||t>21.15&&t<25
  a.van.userData.lamps.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(braking?0xff3111:0x370603)})
- const trip=gate(t,20.05,20.75),help=s.record[0]===0?gate(t,s.helpAt??22,(s.helpAt??22)+.81):0
- const ground=trip*(1-help),stop=blocking({...s,t:0})
- const man=stop.origin.clone().addScaledVector(stop.right,-1.48-.13*gate(t,17,19)-.39*help-1.6*gate(t,25.3,26.7)).addScaledVector(stop.tail,-.04-.24*trip)
- actor.position.copy(man);actor.rotation.set(-ground*.78,a.rack.rotation.y+Math.PI-.46*trip,ground*.39,'YXZ')
- actor.position.y=.03+.007*Math.sin(t*3)*(1-trip)+ground*.072
- foot.position.copy(man);foot.position.y=.046
+ const stop=blocking({...s,t:0})
+ const chest=a.porter.update(s,stop,world.c)
+ const seat=world.c.position.clone()
+ seat.y=0
+ seat.x+=1.49*(1-gate(t,27.68,29.05))
+ a.seat(t,seat,world.opt.reduce)
  a.rack.updateMatrixWorld();actor.updateMatrixWorld()
  const pts=[],expose=(e,object,label)=>({...e,object,focus:label.getWorldPosition(new V()),stunt:true})
  for(const p of swarm)pts.push(expose(p,[a.crate,a.badge,a.dest,a.reg][p.serial],[a.mark,a.badge,a.dest,a.reg][p.serial]))
- for(const item of items)if(item.sceneId===7)pts.push(item.side?{...item,object:a.rack,focus:a.rack.localToWorld(new V(0,1.16,.02)),stunt:true}:{...item,object:actor,focus:actor.localToWorld(new V(0,.88,0)),stunt:true})
+ for(const item of items)if(item.sceneId===7)pts.push(item.side?{...item,object:a.rack,focus:a.rack.localToWorld(new V(0,1.16,.02)),stunt:true}:{...item,object:actor,focus:chest,stunt:true})
  return pts
 }
 export const photoCue=[

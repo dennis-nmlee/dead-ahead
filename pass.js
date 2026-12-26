@@ -3,6 +3,7 @@
 import * as T from './three.js'
 import {point,split,amp,rand} from './routes.js?v=36'
 const sides=[-1,1], asphalt=0xb0bec9, orange=0xfe832d, yellow=0xf9c657, offwhite=0xfbeed3, steel=0x546271
+const alpine=new T.MeshStandardMaterial({flatShading:true,roughness:1,color:0x878d8a})
 const crag=new T.DodecahedronGeometry(1), rock=new T.MeshStandardMaterial({flatShading:true,roughness:1})
 const bank=new T.MeshPhongMaterial({flatShading:true,vertexColors:true,side:T.DoubleSide})
 const bend=t=>Math.sin(t*.211)+.47*Math.cos(t*.079)
@@ -11,7 +12,7 @@ const post=['01   ·   A','02   ·   B','03   ·   C','04   ·   D','05   ·   E
 function ridge({m,n,b,seed,r}){
  const v=[],c=[],ind=[],hill=m===7
  const tint=new T.Color(),stone=0x46504f
- const faces=new T.InstancedMesh(crag,rock,hill?48:14)
+ const faces=new T.InstancedMesh(crag,hill?alpine:rock,hill?48:14)
  const transform=new T.Matrix4(),scale=new T.Vector3()
  for(const sign of sides){
   for(let i=0;i<=12;i++){
@@ -36,7 +37,7 @@ function ridge({m,n,b,seed,r}){
   const size=hill?(q===1?.9:2)*(1+2*r(h+25)):1.7
   transform.makeRotationY(r(h+41)*3).scale(scale.set(size,.7*size+(.55+r(h+39))*size,size*1.5))
   transform.setPosition(x+q*((hill?7:14)+size*1.8+r(h+75)*size),y+(hill?size:0),z)
-  faces.setMatrixAt(h,transform);faces.setColorAt(h,tint.setHSL(.3+.2*r(h+62),.08,.23+r(h+94)*.29))
+  faces.setMatrixAt(h,transform);faces.setColorAt(h,tint.setHSL(.3+.2*r(h+62),.08,.23+r(h+94)*.29).multiplyScalar(hill?3.2:1))
  }
  b.group.add(faces)
 }
@@ -45,18 +46,27 @@ function terrain(ctx){
  for(const d of [-1,0,1]){
   road(d,0,-.09+.006*d,w*2+3,camp?0x8d856b:0x646864,5)
   road(d,0,d*.009,w*2,camp?0xc8bba5:asphalt,camp?5:4)
-  if(!camp){
-   road(d,-.08,.023+.005*d,.092,yellow)
-   road(d,.08,.024+.005*d,.092,yellow,-1,true)
+  // Only paint independent lanes. Three overlapping road ribbons otherwise
+  // draw a crosshatch of contradictory lines through the merge and fork.
+  if(!camp)for(let k=0;k<12;k++){
+   const t=n+k*.5,f=split(t+.25)*amp[m]
+   if(d&&f<4.5||!d&&f>.12&&f<4.5)continue
+   const [x,y,z]=point(m,t,d),[xx,yy,zz]=point(m,t+.5,d)
+   for(const q of sides)if(q<0||k%2===0){
+    const h=.025+.005*d
+    ctx.b.strip(x+q*.08,y+h,z,xx+q*.08,yy+h,zz,.092,yellow)
+   }
   }
   for(const q of sides){
-   road(d,q*(w-.24),.018+.004*d,camp?.07:.13,camp?0xac8c4a:0xfdf2d3)
+   if(camp)road(d,q*(w-.24),.018+.004*d,.07,0xac8c4a)
    if(camp)continue
    for(let k=0;k<12;k++){
     const t=n+k*.5,u=t+.5
     const outer=q===d,inner=Math.min(split(t),split(u))*amp[m]>11
     const [ax,ay,az]=point(m,t,d),[bx,by,bz]=point(m,u,d)
     if(!outer&&!inner)continue
+    const white=q*(w-.24)
+    ctx.b.strip(ax+white,ay+.023,az,bx+white,by+.023,bz,.13,0xfdf2d3)
     const mid=(ax+bx)*.5+q*(w+.16),yaw=-Math.atan2(bx-ax,az-bz)
     const rail=Math.hypot(bx-ax,az-bz)
     box(mid,.5*(ay+by)+.53,(az+bz)/2,.145,.23,rail+.12,steel,-1,yaw)
@@ -111,9 +121,18 @@ function mountain(ctx){
    const [x,y,z]=point(7,n+1.5+k*.53,-1)
    add('cone',x-3.91,y,z,0,1.2)
  }
- if(i===3||i===4)for(let h=0;h<21;h++){
-   const [x,y,z]=point(7,n+r(h)*5.6)
-   box(x+r(30+h)*5-2.5,y+.041,z,2+r(50+h)*3,.013,.09+r(h+60)*.63,0x8ba8ae,-1,r(h+45)*.26)
+ // Narrow rivulets catch the overcast sky, following the grade of the
+ // exposed road. Broken edges preserve the paint underneath.
+ if(i>=1&&i<=4)for(let h=0;h<16;h++){
+   const t=n+r(h)*5.6
+   if(t<8.6)continue
+   const [x,y,z]=point(7,t,1)
+   const len=.53+r(50+h)*2.62
+   const X=x+r(30+h)*5.83-2.85
+   for(let j=0;j<3;j++){
+    const run=r(70+h+j)
+    box(X+run*.92-.46,y+.033+j*.003,z+.07*j,len*(.49+run*.47),.006,.011+.045*run,j===0?0x708184:0x495b63,-1,.053)
+   }
  }
  if(i===2){
   const [x,y,z]=point(7,t)

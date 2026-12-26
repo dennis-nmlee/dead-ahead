@@ -52,11 +52,11 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    }
    return q
   }
-  const opening=line(0),setup=m===1?null:line(6),q=cue39({...s,extra:13})
+  const opening=line(0),setup=[0,1,7].includes(m)?null:line(6),q=cue39({...s,extra:13})
   assert.equal(opening.b,6)
   assert.equal(setup?.b??6,q.a)
   assert.equal(q.id,20)
-  assert.ok(m===1?q.a===6:q.a>=8&&q.a<=12)
+  assert.ok([0,1,7].includes(m)?q.a===6:q.a>=8&&q.a<=12)
   assert.equal(q.b,airborne(m)?17:m===11?18:18.5)
   assert.equal(q.type,airborne(m)?'mesh':'detail')
   assert.equal(q.text,undefined)
@@ -74,7 +74,7 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    q.options.forEach(translated)
   }else assert.equal(q.options,undefined)
   const result=cue39({...s,extra:q.b})
-  assert.equal(result.b,m===9?21.8:airborne(m)?23.8:m===11?19.8:24.6)
+  assert.equal(result.b,m===9?19.6:airborne(m)?20.9:m===11?19.8:24.6)
   const exit=line(result.b)
   if(m===11){
    assert.equal(exit.b,25.2)
@@ -101,7 +101,7 @@ test('Every chapter has one translated intervention and a complete 30-second scr
 
 test('The same answer is correct in all three languages, and the follow-up leaves time for the exit',()=>{
  const answers={1:[/Train/,/火车/,/火車/],3:[/Photo/,/照片/,/相/],
-  4:[/whole stack/,/整叠/,/成疊/],7:[/fares/,/车费/,/車費/],11:[/36/,/36/,/36/]}
+  4:[/whole stack/,/整叠/,/成疊/],7:[/Stamp 1,728/,/盖章 1,728/,/蓋印 1,728/],11:[/36/,/36/,/36/]}
  for(const [key,patterns] of Object.entries(answers)){
   const q=cue39({...shot(+key),extra:13})
   for(const [i,pattern] of patterns.entries()){

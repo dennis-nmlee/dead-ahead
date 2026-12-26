@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh} from './state.js'
 import {current,takes,begin,advance,apply} from './take37.js?v=37'
-import {auxiliary,act39,newRun,cue39,step39,transition} from './extension39.js?v=40'
+import {auxiliary,act39,newRun,cue39,step39,transition} from './extension39.js?v=41'
 import {routeDelta,extraDelta} from './tempo40.js'
 import {clips39} from './script39.js?v=39'
 
@@ -41,7 +41,17 @@ test('Quick taps remove resolved holds across twelve chapters and preserve the c
  const a=times[0],b=times[1],v=times[9]
  assert.ok(a.t<44&&b.t<44&&v.t<48)
  assert.ok(a.t-a.events.at(-1).t<9&&b.t-b.events.at(-1).t<9)
- assert.ok(v.events[1].t-.95-v.events[0].t<15)
+ assert.ok(v.events[1].t-.95-v.events[0].t<12.1)
+ for(const m of [0,2,6,7,9]){
+  const x=times[m].events
+  const i=[0,7].includes(m)?x.length-1:1
+  assert.ok(x[i].t-.95-x[i-1].t<13.1)
+  console.log('Chapter',m+1,'response to next prompt',(x[i].t-.95-x[i-1].t).toFixed(2))
+ }
+ for(const m of [2,6,9])for(const delay of [0,5.75,Infinity]){
+  run(m,delay,{lang:2,useLocal:true},30)
+  run(m,delay,{},30)
+ }
  assert.ok(Math.abs(times[11].t-60)<.05)
  console.log('Simulated at 60 Hz, 0.95s response, seconds',times.map(r=>r.t.toFixed(1)).join(' '))
 })

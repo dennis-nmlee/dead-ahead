@@ -86,7 +86,7 @@ function build(scene,c,radio){
  frame.add(dashLight);dashLight.position.set(.39,1.66,-.21)
  return (s,t,k)=>{
   const hit=s.at[20]??s.answer40??18.5
-  const glance=S(t,4.94,7.95)*(1-S(t,hit+.36,hit+3.05))
+  const glance=S(t,3.65,5.98)*(1-S(t,hit+.36,hit+3.05))
   const d=12+t*11.8-15*Math.sin(.48*t)+40*S(t,0,6)
   const dist=13+2.85*Math.cos(t*.74)-6*S(t,3.55,5.66)*(1-S(t,6.8,10))+1.97*Math.sin(t*1.17)
   const across=3.28*S(t,1.07,3.67)*(1-S(t,5.71,8.96))-3.34*S(t,15.4,17.95)*(1-S(t,22,25.18))

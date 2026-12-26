@@ -1,6 +1,6 @@
 import {flightBlock} from './fpv.js?v=36'
 import {city,mirror} from './city.js?v=40'
-import {pass} from './pass.js?v=36'
+import {pass} from './pass.js?v=41'
 import {coast} from './coast.js?v=36'
 import {interior} from './interiors.js?v=36'
 import {point,trunk,split,width,speeds,rand,clamp} from './routes.js?v=36'

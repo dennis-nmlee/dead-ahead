@@ -240,9 +240,182 @@ function drive(w,s,id,k){
  if(id===1)return [target(post.g,.904,1.24,.044)]
  return []
 }
+// A shattered lip on each outcrop breaks up the regular polyhedron silhouette.
 const crag=new T.DodecahedronGeometry(1,0)
-const stone=[0x434c50,0x67706e,0x706655].map(color=>new T.MeshPhongMaterial({color,flatShading:true}))
-const slideAt=7.61
+const vertices=crag.attributes.position
+for(let i=0;i<vertices.count;i++){
+ const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
+ const d=.97+.16*Math.sin(11*x+4*y+8*z)
+ vertices.setXYZ(i,d*x+.14*y,d*y,d*z)
+}
+crag.computeVertexNormals()
+const stone=new T.MeshPhongMaterial({flatShading:true,color:0x73787b})
+const shale=[0x495457,0x738080,0x867761,0x424749]
+const slideAt=7.61, strike=2.12, collapse=3.4
+const chipGeo=new T.TetrahedronGeometry()
+const largeRock=new T.MeshPhongMaterial({color:0x68665e,flatShading:true})
+const matrix=new T.Object3D()
+function setRock(mesh,i,x,y,z,s,h,l,rx,ry,rz){
+ matrix.position.set(x,y,z)
+ matrix.scale.set(s,h,l)
+ matrix.rotation.set(rx,ry,rz)
+ matrix.updateMatrix()
+ mesh.setMatrixAt(i,matrix.matrix)
+}
+function stones(root,geometry,material,count){
+ const mesh=mount(root,new T.InstancedMesh(geometry,material,count))
+ for(let i=0;i<count;i++)mesh.setColorAt(i,new T.Color(shale[i%4]).multiplyScalar(4.97))
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ mesh.frustumCulled=false
+ return mesh
+}
+// Separate spur above the near bend. The first rock skips across the bonnet,
+// throwing gravel towards the car. The second fall blocks the distant fork.
+function rockfall(scene,blocked){
+ const spur=mount(scene,new T.Group())
+ const p=roadPos(7,4.91)
+ spur.position.copy(p)
+ const d=roadPos(7,5.03).sub(p)
+ spur.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z)),-Math.atan2(d.x,-d.z),0,'YXZ')
+ const skipper=mount(spur,new T.Mesh(crag,largeRock))
+ skipper.scale.set(1.31,1.12,1.23)
+ const spot=mount(spur,new T.Mesh(shadeGeo,shadeMat))
+ const debris=[spur,blocked].map(root=>stones(root,chipGeo,stone,58))
+ const boulders=stones(blocked,crag,stone,42)
+ const shade=mount(blocked,new T.InstancedMesh(shadeGeo,shadeMat,42))
+ shade.frustumCulled=false
+ shade.raycast=()=>{}
+ const falls=Array.from({length:boulders.count},(_,i)=>{
+  const size=i===0?1.52:i<5?.78:.119+rand(i,841)*.46
+  const x=i===0?0:i<5?(i%2?1:-1)*1.18:(rand(i,173)-.5)*3.41
+  const z=i===0?0:i<5?(i>2?1:-1)*1.23:rand(i,82)*6.41-3.04
+  return {x,z,size,at:i===0?collapse:2.91+rand(i,639)*.8}
+ })
+ return {spur,skipper,spot,debris,boulders,shade,falls}
+}
+function scatter(mesh,t,k){
+ mesh.visible=k===1&&t>0&&t<.76
+ if(!mesh.visible)return
+ for(let i=0;i<mesh.count;i++){
+  const u=Math.max(0,t-.075*rand(i,12)),f=Math.min(1,u/.76)
+  const x=rand(i,71)-.5,z=rand(i,33)-.24
+  const scale=(.055+.149*rand(i,87))*ease((1-f)*2)
+  const a=2.53+rand(i,19)*1.79
+  setRock(mesh,i,x*(2+10*u),.16+u*(a-4.9*u),z*(1+11*u),
+   scale,scale*.59,scale*1.22,i+u*11,i*4,i*.73+u*8)
+ }
+ mesh.instanceMatrix.needsUpdate=true
+}
+function tumble(road,t,k){
+ const {spur,skipper,spot,debris,boulders,shade,falls,clear}=road
+ const u=t-strike
+ spur.visible=u> -1.24&&u<.82
+ if(spur.visible){
+  const x=-.65+u*8.82
+  const hop=u<0?-13.7*u-4.9*u*u:Math.max(0,3.08*u-4.9*u*u)
+  skipper.position.set(x,1.08+hop,.78*u)
+  skipper.rotation.set(.14+k*u*2.19,.7+u*k,.12-k*u*5.84)
+  spot.position.set(x,.052,.78*u);spot.scale.set(1.36,1,1.49)
+  scatter(debris[0],u,k)
+ }
+ scatter(debris[1],t-collapse,k)
+ const active=t>1.66&&t<11.5
+ boulders.visible=shade.visible=active
+ if(!active)return
+ const settled=t>=4.2
+ if(settled&&road.settled)return
+ road.settled=settled
+ for(const [i,{x,z,size,at}] of falls.entries()){
+  const q=t-at,drop=Math.max(-1.4,Math.min(0,q)),land=clamp(q/.43)
+  const along=drop*6.82-.71*(1-land)**2
+  const hop=-11.9*drop-4.9*drop*drop+4.9*.43**2*land*(1-land)
+  const X=x+clear*along,Z=z-.53*along
+  setRock(boulders,i,X,size*(i?.54:.79)+.104+hop,Z,size,size*(i?.92:1.22),size*1.11,
+   i+k*along*.4,i*.471,i*.07-k*clear*along*.68)
+  setRock(shade,i,X,.135,Z,size*1.36,1,size*1.49,0,0,0)
+ }
+ boulders.instanceMatrix.needsUpdate=shade.instanceMatrix.needsUpdate=true
+ boulders.boundingSphere=null
+}
+// The mirror sees the same bus, bend and traffic. Keep its small framebuffer
+// private to this scene and dispose it with the glass on chapter changes.
+function rearView(w){
+ const {r,road:{dash}}=w
+ const W=288,H=88,aspect=W/H
+ const camera=new T.PerspectiveCamera(22,aspect,.2,58)
+ const group=mount(dash.cabin,new T.Group())
+ const cpu=r.software
+ const rear=cpu?new r.constructor(document.createElement('canvas')):new T.WebGLRenderTarget(W,H)
+ if(cpu)rear.setSize(W,H)
+ const map=cpu?new T.CanvasTexture(rear.canvas):rear.texture
+ if(cpu)map.colorSpace=T.SRGBColorSpace
+ const material=new T.MeshBasicMaterial({map,color:0xd1e9ea,fog:false,side:T.DoubleSide})
+ const glass=mount(group,new T.Mesh(new T.PlaneGeometry(2,2),material),0,0,.013)
+ glass.scale.x=-1
+ glass.userData.local=true
+ glass.geometry.addEventListener('dispose',()=>{
+  material.dispose()
+  if(cpu)map.dispose()
+  else rear.dispose()
+ })
+ build(group,box=>{
+  box(0,0,-.02,2.096,2.26,.043,ink,-2)
+  box(0,1.37,-.028,.18,.71,.04,ink,-2)
+  box(0,1.74,-.047,.28,.25,.05,ink,-2)
+  box(0,-1.09,0,1.99,.035,.012,steel,-2)
+  box(0,-1.23,-.024,.29,.21,.022,ink,-2)
+  box(.72,-1.065,.003,.051,.062,.012,0x59efb6,-2)
+ })
+ return {group,camera,map,rear,aspect,last:-1}
+}
+function reflect(w,t){
+ if(!w.r?.software&&!w.r?.setRenderTarget)return
+ const {road,c,r,scene}=w
+ const pitch=w.opt.reduce?+(t>1.21&&t<18.6):ease((t-.68)/.74)*ease((19.26-t)/1.05)
+ const mirror=road.mirror??=rearView(w)
+ const {camera,group,aspect,map,rear}=mirror
+ group.visible=false
+ if(pitch===1)return
+ const wide=c.aspect>1.1,width=Math.min(.68,.54/c.aspect)
+ const y=wide?.57:t<2?.57:.365
+ group.position.set(wide?.59:0,y+pitch*.78,-1)
+ group.scale.set(width,width*c.aspect/aspect,1)
+ if(Math.abs(mirror.last-t)>(r.software?.09:.038)){
+  mirror.last=t
+  camera.position.copy(c.position)
+  camera.lookAt(road.rearAim)
+  if(r.software){
+   rear.render(scene,camera)
+   map.needsUpdate=true
+  }else{
+   const previous=r.getRenderTarget()
+   r.setRenderTarget(rear)
+   try{r.render(scene,camera)}finally{r.setRenderTarget(previous)}
+  }
+ }
+ group.visible=true
+}
+function reliefCoach(scene){
+ const bus=mount(scene,prop('bus'))
+ shadow(bus,0,.061,0,1.52,5.63)
+ build(bus,(box,b)=>{
+  // Cream front seen in the mirror, teal flanks and rear at the overtake.
+  box(0,.96,5.504,2.31,.43,.055,0xf3ead7)
+  box(0,.61,5.49,2.24,.19,.09,0xc7c3b5)
+  box(0,.96,5.54,.96,.191,.035,ink)
+  box(0,3.086,5.23,1.98,.095,.39,0xf3ead7)
+  for(const d of sides){
+   box(d*.935,.79,5.541,.35,.131,.019,0xfff4cc,-2)
+   box(d*.931,.81,-5.544,.38,.161,.028,signal,-2)
+   box(d*.93,2.85,-5.407,.11,.36,.091,signal,-2)
+  }
+  box(0,2.64,-5.405,1.65,.476,.129,ink)
+  plate(b,'MIREN',0,2.775,5.55,1.94,.344, '#111918','#ffc64a')
+ })
+ const back=mount(bus,new T.Group(),0,2.63,-5.482,pi)
+ plate({group:back},'MIREN',0,0,0,1.47,.373,'#111918','#ffc64a')
+ return bus
+}
 function miren(scene,seed){
  const clear=rand(seed,73)<.5?-1:1
  const p=roadPos(7,slideAt),after=roadPos(7,slideAt+.12),tangent=after.sub(p)
@@ -266,16 +439,7 @@ function miren(scene,seed){
   return group
  }
  const safe=lane(clear),blocked=lane(-clear)
- const boulders=[]
- for(let i=0;i<42;i++){
-  const size=i===0?1.49:i<5?.78:.119+rand(i,841)*.46
-  const rock=mount(blocked,new T.Mesh(crag,stone[i%3]))
-  const x=i===0?0:i<5?(i%2?1:-1)*1.18:(rand(i,173)-.5)*3.41
-  const z=i===0?0:i<5?(i>2?1:-1)*1.23:rand(i,82)*6.41-3.04
-  rock.scale.set(size,size*(i===0?1.36:.92),size*1.11)
-  boulders.push({rock,x,z,size,start:2.11+rand(i,639)*1.29})
-  shadow(blocked,x,.121,z,size*1.42,size*1.51)
- }
+ const slide=rockfall(scene,blocked)
  build(fall,(box,b)=>{
   for(const d of sides){
    box(d*4.15,1.14,-4.38,.138,2.56,.14,ink)
@@ -286,7 +450,7 @@ function miren(scene,seed){
    box(d*4.15,2.86,-4.343,.24,.22,.25,signal,-2)
   }
  })
- const convoy=mount(scene,prop('bus'))
+ const convoy=reliefCoach(scene)
  const shelter=build(scene,(box,b)=>{
   const [x,y,z]=point(7,31.8)
   box(x+11,y-.35,z,15,.7,32,steel,5)
@@ -322,7 +486,7 @@ function miren(scene,seed){
   })
   return {vehicle,lamp}
  })
- return {clear,fall,blocked,safe,boulders,convoy,shelter,relief}
+ return {clear,fall,blocked,safe,...slide,convoy,shelter,relief}
 }
 // Brake for the avalanche, crawl to the marked lanes, then accelerate back
 // to cruising speed. The obstruction stays in place as the driver passes it.
@@ -339,13 +503,8 @@ function crawl(t){
  return 8.37+1.13*(t-10.8)
 }
 function ascend(w,s,id,k){
- const {c,road:{clear,fall,safe,blocked,boulders,convoy}}=w,t=s.t
- for(const [i,{rock,x,z,size,start}] of boulders.entries()){
-  const u=clamp((t-start)/.91)
-  const hop=(1-u)*4.5+Math.abs(Math.sin(pi*2.5*u))*(1-u)
-  rock.position.set(x-clear*4*(1-u),size*.51+.04+hop,z+.9*(1-u))
-  rock.rotation.set((k*2.35*u+i)%pi,i*.471,i*.07+u*.84*k)
- }
+ const {c,road:{clear,fall,safe,blocked,convoy}}=w,t=s.t
+ tumble(w.road,t,k)
  // Advance as soon as the player commits. The approach is common to
  // both lanes, so a late tap still has the entire original decision window.
  const commit=s.at?.[1]??8.55
@@ -353,32 +512,54 @@ function ascend(w,s,id,k){
  const clock=t+lead*ease((t-commit)/(.62+.39*lead))*ease((23-t)/12)
  const surge=ease((t-17.97)/3.44)-ease((t-21.73)/4.01)
  const sprint=ease((t-27.1)/2.77)
- const time=crawl(clock)+1.2*surge+.58*sprint
+ // After the relief trucks have passed, Safiya can ease onto the right
+ // shoulder to wave the coach through. Time is relative to the actual vote.
+ const guide=s.record?.[7]===0&&s.at?.[7]!=null
+ const since=guide?Math.max(0,t-s.at[7]):0
+ const yieldLane=ease(since/1.14)
+ const over=ease(since/clamp(29.92-(s.at?.[7]??27.6),2.32,3.47))
+ const time=crawl(clock)+1.2*surge+.58*sprint-.69*ease(since/1.98)
+ w.road.time=time
  const route=s.routes?.[0]||0
  const join=ease((clock-8.59)/1.17)*ease((12.19-clock)/1.76)
  const lane=clear*2.11*join
  const eye=place(7,time,route,lane)
- const inspect=ease((t-.87)/3.34)*ease((9.72-clock)/1.11)
+ const inspect=ease((t-2.33)/1.87)*ease((9.72-clock)/1.11)
  const high=ease((t-17.42)/4.71)*ease((27.9-t)/3.11)
  eye.y+=1.62+.946*inspect+high*.27+k*.055*Math.sin(t*6)
- eye.x+=k*.228*Math.sin(t*1.87)
+ const dodge=ease((t-1.71)/.74)*ease((3.58-t)/1.08)
+ const bounce=Math.max(0,t-strike)
+ const jolt=k*Math.sin(bounce*24)*Math.exp(-5.9*bounce)
+ eye.x+=k*.228*Math.sin(t*1.87)-.94*dodge
+ eye.y+=.17*jolt-.16*dodge
  const look=place(7,time+1.17,route,clear*1.91*ease((clock-8.4)/1.11)*ease((11.12-clock)/1.41))
- look.y+=1.29+.5*high
+ look.y+=1.29+.5*high+.68*ease((t-.56)/.93)*ease((2.42-t)/.57)
+ look.x-=1.32*dodge
  const pin=fall.localToWorld(new V(0,.53,.46))
  look.lerp(pin,inspect)
  const pass=ease((clock-10.52)/2.03)*ease((23.8-t)/2)
- eye.x+=1.83*pass+1.64*sprint
- look.x+=1.3*pass+1.9*sprint
+ const shoulder=1.83*pass+1.64*sprint
+ eye.x+=shoulder+(2.31-shoulder)*yieldLane
+ const glance=k*ease((since-.49)/.72)*ease((3.05-since)/1.11)
+ look.x+=(1.3*pass+1.9*sprint)*(1-yieldLane)-1.46*yieldLane-4.37*glance
+ eye.y-=.141*glance
  c.position.copy(eye)
  const dist=look.distanceTo(eye)
  const half=(1-inspect)*dist*(.46+k*(surge*.08+sprint*.059))+inspect*5.14
  const height=(1-inspect)*dist*(.561+k*(surge*.097+sprint*.069))+inspect*3.39
  const turn=route*(ease((time-8)/1.76)-2*ease((time-10.1)/2.13)+ease((time-13)/2))
  const roll=.022*Math.sin(t*1.76)+.018*Math.sin(t*.79)+turn*.077-clear*join*.043
- aim(c,look,half,height,k*roll)
- const follow=Math.max(-1,time-1.41)
- steer(convoy,7,follow,route,1.84*pass+clear*2.11*ease((follow-6.3)/.83)*ease((8.71-follow)/.67)*(1-pass))
+ aim(c,look,half,height,k*(roll+.056*dodge+.026*jolt-.063*glance))
+ const gap=1.41-.41*ease((t-17.42)/4.1)
+ const lost=guide?0:ease((t-(s.at?.[7]??27.6))/3.64)
+ const follow=time-gap+2.246*over-2.13*lost
+ const tail=1.84*pass+clear*2.11*ease((follow-6.3)/.83)*ease((8.71-follow)/.67)*(1-pass)
+ const change=ease(since/.87)
+ steer(convoy,7,follow,route,tail*(1-change)-1.91*change)
  convoy.rotation.y+=pi
+ convoy.position.y+=.06
+ w.road.rearAim=place(7,time-gap,route,tail)
+ w.road.rearAim.y+=1.56
  for(const [i,{vehicle,lamp}] of w.road.relief.entries()){
   const eta=[12.65,19.73,21.11][i]
   const dt=i===0?eta-clock:eta-t
@@ -387,7 +568,8 @@ function ascend(w,s,id,k){
   oncoming.x-=1.82
   const approach=place(7,loc-.13,route,-1.82)
   vehicle.position.copy(oncoming);vehicle.lookAt(approach)
-  vehicle.visible=clock>9.65&&dt>-.54
+  // Keep passing trucks alive until they have left the rear mirror too.
+  vehicle.visible=clock>9.65&&dt>(i===0?-.54:-3.5)
   lamp.visible=!k||Math.sin(t*7+1.2*i)>.01
  }
  if(id!==1)return []
@@ -402,10 +584,20 @@ export function road(w,s,id){
  dashboard(w,s,k)
  if(w.rain){
   w.rain.position.copy(w.c.position);w.rain.position.y+=5-(s.t*9%6)
-  const tunnel=s.routes?.[0]===-1?(s.m===1?ease((s.t-11.14)/.85)*ease((26.33-s.t)/.83):ease((s.t-13.53)/.83)*ease((22.88-s.t)/.81)):0
-  w.rain.material.opacity=(s.m===1?.2:.126)*(1-tunnel)
+  const tunnel=s.routes?.[0]===-1?(s.m===1?ease((s.t-11.14)/.85)*ease((26.33-s.t)/.83):
+   ease((w.road.time-11.33)/.65)*ease((23.62-w.road.time)/.56)):0
+  w.rain.material.opacity=(s.m===1?.2:.198)*(1-tunnel)
+  if(s.m===7){
+   w.rain.rotation.y=w.c.rotation.y
+   w.rain.visible=!!k
+   w.road.dash.wiper.rotation.z=.035+(w.road.dash.wiper.rotation.z-.035)*(1-tunnel)
+   // Clouds blow across the exposed bend as the driver loses sight of it.
+   const mist=ease((s.t-18.36)/3.58)*ease((27.38-s.t)/3.62)
+   if(w.scene.fog)w.scene.fog.density=.0105+.026*mist*(1-tunnel)
+  }
  }
  if(w.fill){w.fill.position.copy(w.c.position);w.fill.position.y+=.83}
+ if(s.m===7)reflect(w,s.t)
  w.scene.updateMatrixWorld()
  return marks
 }

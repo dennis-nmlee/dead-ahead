@@ -1,26 +1,27 @@
+import {witness} from './witness41.js?v=41'
 import {printFrame} from './focus40.js?v=40'
-import {routeDelta,extraDelta} from './tempo40.js?v=40'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=40'
+import {routeDelta,extraDelta} from './tempo40.js?v=41'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=41'
 import {harbour,clearHarbour} from './harbour39.js?v=39'
-import {approach,clearApproach} from './approaches39.js?v=39'
-import {objects,clearObjects} from './objects39.js?v=40'
+import {approach,clearApproach} from './approaches39.js?v=41'
+import {objects,clearObjects} from './objects39.js?v=41'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=39'
 import {pick} from './picking.js?v=36'
 import {evidence,presentPaper} from './evidence.js?v=36'
-import {story,endings,choices,clues} from './story.js?v=39'
+import {story,endings,choices,clues} from './story.js?v=41'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
 import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=36'
-import {ui,num,lang} from './ui.js?v=40'
-import {sound} from './audio.js?v=40'
-import {World} from './world.js?v=40'
+import {ui,num,lang} from './ui.js?v=41'
+import {sound} from './audio.js?v=41'
+import {World} from './world.js?v=41'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
-const flight=new Map([['luma',1],['miren',7],['ostra',2],['mill',6],['varda',9]]).get(new URL(location.href).searchParams.get('flight'))
+const flight=new Map([['rain',0],['luma',1],['miren',7],['ostra',2],['mill',6],['varda',9]]).get(new URL(location.href).searchParams.get('flight'))
 const sample=flight==null&&new URL(location.href).searchParams.get('finale')==='1'
 const save=value=>sample||flight!=null||persist(value)
 if(sample){
@@ -45,6 +46,7 @@ let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
 const preload=new Image(),portraits=new Image()
 function prefetch(m){
  if(!Number.isInteger(m)||m>11)return
+ proof.warm(m)
  still.preload(m)
  if(atlas[m]>0)preload.src=atlas[m]<4?'details39a.webp':'details39b.webp'
  if(m===11){sound.prepareVerdict();portraits.src='people39.webp'}
@@ -70,7 +72,7 @@ function readCard(){
  if(mode==='debrief')narrator.say(idx,words[idx].length-1)
  if(mode==='final'&&!part)narrator.say(12,ending(s))
 }
-const still=printFrame(hud)
+const still=printFrame(hud),proof=witness(hud,view)
 const parents={settings:'home',list:'home',review:'pause',credits:'settings'}
 function menu(name,redraw=false){
  narrator.stop()
@@ -82,6 +84,7 @@ function menu(name,redraw=false){
  if(['home','intro','debrief','final','summary'].includes(mode))page.className=mode
  const top=redraw?page.scrollTop:0
  page.innerHTML=ui(mode,data,s,idx,parents[mode]||'home',part)
+ if(mode==='debrief')proof.mount(page,s)
  page.scrollTop=top
  if(mode==='home'||mode==='intro')narrator.warm(idx)
  if(mode==='intro')prefetch(idx)
@@ -92,6 +95,7 @@ function menu(name,redraw=false){
  if(!save(data))page.insertAdjacentHTML('afterbegin','<p>'+t('Storage unavailable. Progress is temporary.|无法存档，进度仅本次有效。|儲唔到檔，進度只限今次。')+'</p>')
 }
 function intro(n){
+ proof.reset()
  clearSets();idx=n;s=data.current=newRun(begin(data.base[n]));data.screen='intro'
  sound.pause(false);sound.scene(n);menu('intro')
 }
@@ -151,8 +155,8 @@ function finish(){
   nxt.logs.at(-1).annex=!!s.followed
  }
  clearSets()
- debriefAt=performance.now()
  data.screen='debrief';sound.tension(0);sound.event('finish');menu('debrief')
+ debriefAt=performance.now()
 }
 function freeze(value){
  frozen=value;filmLast=0
@@ -239,13 +243,22 @@ function click(k){
 }
 // The finger leaving the last subtitle can generate a compatibility click
 // on a report button under it, even after a slow scene teardown.
-let touchInPlay=false
-window.addEventListener('pointerdown',e=>{if(e.isPrimary)touchInPlay=hud.contains(e.target)&&!e.target.closest('button')},true)
+let touchInPlay=false,pressedAt=-Infinity
+window.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary)return
+ pressedAt=e.timeStamp
+ touchInPlay=hud.contains(e.target)&&!e.target.closest('button')
+},true)
 page.addEventListener('click',e=>{
  if(touchInPlay&&(e.detail||e.pointerType)){touchInPlay=false;return}
  // A tap aimed at the last drone must not accidentally skip the report.
  if(mode==='final'&&e.detail>0&&e.timeStamp-filmStarted<350)return
- if(mode==='debrief'&&e.detail>0&&e.timeStamp-debriefAt<360)return
+ // A late finger can start on the first painted frame and lift well
+ // after the transition. Date it from contact. Keyboard clicks stay immediate.
+ if(mode==='debrief'&&e.detail>0){
+  const contact=e.timeStamp-pressedAt<1500?pressedAt:e.timeStamp
+  if(contact-debriefAt<680)return
+ }
  const b=e.target.closest('button');if(b&&!b.disabled)click(b.dataset.action)})
 page.addEventListener('input',e=>{opt[e.target.id]=+e.target.value;mix();save(data)})
 $('pause').onclick=pause
@@ -276,7 +289,7 @@ function result(e,p,ok){
  if(!ok){
   if(idx===1&&e.id===5)return '704! Switching back to 407.|是704！改追407。|係704！追返407。'
   if(idx===1&&e.id===1)return 'Auto brake|自动刹车|自動收掣'
-  if(idx===9)return 'Occupied · diverting|有人，改走骑楼|有人，轉去騎樓'
+  if(idx===9&&e.id===1)return 'Occupied · diverting|有人，改走骑楼|有人，轉去騎樓'
   if(idx===3&&e.id===1)return verdict[3]
   if(idx===7&&e.id===1)return 'Coach braking|大巴刹车|旅巴收掣'
   return 'Unverified|未核实|未核實'
@@ -327,6 +340,7 @@ hud.addEventListener('pointerdown',ev=>{
  s.response40??={}
  s.response40[e.id]=s.t
  if(ok)still.show(idx,e.id,p,opt.reduce)
+ if(ok&&idx===9&&e.id===5)proof.lock()
  const msg=result(e,p,ok)
  const fx=!ok?'miss':shot?'shutter':idx===1&&e.id===1?'bend':e.fx
  if(msg)notice(msg,fx,clamp((x/innerWidth-.5)*2,-1,1))
@@ -358,7 +372,7 @@ function matchCut(){
  else if(s.phase==='route'){clearApproach(world);narrator.warm(idx)}
  hud.dataset.shot=s.phase
  hud.dataset.kind=''
- if(!opt.reduce)hud.animate([{background:'#040e16'},{background:'transparent'}],{duration:450})
+ if(!opt.reduce&&idx!==9)hud.animate([{background:'#040e16'},{background:'transparent'}],{duration:450})
  save(data)
  tick(0)
 }
@@ -380,7 +394,7 @@ function extraFrame(dt){
  }
  if(idx===11&&prior<24.5&&t0>=24.5)sound.event('latch')
  if(idx===11&&prior<2.7&&t0>=2.7)sound.event('sail',-.2)
- if(idx===9&&prior<21.74&&t0>=21.74)sound.event('clue')
+ if(idx===9)sound.motion({t:t0,m:9,bank:true,at:s.at},prior)
  const beat=q.text&&(q.vo==null||opt.captions)
  // Quiet inserts are optional once read. Keep the car moving until
  // its exit line and never advance over speech or an unanswered cue.
@@ -389,7 +403,7 @@ function extraFrame(dt){
  if(skipLine!==skip){skipLine=skip;advanceAt=performance.now()+750}
  const tip=skip&&performance.now()>=advanceAt?'<span class="turn40"> '+t('Next|继续|繼續')+' ›</span>':''
  put('sub',beat?radio(t(q.text)).replace('</div>',tip+'</div>'):'')
- const title=idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(t0*.68))):t(q.title)
+ const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09:'+Math.floor(30+t0):idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(t0*.68))):t(q.title)
  put('stats','<b>'+num(idx)+'　'+title+'</b>')
  put('cue',live?'<span>'+t(q.note)+'</span>':'')
  hud.dataset.kind=q.type||''
@@ -411,7 +425,7 @@ function extraFrame(dt){
  }else if(!show&&!comparison&&insert.firstChild)insert.replaceChildren()
  if(live&&q.options){
   if(idx===11)pts=[{side:0,safe:true},{side:1,safe:false}]
-  if(!root.firstChild)root.innerHTML=pts.map(p=>'<div class="chip39">'+t(q.options[p.side])+'</div>').join('')
+  if(!root.firstChild)root.innerHTML=pts.map(p=>!idx?'<div class="radio41"></div>':'<div class="chip39">'+t(q.options[p.side])+'</div>').join('')
   pts.forEach((p,i)=>{
    const el=root.children[i]
    if(!el)return
@@ -420,9 +434,9 @@ function extraFrame(dt){
     const left=p.x<pts[1-i].x,margin=el.offsetWidth/2+5
     x=left?Math.min(x,innerWidth/2-margin):Math.max(x,innerWidth/2+margin)
    }
-   let y=idx===11?innerHeight*(innerHeight<545?.69:.64):p.y+Math.min(84,innerHeight*.155)
+   let y=!idx?p.y:idx===11?innerHeight*(innerHeight<545?.69:.64):p.y+Math.min(84,innerHeight*.155)
    el.style.left=clamp(x,el.offsetWidth/2+6,innerWidth-el.offsetWidth/2-6)+'px'
-   el.style.top=clamp(y,innerHeight*.44,innerHeight*.82)+'px'
+   el.style.top=(!idx?y:clamp(y,innerHeight*.44,innerHeight*.82))+'px'
    const bounds=p.box=el.getBoundingClientRect()
    if(idx===11){p.x=bounds.left+bounds.width/2;p.y=bounds.top+bounds.height/2}
   })
@@ -449,7 +463,9 @@ function tick(dt){
   if(voiceLine)narrator.say(idx,voiceLine,beat.b-beat.a,s.t-beat.a)
   else narrator.stop()
  }
- put('sub',talking?radio(t(voiceLine?words[idx][voiceLine]:beat.line)):'')
+ const wave=idx===2&&beat?.a===14.8
+ const line=wave?(s.t<16.2?'A wave!|浪来了！|有大浪！':'Eno’s overboard!|埃诺落水了！|埃諾跌咗落水！'):voiceLine?words[idx][voiceLine]:beat?.line
+ put('sub',talking?radio(t(line)):'')
  const missed=s.lastMiss&&s.t-s.lastMiss.at<2.35
  const flag=missed?'<span class="late"> × '+t(s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')
@@ -461,9 +477,11 @@ function tick(dt){
    s.t>18.1&&s.t<22.12&&s.at[5]==null?'No timestamp. The officer will count the other records.|没有时间戳，申诉员将核对其余记录。|冇時間印，主任會核對其餘紀錄。':''
   if(fallback)put('notice','<span>'+t(fallback)+'</span>')
  }
+ if(idx===9&&s.followed)put('stats','<b>10　'+t('Varda|瓦尔达|華達')+'　<em class="sync41">●</em> 12:10:'+String(Math.floor(s.t)).padStart(2,'0')+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' '+s.hp+'% '+flag+'</div>')
  if(idx===6&&s.t<3.4)put('stats','<b>07　'+t('Above the intake  /  Mill roof|进水口上方  /  工厂屋顶|入水口上面  /  廠房天台')+'</b>')
  const root=$('targets'),sheet=$('compare')
  pts=world.draw(s,e?.id??null,Math.min(dt,.4))
+ proof.frame(s)
  const kind=e?.type||'',u=e?(s.t-e.a)/(e.b-e.a):0
  if(hud.dataset.kind!==kind){root.replaceChildren();sheet.replaceChildren();hud.dataset.kind=kind}
  if(kind==='paper')pts=presentPaper(sheet,{m:idx,...e,...evidence(idx,false),u},opt.lang,opt.reduce)

@@ -1,10 +1,11 @@
-import {review39} from './extension39.js?v=40'
+import {filmed} from './witness41.js?v=41'
+import {review39} from './extension39.js?v=41'
 import {words} from './words38.js?v=38'
 import {enabled} from './narration38.js?v=39'
 import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
 import {paths} from './encounters.js?v=36'
-import * as book from './story.js?v=39'
-import {story,clues,choices,consequences,endings} from './story.js?v=39'
+import * as book from './story.js?v=41'
+import {story,clues,choices,consequences,endings} from './story.js?v=41'
 import {cities,city,person,who,times} from './routes.js?v=36'
 import {merits,ending} from './state.js?v=36'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
@@ -54,7 +55,7 @@ export function ui(mode,data,s,m,back,part=0){
  const head=(title)=>row('<h2>'+t(title)+'</h2>',B(back,'← '+t('Back|返回|返回')))
  const photo='<div class="photo" style="'+chapterArt(m)+'"></div>'
  const clock=t(day(m))+' '+times[m]
- const soloRoad=m===1||m===7
+ const soloRoad=m===0||m===1||m===7
  const replay=soloRoad?'Chase again|重新追车|再追一次':'Fly again|重新试飞|再飛一次'
  const preview=data.sample?'<p class="eyebrow">'+t('Finale preview · Sample case · Save unchanged|结局试玩 · 示例档案 · 不影响存档|結局試玩 · 示例檔案 · 唔影響存檔')+'</p>':data.preview?'<p class="eyebrow">'+t(soloRoad?'Solo chase · Campaign save unchanged|单独追车 · 不影响剧情存档|單獨追車 · 唔影響故事存檔':'Solo flight · Campaign save unchanged|单独试飞 · 不影响剧情存档|單獨試飛 · 唔影響故事存檔')+'</p>':''
  const fullGame='Full game|完整游戏|完整遊戲'
@@ -97,9 +98,14 @@ export function ui(mode,data,s,m,back,part=0){
  if(mode==='list')html=head(chapters)+small('Replay starts from the chapter save and replaces your active run. Unlocked chapters stay open.|重玩会从该章存档开始，替换当前进度。已解锁章节保留。|重玩會由嗰章存檔開始，取代而家進度。解鎖咗嘅章節會保留。')+'<div class="chapters">'+story.map((c,i)=>B('pick'+i,'<span class="nums">'+num(i)+'</span><div class="photo" style="'+chapterArt(i)+'"></div>'+(data.base[i]?t(c.title):'···')+'<span>'+(data.base[i]?t(cities[city[i]]):'—')+'</span>',s&&i===m?'here':'',data.base[i]?s&&i===m?'aria-current="step"':'':'disabled')).join('')+'</div>'
  if(mode==='debrief'){
   const d=s.record[m],a=merits(s),verified=s.proof.includes(m)
-  const result=m===0&&d===2?line('The porter got up alone. The van turned the corner before you could film it.|搬运工自己站了起来。你还没拍到货车，它就拐弯了。|搬運工自己起返身。未影到架貨車，佢就轉咗彎。'):d===0||d===1?line(consequences[m][d]):small('This choice timed out. The crew made their own arrangements.|错过了机会，没能争取到支持或补充记录。|錯過咗機會，冇人承諾幫手，亦冇多一份紀錄。')
-  const choice='<div class="decision">'+row('<div class="eyebrow">'+t(decision(s,m))+'</div>','<b>'+t(bonus)+'</b>')+result+'</div>'
-  const progress=stats(verified?'Exhibit verified|证物已核实|證物已核實':'Exhibit unverified|证物未核实|證物未核實',t(clues[m])+(verified?' ✓':''))
+  const tile=m===0&&d===0&&s.helpAt!=null?'grip':m===2&&s.ringAt?'ring':filmed(s)&&d===0?'box':''
+  const photo=tile?'<span aria-hidden="true" class="proof41 '+tile+'"></span>':''
+  const result=m===2&&d===0?line('You marked the raft. The rescue crew followed your signal.|你标记了救生筏，救援船循信号赶来。|你標低咗架筏，救援船跟住訊號趕到。'):
+   m===2&&d===2?line('You lost sight of the raft long enough to miss the marker.|视线被挡，没来得及标记救生筏。|一時睇唔到隻筏，趕唔切標低位置。'):
+   m===9&&d===2?line('The courier keeps the register. He’ll call the union before handing it over.|信使暂时保管登记簿，等联系上工会再交接。|信差暫時攞住本登記冊，聯絡到工會先交收。'):
+   m===0&&d===2?line('The porter got up alone. The van turned the corner before you could film it.|搬运工自己站了起来。你还没拍到货车，它就拐弯了。|搬運工自己起返身。未影到架貨車，佢就轉咗彎。'):d===0||d===1?line(consequences[m][d]):small('This choice timed out. The crew made their own arrangements.|错过了机会，没能争取到支持或补充记录。|錯過咗機會，冇人承諾幫手，亦冇多一份紀錄。')
+  const choice='<div class="decision">'+row('<div class="eyebrow">'+t(decision(s,m))+'</div>','<b>'+t(bonus)+'</b>')+photo+result+'</div>'
+  const progress=m===0?stats('Badge 19 photo|19号工牌照片|19號證相片',t(verified?'On file ✓|已存档 ✓|已存檔 ✓':'Missing|未拍到|冇影到')):stats(verified?'Exhibit verified|证物已核实|證物已核實':'Exhibit unverified|证物未核实|證物未核實',t(clues[m])+(verified?' ✓':''))
   const advice=[
    'Photograph 19 above the case.|拍下箱子上方的19。|影低個箱上面嘅19。',
    'Check the plate of mail van LU 407.|认准邮车 LU 407。|認住郵車 LU 407。',
@@ -115,7 +121,7 @@ export function ui(mode,data,s,m,back,part=0){
    'Press the red desk stamp.|按下桌上的红色印章。|撳低枱面個紅色印。',
  ][m]
  const retry=verified?'':small(advice)+B('restart','Retry this chapter|重试本章|再試呢章')
-  const detail=s.phase==='done'&&s.followed?small((['Badge return confirmed · Yan trusts you|确认退证 · 阿欣更信任你|確認退證 · 阿欣更加信你','Express booked · Kit +4%|已订快车 · 设备恢复4%|訂咗快車 · 裝備補4%','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','ID checked · Irena trusts you|核对证件 · 伊雷娜更信任你|核對證件 · 伊蓮娜更加信你','Stack protected · Kit +4%|保护原件 · 设备恢复4%|保住正本 · 裝備補4%','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped · Kit +4%|车费表盖章 · 设备恢复4%|車費表蓋咗印 · 裝備補4%','Recording paused · Pilar trusts you|暂停录音 · 皮拉尔更信任你|停咗錄音 · 皮拉爾更加信你','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Correction signed · Irena trusts you|签了更正书 · 伊雷娜更信任你|簽咗更正書 · 伊蓮娜更加信你'])[m]||''):''
+  const detail=filmed(s)?small('12:10:29 · Handover recorded|12:10:29 · 已录下交接|12:10:29 · 影低咗交收'):s.phase==='done'&&s.followed?small((['Dispatch blocked badge 19. Payroll can’t use it again.|调度已停用19号工牌，工资组无法再用。|調度已經停用19號證，出糧嗰組用唔到喇。','Express booked · Kit +4%|已订快车 · 设备恢复4%|訂咗快車 · 裝備補4%','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','ID checked · Irena trusts you|核对证件 · 伊雷娜更信任你|核對證件 · 伊蓮娜更加信你','Stack protected · Kit +4%|保护原件 · 设备恢复4%|保住正本 · 裝備補4%','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped · Kit +4%|车费表盖章 · 设备恢复4%|車費表蓋咗印 · 裝備補4%','Recording paused · Pilar trusts you|暂停录音 · 皮拉尔更信任你|停咗錄音 · 皮拉爾更加信你','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Correction signed · Irena trusts you|签了更正书 · 伊雷娜更信任你|簽咗更正書 · 伊蓮娜更加信你'])[m]||''):''
  const special=m===2?small(s.ringAt?'Eno caught your line. You have cover for one mistake.|埃诺抓住了绳子，可抵消一次失误。|埃諾捉到條繩，可以抵銷一次失誤。':'The backup crew reached Eno.|接应船救起了埃诺。|接應船救咗埃諾。'):m===8&&s.passengers?small('Pilar trusts you with her family.|皮拉尔放心把家人交给你。|皮拉爾放心將屋企人交畀你。'):''
   const nextTitle=m===11?'Hear the decision|听取裁定|聽裁決':t('Next|下一章|下一章')+'　'+num(m+1)+' · '+t(person[who[m+1]])
   const route=s.routes.map(r=>routeName(r,m)).join(' · ')

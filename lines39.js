@@ -4,8 +4,7 @@
 export const followups = {
   0: {
     title: 'The passenger seat|副驾驶座|乘客位',
-    setup: 'Pilar: That seat’s seen worse.|皮拉尔：这座位还淋过更大的雨呢。|皮拉爾：張櫈試過濕得仲犀利呀。',
-    action: 'Tell dispatch to freeze the stolen badge.|通知调度冻结被盗的工牌。|叫調度停用張畀人偷咗嘅證。',
+    action: 'Tap the radio to block badge 19.|点对讲机，停用19号工牌。|撳對講機，停用19號證。',
     options: ['Report badge 19|报备19号工牌|舉報盜用19號證'],
     success: 'Dispatch blocks badge 19. Payroll signed for it last winter.|调度停用了19号工牌。去年冬天，是工资组签收的。|調度停用咗19號證。上年冬天係出糧嗰組簽收嘅。',
     miss: 'The call drops. Dispatch logs the duplicate pickup under Yan’s name.|电话断了。调度把重复取件的情况记在了阿欣名下。|斷咗線。調度喺阿欣名下記低咗重複取件呢件事。',
@@ -49,9 +48,8 @@ export const followups = {
   },
   7: {
     title: 'The depot stamp|车场的印章|車廠個印',
-    setup: 'The depot has two lists. The same welders appear on both.|车场有两份名单。两份上面都有同一批焊工的名字。|車廠有兩份名單。兩份都有同一班焊工嘅名。',
-    action: 'The bank needs proof of the original fares. Which list needs a stamp?|银行要核对最初那笔车费。哪份名单要盖章？|銀行要核對最初嗰筆車錢。邊份名單要蓋印？',
-    options: ['Last week’s fares|上周的车费表|上星期車費表', 'Evacuation plan|疏散名单|疏散名單'],
+    action: 'Same welders. Stamp the list showing what they paid.|同一批焊工。给有实付车费的那张表盖章。|同一班焊工。邊張表有佢哋畀嘅車費？喺嗰張蓋印。',
+    options: ['Stamp 1,728|盖章 1,728|蓋印 1,728', 'Stamp 0|盖章 0|蓋印 0'],
     success: 'The stamp lands beside Pilar’s name. She drove the workers up here.|印章落在皮拉尔名字旁。上周就是她开车送工人上山的。|個印蓋咗喺皮拉爾個名隔籬。上星期係佢車啲工友上山㗎。',
     miss: '“Evacuation buses are free.” The driver finds last week’s list for Safiya.|“疏散车免费。”司机替萨菲娅找到了上周的名单。|「疏散車唔收錢。」司機幫莎菲雅搵返上星期份名單。',
     exit: 'A call from the hostel. The hillside is slipping. They need another bus.|宿舍打来电话。山坡在滑动，还得再派一辆车。|宿舍打嚟。山泥開始瀉，要多架車上嚟。'

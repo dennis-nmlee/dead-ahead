@@ -682,7 +682,7 @@ function dispatch(){
 }
 function patrol(){
  const group=new T.Group(),b=new Paint()
- const car=prop('car');car.rotation.y=-pi/2;group.add(car)
+ const car=prop('car');car.rotation.y=pi/2;group.add(car)
  const shadow=new Paint()
  shadow.post(0,.019,0,2.68,.019,0x3e3644)
  shadow.finish(group).scale.z=.49
@@ -693,6 +693,9 @@ function patrol(){
   b.box(0,1.613,s*.49,.263,.138,.44,0x22b9ff,true)
  }
  b.box(0,1.615,0,.26,.119,.54,0xffb83c,true)
+ const signal=new Paint();signal.box(0,0,0,.28,.151,.46,0x89e9ff,true)
+ const lamp=signal.finish(group)
+ lamp.name='roof lamp';lamp.position.set(0,1.615,.49)
  b.finish(group)
  return group
 }
@@ -780,6 +783,10 @@ const ride=[
  [18,25.81,-146.72],[19,34,-146.11],[20,45,-146.07],[21,61,-146.76],
  [24,109,-147.22],[27,157,-146.51],[28,173,-146.5],[28.6,181,-146.5],[28.95,182.12,-146.5],[30,182.12,-146.5]
 ]
+// The patrol passes the flat, brakes to check it, then falls in behind
+// the bike. Only an exposed drone draws the patrol as far as the bridge.
+const sweep=[[0,-200],[12,-20],[13.35,-4],[14.21,2.3],[15.8,8],[17,14],[18,20],[19.6,35],[22,55],[25,65],[30,72]]
+const tail=[[0,-200],[12,-20],[13.35,-4],[14.21,2.3],[15.8,8],[17,14],[18,21],[19.6,36],[22,71],[25,117],[27,150],[28,165],[29,171],[30,172]]
 const passage=[[0,0],[10.5,0],[11.23,1],[14.31,1],[15,.51],[15.69,0],[30,0]]
 // The same parcel that the player photographs comes off the luggage
 // rack. The recipient reaches with both hands before lifting it away.
@@ -837,7 +844,9 @@ function receiver(scene,side){
   }
  }
 }
-function create(w){
+// The bank flight and tower dive use the same camera and ironwork.
+export function vardaStage(w){
+ if(w.tour)return w.tour
  const scene=new T.Scene(),c=new T.PerspectiveCamera(59,w.c.aspect,.066,450)
  const low=w.opt.quality===1||w.r.software
  scene.background=new T.Color(0xffe1b4);scene.fog=new T.FogExp2(0xf9d7ab,.0085)
@@ -848,14 +857,19 @@ function create(w){
  const bins=[],frustum=new T.Frustum(),vp=new T.Matrix4()
  for(const region of [tower,park,home,quay])region.userData.span=w.r.software?19:low?44:0
  ironwork(tower);gardens(park,low)
+ const sky=mesh(scene,new T.SphereGeometry(397,24,12),heavens)
+ sky.visible=!w.r.software;sky.raycast=()=>{}
+ return w.tour={scene,c,tower,park,home,quay,bins,frustum,vp,sky,low}
+}
+function create(w){
+ const set=vardaStage(w)
+ const {scene,home,quay,bins,low}=set
  const balconies=flat(home,low)
  banks(quay,low)
  scene.updateMatrixWorld()
  scene.traverse(o=>{
   if(o.userData.static)bins.push([o,new T.Box3().setFromObject(o)])
  })
- const sky=mesh(scene,new T.SphereGeometry(397,24,12),heavens)
- sky.visible=!w.r.software;sky.raycast=()=>{}
  const water=mesh(scene,new T.PlaneGeometry(573,64),river,60,-6,-189)
  water.rotation.x=-pi/2
  const birds=flocks(scene),bike=dispatch(),car=patrol()
@@ -867,10 +881,10 @@ function create(w){
  const boats=['boat','ferry','boat'].map(name=>{
   const o=prop(name);scene.add(o);return o
  })
- return w.tour={staff,bins,frustum,vp,scene,c,tower,park,home,quay,balconies,sky,birds,bike,car,traffic,boats}
+ return Object.assign(set,{staff,balconies,birds,bike,car,traffic,boats})
 }
 export function varda(w,s,id){
- const rig=w.cut=w.tour||create(w)
+ const rig=w.cut=w.tour?.bike?w.tour:create(w)
  const {bins,frustum,vp,scene,c,tower,park,home,balconies,sky,birds,bike,car,traffic,boats}=rig
  const t=s.t,k=w.opt.reduce?0:1
  const arcade=s.routes?.[0]===1
@@ -897,7 +911,8 @@ export function varda(w,s,id){
  bike.bands.forEach((b,i)=>b.visible=i===choice&&take>.91)
  const box=bike.parcel.localToWorld(new V(-.706,1.309,0))
  rig.staff.forEach((receive,i)=>receive(choice===i?reach:0,box))
- car.position.set(15.1*(13.69-t),0,-150.47)
+ car.position.set(rail(arcade?tail:sweep,t)[0],0,-149.31)
+ car.getObjectByName('roof lamp').position.z=k&&sin(8*t)<0?-.49:.49
  traffic.forEach((o,j)=>{
   o.position.set(106+j*55-7.7*(t-14),0,-151.87)
   o.visible=o.position.x<178

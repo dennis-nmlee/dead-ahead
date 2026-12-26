@@ -1,4 +1,4 @@
-import {underpass} from './dash40.js?v=40'
+import {underpass} from './dash40.js?v=41'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
 import * as T from './three.js'
@@ -210,6 +210,7 @@ function set(m){
    }else{g.fillStyle='#f1ba54';g.font='bold 38px monospace';g.fillText(rec?'00:12:03':'CH 04',23,266)}
   })
   const button=part(unit,0,h+.012,phone?.06:.043,.022,.012,.022,rec?0xdd342d:gold,can)
+  if(!m)targets[0].switchMesh=button
   const light=part(unit,.044,h+.01,phone?.084:.06,.005,.007,.005,0xff3621,can)
   if(rec)for(let j=0;j<2;j++)part(unit,-.005+j*.01,h+.019,.043,.005,.002,.016,ink)
   if(!rec)for(let j=-2;j<=2;j++)part(unit,j*.005,h+.019,phone?.06:.043,.003,.002,phone?.014-.002*j:.019-.004*Math.abs(j),ink)
@@ -318,7 +319,7 @@ export function objects(w,s,t,id){
  // the vehicle once the response has played, even when the cue was missed.
  const pocket=m===0||m===1||m===5||m===8
  const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
- const r=S(t,.25,m===1?5.98:9)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
+ const r=S(t,.25,m===1||m===7?5.98:9)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
  const w0=single?.34:.536
  const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
  const elevation=.11+.97*r-.25*l
@@ -328,5 +329,6 @@ export function objects(w,s,t,id){
  if(state.chase)state.chase(s,t,k)
  c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
  w.r.render(scene,c)
+ if(id===20&&!m)targets[0].focus=targets[0].switchMesh.getWorldPosition(new V())
  return id===20?project(targets,c):[]
 }

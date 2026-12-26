@@ -559,7 +559,7 @@ function travel(s,previous){
  const {t,m}=s
  moving=m===0?t<5.3||t>25:m===11?t<4||t>8.8&&t<12.7:t<({3:10,4:8,8:12,10:6.6}[m]||0)
  if(!ctx||paused||!bed||mission!==m||mute||!effects)return
- const inRoom=m===9&&t>10.72&&t<14.18
+ const inRoom=!s.bank&&m===9&&t>10.72&&t<14.18
  if(inRoom!==sheltered){
   sheltered=inRoom
   blend(bed.amp.gain,sheltered?.18:.7+tension*.6,.25)
@@ -569,7 +569,37 @@ function travel(s,previous){
   grain('noise',405,2118,strength,len*.59,p,0,len*.31,.12,bed.amp)
   grain('noise',2443,174,strength*.88,len*.67,-p,len*.41,len*.13,.21,bed.amp)
  }
- if(m===0&&cross(19.6))event('door',.16)
+ if(s.bank){
+  const start=s.at?.[20]??17
+  if(cross(start+.316*(30-start))){
+   const near=s.at?.[20]!=null
+   rush(.6,1.16,near?.37:.19)
+   for(let i=0;i<5;i++)grain('triangle',398-i*40,187-i*18,near?.095:.046,.14,.61-i*.29,.18+.119*i,.009,.21,bed.amp)
+   grain('noise',1174,265,near?.23:.105,.93,-.11,.12,.32,.19,bed.amp)
+  }
+  if(cross(29.03)){ring(392,-.15,.071,0,2.1);ring(791,.13,.025,.03,1.3)}
+  return
+ }
+ if(m===0){
+  if(cross(19.6))event('door',.16)
+  if(cross(20.116))grain('noise',2600,411,.26,.47,-.46,0,.036,.16,bed.amp)
+  if(cross(20.65)){
+   grain('triangle',174,57,.15,.26,-.28,0,.005,.17,bed.amp)
+   grain('noise',890,224,.24,.27,-.23,.026,.018,.11,bed.amp)
+  }
+  if(s.helpAt&&cross(s.helpAt+.46))grain('noise',1417,582,.19,.33,.04,0,.02,.07,bed.amp)
+  if(cross(29.1))latch(.49)
+ }
+ if(m===7){
+  if(cross(2.12)||cross(3.4)){
+   grain('triangle',226,53,.18,.28,.43,0,.007,.14,bed.amp)
+   for(let i=0;i<5;i++)grain('noise',996+412*i,225,.22-i*.031,.32,.48-.14*i,i*.081,.005,.08,bed.amp)
+  }
+  if(cross(2.44))rush(-.67,.45,.29)
+  if(s.record?.[7]===0&&cross(s.at?.[7]+.75)){
+   for(const f of [309,385])grain('triangle',f,f*.95,.085,.53,-.43,0,.04,.13,bed.amp)
+  }
+ }
  if(m===1||m===7){
   const passing=s.underpass?[3,6.8,11.12,18.2,23.8]:m===1?[1.04,2.76,12.43,18.89,20.47,28.7]:[3.4,15.7,22.6]
   passing.forEach((at,i)=>{
@@ -589,11 +619,19 @@ function travel(s,previous){
  }
  if(m===2){
   if(cross(3.24)||cross(7.08))rush(s.routes[0]*.72,1.19,.24)
-  if(cross(15.87)){
-   grain('noise',314,4078,.36,.74,-.41,0,.19,.12,bed.amp)
-   grain('noise',2523,260,.35,1.83,-.16,.32,.17,.06,bed.amp)
+  if(cross(14.6))rush(-.71,1.4,.26)
+  if(cross(15.72)){
+   grain('triangle',158,44,.17,.46,-.29,0,.009,.15,bed.amp)
+   grain('noise',820,236,.32,.54,-.43,0,.018,.11,bed.amp)
   }
-  if(s.ringAt&&cross(s.ringAt+.48))rush(.2,.63,.22)
+  if(cross(16.02))grain('noise',2716,833,.22,.37,-.29,0,.035,.13,bed.amp)
+  if(cross(16.66)){
+   grain('noise',314,4078,.34,.51,-.41,0,.059,.12,bed.amp)
+   grain('noise',2523,260,.28,1.32,-.16,.12,.17,.06,bed.amp)
+  }
+  if(cross(17.34))grain('noise',321,2186,.24,.49,.11,0,.05,.14,bed.amp)
+  if(cross(s.ringAt?s.ringAt+.53:28.64))rush(s.ringAt?.2:-.48,.63,.22)
+  if(cross(s.ringAt?s.ringAt+1.45:29.82))grain('noise',620,2220,.19,.48,.15,0,.16,.07,bed.amp)
  }
  if(m===4&&cross(18.58)){
   grain('triangle',847,241,.058,2.16,.27,0,.42,.17,bed.amp)
@@ -605,10 +643,15 @@ function travel(s,previous){
   if(cross(21.77))rush(-.52,3.47,.37)
  }
  if(m===9){
+  if(s.followed&&s.at?.[5]!=null&&s.record?.[9]<2&&cross(29.81))event('shutter',.06)
   if(cross(.62)||cross(19.93))rush(-.39,2.65,.28)
   if(cross(12.48)){
    grain('triangle',120,222,.093,1.11,.7,0,.71)
    grain('triangle',214,78,.094,1.32,-.66,.94,.15)
+  }
+  if(s.routes?.[0]===1&&cross(27.38)){
+   rush(-.68,.89,.25)
+   grain('triangle',126,63,.11,1.24,-.41,0,.13,.11,bed.amp)
   }
   if(cross(14.77)||cross(26.8)){
    grain('triangle',173,382,.074,1.62,.49,0,.57,.13,bed.amp)

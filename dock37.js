@@ -174,7 +174,7 @@ function port(scene,seed){
   basin.box(i*8-136,h*.5,-136+rand(21,i)*23,8.8,h,8,0xbbb4a4,i%4)
  }
  scene.add(basin.finish())
- return {cranes,tug,ferry:put(scene,prop('ferry'),0,0,-71,1.13,-1.37)}
+ return {cranes,tug,ferry:put(scene,prop('ferry'),0,0,-51,1.13,-1.48)}
 }
 // The tide keeps moving as the drone brakes. Foam follows each moving hull.
 const spray=new Uint8Array(256*256)
@@ -274,6 +274,62 @@ function ocean(scene,cpu){
  dome.userData.local=true;dome.raycast=()=>{};dome.renderOrder=4
  return dome
 }
+// Break up the crest with the same wind noise as the tide. The baked
+// colours also describe the whole wave on the software renderer.
+const wakeSurface=new T.ShaderMaterial({
+ vertexColors:true,side:T.DoubleSide,uniforms:{grain:tide.uniforms.grain,time:tide.uniforms.time},
+ vertexShader:`
+  varying vec3 tint,p;
+  void main(){
+   tint=color;
+   p=position;
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`,
+ fragmentShader:`
+  uniform sampler2D grain;
+  uniform float time;
+  varying vec3 tint,p;
+  void main(){
+   vec2 uv=vec2(p.x*.9,p.z-.78*p.x-p.y*.6)*4.+vec2(.6,-4.)*time;
+   float eddy=texture2D(grain,uv/256.).r;
+   float speck=texture2D(grain,(uv*3.8+eddy*2.)/256.).r;
+   float froth=smoothstep(1.18,1.7,eddy+.56*speck+.49*p.y);
+   vec3 c=mix(tint*(.57+.48*eddy+.38*speck),vec3(.9,1.,1.),froth);
+   gl_FragColor=vec4(c,1.);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+  }`
+})
+// A travelling crest crosses the launch diagonally, starboard bow first.
+// One indexed strip includes the foaming lip, deep face and following swell.
+// Both renderers use the same geometry, independent of the ocean shader.
+function ferryWake(scene){
+ const g=new T.BufferGeometry(),vertices=[],colors=[],indices=[]
+ const rows=[
+  [-10,-.15,0x085666],[-7,.16,0x14768a],[-5.7,.53,0x46a6b9],[-5.2,.62,0xacede9],
+  [-4.5,.22,0x237990],[-3.3,.13,0x075065],[-2.4,.59,0x127f8f],[-1.4,1.31,0x31afbc],
+  [-.55,1.79,0x81dedf],[0,1.95,0xf5ffff],[.45,1.89,0xecffff],[.39,1.52,0x91dfed],
+  [.52,1.24,0x1e9ab4],[.98,.69,0x08768e],[1.62,.31,0x064d66],[2.7,-.16,0x086070]
+ ]
+ const n=rows.length
+ for(let j=0;j<=104;j++){
+  const x=(j-42)*.48,rough=(.85+.15*rand(841,j)+.082*Math.sin(x*4))*frame(0,7,j)*(1-frame(97,104,j))
+  for(const [d,h,color] of rows){
+   const i=vertices.length/3
+   const v=rand(972,i)
+   vertices.push(x,h*rough*(.93+.13*v),d+.78*x+.3*Math.sin(x*2)+.29*v)
+   const froth=h>1.18&&v>.72
+   colors.push(...new T.Color(froth?0xe5ffff:color).multiplyScalar(.83+.24*v).toArray())
+   if(j&&d!==rows[0][0])indices.push(i-n-1,i-n,i,i-n-1,i,i-1)
+  }
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ g.setIndex(indices)
+ const wake=put(scene,new T.Mesh(g,wakeSurface))
+ wake.userData.local=true;wake.raycast=()=>{}
+ return wake
+}
 function birds(scene){
  const g=new T.BufferGeometry(),p=[0,0,.22,.55,.23,.11,0,0,-.125,.52,.23,-.192,1.06,.022,-.31]
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex([0,1,2,2,1,3,1,4,3])
@@ -296,7 +352,7 @@ function birds(scene){
 function updatePort(r,t,k){
  const {cranes,ferry,tug,flock}=r
  tug.position.set(0,1.04,420.9-6.5*Math.min(t,5.4))
- ferry.position.x=55-2.33*t
+ ferry.position.x=107-4.55*t
  for(const {o,z} of cranes)o.position.z=z+k*3*Math.sin(1.12*t+z)
  for(const [j,o] of flock.entries()){
   const a=j%4,group=Math.floor(j/4),phase=j*1.46+t*.64
@@ -311,22 +367,39 @@ function updatePort(r,t,k){
 function passenger(){
  const o=prop('commuter'),g=o.geometry=o.geometry.clone(),p=g.attributes.position
  o.userData.local=true
- const arms=[[],[]],paint=g.attributes.color
+ const arms=[[],[]],legs=[],paint=g.attributes.color
  let first=0
  for(const m of model('commuter').children){
   const n=m.geometry.attributes.position.count
   for(let j=first;j<first+n;j++){
    const s=Math.sign(m.position.x)
-   if(Math.abs(m.position.x)>.19)arms[+(s>0)].push([j,p.getX(j)-s*.209,p.getY(j)-1.33])
+   if(p.getY(j)<.805&&Math.abs(m.position.x)<.19)legs.push([j,p.getY(j),p.getZ(j)])
+   if(Math.abs(m.position.x)>.19)arms[+(s>0)].push([j,p.getX(j)-s*.209,p.getY(j)-1.33,p.getZ(j)])
    if(m.material.color.getHex()===0x455263)paint.setXYZ(j,.79,.105,.019)
   }
   first+=n
  }
- o.wave=(level,f)=>{
+ o.wave=(level,f,brace,grip,haul)=>{
+  // Draw one knee up as the line tightens, trailing the other foot in
+  // the water. Tuck both calves as the hips slide over the inflatable.
+  for(const [j,y,z] of legs){
+   const front=p.getX(j)>0
+   const flex=haul*frame(.805,.41,y)*(front?.95:.45)
+   const knee=haul*frame(.52,.24,y)*(front?1.8:1.14)
+   const Y=.47+(y-.47)*Math.cos(knee)-z*Math.sin(knee)
+   const Z=z*Math.cos(knee)+Math.min(0,y-.47)*Math.sin(knee)
+   p.setY(j,.84+(Y-.84)*Math.cos(flex)+Z*Math.sin(flex))
+   p.setZ(j,Z*Math.cos(flex)-(Y-.84)*Math.sin(flex))
+  }
   for(const [i,arm] of arms.entries()){
-   const s=i?1:-1,a=s*level*(i?2.47+.44*Math.sin(f*8):1.28+.25*Math.cos(f*5))
+   const s=i?1:-1,a=s*(level*(i?2.47+.44*Math.sin(f*8):1.28+.25*Math.cos(f*5))+brace*(i?1.48:.68))
    const c=Math.cos(a),d=Math.sin(a)
-   for(const [j,x,y] of arm)p.setXY(j,s*.209+x*c-y*d,1.33+x*d+y*c)
+   // Bring both hands forward to catch and hold the ring at chest height.
+   const pitch=grip*(i?.99:.32),u=Math.cos(pitch),v=Math.sin(pitch)
+   for(const [j,x,y,z] of arm){
+    const h=x*d+y*c
+    p.setXYZ(j,s*.209+x*c-y*d,1.33+h*u+z*v,z*u-h*v)
+   }
   }
   p.needsUpdate=true
  }
@@ -357,8 +430,8 @@ function build(w,seed){
  line.userData.local=true;line.raycast=()=>{}
  const drops=new T.InstancedMesh(new T.SphereGeometry(.065,5,4),new T.MeshBasicMaterial({color:0xe4fcff}),46)
  drops.userData.local=true;drops.frustumCulled=false;drops.raycast=()=>{};scene.add(drops)
- const portObjects=port(scene,seed)
- return w.tour={scene,c,dome,flock,mail,raft,cargo,eno,flag,ring,line,backup,drops,...portObjects}
+ const portObjects=port(scene,seed),wake=ferryWake(scene)
+ return w.tour={scene,c,dome,flock,mail,raft,cargo,eno,flag,ring,line,backup,drops,wake,...portObjects}
 }
 function follow(r,w,t,side,cast){
  const {eno,cargo,raft,c}=r,k=w.opt.reduce?0:1
@@ -386,8 +459,11 @@ function follow(r,w,t,side,cast){
  const target=cargo.localToWorld(new V(-.042,.198,0))
  const man=eno.localToWorld(new V(0,1.28,0))
  const both=target.clone().lerp(man,.506)
- const aboard=frame(15.2,16.65,t)
+ const aboard=frame(15.02,16.39,t)
  const focus=target.clone().lerp(man,aboard*.74).lerp(both,frame(16.87,17.94,t))
+ const watch=frame(13.9,14.89,t)*(1-frame(15.67,16.53,t))
+ pos.y+=.65*watch
+ focus.y+=.39*watch
  const close=raft.localToWorld(new V(0,.58,1.08))
  close.lerp(man,.45)
  focus.lerp(close,rescue)
@@ -396,8 +472,8 @@ function follow(r,w,t,side,cast){
  c.position.copy(pos);c.lookAt(pos.add(dir))
  c.rotateZ(k*(bank+.025*Math.sin(t*1.5)*chase))
  c.aspect=w.c.aspect
- const hf=45+13*start-21*chase+8*wide-15*rescue
- const vf=49+22*start-32*chase-2*wide-2*rescue
+ const hf=45+13*start-21*chase+8*wide-15*rescue+9*watch
+ const vf=49+22*start-32*chase-2*wide-2*rescue+5*watch
  c.fov=360/pi*Math.atan(Math.max(Math.tan(vf*pi/360),Math.tan(hf*pi/360)/c.aspect))
  c.updateProjectionMatrix();c.updateMatrixWorld()
  if(r.dome)r.dome.position.copy(c.position)
@@ -405,11 +481,13 @@ function follow(r,w,t,side,cast){
 function splash(drops,where,f){
  drops.visible=f>0&&f<1
  if(!drops.visible)return
- const m=new T.Matrix4()
+ const m=new T.Matrix4(),scale=new V(),fade=Math.sin(pi*f)**.35
  for(let i=0;i<drops.count;i++){
   const a=i*2.399,q=(.16+i%9*.056)*(1+f*1.66)
-  m.makeScale(.5,1.84,.5)
-  m.setPosition(where.x+q*Math.cos(a),(.39+i%7*.19)*4*f*(1-f),where.z+q*Math.sin(a))
+  const size=(.37+.09*(i%5))*fade
+  m.makeRotationZ(.58*Math.cos(a)*(2*f-1))
+  m.scale(scale.set(size,size*(1.5+i%3),size))
+  m.setPosition(where.x+q*Math.cos(a),where.y+(.39+i%7*.19)*4*f*(1-f),where.z+q*Math.sin(a))
   drops.setMatrixAt(i,m)
  }
  drops.instanceMatrix.needsUpdate=true
@@ -424,25 +502,43 @@ function action(r,s,k){
  const braking=clamp(t-15.8,0,2)
  const launch=frame(23.15,27.15,t)
  const z=(16-t)*9.3+2.1625*braking*braking+8.65*Math.max(0,t-17.8)-16.5*launch
- mail.position.set(.18*Math.sin(t*1.31),-.1+phase,z)
- mail.rotation.set(.34*roll,.033*Math.cos(t*1.31),phase*.63)
- raft.position.set(-3.51+.3*Math.sin(t*1.63)*k,-.03-.68*phase,Math.max(z+2.45,-5.65)-.12*Math.max(t-17.8,0))
- raft.rotation.set(-.56*phase,.08*Math.sin(t),roll*1.31)
+ const pulse=(a,b,c)=>frame(a,b,t)*(1-frame(b,c,t))
+ const hit=pulse(15.39,15.93,16.38),recoil=pulse(16.06,16.53,17.51)
+ const lift=pulse(15.8,16.24,16.8),response=.65+.35*k
+ r.wake.visible=t>=12.6&&t<16.68
+ r.wake.position.z=2.7+6.2*(t-15.95)
+ r.wake.scale.y=frame(12.6,14.23,t)*(1-frame(15.98,16.68,t))
+ r.wake.position.y=-.25*(1-r.wake.scale.y)
+ mail.position.set(.18*Math.sin(t*1.31),-.1+phase+1.13*hit+.17*recoil,z)
+ mail.rotation.set(.34*roll+.17*pulse(15.29,15.66,15.98)-.14*pulse(15.84,16.12,16.58),
+  .033*Math.cos(t*1.31),phase*.63+response*(.43*hit-.21*recoil))
+ const apart=frame(14.7,16.24,t)*(1-frame(16.58,17.85,t))
+ raft.position.set(-3.51+.3*Math.sin(t*1.63)*k-1.05*apart,-.03-.68*phase+.86*lift,
+  Math.max(z+2.45,-5.65)-.12*Math.max(t-17.8,0)-1.17*apart)
+ raft.rotation.set(-.56*phase+.15*lift,.08*Math.sin(t),roll*1.31+.23*lift*response)
  flag.visible=tag
  flag.scale.setScalar(1.15+.32*Math.sin(9*t)*k)
  const help=frame(23.18,29.14,t)*(1-.24*win)
  backup.position.set(-10+2.44*help,-.093+phase,-31+23*help)
  backup.rotation.set(roll*.41,.137+.48*help,.66*phase)
- const fall=clamp((t-16.55)/.81)
- const overturned=4*fall*(1-fall)
- const deck=mail.localToWorld(new V(-.95,.95,3.01))
- const water=raft.localToWorld(new V(.055,-.99+.99*safe+.48*Math.sin(safe*pi),1.96-1.34*safe))
+ // Eno plants a hand on the case. His stance is relative to the deck
+ // until his grip breaks, then his centre of mass falls towards the raft.
+ const brace=frame(14.11,14.96,t),slip=frame(15.82,16.17,t)
+ const fall=clamp((t-16.02)/.93),tip=frame(16,16.56,t)*(1-frame(16.66,17.32,t))
+ const dunk=pulse(16.64,16.98,17.41),haul=4*safe*(1-safe)
+ const deck=mail.localToWorld(new V(-1.02-.27*slip,.95,3.19+.33*slip))
+ const water=raft.localToWorld(new V(.055+1.32*apart,-.99-.45*dunk+1.08*safe+.89*haul,1.96+1.55*apart-1.34*safe*safe))
  const feet=deck.lerp(water,fall)
- feet.y+=overturned*1.17
+ feet.y+=3.47*fall*(1-fall)
  eno.position.copy(raft.worldToLocal(feet))
- eno.rotation.set(-.15*safe-.075*fall,.16*Math.sin(2.17*t),overturned*.85-roll)
- eno.wave(frame(16.4,16.96,t)*(1-.8*safe),t*k)
- splash(drops,raft.localToWorld(new V(0,0,1.93)),(t-17.19)/.69)
+ const stand=raft.quaternion.clone().invert().multiply(mail.quaternion)
+ const lean=new T.Quaternion().setFromEuler(new T.Euler(0,0,.089*brace+.31*slip))
+ const swim=new T.Quaternion().setFromEuler(new T.Euler(-.075-.66*haul,.16*Math.sin(2.17*t),tip*1.08-roll))
+ eno.quaternion.copy(stand.multiply(lean)).slerp(swim,frame(16.01,16.54,t))
+ const grip=cast?frame(tap+.4,tap+.7,t):frame(28.51,28.81,t)
+ eno.wave(slip*(1-grip),t*k,brace*(1-slip),grip,haul)
+ if(t<16.48)splash(drops,mail.localToWorld(new V(1.18,.51,2.72)),(t-15.67)/.81)
+ else splash(drops,raft.localToWorld(new V(.67*apart,0,1.93+1.45*apart)),(t-16.66)/.79)
  const sea=tide.uniforms
  sea.time.value=t
  for(const [name,o] of Object.entries({mail,raft,backup}))sea[name].value.set(o.position.x,o.rotation.y,o.position.z)
@@ -454,7 +550,7 @@ function throwLine({ring,line,c,eno,backup},{cast,safe,tap},t){
  if(!ring.visible)return
  const v=cast?clamp((t-tap)/.53):clamp((t-28.22)/.42)
  const origin=cast?c.localToWorld(new V(.38,-.58,-.61)):backup.localToWorld(new V(0,1.9,2.56))
- const end=eno.localToWorld(new V(0,1.09+.16*(1-safe),.034))
+ const end=eno.localToWorld(new V(0,.94+.19*(1-safe),.075))
  ring.position.lerpVectors(origin,end,v)
  ring.position.y+=3.5*v*(1-v)
  ring.rotation.set(-1.44*v,0,v*4)

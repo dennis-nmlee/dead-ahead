@@ -1,7 +1,7 @@
 // Camera profiles. Metres for displacement and degrees for lens angle.
 // Handheld, pursuit, gimbal, dolly, carriage, launch, coach and sprint rigs
 // all move continuously through the same geometry as their subjects.
-import {streetLens} from './pursuit.js?v=40'
+import {streetLens} from './pursuit.js?v=41'
 import {droneCam} from './fpv.js?v=36'
 import {at,speeds,height,clamp,ease} from './routes.js?v=36'
 import {sway} from './chase.js?v=36'

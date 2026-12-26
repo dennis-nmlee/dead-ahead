@@ -202,15 +202,15 @@ def run(browser, url):
     page.evaluate('checkSlowClock()')
     print('60 seconds with stalled frames, no taps and all 4 timeouts OK', flush=True)
     previous = page.evaluate("localStorage['da.1']")
-    for slug, chapter in [('luma',1),('miren',7),('varda',9),('mill',6),('ostra',2)]:
-        page.goto(url+'?v=40&flight='+slug)
+    for slug, chapter in [('rain',0),('luma',1),('miren',7),('varda',9),('mill',6),('ostra',2)]:
+        page.goto(url+'?v=41&flight='+slug)
         page.locator('[data-action=go]').wait_for()
         click('go')
         page.evaluate('playChapter',[chapter,0,True,True])
         assert page.locator('[data-action=restart]').count()==1
         assert page.evaluate("localStorage['da.1']") == previous
         print(slug, 'standalone chapter and unchanged campaign save OK',flush=True)
-    page.goto(url+'?v=40&finale=1')
+    page.goto(url+'?v=41&finale=1')
     page.locator('[data-action=go]').wait_for()
     click('go')
     page.evaluate('playChapter', [11, 0, True, True])

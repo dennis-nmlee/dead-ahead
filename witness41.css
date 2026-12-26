@@ -1,0 +1,29 @@
+.sync41{color:#fc8560;font:inherit;font-size:.78em;vertical-align:1px}
+#spot41,.proof41{
+ pointer-events:none; background-image:url(witness41.webp); background-size:202% 202%;
+ border:1px solid #cbb482; box-shadow:0 4px 15px #05101966; aspect-ratio:1;
+}
+#spot41{
+ position:absolute; z-index:2; right:max(4vw,env(safe-area-inset-right));
+ top:calc(env(safe-area-inset-top) + max(76px,12vh));width:min(40vw,22vh,220px);
+ aspect-ratio:1.28; background-size:202% auto; background-position:0 18%;
+}
+@media (orientation:landscape){#spot41{width:min(23vw,38vh,220px);top:29%}}
+.decision{display:flow-root}
+.proof41{float:right;width:clamp(66px,20vw,100px); margin:2px 0 4px 12px;object-fit:cover}
+.proof41.grip{background-position:100% 100%}
+.proof41.ring{background-position:0 100%}
+.proof41.box{background-position:100% 0}
+canvas.proof41{background:#12272e}
+#spot41.bike{background-image:url(flight40.webp);background-position:100% 86%}
+#focus40 canvas{display:block;position:static;width:100%;height:100%}
+#hud #stats{max-width:calc(100% - 95px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+#hud #stats div{flex-wrap:wrap;row-gap:2px}
+#hud #stats .late{white-space:nowrap}
+@media(max-width:450px){
+ #hud #stats div:has(.late) meter{display:none}
+ #hud #stats div:has(.late){column-gap:5px; font-size:11px}
+}
+.radio41{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;
+ border:2px solid #ffc050;box-shadow:0 0 0 3px #230f0094,0 0 8px #fff6cf66;
+ border-radius:50%; pointer-events:none}
