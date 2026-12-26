@@ -1,0 +1,377 @@
+// Eight miniature sets. Keep a common surface at y=0 and author the actual
+// object dimensions in metres so near-table dolly moves hold their scale.
+import * as T from './three.js'
+import {Block,prop,release} from './graphics.js?v=36'
+import {ease,rand} from './routes.js?v=36'
+import {project} from './picking.js?v=36'
+const V=T.Vector3,pi=Math.PI,sides=[-1,1],S=(t,a,b)=>ease((t-a)/(b-a))
+const ink=0x142639,black=0x101922,trim=0x97acb6,cream=0xe5dcbd,oak=0x744330,gold=0xf2a238
+const group=(root,x=0,y=0,z=0)=>{const g=new T.Group();root.add(g);g.position.set(x,y,z);return g}
+function model(root,n,x,y,z,scale=1,ry=0){
+ const a=prop(n);a.scale.setScalar(scale);a.position.set(x,y,z);a.rotation.y=ry;root.add(a);return a
+}
+// The table holds a loose sheet and a sheaf on its stiff backing.
+// Print the fold and the tide mark in paper space so they follow the lift.
+function receipt(g,w,h,stack){
+ const base=g.createLinearGradient(0,0,w,h)
+ base.addColorStop(0,stack?'#e9d8ad':'#d8ccab')
+ base.addColorStop(.5,stack?'#fff4d7':'#ede4ca')
+ base.addColorStop(1,'#b5916c')
+ g.fillStyle=base;g.fillRect(0,0,w,h)
+ g.fillStyle=stack?'#763c32':'#37545b';g.fillRect(0,0,w,72)
+ g.fillStyle='#fff2db';g.font='bold 41px monospace';g.fillText('U48',24,51)
+ g.font='bold 34px monospace';g.fillText(stack?'36-048':'36-047',246,50)
+ // The lost heading is deliberately faded. Pilar recovers it on the dry copy.
+ g.fillStyle='#948770';g.font='bold 40px monospace';g.fillText('36',302,134)
+ for(let i=0;i<7;i++)g.fillRect(25+i*35,101,22+9*rand(i,17),14)
+ g.fillStyle='#785f46';g.fillRect(0,153,w,5)
+ g.fillStyle='#fffae8';g.fillRect(0,158,w,6)
+ for(let i=0;i<5;i++){
+  g.fillStyle='#6f726a'
+  g.fillRect(24,190+i*25,115+rand(i,stack?2:6)*119,5)
+  g.fillRect(310,190+i*25,60,5)
+ }
+ g.fillStyle='#75664d';g.fillRect(26,429,338,3)
+ g.strokeStyle=stack?'#183d59':'#435c70';g.lineWidth=6
+ g.beginPath();g.moveTo(59,411)
+ for(let i=0;i<8;i++){
+  const x=60+i*30
+  g.bezierCurveTo(x+41,310+rand(i,stack?3:8)*82,x-47,479,x+30,398)
+ }
+ g.lineTo(346,370);g.stroke()
+ // Brine blooms and running blue ink collect along the lower edge.
+ for(let j=0;j<3;j++){
+  g.beginPath();g.moveTo(0,h)
+  for(let i=0;i<=80;i++){
+   const x=i/80,y=292+105*Math.sin(x*pi)+15*Math.sin(x*28+j)+12*rand(i,4)+j*46
+   g.lineTo(w*x,stack?y:y-53+42*Math.cos(x*8))
+  }
+  g.lineTo(w,h);g.closePath()
+  g.fillStyle=['#77664147','#566e7169','#6f51334f'][j];g.fill()
+  g.strokeStyle='#694c2d59';g.lineWidth=3;g.stroke()
+ }
+ for(let i=0;i<22;i++){
+  const x=68+rand(i,6)*244,y=386+rand(i,10)*15
+  const ink=g.createLinearGradient(0,y,0,h)
+  ink.addColorStop(0,'#20446173');ink.addColorStop(1,'#27446000')
+  g.fillStyle=ink;g.fillRect(x,y,3+rand(i,2)*7,35+rand(i,11)*81)
+ }
+}
+function credential(g,w,h,personal){
+ g.fillStyle=personal?'#f4ecdb':'#c8dcd9';g.fillRect(0,0,w,h)
+ g.fillStyle=personal?'#254862':'#1a524d';g.fillRect(0,0,w,80)
+ g.fillStyle='#fffbec';g.font='bold 46px sans-serif'
+ g.fillText(personal?'PHOTO ID':'STAFF',24,58)
+ if(personal){
+  g.fillStyle='#273a48';g.font='bold 49px sans-serif';g.fillText('IRENA',23,144)
+  g.fillStyle='#748b91';g.fillRect(24,164,207,216)
+  for(let i=0;i<6;i++)g.fillRect(254,180+26*i,116-26*(i%3),7)
+ }else{
+  g.fillStyle='#1a524d';g.font='bold 45px sans-serif';g.fillText('FERRY CO.',24,146)
+  g.fillRect(142,213,114,74);g.fillRect(168,182,61,50)
+  g.beginPath();g.moveTo(66,268);g.lineTo(200,238);g.lineTo(334,268);g.lineTo(279,342);g.lineTo(120,342);g.fill()
+  g.strokeStyle='#c8dcd9';g.lineWidth=10;g.beginPath();g.moveTo(76,261);g.lineTo(200,235);g.lineTo(324,261);g.stroke()
+  g.fillRect(75,357,250,11)
+ }
+ g.fillStyle='#354753'
+ for(let i=0;i<67;i++)g.fillRect(31+i*5,426,1+Math.floor(rand(i,8)*4),56)
+}
+function set(m){
+ const scene=new T.Scene(),c=new T.PerspectiveCamera(50,1,.009,145),dispose=[],mov=[],targets=[]
+ const night=m===3||m===0||m===7,wood=m===8||m===10||m===3,sea=m===5
+ const fog=[0x85a3af,0xb3c7c8,0,0x875844,0xc9d9db,0x8cbbcc,0,0x9dabb3,0xb78b65,0,0x8f9fa6][m]
+ scene.background=new T.Color(fog);scene.fog=new T.FogExp2(fog,night?.064:.033)
+ scene.add(new T.HemisphereLight(wood?0xfff3dc:0xf7fafb,0x86909c,1.46))
+ const key=new T.DirectionalLight(night?0xffcf96:0xffefd7,1.95)
+ key.position.set(-4,6,-2);scene.add(key)
+ const lamp=new T.PointLight(wood?0xffc57f:0x9fdaff,.58,1.6,1.75)
+ lamp.position.set(.36,.4,.12);scene.add(lamp)
+ const b=new Block(),back=new Block(),set=group(scene),table=group(scene)
+ const stripe=wood?0xb07d52:0x3c5864
+ const cut=m===0?.36:.49
+ b.box(0,-.042,0,3,.078,cut*2,wood?oak:m===4?0x698187:0x334553,wood?9:6)
+ for(const j of sides)b.box(0,-.012,j*cut,3,.024,.015,stripe)
+ if(m===0){
+  b.box(0,.08,-.4,2,.17,.11,black,6)
+  b.box(0,.1,-.34,1,.072,.03,ink)
+  for(let i=0;i<7;i++)b.box(0,.074+i*.008,-.32,.98,.003,.022,trim)
+  for(const d of sides)b.box(.84*d,.44,-.38,.12,.95,.12,black,6,0,d*.23)
+  // The rear rack and its plate travel with the van, independently of the
+  // street sliding under the passenger window. No loop seam in this shot.
+  const van=group(scene,0,-1.1,-4.1),rack=new Block()
+  rack.add('van',0,0,-2.7,pi,1)
+  rack.box(0,.775,.29,1.91,.13,.8,ink)
+  rack.box(0,1.22,.356,1.36,.668,.523,0xf9ab19)
+  rack.box(0,1.511,.35,1.39,.13,.566,0xffcf40)
+  rack.box(0,1.377,.356,1.395,.034,.556,ink)
+  rack.box(0,1.636,.364,.311,.061,.073,ink)
+  for(const d of sides){
+   rack.box(.805*d,1.34,.274,.068,1.12,.12,trim)
+   rack.box(.84*d,1.14,.73,.22,.43,.06,0xff381a,-2)
+   rack.box(.84*d,1.22,.765,.16,.056,.012,0xffc495,-2)
+   rack.box(.519*d,1.216,.35,.111,.729,.608,ink)
+   rack.box(.519*d,1.368,.668,.137,.138,.033,trim)
+   rack.box(.133*d,1.591,.363,.053,.106,.064,ink)
+  }
+  rack.box(0,1.953,.11,1.72,.495,.091,ink)
+  van.add(rack.finish())
+  van.name='post'
+  back.box(0,-1.18,-94,10,.11,230,0x3b4248,4)
+  for(let i=-1;i<34;i++)for(const d of sides){
+   back.box(d*1.89,-1.11,-i*6,.08,.01,3,cream)
+   back.box(d*9,4,-i*6,8,15,5.92,0x8b9b9f,i&3)
+   if(i%2===0)back.add('streetlight',d*4,-1,-i*6,0,.76)
+  }
+  mov.push((t,r)=>{
+   set.position.z=t*5.1*r
+   van.position.set(.23*r*Math.sin(t*.59),-1.1+.012*r*Math.sin(t*6),-4.1-.5*r*Math.sin(.31*t))
+   van.rotation.y=.027*r*Math.cos(t*.59)
+  })
+ }else if(m===1){
+  // Kiosk on an island platform. The train brakes alongside the shelter.
+  b.box(0,-.87,-4,85,.2,17,0x787e80,6)
+  b.box(0,-.764,-2.96,85,.012,.15,gold)
+  for(let i=-7;i<8;i++){
+   b.box(i*3+.9,.75,-2,.13,3.12,.13,ink)
+   b.box(i*3+.9,2.27,-2,3.02,.11,3,0x415663,5)
+   b.box(i*3+.9,2.2,-1.5,2.1,.07,.15,0xffecb1,-2)
+   b.add('luggage',i*2,-.75,-1.52,0,.78)
+  }
+  for(let i=0;i<5;i++)back.add('train',i*17.9,-.86,-5.3,pi/2,.85)
+  mov.push((t,r)=>set.position.x=-10+18*(1-S(t,0,9))-39*S(t,20,32))
+ }else if(m===3||m===8){
+  b.box(0,-.9,-3,24,.1,19,0x855d43,9)
+  b.box(0,2,-7,23,7,.3,0x836148,8)
+  for(let i=-5;i<=5;i++){
+   b.box(i*1.8,1.55,-6.8,.17,5,.15,0x462e24)
+   b.box(.88+i*1.8,2.15,-6.8,1.22,1.48,.16,0xffd193,-2)
+   b.box(.88+i*1.8,2.15,-6.7,.05,1.48,.08,ink)
+   b.add(m===3?'planter':'bench',i*1.8,-.84,-4.8,0,.9)
+   if(m===8&&i%2){
+    const x=i*1.8+.63
+    b.add('worker',x,-.84,-5.55,1.15,.96)
+    b.add('commuter',x+.84,-.84,-5.43,-1.27,1)
+   }
+  }
+  if(m===3){
+   b.add('lamp',-.4,0,-.13,0,.75)
+   b.add('case',.05,0,-.31,0,.52)
+   for(let i=0;i<4;i++)b.add('chandelier',-4+i*3,2.53,-3.4,0,.7)
+  }else{
+   b.add('chair',-.62,-.84,-1.22,pi,1.06)
+   b.add('worker',.03,-.84,-1.61,-.12,1)
+   b.add('suitcase',.44,-.84,-.88,.14,.89)
+  }
+  const passer=model(scene,'commuter',0,-.84,-3.3,1,pi/2)
+  mov.push((t,r)=>{passer.position.x=-5+.52*t;passer.position.y=-.85+.027*Math.sin(t*10)*r})
+ }else if(sea){
+  b.box(0,-1.05,-18,110,.04,95,0x438ca0,4)
+  b.box(0,.13,-.49,3,.026,.026,trim)
+  for(const d of sides)b.box(.34*d,-.1,-.49,.024,.48,.022,trim)
+  for(let i=0;i<24;i++){
+   back.box(i*3-28,-.96,-4-i%5,1.5,.01,.18,0xb8e6ea)
+   back.box(i*3-28,1,-26,3,3+rand(i,37)*7,4,0xe5d4b7,i&3)
+  }
+  back.add('tug',-6,-1,-9.5,pi/2,.8)
+  mov.push((t,r)=>{set.position.x=t*.43;table.rotation.z=r*.04*Math.sin(t);table.position.y=r*.012*Math.sin(t*2)})
+ }else{
+  for(const d of sides)b.box(.65*d,.61,-.55,.085,1.8,.12,ink)
+  b.box(0,.06,-.55,4,.15,.13,ink)
+  b.box(0,1.43,-.55,4,.18,.18,ink)
+  if(m===7){
+   b.add('bus',-.65,-1.18,-10.5,.37,.91)
+   for(let i=-5;i<5;i++)b.add('pine',i*2,-1.6,-11,0,1.36)
+  }
+  for(let i=-5;i<(m===4?32:18);i++){
+   if(m===4){
+    back.add('tree',5*i,-1.8,-8.4,0,.94)
+    back.box(5*i,-2,-22,5,7+rand(i,8)*7,6,0x5e776f,7)
+   }else if(m===10)back.box(5*i,-2,-17+rand(i,9)*6,4.7,9+rand(i,35)*16,5,0xadc1bf,i&3)
+  }
+  if(m===4){
+   b.box(0,-2.1,-12,110,.05,43,0x657d80)
+   mov.push((t,r)=>set.position.x=-t*4*r)
+  }
+ }
+ scene.add(b.finish());set.add(back.finish())
+ const cube=new T.BoxGeometry(),sheet=new T.PlaneGeometry(),can=new T.CylinderGeometry(1,1,1,28)
+ dispose.push(cube,sheet,can)
+ const material=new Map()
+ function part(p,x,y,z,w,h,d,color,g=cube){
+  if(!material.has(color)){
+   const mat=new T.MeshPhongMaterial({color,shininess:42})
+   dispose.push(mat);material.set(color,mat)
+  }
+  const a=new T.Mesh(g,material.get(color));p.add(a);a.position.set(x,y,z);a.scale.set(w,h,d);return a
+ }
+ function print(p,x,y,z,w,d,fn){
+  const tex=document.createElement('canvas')
+  tex.width=768;tex.height=Math.round(768*d/w)
+  const g=tex.getContext('2d');g.scale(768/400,768/400)
+  fn(g,400,400*d/w)
+  const map=new T.CanvasTexture(tex);map.colorSpace=T.SRGBColorSpace
+  const mat=new T.MeshBasicMaterial({map})
+  dispose.push(mat,map)
+  const a=new T.Mesh(sheet,mat);a.rotation.x=-pi/2;a.position.set(x,y,z);a.scale.set(w,d,1);p.add(a);return a
+ }
+ if(m===0){
+  const van=scene.getObjectByName('post')
+  const label=(text,y,z,width,height,bg,fg)=>{
+   const plate=print(van,0,y,z,width,height,(g,w,h)=>{
+    g.fillStyle=bg;g.fillRect(0,0,w,h)
+    g.strokeStyle=g.fillStyle=fg;g.lineWidth=4;g.strokeRect(5,5,w-10,h-10)
+    g.font='900 '+Math.round(h*.84)+'px sans-serif';g.textAlign='center'
+    g.fillText(text,w/2,h*.8,w*.92)
+   })
+   plate.rotation.x=0
+  }
+  label('LU 407',1.958,.161,1.674,.473,'#ffe4a2','#111920')
+  label('U48',1.172,.634,.644,.276,'#14272d','#ffedbf')
+ }
+ const target=(o,index=0)=>{targets.push({object:o,side:index,safe:!index});return o}
+ const shadow=(x,z,w,d)=>part(table,x,-.001,z,w,.003,d,0x15212a)
+ const pocket=m===0||m===5||m===8
+ if(pocket){
+  const unit=target(group(table)),phone=m===5,rec=m===8
+  unit.rotation.y=rec?.24:phone?-.11:.08
+  const h=phone?.016:.05
+  shadow(.012,.006,.134,.237)
+  part(unit,0,h/2,0,.124,h,.23,black)
+  part(unit,0,h-.002,0,.114,.009,.214,trim)
+  part(unit,0,h+.003,0,.11,.005,.211,ink)
+  if(!phone){
+   for(let j=0;j<9;j++)part(unit,0,h+.007,-.096+j*.004,.089,.003,.002,black)
+   part(unit,.04,h/2,-.13,.012,.035,.012,trim,can)
+   if(!rec)part(unit,-.047,h/2,-.18,.009,.015,.17,black)
+   part(unit,-.064,h/2,.01,.009,.025,.062,gold)
+   for(let j=0;j<4;j++)part(unit,-.037+.024*j,h+.008,.084,.018,.008,.017,j===3?gold:0x576b70)
+  }
+  print(unit,0,h+.009,phone?0:-.019,.099,phone?.191:.079,(g,w,a)=>{
+   g.fillStyle='#0b2737';g.fillRect(0,0,w,a)
+   g.fillStyle='#9decdf';g.font='bold 45px monospace';g.fillText(phone?'MIREN':rec?'REC   01':'19  /  U48',26,60)
+   for(let j=0;j<40;j++){const u=14+60*rand(j,21);g.fillRect(21+j*9,150-u/2,5,u)}
+   if(phone){
+    g.fillStyle='#315061';g.fillRect(23,205,350,236)
+    g.fillStyle='#ffcf76';g.font='bold 76px monospace';g.fillText('36',53,310)
+    g.font='bold 31px monospace';g.fillText('07:42    ●',58,394)
+   }else{g.fillStyle='#f1ba54';g.font='bold 38px monospace';g.fillText(rec?'00:12:03':'CH 04',23,266)}
+  })
+  const button=part(unit,0,h+.012,phone?.06:.043,.022,.012,.022,rec?0xdd342d:gold,can)
+  const light=part(unit,.044,h+.01,phone?.084:.06,.005,.007,.005,0xff3621,can)
+  if(rec)for(let j=0;j<2;j++)part(unit,-.005+j*.01,h+.019,.043,.005,.002,.016,ink)
+  if(!rec)for(let j=-2;j<=2;j++)part(unit,j*.005,h+.019,phone?.06:.043,.003,.002,phone?.014-.002*j:.019-.004*Math.abs(j),ink)
+  if(phone){
+   const display=print(unit,0,h+.0095,-.021,.089,.095,()=>{})
+   const tex=display.material.map
+   const src=new Image()
+   src.onload=()=>{
+    tex.image.getContext('2d').setTransform(1,0,0,1,0,0)
+    tex.image.getContext('2d').drawImage(src,172,66,287,361,0,0,tex.image.width,tex.image.height);tex.needsUpdate=true
+   }
+   src.src='details39b.webp'
+  }
+  if(rec){
+   part(table,.149,.05,-.063,.041,.1,.041,cream,can)
+   part(table,.149,.101,-.063,.043,.005,.043,0xf4e6d0,can)
+   part(table,.149,.104,-.063,.039,.002,.039,oak,can)
+  }
+  mov.push((t,r,u)=>{
+   button.position.y=h+.012-.006*Math.sin(pi*S(u,0,.4))
+   light.visible=u<0&&(!r||Math.sin(8*t)>-.23)
+   const lift=phone?S(u,.06,1)*(1-S(u,5.3,7.7)):0
+   unit.position.y=.003+.048*lift
+   unit.rotation.x=-.34*lift
+  })
+ }else{
+  const n=m===10?1:2
+  const stamp=m===7?model(table,'stamp',.27,0,-.04,.63):null
+  for(let j=0;j<n;j++){
+   const safe=[1,4].includes(m)?j===1:j===0
+   const x=n===1?0:j?.102:-.102
+   const f=target(group(table,x,0,0),safe?0:1)
+   f.rotation.y=(j?-.08:.075)
+   const thick=m===4?safe?.029:.0016:.007
+   const shade=shadow(x+.002,.002,m===4&&!safe?.175:.18,m===4&&!safe?.226:.231)
+   shade.rotation.y=f.rotation.y
+   if(m===4&&safe){
+    part(f,0,.003,0,.192,.006,.246,0x34576a)
+    for(let i=0;i<7;i++){
+     const page=part(f,(rand(i,3)-.5)*.005,.0076+i*.00328,(rand(i,5)-.5)*.006,.174,.0033,.225,i%2?0xc7b18a:0x907e65)
+     page.rotation.y=(rand(i,6)-.5)*.05
+    }
+   }else part(f,0,thick/2,0,.174,thick,.225,m===4?0x988462:0xbcac91)
+   const face=print(f,0,thick+.0008,0,.174,.225,(g,w,h)=>{
+    if(m===4)return receipt(g,w,h,safe)
+    if(m===3)return credential(g,w,h,safe)
+    g.fillStyle='#f1e5c9';g.fillRect(0,0,w,h)
+    g.fillStyle=m===7?'#2c5666':'#73322d';g.fillRect(0,0,w,76)
+    g.fillStyle='#fff8e8';g.font='bold 38px monospace';g.fillText(({1:safe?'LUMA → BELLAC':'LUMA → OSTRA',7:safe?'48  ×  36':'48  ×  0',10:'09:00    /   01'})[m],18,50)
+    g.fillStyle='#40505b';g.font='bold 39px monospace';g.fillText(({1:safe?'RAIL   02':'AIR     07',7:safe?'1,728':'0',10:'IRENA'})[m],28,139)
+    g.fillStyle='#748183'
+    for(let i=0;i<10;i++)g.fillRect(30,179+20*i,230+100*rand(i,4),4)
+    for(let i=0;i<67;i++)g.fillRect(29+i*5,433,1+Math.floor(rand(i,8)*4),47)
+   })
+   if(m===3&&safe){
+    const src=new Image(),tex=face.material.map
+    src.onload=()=>{
+     const w=src.width/2,h=src.height/2
+     tex.image.getContext('2d').drawImage(src,w,h,w,h,24,164,207,216)
+     tex.needsUpdate=true
+    }
+    src.src='faces.webp'
+   }
+   if(safe){
+    const seal=part(f,.036,thick+.001,.042,.025,.001,.025,0x2d6b8d,can)
+    const pen=group(f)
+    if(m===10){
+     part(pen,0,0,0,.006,.153,.006,ink,can)
+     part(pen,0,-.066,0,.0065,.019,.0065,gold,can)
+     pen.rotation.z=-.61
+     for(let k=0;k<20;k++){
+      const stroke=part(f,-.05+.005*k,.009,.058+.006*Math.sin(k*1.29),.012,.001,.002,ink)
+      stroke.rotation.y=-.92*Math.cos(k*1.29)
+      mov.push((t,r,u)=>{stroke.visible=u>.063*k})
+     }
+    }
+    mov.push((t,r,u)=>{
+     const pull=S(u,0,1.5)
+     f.position.y=.001+pull*(m===7||m===10?0:.066)
+     f.position.z=m===10?0:.032*pull
+     f.rotation.x=(m===7||m===10?0:-.26*pull)
+     seal.visible=m===7&&u>.8
+     if(m===7){const v=S(u,0,.72);stamp.position.set(.28+v*(x+.036-.28),.12*Math.sin(pi*v)+.01+.11*S(u,.75,1.2),.053)}
+     if(m===10)pen.position.set(-.005+.1*S(u,0,1.3),.07,.058+.006*Math.sin(20*Math.min(1.3,Math.max(0,u))))
+    })
+   }
+  }
+ }
+ scene.add(set,table)
+ return {scene,c,m,targets,mov,dispose}
+}
+export function clearObjects(w){
+ if(!w.objects39)return
+ release(w.objects39.scene)
+ w.objects39.dispose.forEach(a=>a.dispose())
+ w.objects39=null
+}
+export function objects(w,s,t,id){
+ if(w.objects39?.m!==s.m){clearObjects(w);w.objects39=set(s.m)}
+ const state=w.cut=w.objects39,{c,scene,targets,mov}=state,m=s.m
+ const k=w.opt.reduce?0:1,u=t-(s.at[20]??(s.done[20]?20:99))
+ mov.forEach(f=>f(t,k,u))
+ const single=targets.length===1
+ // A message is a brief cut-in. Give the player a look back out of
+ // the vehicle once the response has played, even when the cue was missed.
+ const pocket=m===0||m===5||m===8
+ const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
+ const r=S(t,.25,9)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
+ const w0=single?.34:.536
+ const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
+ const elevation=.11+.97*r-.25*l
+ c.aspect=a;c.fov=360/pi*Math.atan(Math.max(.414,.5/a))
+ c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+.078*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
+ c.lookAt(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+ c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
+ w.r.render(scene,c)
+ return id===20?project(targets,c):[]
+}

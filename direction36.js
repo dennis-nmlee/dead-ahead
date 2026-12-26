@@ -24,7 +24,7 @@ const captions={
  8:['Keep families together|让家属同车|畀屋企人同車','Record the welder|录下焊工证词|錄低焊工口供'],
  9:['Keep names private|姓名保密|姓名保密','Certify the copy|认证副本|核實副本'],
  10:['Protect his job|保住他的工作|保住佢份工','Get signed proof|取得签名证据|攞到簽名證明'],
- 11:['Protect identities|保护身份|保護身份','Expose names|公开姓名|公開人名']
+ 11:['Keep Eno private|保护埃诺|保護埃諾','Immediate hearing · names public|即时听证 · 姓名公开|即時聆訊 · 公開人名']
 }
 export function display(root,e,s,t){
  const {m,id,items,type}=e
@@ -33,8 +33,9 @@ export function display(root,e,s,t){
   root.dataset.key=key
   const turn=type==='fork',choice=type==='choice',match=type==='match',call=type==='hold',hand=!!e.hand
   const ref=match?[null,'LU 407 · '+t('MAIL|邮车|郵車'),'SOUTH  /  04',null,null,null,'U48   /   36-048',null,t('Families waiting · Lower stop|家属在下站等车|屋企人喺下站等緊'),null,null,t('6 bundles × 8 receipts|6捆 × 8张收据|6扎 × 8張收據')][m]:null
-  const title=choice?person[who[m]]:turn?'←   '+t('Choose your route|选择路线|揀路')+'   →':ref||contexts[m]?.[id]||'U48'
-  const face=choice?'<span class="face" style="background-position:'+who[m]%2*100+'% '+Math.floor(who[m]/2)*100+'%"></span>':''
+  const actor=m===1?2:who[m]
+  const title=choice?person[actor]:turn?'←   '+t('Choose your route|选择路线|揀路')+'   →':ref||contexts[m]?.[id]||'U48'
+  const face=choice?'<span class="face" style="background-position:'+actor%2*100+'% '+Math.floor(actor/2)*100+'%"></span>':''
   let body=''
   for(const p of items){
    const [label,perk]=t(p.label).split(/\s+·\s+/)

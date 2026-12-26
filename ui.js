@@ -1,9 +1,10 @@
+import {review39} from './extension39.js?v=39'
 import {words} from './words38.js?v=38'
-import {enabled} from './narration38.js?v=38'
+import {enabled} from './narration38.js?v=39'
 import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
 import {paths} from './encounters.js?v=36'
-import * as book from './story.js?v=37'
-import {story,clues,choices,consequences,endings} from './story.js?v=37'
+import * as book from './story.js?v=39'
+import {story,clues,choices,consequences,endings} from './story.js?v=39'
 import {cities,city,person,who,times} from './routes.js?v=36'
 import {merits,ending} from './state.js?v=36'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
@@ -19,7 +20,7 @@ const why=[
 ]
 const day=m=>['Fri|周五|星期五','Sat|周六|星期六','Sun|周日|星期日'][Math.floor(m/4)]
 const chapterArt=i=>'background-image:url(chapters37.webp);'+tile(i,3,4)
-const decision=(s,m)=>m===11&&s.defaultSealed?'Names sealed by default|默认封存姓名|自動封存人名':choices[m][s.record[m]]||'No decision|未选择|冇揀'
+const decision=(s,m)=>m===11&&s.defaultSealed?'Names sealed by default|默认封存姓名|自動封存人名':choices[m][s.record[m]]||(['Porter or van|搬运工或货车|搬運工定貨車','Crew or flight|工友或航班|工友定航班','Raft or case|救生筏或箱子|救生筏定箱','Clerk or register|前台或登记簿|前台定登記簿','Guard or mailbag|邮务员或邮袋|郵務員定郵袋','Skiff or papers|小艇或文件|小艇定文件','Crew or order|工友或指令|工友定指令','Coach or log|大巴或记录|旅巴定紀錄','Family or statement|家属或口供|屋企人定口供','Union or bank|工会或银行|工會定銀行','Eno’s name|埃诺的名字|埃諾個名','Filing|提交|遞交'][m])
 const fold=(title,body)=>'<details class="notes"><summary>'+title+'</summary><div class="inside">'+body+'</div></details>'
 export function graph(routes){
  if(routes.length<=1){
@@ -53,7 +54,7 @@ export function ui(mode,data,s,m,back,part=0){
  const head=(title)=>row('<h2>'+t(title)+'</h2>',B(back,'← '+t('Back|返回|返回')))
  const photo='<div class="photo" style="'+chapterArt(m)+'"></div>'
  const clock=t(day(m))+' '+times[m]
- const preview=data.preview?'<p class="eyebrow">'+t('Solo flight · Campaign save unchanged|单独试飞 · 不影响剧情存档|單獨試飛 · 唔影響故事存檔')+'</p>':''
+ const preview=data.sample?'<p class="eyebrow">'+t('Finale preview · Sample case · Save unchanged|结局试玩 · 示例档案 · 不影响存档|結局試玩 · 示例檔案 · 唔影響存檔')+'</p>':data.preview?'<p class="eyebrow">'+t('Solo flight · Campaign save unchanged|单独试飞 · 不影响剧情存档|單獨試飛 · 唔影響故事存檔')+'</p>':''
  const fullGame='Full game|完整游戏|完整遊戲'
  const listen=enabled(opt)?B('listen','<svg viewBox="0 0 24 24" aria-hidden="true"><g class="speak38"><path d="M2 9h4l6-5v16l-6-5H2z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></g><path class="stop38" d="M5 5h14v14H5z"/></svg><span>'+t('Listen|听旁白|聽旁白')+'</span>','voice38','aria-label="'+t('Listen to narration|播放旁白|播放旁白')+'" aria-pressed="false"'):''
  const hero='<div class="hero"><div class="face" style="'+tile(who[m],2,2)+'"></div><div><div class="eyebrow">'+num(m)+' / 12 · '+tag+' · '+location+' · '+clock+'</div><h2>'+t(act.title)+'</h2></div>'+(['intro','debrief'].includes(mode)?listen:'')+'</div>'
@@ -74,15 +75,17 @@ export function ui(mode,data,s,m,back,part=0){
  let html=''
  if(mode==='home'){
   const start=!s?'Start journey|开始旅程|出發':data.screen==='summary'?'Your journey|旅程回顾|旅程回顧':data.screen==='final'?'Hear the decision|听取裁定|聽裁決':t(resume)+' · '+num(m)+' '+tag
-  return '<div class="poster"></div><div class="wash"></div><div class="shell">'+row('<span class="mark"><i class="logo"></i></span>',languages)+'<div class="start"><div><div class="eyebrow">前 路 未 明　 /　 12 × 30s</div><h1>DEAD<br><span>AHEAD</span></h1></div><p class="tag">'+t('Someone signed for your delivery.<br>They used your name.|有人签收了你的货。<br>用的是你的名字。|有人簽收咗你件貨。<br>用嘅係你個名。')+'</p>'+B('start',start,'primary')+pair(B('list',chapters),B('settings',options))+'</div></div>'
+  return '<div class="poster"></div><div class="wash"></div><div class="shell">'+row('<span class="mark"><i class="logo"></i></span>',languages)+'<div class="start"><div><div class="eyebrow">前 路 未 明　 /　 12 × 60s</div><h1>DEAD<br><span>AHEAD</span></h1></div><p class="tag">'+t('Someone signed for your delivery.<br>They used your name.|有人签收了你的货。<br>用的是你的名字。|有人簽收咗你件貨。<br>用嘅係你個名。')+'</p>'+B('start',start,'primary')+pair(B('list',chapters),B('settings',options))+'</div></div>'
  }
- if(mode==='intro')html=photo+'<div class="stack">'+preview+hero+(book.aims?'<div class="eyebrow">'+t(book.aims[m])+'</div>':'')+line(act.intro)+(m===11?caseStatus()+small(rules):'')+small(m===0?guide:brief)+B('go',t('Play as |扮演|扮演')+tag+(opt.reading?'':'　·　30s'),'primary')+row(B('home',home),languages)+(m===11?fold(t('Eno’s request|埃诺的请求|埃諾嘅請求'),small(eno)):'')+'</div>'
+ if(mode==='intro')html=photo+'<div class="stack">'+preview+hero+(book.aims?'<div class="eyebrow">'+t(book.aims[m])+'</div>':'')+line(act.intro)+(m===11?caseStatus()+small(rules):'')+small(m===0?guide:brief)+B('go',t('Play as |扮演|扮演')+tag+(opt.reading?'':'　·　60s'),'primary')+row(B('home',home),languages)+(m===11?fold(t('Eno’s request|埃诺的请求|埃諾嘅請求'),small(eno)):'')+'</div>'
  if(mode==='pause')html=hero+B('resume',resume,'primary')+pair(B('settings',options),B('review','Review dialogue|回看对话|重溫對話'))+pair(B('list',chapters),B('restart','Restart chapter|本章重来|重玩呢章'))+small(m===0?guide:brief)+caseStatus()+small(rules)+fold(t('Route|路线|路線'),graph(s.routes)+(m===11?small(eno):''))+row(B('home',home),languages)
  if(mode==='review'){
   const lines=takes[m].filter(e=>e.line&&e.a<=s.t).map(e=>lineFor(s,e))
-  const track=enabled(opt)?words[m].slice(0,lines.length+1+(s.t>=30?1:0)):[]
+  const track=enabled(opt)?words[m].slice(0,lines.length+1+((s.phase==='done'||!s.phase&&s.t>=30)?1:0)):[]
+  const newLines=review39(s)
+  const replay=newLines.length?fold(t('Field notes|现场记录|現場紀錄'),newLines.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')):''
   const narration=track.length?fold(t('Narration|旁白|旁白'),track.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')):''
-  html=head('Dialogue|对话|對話')+hero+narration+line(act.intro)+'<div class="conversation">'+lines.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')+'</div>'+B(back,'Back|返回|返回','primary')
+  html=head('Dialogue|对话|對話')+hero+narration+replay+line(act.intro)+'<div class="conversation">'+lines.map(v=>'<div class="transcript">'+t(v)+'</div>').join('')+'</div>'+B(back,'Back|返回|返回','primary')
  }
  if(mode==='settings'){
   const toggle=(key,title)=>row(t(title),B('set'+key,opt[key]?'On|开|開':'Off|关|關','ghost '+(opt[key]?'on':''),'aria-label="'+t(title)+'" aria-pressed="'+!!opt[key]+'"'))
@@ -92,7 +95,7 @@ export function ui(mode,data,s,m,back,part=0){
  if(mode==='list')html=head(chapters)+small('Replay starts from the chapter save and replaces your active run. Unlocked chapters stay open.|重玩会从该章存档开始，替换当前进度。已解锁章节保留。|重玩會由嗰章存檔開始，取代而家進度。解鎖咗嘅章節會保留。')+'<div class="chapters">'+story.map((c,i)=>B('pick'+i,'<span class="nums">'+num(i)+'</span><div class="photo" style="'+chapterArt(i)+'"></div>'+(data.base[i]?t(c.title):'···')+'<span>'+(data.base[i]?t(cities[city[i]]):'—')+'</span>',s&&i===m?'here':'',data.base[i]?s&&i===m?'aria-current="step"':'':'disabled')).join('')+'</div>'
  if(mode==='debrief'){
   const d=s.record[m],a=merits(s),verified=s.proof.includes(m)
-  const result=m===0&&d===2?line('The porter got up alone. The van turned the corner before you could film it.|搬运工自己站了起来。你还没拍到货车，它就拐弯了。|搬運工自己起返身。未影到架貨車，佢就轉咗彎。'):d===0||d===1?line(consequences[m][d]):small('The moment passed. You gained neither a pledge nor an extra record.|错过了机会，没能争取到支持或补充记录。|錯過咗機會，冇人承諾幫手，亦冇多一份紀錄。')
+  const result=m===0&&d===2?line('The porter got up alone. The van turned the corner before you could film it.|搬运工自己站了起来。你还没拍到货车，它就拐弯了。|搬運工自己起返身。未影到架貨車，佢就轉咗彎。'):d===0||d===1?line(consequences[m][d]):small('This choice timed out. The crew made their own arrangements.|错过了机会，没能争取到支持或补充记录。|錯過咗機會，冇人承諾幫手，亦冇多一份紀錄。')
   const choice='<div class="decision">'+row('<div class="eyebrow">'+t(decision(s,m))+'</div>','<b>'+t(bonus)+'</b>')+result+'</div>'
   const progress=stats(verified?'Exhibit verified|证物已核实|證物已核實':'Exhibit unverified|证物未核实|證物未核實',t(clues[m])+(verified?' ✓':''))
   const advice=[
@@ -110,16 +113,17 @@ export function ui(mode,data,s,m,back,part=0){
    'Press the red desk stamp.|按下桌上的红色印章。|撳低枱面個紅色印。',
  ][m]
  const retry=verified?'':small(advice)+B('restart','Retry this chapter|重试本章|再試呢章')
-  const special=m===2?small(s.ringAt?'Eno caught your line. You have cover for one mistake.|埃诺抓住了绳子，可抵消一次失误。|埃諾捉到條繩，可以抵銷一次失誤。':'The backup crew reached Eno.|接应船救起了埃诺。|接應船救咗埃諾。'):m===8&&s.passengers?small('Pilar trusts you with her family.|皮拉尔放心把家人交给你。|皮拉爾放心將屋企人交畀你。'):''
+  const detail=s.phase==='done'&&s.followed?small((['Badge return confirmed · Yan trusts you|确认退证 · 阿欣更信任你|確認退證 · 阿欣更加信你','Express booked · Kit +4%|已订快车 · 设备恢复4%|訂咗快車 · 裝備補4%','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','ID checked · Irena trusts you|核对证件 · 伊雷娜更信任你|核對證件 · 伊蓮娜更加信你','Stack protected · Kit +4%|保护原件 · 设备恢复4%|保住正本 · 裝備補4%','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped · Kit +4%|车费表盖章 · 设备恢复4%|車費表蓋咗印 · 裝備補4%','Recording paused · Pilar trusts you|暂停录音 · 皮拉尔更信任你|停咗錄音 · 皮拉爾更加信你','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Correction signed · Irena trusts you|签了更正书 · 伊雷娜更信任你|簽咗更正書 · 伊蓮娜更加信你'])[m]||''):''
+ const special=m===2?small(s.ringAt?'Eno caught your line. You have cover for one mistake.|埃诺抓住了绳子，可抵消一次失误。|埃諾捉到條繩，可以抵銷一次失誤。':'The backup crew reached Eno.|接应船救起了埃诺。|接應船救咗埃諾。'):m===8&&s.passengers?small('Pilar trusts you with her family.|皮拉尔放心把家人交给你。|皮拉爾放心將屋企人交畀你。'):''
   const nextTitle=m===11?'Hear the decision|听取裁定|聽裁決':t('Next|下一章|下一章')+'　'+num(m+1)+' · '+t(person[who[m+1]])
   const route=s.routes.map(r=>routeName(r,m)).join(' · ')
   const earned=badges.map((v,k)=>a[k]?'<span class="pin">'+t(v)+'</span>':'').join('')
   const personal=graph(s.routes)+stats('Your route|所走路线|你行嘅路',route||'—')+stats('Actions / precise|行动 / 精准|行動 / 精準',s.hit+' / '+s.precise)+(earned?'<div class="lineup">'+earned+'</div>':'')
   const filed=m===11&&s.received?'<div class="signed">'+t('PORT RECEIPT|港口回执|碼頭收據')+'　U48 <svg viewBox="0 0 115 36"><path pathLength="1" d="M2 28Q50 -21 26 22T45 11Q36 34 65 9C33 41 60 30 76 19S97 14 81 25Q89 12 112 12"/></svg></div>':''
-  if(data.preview)return '<div class="shell">'+hero+choice+line(act.outro)+progress+special+B('restart','Fly again|重新试飞|再飛一次','primary')+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
-  html=hero+filed+choice+line(act.outro)+'<div class="tally">'+progress+special+'</div>'+B('next',nextTitle,'primary')+caseStatus()+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
+  if(data.preview&&!data.sample)return '<div class="shell">'+hero+choice+line(act.outro)+progress+special+detail+B('restart','Fly again|重新试飞|再飛一次','primary')+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
+  html=hero+filed+choice+line(act.outro)+'<div class="tally">'+progress+special+detail+'</div>'+B('next',nextTitle,'primary')+caseStatus()+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
  }
- if(data.preview&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart','Fly again|重新试飞|再飛一次'),B('home',fullGame))+small(brief)+languages
+ if(data.preview&&!data.sample&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart','Fly again|重新试飞|再飛一次'),B('home',fullGame))+small(brief)+languages
  if(mode==='final'){
   const id=ending(s),end=endings[id]
   let beat=end.beats[part]
@@ -130,7 +134,9 @@ export function ui(mode,data,s,m,back,part=0){
      'The officer counts '+total+' records. Ten are required to hold the ferry.|申诉员数出'+total+'份记录。扣船需要10份。|申訴員數到'+total+'份紀錄。扣船要10份。'
    beat=t(reason)+(id===1?' '+t('The ferry sails. Half the wages are paid. The rest goes to arbitration.|渡轮开走了。先付一半工资，余款交仲裁。|隻船開咗。出住一半糧，尾數等仲裁。'):'')
   }
-  html='<div class="photo" style="'+tile(id,2,3)+'"></div><div class="stack"><div class="row"><div class="eyebrow">'+t(cities[city[11]])+'　 /　'+(part+1)+' — '+end.beats.length+'</div>'+(!part?listen:'')+'</div><h2>'+t(end.title)+'</h2>'+line(beat)+B('turn',part===end.beats.length-1?'Your journey|旅程回顾|旅程回顧':resume,'primary')+'</div>'
+  const last=part===end.beats.length-1
+  const still=part===3?'<div class="epilogue39" style="'+tile(id,3,2)+'"></div>':''
+  html=still+'<div class="screening">'+row('<div class="eyebrow">'+t('Senda   /   Sunday   ·   18:00|森达   /   周日   ·   18:00|森達   /   星期日   ·   18:00')+'</div>',B('freeze','Ⅱ','freeze','aria-label="'+t('Pause film|暂停动画|暫停動畫')+'"'))+'<div class="film39"><i></i></div></div><div class="verdict"><div class="row"><div class="eyebrow">'+t('The decision|裁定|裁決')+'　'+(part+1)+' / '+end.beats.length+'</div>'+(!part?listen:'')+'</div><h2>'+t(end.title)+'</h2>'+line(beat)+'<div class="row">'+B('rewind','↺ '+t('Replay|重播|重播'))+B('turn',last?'Your journey|旅程回顾|旅程回顧':resume,'primary')+'</div></div>'
  }
  if(mode==='summary'){
   const id=ending(s),rows=[...s.logs,s]
@@ -145,7 +151,7 @@ export function ui(mode,data,s,m,back,part=0){
   const history=map(rows)+small('A bend marks a side route. A tick marks a verified exhibit.|弯线表示支路，勾号表示证物已核实。|彎位係支路，有剔嘅證物就核實咗。')+details
   const archive=data.seen.map(i=>'<div class="entry"><div class="ending-still" style="'+tile(i,2,3)+'"></div><b>'+t(endings[i].title)+'</b></div>').join('')
   const totals=stats('Exhibits verified|核实证物|核實證物',exhibits+' / 12')+stats('Extra records|补充记录|額外紀錄',extra)+stats('Side routes|支路|支路',rows.flatMap(r=>r.routes).filter(Boolean).length+' / '+rows.flatMap(r=>r.routes).length)+stats('Best streak|最高连击|最高連擊','×'+Math.max(...rows.map(r=>r.best||r.combat?.best||0)))
-  html='<div class="eyebrow">'+t(decision(s,11))+'　/　'+t(cities[city[11]])+'</div><h2>'+t(endings[id].title)+'</h2>'+line(why[id])+whyHere+caseStatus()+notes+B('credits','Closing credits|片尾|片尾','primary')+pair(B('list',chapters),B('home',home))+fold(t('Choices and routes|抉择与路线|抉擇同路線'),history)+fold(t('Case file|申诉档案|申訴檔案'),totals+small(rules))+fold(t('Endings seen|已看结局|睇過嘅結局')+'　'+data.seen.length+' / 6',archive)
+  html=(data.sample?preview:'')+'<div class="eyebrow">'+t(decision(s,11))+'　/　'+t(cities[city[11]])+'</div><h2>'+t(endings[id].title)+'</h2>'+line(why[id])+whyHere+fold(t('What happened next|后来发生的事|後來點樣'),endings[id].beats.map(line).join(''))+(s.restored?small('The painter’s message and your fare comparison restored the lost carbon copy.|油漆工的消息和车费核对补上了缺失的存根。|髹油師傅個訊息同車費核對補返張底單。'):'')+caseStatus()+pair(B('replayfilm','Replay ending|重看结局|重睇結局'),B('restart','Replay finale|重玩终章|重玩尾章'))+notes+B('credits','Closing credits|片尾|片尾','primary')+pair(B('list',chapters),B('home',home))+fold(t('Choices and routes|抉择与路线|抉擇同路線'),history)+fold(t('Case file|申诉档案|申訴檔案'),totals+small(rules))+fold(t('Endings seen|已看结局|睇過嘅結局')+'　'+data.seen.length+' / 6',archive)
  }
  if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('AI narration in English. Mandarin and Cantonese use installed device voices.|英文旁白由 AI 生成。普通话和粤语旁白使用设备内置语音。|英文旁白由 AI 生成。普通話同廣東話旁白用裝置內置語音。')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
  return '<div class="shell">'+html+'</div>'

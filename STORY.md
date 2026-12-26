@@ -49,9 +49,17 @@ Each row covers guaranteed information. A collected clue preserves corroborating
 
 ## Writing and gameplay
 
-Only the radio lines in take37.js run on the chapter clock. The longer beats retained in story.js document previous versions. Current dialogue review uses the same timeline as live captions. If a player misses a record the story can still progress through another witness or a backup copy. A player-held, verified exhibit is required to add it to the official file.
+The route dialogue runs from take37.js or words38.js. The additional 30 seconds draw from lines39.js, script39.js and extension39.js. The longer beats retained in story.js document previous versions. Current dialogue review uses the same timeline as live captions. If a player misses a record the story can still progress through another witness or a backup copy. A player-held, verified exhibit is required to add it to the official file.
 
 The rescue boat is responding before the raft choice. A patrol boat can relieve the tug. A comparison photo reaches Irena before the yellow paper is at risk. An anonymous summary and a signed export have different evidentiary value. A signed export can still go into a confidential filing. Each chapter’s timed dilemma leads to a specific debrief line. Keep the same names in Hong Kong Cantonese, Simplified Chinese and the route display.
+
+## Who can prove what
+
+The auditor’s scans and the workers’ originals refer to the same serial numbers. The original proves a fare of 36 crowns. A cropped signature appears under a claim for 4,000 crowns of wages. The original and its photograph count once. If the boat photograph was missed, reading the daughter’s message in chapter 06 and attaching the correct amount in chapter 12 restores that exhibit. Knowing the answer by itself cannot manufacture a missing record.
+
+The receipt and the payroll claim appear together at the hearing so the player can check them then and there. The guard can admit Yan. Missing the port stamp still costs one exhibit. Prior records can carry the case. The six o’clock deadline applies to the decision to hold the vessel. A guarantee can secure release later. The signal and departing or stationary ferry show that decision before the epilogue describes the following days.
+
+The licence rule is a fictional consequence of putting unauthorised badge use on a public record. The chapter 01 report, chapter 05 inspector and chapter 12 filing choice concern the same badge. The case holds the wet originals. The other yellow box at the mill holds scanner records. Yan and the conservator stay in Senda with the receipts while Irena checks the backup.
 
 ## Resolutions
 
@@ -60,7 +68,7 @@ Read in evaluation order. A strong case requires at least five records, ten comb
 | Index | Requirement | Result |
 | --- | --- | --- |
 | 4 | Public filing with support below three | Eno accepts the job, refuses to testify and disputes the badge. Work on the wall continues. |
-| 0 | Remaining strong public filing | Full wages. The wall loses funding. Yan loses her licence for a year. Pilar offers dispatch work. |
+| 0 | Remaining strong public filing | Eno testifies by name and loses his job. Full wages. The wall loses funding. Yan loses her licence for a year. Pilar offers dispatch work. |
 | 5 | Sealed filing, all twelve exhibits, at least three extra records, support at least six, condition at least 78, each trust at least two and clerk protected in leg 11 | Eno co-signs with Irena. Ticket revenue replaces the false security. The wall and wages both receive funding. |
 | 2 | Remaining strong sealed filing | A wage guarantee. The wall stops during the inquiry into meal vouchers and Irena’s approvals. |
 | 1 | Remaining cases with support at least five | Mutual aid houses the families during arbitration. Ostra funds the wall. The extent of the fraud remains unknown. |

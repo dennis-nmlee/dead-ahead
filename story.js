@@ -158,7 +158,7 @@ My girl signed for thirty-six crowns. Her pay slip says she received four thousa
 `),
 chapter(`
 The top drawer|最上面的抽屉|最頂嗰格
-The metal shop is under water. I’m Irena. I’ve sent our inspection drone in to lift a yellow case off the belt. Payroll kept the scanner log upstairs.|金工车间进水了。我是伊雷娜，正派巡检无人机进去取出传送带上的黄箱。工资组把扫描记录放在了楼上。|五金工場水浸。我係伊蓮娜，派咗巡查用嘅航拍機入去，拎返輸送帶上面啲黃箱。出糧嗰組將掃描紀錄擺咗喺樓上。
+The receipts are in Senda. I’m flying a drone into the flooded mill for a different case. The scanner log inside will show who ordered the crop.|收据在森达。我正操控无人机，去水淹的工厂找另一个箱子。里面的扫描记录能查出谁下令裁掉文件。|收據喺森達。我而家遙控航拍機飛入浸咗水嘅工場，去搵另一個箱。睇入面嘅掃描紀錄，就知邊個落令裁走啲字。
 Irena: Eno, I’ve got the office camera. Where’s the scanner log?|伊雷娜：埃诺，我能看到办公室监控了。扫描记录在哪？|伊蓮娜：埃諾，睇到辦公室個鏡頭喇。掃描紀錄喺邊？
 Eno: Top drawer. Behind the birthday cards.|埃诺：最上面的抽屉。生日卡后面。|埃諾：最頂嗰格櫃桶，生日卡後面。
 A card from the welders. Forty-eight little drawings of Eno’s moustache.|焊工送的卡片上，画了48对埃诺的小胡子。|焊工送嗰張卡，畫咗48對埃諾嘅八字鬚。
@@ -234,7 +234,7 @@ Safiya: Mum would say a painter shouldn’t have to buy her a wall.|萨菲娅：
 Courier: The union rep’s on the bank steps. Shall I give her the sealed register?|信使：工会代表就在银行台阶上。密封的登记簿交给她吗？|信差：工會代表喺銀行門口等緊。本登記冊封好咗，交畀佢？
 Irena: She can check the names privately. The bank desk can stamp a copy for the port.|伊雷娜：她能私下核对姓名。去银行柜台能给副本盖章，交给港口。|伊蓮娜：佢可以私下對名。去銀行櫃位就可以幫份副本蓋印，交去碼頭。
 Courier: They close at half past. Which one first?|信使：柜台十二点半关门。先去哪边？|信差：櫃位十二點半就閂。去邊度先？
-The register links all 48 fare signatures to a loan. That money built the flood wall protecting Mum’s house. I send Irena the reference so she can trace the approval.|登记簿显示，48个车费签名都用来贷款了。钱拿去修了保护妈妈家的防洪墙。我把编号发给伊雷娜查审批记录。|本登記冊寫明，48個車費簽名都用嚟借錢。筆錢起咗保護阿媽屋企嗰道防洪牆。我將編號傳畀伊蓮娜查批核紀錄。
+The yard used all 48 signatures to secure a loan. It built the section of flood wall protecting Mum’s house. I send Irena the reference so she can trace the approval.|船厂用48个签名贷了款。保护妈妈家的那一段防洪墙就是用这笔钱建的。我把编号发给伊雷娜查审批记录。|船廠用48個簽名借咗筆錢，起咗保護阿媽屋企嗰段防洪牆。我將編號傳畀伊蓮娜查批核紀錄。
 `),
 chapter(`
 The nine o’clock entry|九点的记录|九點嗰項紀錄
@@ -258,7 +258,7 @@ Vale put the wrong signatures where my own rules would accept them. I’ve withd
 `),
 chapter(`
 Before she sails|离港之前|開船之前
-Senda, Sunday. The paper conservator has given me back all forty-eight sheets. Some amounts are still illegible. The storm has shut the main entrance to the claims office. I have to reach the desk from the quay.|周日，森达。我是阿欣。修复师交还了48张收据，有些金额还是看不清。风暴封住了申诉处正门。我得从码头那头进去。|星期日，森達。我係阿欣。修復師交返48張收據畀我，有啲銀碼仲係睇唔清。申訴處正門因為風暴封咗。我要由碼頭嗰邊入。
+Senda, Sunday. The paper conservator has given me back all forty-eight sheets. Some amounts are still illegible. I have to reach the desk from the quay. A public hearing will name Eno, even if Irena left him out of her report. The crew will take half today only if the port lets the ferry sail.|周日，森达。修复师交还了48张收据，有些金额还是看不清。我要从码头去申诉处。即使伊雷娜没在报告里写上埃诺的名字，公开听证也会披露他的身份。工人说，只有港口决定放行，才接受先付一半工资。|星期日，森達。修復師交返48張收據畀我，有啲銀碼仲係睇唔清。我要由碼頭去申訴處。就算伊蓮娜冇喺報告寫埃諾個名，公開聆訊都會講出佢係邊個。工友話，除非碼頭放船，否則唔接受先出一半糧。
 Yan: I’ve got dry socks this time. They’re in my pocket.|阿欣：这回我有干袜子了。在口袋里。|阿欣：今次有乾襪喇。喺衫袋入面。
 Claims officer: Once the sailing permit clears, we lose the right to hold her.|申诉员：离港许可一生效，我们就无权扣船了。|申訴員：離港許可一生效，我哋就冇權扣船。
 Yan: Even in this weather?   Officer: Even if she stays tied up for a week.|阿欣：这种天气也一样？　申诉员：哪怕它还要停一周。|阿欣：咁嘅天氣都係？　申訴員：就算隻船要泊多個星期都係。
@@ -284,24 +284,24 @@ const ending = s => {
 export const endings = [
 ending(`
 A licence for a receipt|一张执照换一张收据|一個牌換一張單
-The public hearing lasts eleven minutes. Between the documents and the testimony, the port has enough to hold the ferry.|公开听证只用了十一分钟。文件和证词足以让港口扣船。|公開聆訊用咗十一分鐘。文件加埋證供，夠碼頭扣船。
-By Monday all forty-eight workers are paid. Yan’s badge report costs her a year’s suspension.|周一，48人全都领到了工资。工牌报失记录也让阿欣停牌一年。|星期一，48個人全部收到糧。張證嘅報失紀錄就令阿欣停牌一年。
+Eno testifies under his own name. The port holds the ferry. The yard fires him that evening.|埃诺实名作证，港口扣下渡轮。当晚船厂就解雇了他。|埃諾開名作證，碼頭扣起隻船。當晚船廠就炒咗佢。
+By Monday all 48 are paid. Eno’s public admission that he used Yan’s badge costs her a year’s suspension.|周一，48人领到了全额工资。埃诺公开承认冒用阿欣的工牌，按规定阿欣得停牌一年。|星期一，48個人收到足糧。埃諾公開認咗用阿欣張證，按規定阿欣要停牌一年。
 The bank freezes work on the wall. On Tuesday Pilar arrives with coffee and keys.|银行暂停拨款，防洪墙停工。周二，皮拉尔带着咖啡和钥匙登门。|銀行停咗撥款，防洪牆停工。星期二，皮拉爾帶住咖啡同鎖匙上門。
-“The union needs a dispatcher. Can you start before my coffee gets cold?”|“工会缺个调度员。能趁我咖啡还热着就上班吗？”|「工會爭個調度員。趁我杯咖啡未凍，返工得唔得？」
+“The union needs a dispatcher. Can you start before my coffee gets cold?”|“工会缺个调度员。能趁我咖啡还热着就上班吗？”|「工會欠個調度員。趁我杯咖啡未凍，返工得唔得？」
 `),
 ending(`
 A room for everyone|一个都不落下|一個都冇漏
 The records fall short. The ferry sails. The crew take the half payment while the rest goes to arbitration.|记录不够。船开了。大家先领了一半工资，余款交仲裁。|紀錄唔夠。隻船走咗。工友先收一半糧，尾數交畀仲裁。
 The people you helped arrange rooms in Miren. Nobody has to return to the damaged hostel.|受过你帮助的人在米伦张罗住处，没人需要搬回受损的宿舍。|你幫過嘅人喺米倫搵到地方住，冇人要搬返去間爛宿舍。
 Ostra pays to finish the wall. Nobody knows how many other crews signed those forms.|奥斯特拉出资把防洪墙修完了。还有多少人签过这种表，至今没查清。|奧斯特拉出錢起埋幅防洪牆。仲有幾多人簽過呢款表，到依家都查唔清。
-At supper the welder saves a seat for Eno. He’s brought his son.|晚饭时，焊工给埃诺留了座位。他还带来了儿子。|食晚飯嗰陣，焊工留咗個位畀埃諾。佢帶埋個仔嚟。
+At supper the welder pulls out a chair for Eno. “You’re sitting with us.”|晚饭时，焊工替埃诺拉开椅子。“跟我们一起坐吧。”|食晚飯嗰陣，焊工拉開張凳畀埃諾。「坐埋嚟啦。」
 `),
 ending(`
 The other ledgers|另外几本账|其餘嗰幾本簿
 The paper trail gives the port grounds to demand a wage guarantee. The ferry sails only after the money is set aside.|证据足够，港口要求提供工资担保。钱拨到专户，船才获准离港。|證據夠，碼頭要求有糧款擔保。筆錢入咗專戶先肯放船。
 An investigator follows the serial numbers you preserved. Three older loans used the same trick with meal vouchers.|调查员顺着留下的编号查下去，发现三笔较早的贷款也用过这招，挪用的是餐券签名。|調查員跟住留低嘅編號查，原來之前有三筆貸款都用過呢招，攞餐券簽名嚟充數。
 Work on the wall stops during the inquiry. Irena testifies, knowing her own approvals are under review.|调查期间，防洪墙停工。伊雷娜出庭作证，明知她自己批过的文件也在复查。|調查期間，防洪牆停工。伊蓮娜照樣出庭作證，明知自己批過嘅文件都要重查。
-On her desk, next to a new fern, sit three unopened ledgers.|她桌上有一盆新蕨，旁边是三本还没翻开的账簿。|張枱有盆新嘅蕨，隔籬擺咗三本未揭開嘅數簿。
+The painter sends Eno a screenshot. “Four thousand. All of it.” His name stays sealed.|油漆工把截图发给埃诺：“四千，一分不少。”他的名字仍然保密。|髹油師傅傳咗張截圖畀埃諾：「四千，一個仙都冇少。」佢個名冇公開。
 `),
 ending(`
 Half today|今天先付一半|今日先收一半

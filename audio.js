@@ -2,7 +2,7 @@
 // One AudioContext for the life of the page. Playback starts after unlock.
 // Music assets are local. All movement, machinery and interface sounds are
 // synthesized here from compact noise, resonant envelopes and oscillators.
-const tracks = ['paper', 'glass', 'drive', 'salt', 'witness', 'storm']
+const tracks = ['paper', 'glass', 'drive', 'salt', 'witness', 'storm', 'verdict39']
 const sequences = [
   '01301', '21521', '32012', '10314', '03105', '34132',
   '15213', '23125', '41354', '30235', '10415', '52354'
@@ -94,19 +94,32 @@ function change(seq) {
   tension = 0
   if (!ctx) return
   world()
-  if (running?.key === tracks[seq[0]]) stage++
+  if (seq[0]!=='6' && running?.key === tracks[seq[0]]) stage++
   tick()
 }
 
 // Crossfade into the next cue. If download takes longer than a cue, the
 // previous track wraps cleanly and plays until its successor is ready.
+let verdictBuffer
+function prepareVerdict(){
+ if(!ctx||verdictBuffer)return
+ verdictBuffer=fetch(new URL('./verdict39.mp3',import.meta.url)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).catch(()=>null)
+}
+let offset39=0
+function verdict(cursor=0){
+ mission=-1
+ offset39=cursor
+ change('640')
+}
 async function load() {
   const key = tracks[schedule[stage % schedule.length]]
   const job = incoming = { cancel:new AbortController(), id:revision }
   try {
-    const response = await fetch(new URL('./' + key + '.mp3', import.meta.url), {signal:job.cancel.signal})
-    if (!response.ok) throw new Error('Missing cue ' + key)
-    const buffer = await ctx.decodeAudioData(await response.arrayBuffer())
+    const film=key==='verdict39', offset=film?offset39:0
+    const cached=film&&verdictBuffer?await verdictBuffer:null
+    const response = cached?null:await fetch(new URL('./' + key + '.mp3', import.meta.url), {signal:job.cancel.signal})
+    if (!cached&&!response.ok) throw new Error('Missing cue ' + key)
+    const buffer = cached||await ctx.decodeAudioData(await response.arrayBuffer())
     if (job.id !== revision) return
     const src = ctx.createBufferSource()
     src.buffer = buffer
@@ -114,9 +127,9 @@ async function load() {
     const volume = gain(lowpass, 0)
     src.connect(volume)
     const now = time()
-    const duration = running ? 2.8 : .7
+    const duration = film?.52:running ? 2.8 : .7
     src.onended = () => { src.disconnect(); volume.disconnect() }
-    src.start()
+    src.start(0,offset)
     volume.gain.linearRampToValueAtTime(1, now + duration)
     if (running) {
       const old = running.volume.gain
@@ -127,7 +140,7 @@ async function load() {
       running.src.stop(now + duration + .05)
     }
     running = {key, src, volume}
-    loadAfter = now + buffer.duration - 3.2
+    loadAfter = now + buffer.duration - offset - 3.2
     stage++
   } catch {
     // Independent foley stays available with music temporarily unreachable.
@@ -223,6 +236,11 @@ function event(name, pan=0) {
     duck.gain.setTargetAtTime(1, now + .14, .19)
   }
   switch (name) {
+    case 'sail': {
+      for(const hz of [138,207,276])grain('sine',hz*.98,hz,.039,2.15,p,.08,.23,.1)
+      motion('noise',p,.18,[[0,380,.001],[.45,580,.042],[1.95,390,.001]])
+      return
+    }
     case 'shot': {
       // Fast synthetic pulse, followed by the charging contact. Leave space
       // in the middle of the stereo field for the distant hit and next cue.
@@ -594,4 +612,4 @@ function speaking(active){
   if(ctx)blend(backing.gain,active ? .31 : 1,active ? .028 : .125)
 }
 const voiceBus=()=>ctx?{ctx,out:spoken}:null
-export const sound = {voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}
+export const sound = {prepareVerdict,verdict,voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}

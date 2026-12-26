@@ -23,7 +23,8 @@ PLANS = [
     ("The other ledgers", "0" * 10 + "10", "0" + "1" * 11),
     ("Half today", "1" * 11 + "0", "0" * 12),
     ("The missing witness", "1" * 12, "1" * 12),
-    ("The second signature", "011001000000", "1" * 12),
+    # Miss the carbon on the boat, then recover it with the annex at the hearing.
+    ("The second signature", "011001000000", "111110111111"),
 ]
 
 DRIVER = """
@@ -39,36 +40,89 @@ window.checkSlowClock = () => {
   step(0)
   for(const ms of [1000,1000,7000,5000,11000,4900])step(ms)
   if(Object.keys(s.done).length!==3||s.record[0]!==2)throw Error('late frame timeout')
+  const misses=s.miss
   step(200)
-  if(mode!=='debrief')throw Error('no debrief')
+  if(mode!=='play'||s.phase!=='tail')throw Error('skipped the second shot')
+  // The shot has its own first-frame baseline.
+  step(0)
+  for(const ms of [9000,10000,10600])step(ms)
+  if(mode!=='play'||!s.done[20]||s.at[20]!=null||s.miss!==misses+1)throw Error('late detail timeout')
+  step(500)
+  if(mode!=='debrief'||s.t+s.extra!==60)throw Error('no debrief')
 }
-window.playChapter=([chapter,choice,collect,draw])=>{
+window.playChapter=([chapter,choice,collect,detail=true])=>{
  const renderer=world.r,original=renderer.render
- const check=(ok,msg)=>{if(!ok)throw Error([chapter,s.t,msg].join(' '))}
+ const check=(ok,msg)=>{if(!ok)throw Error([chapter,s.phase,s.t,s.extra,msg].join(' '))}
+ const airborne=[2,6,9].includes(chapter)
+ const order=airborne?['lead','route']:['route','tail']
+ const phases=new Set(),seen=new Set()
  let taps=0
  step(0)
  renderer.render=()=>{}
  try{
-  for(let i=0;i<160&&mode==='play';i++){
+  for(let i=0;i<320&&mode==='play';i++){
+   phases.add(s.phase)
    step(200)
    const e=displayed
-   if(mode!=='play'||!e||e.type==='hold'||(e.id===5&&!collect)||s.t<(e.a+e.b)*.5)continue
-   const p=pts.find(o=>e.id===7?o.side===choice:e.id===5?o.side===1:o.safe!==false)
+   if(mode!=='play'||!e)continue
+   seen.add(e.id)
+   const extra=e.id===20
+   if(extra){
+    check(e.type===(airborne?'mesh':'detail'),'extra cue type')
+    check(s.phase===(airborne?'lead':'tail'),'extra cue phase')
+   }
+   if(e.type==='hold'||(e.id===5&&!collect)||(extra&&!detail))continue
+   if((extra?s.extra:s.t)<(e.a+e.b)*.5)continue
+   const p=pts.find(o=>extra?o.safe===true:e.id===7?o.side===choice:e.id===5?o.side===1:o.safe!==false)
    check(p,'missing '+e.id+' '+JSON.stringify(pts.map(o=>[o.side,o.x,o.y])))
    if(e.type==='mesh')check(p.object?.isObject3D,'mesh')
    check(!document.getElementById('sub').textContent,'competing line')
    const {x,y}=p
-   document.elementFromPoint(x,y).dispatchEvent(new PointerEvent('pointerdown',{
+   const target=document.elementFromPoint(x,y)
+   check(target,'offscreen '+e.id+' '+x+' '+y)
+   target.dispatchEvent(new PointerEvent('pointerdown',{
      clientX:x,clientY:y,bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true
    }))
    check(s.at[e.id]!=null,'tap '+e.id+' '+x+' '+y+' '+(world.cut||world).c.position.toArray())
    taps++
   }
  }finally{renderer.render=original}
- check(mode==='debrief'&&page.matches('.debrief'),'debrief')
+ check([...phases].join()===order.join(),'shot order '+[...phases])
+ check(s.t===30&&s.extra===30,'incomplete chapter')
+ check(seen.has(20)&&s.done[20]&&(s.at[20]!=null)===detail,'extension result')
+ check(seen.size===Object.keys(s.done).length,'unseen or unresolved action')
+ const screen=chapter===11?'final':'debrief'
+ check(mode===screen&&page.matches('.'+screen),screen)
  check(s.record[chapter]===choice&&s.proof.includes(chapter)===collect,'decision')
  check(s.routes.length===1&&(data.preview||s.logs.length===chapter),'history')
- return taps
+ return {taps,opportunities:seen.size}
+}
+// Exercise the real ending scheduler and renderer, including the branch where
+// the ferry stays at the quay. Its harbour tug should still be under way.
+window.checkFrozen=()=>{
+ const x=world.harbour39.tug.position.x
+ step(1500)
+ if(world.harbour39.tug.position.x!==x)throw Error('film advanced during pause')
+}
+window.checkCoda=id=>{
+ const renderer=world.r,original=renderer.render
+ const positions=[]
+ renderer.render=function(scene,camera){
+  const h=world.harbour39
+  if(h?.id===id&&h.scene===scene&&h.c===camera&&scene.isScene&&camera.isPerspectiveCamera){
+   positions.push(h.tug.position.x)
+  }
+  return original.call(this,scene,camera)
+ }
+ try{
+  for(const dt of [16,250,250,250]){
+   if(typeof pendingFrame!=='function')throw Error('ending '+id+' has no next frame')
+   step(dt)
+  }
+ }finally{renderer.render=original}
+ if(mode!=='final'||world.harbour39?.id!==id||new Set(positions).size<2){
+  throw Error('ending '+id+' failed to animate '+JSON.stringify(positions))
+ }
 }
 """
 
@@ -108,11 +162,25 @@ def run(browser, url):
             click("pick0")
         else:
             click("start")
-        taps = 0
+        taps = opportunities = 0
         for m in range(12):
             click("go")
-            taps += page.evaluate("playChapter", [m, int(choices[m]), evidence[m] == "1", i == 0])
-            click("next")
+            # Leave the annex unanswered on both low-evidence routes.
+            detail = not (m == 5 and i in (1, 3))
+            result = page.evaluate("playChapter", [m, int(choices[m]), evidence[m] == "1", detail])
+            taps += result["taps"]
+            opportunities += result["opportunities"]
+            if m != 11:
+                click("next")
+        assert opportunities == 50, (i, opportunities)
+        final = page.evaluate("JSON.parse(localStorage['da.1'])")
+        assert final["screen"] == "final"
+        assert bool(final["current"].get("restored")) == (i == 5)
+        expected = {m for m, taken in enumerate(evidence) if taken == "1"}
+        if i == 5:
+            expected.add(5)
+        assert sorted(final["current"]["proof"]) == sorted(expected), (i, final["current"]["proof"])
+        page.evaluate("checkCoda", i)
         for part in range(4):
             assert page.locator("main.final h2").text_content() == title, (title, part)
             assert page.locator("main.final p").inner_text().strip(), (title, part)
@@ -125,22 +193,40 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  38 opportunities, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  {opportunities} opportunities, {taps} taps, 3D ending, summary and credits OK", flush=True)
 
     click('list')
     click('pick0')
     click('go')
     page.evaluate('checkSlowClock()')
-    print('30 seconds with stalled frames, no taps and all 3 timeouts OK', flush=True)
+    print('60 seconds with stalled frames, no taps and all 4 timeouts OK', flush=True)
     previous = page.evaluate("localStorage['da.1']")
     for slug, chapter in [('varda',9),('mill',6),('ostra',2)]:
-        page.goto(url+'?v=37&flight='+slug)
+        page.goto(url+'?v=39&flight='+slug)
         page.locator('[data-action=go]').wait_for()
         click('go')
         page.evaluate('playChapter',[chapter,0,True,True])
         assert page.locator('[data-action=restart]').count()==1
         assert page.evaluate("localStorage['da.1']") == previous
         print(slug, 'standalone flight and unchanged campaign save OK',flush=True)
+    page.goto(url+'?v=39&finale=1')
+    page.locator('[data-action=go]').wait_for()
+    click('go')
+    page.evaluate('playChapter', [11, 0, True, True])
+    page.evaluate('checkCoda', 2)
+    click('freeze')
+    page.evaluate('checkFrozen()')
+    click('freeze')
+    page.evaluate('checkCoda', 2)
+    click('rewind')
+    page.evaluate('checkCoda', 2)
+    for _ in range(4):
+        click('turn')
+    assert page.locator('main.summary h2').text_content() == PLANS[2][0]
+    click('replayfilm')
+    page.evaluate('checkCoda', 2)
+    assert page.evaluate("localStorage['da.1']") == previous
+    print('Finale preview, freeze, resume, replay and unchanged campaign save OK', flush=True)
     assert not errors,errors
 
 

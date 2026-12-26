@@ -4,6 +4,27 @@ A runaway train would give a strong start but make every subsequent threat feel 
 
 Still Works uses pre-rendered views for close material study. Keep the highlights, small hardware and readable silhouettes, but use WebGL2 here. A custom rasteriser would need its own depth, batching and clipping. Three.js gives us a self-hosted ES module and the ability to build and transform individual objects in metres. The first proof pairs a wet walk with a vehicle run.
 
+## Edition 39
+
+The route shots below now form half of each one-minute chapter. The other half places one decision inside a longer observation. The three flight chapters start with a moving approach. Eight ground chapters end at a physical object and the last chapter goes straight into a decision at the harbour.
+
+| Leg | New shot | Why it belongs |
+| --- | --- | --- |
+| 01 | Radio in Pilar’s car | Report badge 19 and establish the risk to Yan. |
+| 02 | Train tickets | Separate the route of the evidence from the route Yan takes. |
+| 03 | Airfield and pier | Follow a mail van from the plane to the container yard. |
+| 04 | Reception counter | Establish who can receive a sealed parcel from the hotel. |
+| 05 | Waterlogged stack | Keep the fold intact until the papers can be separated. |
+| 06 | Phone on the boat | Preserve a message that can help recover a missing exhibit. |
+| 07 | Intake hall | Clear the spray or climb above the equipment before the mill approach. |
+| 08 | Depot | Distinguish a paid ride from a free evacuation. |
+| 09 | School | Give a welder a private moment to explain why names matter. |
+| 10 | Bank square | Match the courier’s clock to follow him from the tower. |
+| 11 | Auditor’s desk | Sign the correction that explains the automatic attachment. |
+| 12 | Port hearing | Test a claim against the original and stay with the ferry as the order comes through. |
+
+The real-time harbour uses a waiting shot and six camera tracks. The light, moorings, ferry motion and time of departure depend on the ruling. The emotional coda uses a single still over the ongoing 3D shot. Details39a and details39b each hold four photographic inserts. People39 holds the six epilogues. The comparison at the hearing uses typeset game data so the amounts and serial can be translated and checked.
+
 ## Edition 37
 
 Keep an action, its cause and its aftermath in the same scene. Each scene has a single travelling camera. A slow-in, a change in viewing angle and a change of focal length move attention. The player can follow the geometry from wide to close. Briefings, reports and the illustrated ending sit outside the shot.

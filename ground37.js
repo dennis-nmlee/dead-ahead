@@ -144,7 +144,7 @@ function stage(w){
    b.box(0,.3,0,.28,.082,.149,0xd83a20)
    b.plane('U48',0,.075,.163,.377)
   })
-  kit.seal=build(r,0,1.067,.09,b=>{b.plane('17:59   U48',0,0,0,.49,0,'#ffc6a6')})
+  kit.seal=build(r,0,1.067,.09,b=>{b.plane('17:42   U48',0,0,0,.49,0,'#ffc6a6')})
   kit.seal.rotation.x=-Math.PI/2
  }
  return kit
@@ -181,8 +181,9 @@ export function walking(w,s,id,rig){
    const j=i*3,x=k.rest[j],y=k.rest[j+1],z=k.rest[j+2]
    const torso=ease((y-.44)/1.24),knee=Math.sin(Math.PI*Math.min(1,y/.96))
    const step=stride*Math.sign(x)*(1-ease(y/.79))
-   pos.setXYZ(i,x-stumble*torso*.22,y-.154*stumble*ease(y/1.01)+Math.max(0,step)*.065,
-    z+torso*(search*.21+stumble*.39)+knee*stumble*.133+step*.178)
+   const reach=stumble*ease((Math.abs(x)-.155)/.053)*ease((y-.71)/.16)*ease((1.43-y)/.47)
+   pos.setXYZ(i,x-stumble*torso*.22+Math.sign(x)*reach*.18,y-.154*stumble*ease(y/1.01)+Math.max(0,step)*.065+reach*.26,
+    z+torso*(search*.21+stumble*.39)+knee*stumble*.133+step*.178+reach*.225)
   }
   pos.needsUpdate=true
   const out=s.record[4]===1?grab:0

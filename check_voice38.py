@@ -165,8 +165,11 @@ def run(browser, url):
     # Decode every chapter and ending with Chromium, including unplayed lines.
     p.evaluate("""async () => {
       const {times38} = await import('./timings38.js')
-      for (const [n, clips] of times38.entries()) {
-        const file = 'voice38-' + String(n).padStart(2,'0') + '.mp3'
+      const {clips39} = await import('./script39.js')
+      const project = times38.map((clips,n)=>['voice38-' + String(n).padStart(2,'0') + '.mp3',clips])
+      clips39.forEach((clips,n)=>project.push(['chapter39-'+n+'.mp3',clips]))
+      project.push(['verdict39.mp3',[[0,30],[30,30]]])
+      for (const [file, clips] of project) {
         const buf = await ac.decodeAudioData(await (await fetch(file)).arrayBuffer())
         for (const [start, length] of clips) {
           const end = start + length, rate = buf.sampleRate
@@ -176,6 +179,7 @@ def run(browser, url):
         }
       }
     }""")
+    print('Also decoded all 18 new lines and both halves of the score.')
     assert not errors, errors
     print('Passed isolated narration, replay, radio, pause, silent prompt, settings, ending and solo flight.')
 

@@ -70,6 +70,12 @@ with server() as base, sync_playwright() as playwright:
         return Math.max(...v.map(Math.abs))
       }
       window.durations = []
+      window.films = []
+      const original = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function(...args){
+        if (this.buffer?.duration>61.9 && this.buffer.duration<62.2) films.push(args[1])
+        return original.apply(this,args)
+      }
       window.s = (await import('/audio.js')).sound
       document.querySelector('button').onclick = () => { s.unlock();s.pause(false) }
     }""")
@@ -139,6 +145,14 @@ with server() as base, sync_playwright() as playwright:
         page.evaluate('(i) => s.ending(i)', i)
         page.wait_for_timeout(300)
     page.wait_for_function('peak() > .005')
+    page.evaluate("s.mix(.8,0,false);s.prepareVerdict();s.verdict()")
+    page.wait_for_function('films.length===1 && peak()>.005')
+    page.wait_for_timeout(1100)
+    assert page.evaluate('peak()')>.0001
+    page.evaluate('s.verdict(30)')
+    page.wait_for_function('films.length===2')
+    assert page.evaluate('films') == [0,30]
+    print('Hearing score and replay offset OK')
     browser.close()
     assert not errors, errors
     print('Passed touch unlock, nonzero music and foley, mute, suspend/resume, events, scene changes and endings.')

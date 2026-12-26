@@ -1,21 +1,34 @@
-import {createNarration,enabled} from './narration38.js?v=38'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=39'
+import {harbour,clearHarbour} from './harbour39.js?v=39'
+import {approach,clearApproach} from './approaches39.js?v=39'
+import {objects,clearObjects} from './objects39.js?v=39'
+import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
-import {display,radio} from './direction36.js?v=37'
+import {display,radio} from './direction36.js?v=39'
 import {pick} from './picking.js?v=36'
 import {evidence,presentPaper} from './evidence.js?v=36'
-import {story,endings,choices,clues} from './story.js?v=37'
+import {story,endings,choices,clues} from './story.js?v=39'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
 import {takes,read,save as persist,begin,next,ending,advance,apply,current,clockRate,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=36'
-import {ui,num,lang} from './ui.js?v=38'
-import {sound} from './audio.js?v=38'
-import {World} from './world.js?v=37'
+import {ui,num,lang} from './ui.js?v=39'
+import {sound} from './audio.js?v=39'
+import {World} from './world.js?v=39'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public flight links run in memory and cannot replace a player's campaign.
 const flight=new Map([['ostra',2],['mill',6],['varda',9]]).get(new URL(location.href).searchParams.get('flight'))
-const save=value=>flight!=null||persist(value)
+const sample=flight==null&&new URL(location.href).searchParams.get('finale')==='1'
+const save=value=>sample||flight!=null||persist(value)
+if(sample){
+ // A clearly labelled, reproducible rehearsal with no access to the save slot.
+ const base=fresh(41039)
+ base.m=11;base.support=5;base.proof=[0,1,3,6,9,10];base.trust=[2,1,1,2]
+ base.record=[0,1,1,0,1,0,1,1,0,0,1]
+ base.logs=base.record.map((a,i)=>({routes:[0],hit:2,miss:1,rescue:0,hp:85,annex:i===5}))
+ data.preview=data.sample=true;data.screen='intro';data.base=[];data.base[11]=base;data.current=begin(base)
+}
 if(flight!=null){
  data.preview=true;data.screen='intro';data.base=[]
  const base={...fresh(),m:flight}
@@ -23,6 +36,20 @@ if(flight!=null){
 }
 let debriefAt=0,shownAt=0,shownId=null
 let s=data.current,idx=s?.m||0,mode='home',world,last,serial=0,displayed=null,pts=[],part=0
+restoreShot(s,data.screen)
+const insert=document.createElement('div')
+insert.id='insert39';hud.append(insert)
+let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
+const preload=new Image(),portraits=new Image()
+function prefetch(m){
+ if(!Number.isInteger(m)||m>11)return
+ if(atlas[m]>=0)preload.src=atlas[m]<4?'details39a.webp':'details39b.webp'
+ if(m===11){sound.prepareVerdict();portraits.src='people39.webp'}
+ narrator.warm(m<7?13:14)
+}
+function clearSets(){
+ if(world){clearObjects(world);clearApproach(world);clearHarbour(world)}
+}
 opt.narration??=true
 opt.voice??=.9
 opt.useLocal??=true
@@ -63,32 +90,46 @@ function menu(name,redraw=false){
  page.innerHTML=ui(mode,data,s,idx,parents[mode]||'home',part)
  page.scrollTop=top
  if(mode==='home'||mode==='intro')narrator.warm(idx)
- if(mode==='debrief')narrator.warm(idx+1)
+ if(mode==='intro')prefetch(idx)
+ if(mode==='debrief'&&flight==null)narrator.warm(idx+1)
+ if(mode==='final')filmLoop()
+ if(mode==='summary')clearSets()
  if(!document.hidden)readCard()
  if(!save(data))page.insertAdjacentHTML('afterbegin','<p>'+t('Storage unavailable. Progress is temporary.|无法存档，进度仅本次有效。|儲唔到檔，進度只限今次。')+'</p>')
 }
 function intro(n){
- idx=n;s=data.current=begin(data.base[n]);data.screen='intro'
+ clearSets();idx=n;s=data.current=newRun(begin(data.base[n]));data.screen='intro'
  sound.pause(false);sound.scene(n);menu('intro')
 }
 function beginPlay(){
  narrator.stop()
  lastLine=null
  narrator.warm(s.m)
- try{world??=new World(view);if(world.m!==s.m||s.t===0)world.load(s,opt);else world.resize()}
+ try{
+  world??=new World(view)
+  if(world.m!==s.m||elapsed(s)===0){clearSets();world.load(s,opt)}
+  else world.resize()
+ }
  catch(err){console.error(err);page.innerHTML='<div class="shell">'+t('3D could not start. Enable WebGL 2 and reload.|请启用 WebGL 2 并重新加载。|請開啟 WebGL 2 再重新載入。')+'</div>';return}
  s.combat.assist??=opt.assist
  mode=data.screen='play';page.hidden=true;hud.hidden=false
  $('pause').ariaLabel=t('Pause|暂停|暫停')
  $('notice').innerHTML='';$('cue').innerHTML='';$('targets').innerHTML='';$('compare').replaceChildren()
- sound.pause(false);sound.scene(s.m);save(data)
+ sound.pause(false)
+ prefetch(s.m)
+ if(s.phase==='tail'&&s.m===11)sound.verdict(s.extra)
+ else sound.scene(s.m)
+ save(data)
+ insert.replaceChildren()
+ hud.dataset.shot=s.phase
  hud.dataset.street=s.m?'no':'yes'
  if(s.t===0||s.m)snapshots.replaceChildren()
  hud.dataset.flying=world.flying?'yes':'no'
  displayed=null;pts=[];shownId=null;last=0;until=0;$('sub').replaceChildren()
  // Pay the initial geometry and shader cost before the active clock starts.
  if(s.t===0||!world.warmed){
-  world.draw(s,null,0)
+  if(auxiliary(s))drawExtra(null)
+  else world.draw(s,null,0)
   const gl=world.r.getContext?.()
   if(gl)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
   world.warmed=true
@@ -103,28 +144,76 @@ function beginPlay(){
  requestAnimationFrame(frame)
 }
 function pause(){
+ if(mode==='final'){freeze(true);return}
  if(mode!=='play')return
  sound.pause(true);menu('pause')
 }
 function finish(){
  s.t=duration
- if(s.m<11)data.base[s.m+1]=next(s)
+ if(s.m===11)return end(true)
+ if(s.m<11){
+  const nxt=data.base[s.m+1]=next(s)
+  nxt.logs.at(-1).annex=!!s.followed
+ }
+ clearSets()
  debriefAt=performance.now()
  data.screen='debrief';sound.tension(0);sound.event('finish');menu('debrief')
 }
-function end(){
+function freeze(value){
+ frozen=value;filmLast=0
+ if(value)narrator.stop()
+ sound.pause(value)
+ const b=page.querySelector('.freeze')
+ if(b){b.textContent=value?'▶':'Ⅱ';b.ariaLabel=t(value?'Continue film|继续播放|繼續播放':'Pause film|暂停动画|暫停動畫')}
+}
+function filmLoop(){
+ const revision=serial, result=ending(s)
+ world??=new World(view)
+ if(!world.scene)world.load(s,opt)
+ filmLast=0
+ const run=now=>{
+  if(mode!=='final'||revision!==serial)return
+  const dt=filmLast?(now-filmLast)/1000:0
+  filmLast=now
+  if(!frozen){
+   const before=movieTime
+   movieTime+=dt
+   const clearance=[0,3,10,3,5,9][result]
+   if(before<clearance&&movieTime>=clearance)sound.event('sail',.25)
+   if(before<1&&movieTime>=1&&result===0)sound.event('finish')
+   if(part<3&&movieTime>=rollTo){
+    part++;rollTo=movieTime+(opt.reading?11:7)
+    menu('final')
+    return
+   }
+   page.querySelector('.film39 i').style.transform='scaleX('+Math.min(1,movieTime/25)+')'
+   harbour(world,result,movieTime,opt.reduce)
+  }
+  requestAnimationFrame(run)
+ }
+ requestAnimationFrame(run)
+}
+function end(fromPlay=false){
  const id=ending(s)
  if(!data.seen.includes(id))data.seen.push(id)
- part=0;data.screen='final';sound.pause(false);sound.ending(id);menu('final')
+ movieTime=0;rollTo=opt.reading?11:7;frozen=false
+ filmStarted=performance.now()
+ part=0;data.screen='final';sound.pause(false)
+ if(!fromPlay)sound.verdict(30)
+ sound.tension(0)
+ menu('final')
 }
 function click(k){
- if(flight!=null&&['home','list','next'].includes(k)){
+ if((sample&&['home','list'].includes(k))||(flight!=null&&['home','list','next'].includes(k))){
   const url=new URL(location.href)
-  url.searchParams.delete('flight')
+  url.searchParams.delete('flight');url.searchParams.delete('finale')
   location.assign(url.href)
   return
  }
  sound.unlock();mix()
+ if(k==='freeze')return freeze(!frozen)
+ if(k==='rewind'||k==='replayfilm')return end()
+ if(mode==='final'&&frozen)freeze(false)
  if(k==='listen'){
   sound.pause(false)
   if(narrator.busy())narrator.stop()
@@ -146,6 +235,7 @@ function click(k){
  if(k==='restart')return intro(idx)
  if(k==='next')return idx===11?end():intro(idx+1)
  if(k==='turn'){
+  rollTo=movieTime+(opt.reading?11:7)
   if(++part>=endings[ending(s)].beats.length){data.screen='summary';return menu('summary')}
   return menu('final')
  }
@@ -154,6 +244,7 @@ function click(k){
 }
 page.addEventListener('click',e=>{
  // A tap aimed at the last drone must not accidentally skip the report.
+ if(mode==='final'&&e.detail>0&&e.timeStamp-filmStarted<350)return
  if(mode==='debrief'&&e.detail>0&&e.timeStamp-debriefAt<360)return
  const b=e.target.closest('button');if(b&&!b.disabled)click(b.dataset.action)})
 page.addEventListener('input',e=>{opt[e.target.id]=+e.target.value;mix();save(data)})
@@ -161,9 +252,9 @@ $('pause').onclick=pause
 document.addEventListener('visibilitychange',()=>{if(document.hidden){narrator.stop();pause();sound.pause(true)}})
 window.addEventListener('pagehide',()=>{narrator.stop();pause();save(data)})
 window.addEventListener('blur',()=>{narrator.stop();pause()})
-window.addEventListener('resize',()=>{if(world&&world.scene)world.resize()})
+window.addEventListener('resize',()=>{if(world&&world.scene){world.resize();if(frozen&&mode==="final")harbour(world,ending(s),movieTime,opt.reduce)}})
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();pause()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='play'?pause():mode==='pause'&&beginPlay()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='final'?freeze(!frozen):mode==='play'?pause():mode==='pause'&&beginPlay()})
 let until=0
 function notice(v,fx,pan=0){
  $('notice').innerHTML='<span>'+t(v)+'</span>';until=s.t+.86
@@ -201,8 +292,19 @@ hud.addEventListener('pointerdown',ev=>{
  ev.preventDefault();sound.unlock()
  if(!displayed||!pts.length||ev.timeStamp>0&&ev.timeStamp<shownAt)return
  const {clientX:x,clientY:y}=ev,e=displayed
- const p=pts[0].object?pick(world.cut||world,pts,x,y,opt.assist):hitTest(pts,x,y)
+ const slip=e.id===20&&idx===11&&pts.find((p,i)=>{
+  const b=insert.querySelectorAll('.proof39 section')[i]?.getBoundingClientRect()
+  return b&&x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom
+ })
+ const p=slip||(e.id===20&&e.type==='detail'&&hitTest(pts.filter(p=>p.box),x,y))||
+  (pts[0].object?pick(world.cut||world,pts,x,y,opt.assist):hitTest(pts,x,y))
  if(!p)return
+ if(e.id===20){
+  const good=act39(s,p)
+  sound.event(!good?'miss':idx===2||idx===9?'shutter':idx===8?'select':idx===6?'strap':'clue')
+  displayed=null;pts=[];$('targets').replaceChildren();$('cue').replaceChildren()
+  save(data);return
+ }
  const ok=apply(s,e,p)
  const shot=!idx&&p.serial!=null
  if(shot)expose(p)
@@ -218,10 +320,91 @@ function put(id,value){
  const node=$(id)
  if(node._last!==value||!node.firstChild&&value){node.innerHTML=value;node._last=value}
 }
+function drawExtra(id){
+ const t=s.extra
+ if(s.phase==='lead')return approach(world,s,t,id)
+ if(s.m===11){harbour(world,-1,t,opt.reduce);return []}
+ return objects(world,s,t,id)
+}
+function matchCut(){
+ narrator.stop();lastLine=null;shownId=null;last=0;displayed=null;pts=[]
+ for(const el of ['targets','sub','cue','notice','compare','lock'])$(el).replaceChildren()
+ insert.replaceChildren()
+ snapshots.replaceChildren()
+ if(transition(s))return finish()
+ if(s.phase==='tail'&&s.m===11){sound.verdict();narrator.warm(12)}
+ else if(s.phase==='route'){clearApproach(world);narrator.warm(idx)}
+ hud.dataset.shot=s.phase
+ hud.dataset.kind=''
+ if(!opt.reduce)hud.animate([{background:'#040e16'},{background:'transparent'}],{duration:450})
+ save(data)
+ tick(0)
+}
+function extraFrame(dt){
+ const prior=s.extra
+ step39(s,dt,opt.reading)
+ if(s.extra>=30)return matchCut()
+ if(Math.floor(prior/2)!==Math.floor(s.extra/2))save(data)
+ const q=cue39(s),t0=s.extra,live=q.id===20
+ displayed=live?q:null
+ if(live&&shownId!==20){
+  shownId=20;shownAt=performance.now();sound.event('cue')
+ }
+ if((q.vo??null)!==lastLine){
+  lastLine=q.vo??null
+  if(q.vo!=null)narrator.say(13+Math.floor(q.vo/9),q.vo%9,q.b-q.a,t0-q.a)
+  else narrator.stop()
+ }
+ if(idx===11&&prior<24.5&&t0>=24.5)sound.event('latch')
+ if(idx===11&&prior<2.7&&t0>=2.7)sound.event('sail',-.2)
+ if(idx===9&&prior<23.6&&t0>=23.6)sound.event('clue')
+ const beat=q.text&&(q.vo==null||opt.captions)
+ put('sub',beat?radio(t(q.text)):'')
+ const title=idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(t0*.68))):t(q.title)
+ put('stats','<b>'+num(idx)+'　'+title+'</b>')
+ put('cue',live?'<span>'+t(q.note)+'</span>':'')
+ hud.dataset.kind=q.type||''
+ hud.style.setProperty('--left',String(1-(t0-q.a)/(q.b-q.a)))
+ $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
+ const root=$('targets')
+ pts=drawExtra(live?20:null)
+ const early=[3,4,8].includes(idx)
+ const show=atlas[idx]>=0&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
+ const comparison=idx===11&&t0>=6&&t0<18&&!s.done[20]
+ if(comparison&&!insert.firstChild){
+  insert.className=''
+  const docket=(label,item,amount)=>'<section><small>'+t(label)+'  /  36-048</small>'+t(item)+'<strong>'+amount+'</strong><em>U48　·　'+t('Painter|油漆工|髹油師傅')+'</em></section>'
+  insert.innerHTML='<div class="proof39">'+docket('Receipt|收据|收據','Received for bus fare|实收车费|實收車費','36')+docket('Payroll|工资表|糧單','Wages claimed paid|申报已付工资|報稱已出糧','4,000')+'</div>'
+ }else if(show&&!insert.firstChild){
+  const i=atlas[idx]
+  insert.className=early?'early':idx===0||idx===5?'memory':''
+  insert.innerHTML='<div class="still39" style="background-image:url(details39'+(i<4?'a':'b')+'.webp);background-position:'+(i%2?100:0)+'% '+(i%4>=2?100:0)+'%"></div>'
+ }else if(!show&&!comparison&&insert.firstChild)insert.replaceChildren()
+ if(live&&q.options){
+  if(idx===11)pts=[{side:0,safe:true},{side:1,safe:false}]
+  if(!root.firstChild)root.innerHTML=pts.map(p=>'<div class="chip39">'+t(q.options[p.side])+'</div>').join('')
+  pts.forEach((p,i)=>{
+   const el=root.children[i]
+   if(!el)return
+   let x=idx===11?innerWidth/2+(i?1:-1)*Math.min(innerWidth*.23,139):p.x
+   if(idx!==11&&pts.length===2){
+    const left=p.x<pts[1-i].x,margin=el.offsetWidth/2+5
+    x=left?Math.min(x,innerWidth/2-margin):Math.max(x,innerWidth/2+margin)
+   }
+   let y=idx===11?innerHeight*(innerHeight<545?.69:.64):p.y+Math.min(84,innerHeight*.155)
+   el.style.left=clamp(x,el.offsetWidth/2+6,innerWidth-el.offsetWidth/2-6)+'px'
+   el.style.top=clamp(y,innerHeight*.44,innerHeight*.82)+'px'
+   const bounds=p.box=el.getBoundingClientRect()
+   if(idx===11){p.x=bounds.left+bounds.width/2;p.y=bounds.top+bounds.height/2}
+  })
+ }else if(root.firstChild)root.replaceChildren()
+ sound.tension(idx===11?.86:live?.53:.06)
+}
 function tick(dt){
+ if(auxiliary(s))return extraFrame(dt)
  const prev=s.t
  advance(s,prev+dt*clockRate(s,opt.reading))
- if(s.t>=duration)return finish()
+ if(s.t>=duration)return matchCut()
  if(Math.floor(prev/2)!==Math.floor(s.t/2))save(data)
  const beat=current(s),e=displayed=beat?.id!=null?beat:null
  if(s.lastMiss&&s.lastMiss.at>prev&&s.lastMiss.at<=s.t)sound.event('miss')
@@ -239,9 +422,15 @@ function tick(dt){
  put('sub',talking?radio(t(voiceLine?words[idx][voiceLine]:beat.line)):'')
  const missed=s.lastMiss&&s.t-s.lastMiss.at<2.35
  const flag=missed?'<span class="late"> × '+t(s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
- put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('KIT|设备|裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')
- $('line').firstElementChild.style.transform='scaleX('+s.t/duration+')'
+ put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')
+ $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  if(s.t>until||talking||e)$('notice').replaceChildren()
+ if(idx===11){
+  const fallback=s.t>8.68&&s.t<12.55&&s.at[1]==null?'The guard lets you through.|门卫帮你开了闸。|護衛幫你開咗閘。':
+   s.t>18.1&&s.t<22.12&&s.at[5]==null?'No timestamp. The officer will count the other records.|没有时间戳，申诉员将核对其余记录。|冇時間印，主任會核對其餘紀錄。':''
+  if(fallback)put('notice','<span>'+t(fallback)+'</span>')
+ }
+ if(idx===6&&s.t<3.4)put('stats','<b>07　'+t('Above the intake  /  Mill roof|进水口上方  /  工厂屋顶|入水口上面  /  廠房天台')+'</b>')
  const root=$('targets'),sheet=$('compare')
  pts=world.draw(s,e?.id??null,Math.min(dt,.4))
  const kind=e?.type||'',u=e?(s.t-e.a)/(e.b-e.a):0
@@ -257,4 +446,4 @@ function tick(dt){
  sound.tension(e?.type==='mesh'?.12+.51*u:talking?.04:.11)
  sound.motion?.(s,prev)
 }
-mix();menu(flight!=null?'intro':'home')
+mix();menu(flight!=null||sample?'intro':'home')
