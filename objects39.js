@@ -1,3 +1,4 @@
+import {actor,perform,ensemble} from './actors43.js?v=43'
 import {underpass} from './dash40.js?v=41'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
@@ -122,15 +123,39 @@ function set(m){
   }
   if(m===3){
    b.add('lamp',-.4,0,-.13,0,.75)
-   b.add('case',.05,0,-.31,0,.52)
+   const parcel=model(table,'case',.05,.001,-.31,.52)
+   // U48 uses the same postal yellow as the open van and the mail launch.
+   parcel.geometry=parcel.geometry.clone()
+   dispose.push(parcel.geometry)
+   const col=parcel.geometry.attributes.color
+   for(let i=0;i<col.count;i++){
+    const r=col.getX(i),g=col.getY(i),b=col.getZ(i)
+    if(r>.3&&g<.35*r&&b<.14)col.setXYZ(i,Math.min(1,r*1.24),r*.57,.018)
+   }
+   mov.push((t,r,u)=>{
+    const offer=S(u,5.8,12.8)
+    parcel.position.x=.05-.047*offer
+    parcel.position.z=-.31+.088*offer
+    parcel.rotation.y=.18*offer
+   })
    for(let i=0;i<4;i++)b.add('chandelier',-4+i*3,2.53,-3.4,0,.7)
   }else{
    b.add('chair',-.62,-.84,-1.22,pi,1.06)
-   b.add('worker',.03,-.84,-1.61,-.12,1)
+   const welder=actor('witness')
+   scene.add(welder);welder.position.set(.03,-.843,-1.61);welder.rotation.y=-.12
+   mov.push((t,r,u,pressed)=>{
+    const concern=S(t,2.3,4.8)*(1-S(u,0,1.6)),relief=pressed?S(u,.36,1.67):0
+    const nod=relief*(1-S(u,1.9,3.6))
+    const voice=S(u,1.7,2.2)*(1-S(u,7.75,9.2))
+    const gesture=voice*(.53+.41*Math.sin(2.72*u))
+    perform(welder,t,{lean:.11*concern+.07*voice,nod:.32*concern+.18*nod*Math.sin(6.4*u),talk:voice,
+     look:.17*relief-.48*(1-relief)*S(u,0,1.8),
+     reach:{'-1':[-.31,1.28,.47,concern+gesture*(1-concern)],1:[.087,1.022+.058*relief,.291,1]}})
+   })
    b.add('suitcase',.44,-.84,-.88,.14,.89)
   }
-  const passer=model(scene,'commuter',0,-.84,-3.3,1,pi/2)
-  mov.push((t,r)=>{passer.position.x=-5+.52*t;passer.position.y=-.85+.027*Math.sin(t*10)*r})
+  const passer=actor('commuter');scene.add(passer);passer.position.set(-5,-.85,-3.3);passer.rotation.y=pi/2
+  mov.push((t,r)=>{passer.position.x=-5+.52*t;perform(passer,t,{walk:1,distance:.52*t,look:.28*Math.sin(t)})})
  }else if(sea){
   b.box(0,-1.05,-18,110,.04,95,0x438ca0,4)
   b.box(0,.13,-.49,3,.026,.026,trim)
@@ -199,7 +224,7 @@ function set(m){
    part(unit,-.064,h/2,.01,.009,.025,.062,gold)
    for(let j=0;j<4;j++)part(unit,-.037+.024*j,h+.008,.084,.018,.008,.017,j===3?gold:0x576b70)
   }
-  print(unit,0,h+.009,phone?0:-.019,.099,phone?.191:.079,(g,w,a)=>{
+  const panel=print(unit,0,h+.009,phone?0:-.019,.099,phone?.191:.079,(g,w,a)=>{
    g.fillStyle='#0b2737';g.fillRect(0,0,w,a)
    g.fillStyle='#9decdf';g.font='bold 45px monospace';g.fillText(phone?'MIREN':rec?'REC   01':'19  /  U48',26,60)
    for(let j=0;j<40;j++){const u=14+60*rand(j,21);g.fillRect(21+j*9,150-u/2,5,u)}
@@ -209,6 +234,18 @@ function set(m){
     g.font='bold 31px monospace';g.fillText('07:42    ●',58,394)
    }else{g.fillStyle='#f1ba54';g.font='bold 38px monospace';g.fillText(rec?'00:12:03':'CH 04',23,266)}
   })
+  if(rec){
+   const paused=print(unit,0,h+.009,-.019,.099,.079,(g,w,a)=>{
+    g.fillStyle='#092f30';g.fillRect(0,0,w,a)
+    g.fillStyle='#a5fff1';g.font='bold 48px monospace';g.fillText('Ⅱ PAUSED',25,69)
+    g.fillRect(20,146,355,4)
+    g.fillStyle='#f1ba54';g.font='bold 38px monospace';g.fillText('00:12:03',23,266)
+   })
+   mov.push((t,r,u,pressed)=>{
+    paused.visible=pressed&&u>=0
+    panel.visible=!paused.visible
+   })
+  }
   const button=part(unit,0,h+.012,phone?.06:.043,.022,.012,.022,rec?0xdd342d:gold,can)
   if(!m)targets[0].switchMesh=button
   const light=part(unit,.044,h+.01,phone?.084:.06,.005,.007,.005,0xff3621,can)
@@ -280,12 +317,31 @@ function set(m){
     if(m===10){
      part(pen,0,0,0,.006,.153,.006,ink,can)
      part(pen,0,-.066,0,.0065,.019,.0065,gold,can)
-     pen.rotation.z=-.61
-     for(let k=0;k<20;k++){
-      const stroke=part(f,-.05+.005*k,.009,.058+.006*Math.sin(k*1.29),.012,.001,.002,ink)
-      stroke.rotation.y=-.92*Math.cos(k*1.29)
-      mov.push((t,r,u)=>{stroke.visible=u>.063*k})
-     }
+     part(pen,0,.05,0,.0067,.006,.0067,gold,can)
+     part(pen,.003,.052,.002,.002,.043,.001,gold)
+     // A full looping initial and a return flourish. The nib and the
+     // printed line sample the same path in local paper coordinates.
+     const path=[[-61,48],[-53,40],[-30,38],[-39,46],[-52,69],[-64,67],[-48,60],[-36,57],[-30,49],[-33,58],[-24,48],[-20,54],[-12,50],[-17,48],[-22,55],[-18,59],[-9,58],[-1,47],[-6,58],[6,47],[6,56],[11,58],[20,47],[26,48],[18,58],[14,54],[25,48],[23,57],[37,56],[52,53],[23,62],[-28,68],[-39,65],[14,65],[60,69]]
+     const points=new T.CatmullRomCurve3(path.map(([x,z])=>new V(x*.001,.008,z*.001))).getSpacedPoints(124)
+     const map=face.material.map,g=map.image.getContext('2d')
+     const plain=g.getImageData(0,0,map.image.width,map.image.height)
+     const nib=new V(0,-.076,0)
+     let drawn=0
+     mov.push((t,r,u,pressed)=>{
+      const q=Math.max(0,Math.min(1,(u-(pressed?.24:.84))/4.2))
+      const n=Math.round(124*S(q,0,1)),where=points[n]
+      if(n!==drawn){
+       if(n<drawn){g.putImageData(plain,0,0);drawn=0}
+       g.strokeStyle='#193959';g.lineWidth=3.1;g.lineCap='round';g.lineJoin='round';g.beginPath()
+       for(let j=drawn;j<=n;j++)g.lineTo(200+points[j].x*400/.174,(.1125+points[j].z)*400/.174)
+       g.stroke();map.needsUpdate=true;drawn=n
+      }
+      const lift=S(u,5.1,7.2)
+      pen.rotation.set(.27+.066*Math.sin(q*18),.2,-.59-.052*Math.cos(q*23)-.96*lift)
+      pen.position.copy(where).sub(nib.clone().applyQuaternion(pen.quaternion))
+      pen.position.y+=.026*(1-S(u,0,.26))+.019*Math.sin(lift*pi)
+      pen.position.z+=.043*lift
+     })
     }
     mov.push((t,r,u)=>{
      const pull=S(u,0,1.5)
@@ -294,7 +350,12 @@ function set(m){
      f.rotation.x=(m===7||m===10?0:-.26*pull)
      seal.visible=m===7&&u>.8
      if(m===7){const v=S(u,0,.72);stamp.position.set(.28+v*(x+.036-.28),.12*Math.sin(pi*v)+.01+.11*S(u,.75,1.2),.053)}
-     if(m===10)pen.position.set(-.005+.1*S(u,0,1.3),.07,.058+.006*Math.sin(20*Math.min(1.3,Math.max(0,u))))
+     if(m===3||m===4){
+      const leave=S(u,5.3,12)
+      f.position.x=x+(m===3?-.15:-.087)*leave
+      f.position.z+=.051*leave
+      f.rotation.y=(j?-.08:.075)+(m===3?-.36:.16)*leave
+     }
     })
    }
   }
@@ -313,21 +374,39 @@ export function objects(w,s,t,id){
  if(w.objects39?.m!==s.m){clearObjects(w);w.objects39=set(s.m)}
  const state=w.cut=w.objects39,{c,scene,targets,mov}=state,m=s.m
  const k=w.opt.reduce?0:1,u=t-(s.at[20]??(s.done[20]?20:99))
- mov.forEach(f=>f(t,k,u))
+ mov.forEach(f=>f(t,k,u,s.at[20]!=null))
  const single=targets.length===1
  // A message is a brief cut-in. Give the player a look back out of
  // the vehicle once the response has played, even when the cue was missed.
  const pocket=m===0||m===1||m===5||m===8
  const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
- const r=S(t,.25,m===1||m===7?5.98:9)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
+ const r=S(t,.25,m===0?9:5.98)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
  const w0=single?.34:.536
  const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
  const elevation=.11+.97*r-.25*l
  c.aspect=a;c.fov=360/pi*Math.atan(Math.max(.414,.5/a))
  c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+.078*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
  c.lookAt(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+ if(m===3&&s.done[20]){
+  const hand=S(u,4.65,12)
+  c.position.lerp(new V(.077,.19,.318),hand)
+  c.lookAt(.025,.025+hand*.072,-.24*hand)
+ }
+ if(m===4&&s.done[20]){
+  const read=S(u,2.5,10.5)
+  c.position.lerp(new V(.049,.375,.196),read)
+  c.lookAt(.04,.025+read*.066,.032*read)
+ }
+ if(m===8&&s.done[20]){
+  const rise=S(u,1.12,4.3),hear=S(u,4.3,9.5)
+  c.position.lerp(new V(.17-.16*hear,.62,.56-.33*hear),rise)
+  const gaze=new V(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+  c.lookAt(gaze.lerp(new V(.03,.51,-1.61),rise))
+  c.fov-=rise*(a<.82?24:5)
+ }
  if(state.chase)state.chase(s,t,k)
  c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
+ if(m===3||m===8)ensemble(scene,c,t,m)
  w.r.render(scene,c)
  if(id===20&&!m)targets[0].focus=targets[0].switchMesh.getWorldPosition(new V())
  return id===20?project(targets,c):[]

@@ -1,3 +1,5 @@
+import {actor,perform} from './actors43.js?v=43'
+import {millShot} from './rhythm43.js?v=43'
 // Ostra. Coordinates in metres. An uninterrupted flight from the tank farm,
 // through one of two intake stacks, to the broken ridge of the rolling hall.
 import * as T from './three.js'
@@ -514,7 +516,11 @@ function landing(root,glow){
   box(5.11,26,-151.32,13,.5,.92,gold)
   b.add('antenna',-7,26,-139)
  })
- for(let j=0;j<3;j++)team.push(mount(root,'worker',-5.73+j*1.83,7.092,-105.13-.45*(j%2),-.32+j*.71))
+ for(let j=0;j<3;j++){
+  const person=actor('worker')
+  person.position.set(-5.73+j*1.83,7.092,-105.13-.45*(j%2))
+  root.add(person);team.push(person)
+ }
  const alarm=build(root,box=>box(-5.2,10.66,-104.43,6.4,.177,.16,0x75ffcd,-2))
  for(let i=0;i<17;i++){
   const wood=i%3===1
@@ -658,7 +664,7 @@ function setup(w){
 const outdoors=new T.Color(0x849dac),indoors=new T.Color(0x1d3543)
 function animate(r,s,k,quality){
  const {c,scene,fx,beam,fire,skyLight,sun,sky,rain,water,controlRoom,cases,workers}=r
- const t=s.t,off=s.at?.[0],grab=s.at?.[5]
+ const {travel:t,age}=millShot(s),off=s.at?.[0],grab=s.at?.[5]
  const down=off!=null?ease((t-off)/.32):0
  const lift=grab!=null?ease((t-grab)/.82):0
  const inside=ease((t-8.24)/.55)*ease((27.1-t)/1.28)
@@ -704,7 +710,7 @@ function animate(r,s,k,quality){
  cases.log.position.y+=Math.sin(lift*pi)*.97
  cases.log.rotation.set(-lift*.26,lift*.15,-side*lift*.09)
  cases.log.visible=lift<1
- const warn=s.record?.[6]===0&&t>=23
+ const warn=s.record?.[6]===0&&s.t>=23
  workers.alarm.visible=warn
  for(const [i,{o,x,z,wood}] of workers.debris.entries()){
   const age=t-(z>0?4:22),a=.092*k*Math.sin(t*4+i)
@@ -714,15 +720,25 @@ function animate(r,s,k,quality){
   o.rotation.set(wood?a:1.51+a,i+.36*drift,wood?a:.31+a*2)
  }
  for(const [i,p] of workers.team.entries()){
-  p.rotation.y=warn?.4:-.64+i*.67
-  p.position.y=7.09+k*.05*Math.sin(3*t+i)
+  // The first worker signals back, then all three turn towards
+  // the stairs. Delay the rear pair so they do not turn in unison.
+  const clock=s.t<23?s.t:23+(Math.min(s.t,s.at?.[7]??28)-23)+age
+  const a=age-i*.12,signal=warn?ease(a/.37)*(1-ease((a-.85)/.5)):0
+  const turn=warn?ease((a-.8)/.68):ease((a-1.72)/.87)
+  const distance=turn*Math.min(4.72,Math.max(0,a-(warn?.97:1.94))*1.86)
+  p.position.x=-5.73+i*1.83-distance
+  p.rotation.y=(.48-i*.18)*(1-turn)-turn*1.571
+  perform(p,clock,{seed:i*1.06,nod:.09*Math.sin(4*clock)-.12*signal,lean:.11*turn,look:.31*Math.sin(clock*1.9),
+   walk:distance>=4.72?0:turn,distance,
+   reach:{1:[.4+.18*Math.sin(8*clock),1.82,.22,signal]}})
+
  }
 }
 function target(object,x,y,z,side=1){return {object,focus:object.localToWorld(new V(x,y,z)),side}}
 export function mill(w,s,id){
  if(!w.tour||w.tour.owner!==w.scene)w.tour=setup(w)
  const r=w.cut=w.tour,k=w.opt.reduce?0:1
- view(r.c,w.c.aspect,s.t,s.routes?.[0],k)
+ view(r.c,w.c.aspect,millShot(s).travel,s.routes?.[0],k)
  animate(r,s,k,w.opt.quality)
  r.scene.updateMatrixWorld();w.r?.render(r.scene,r.c)
  if(s.done?.[id])return []

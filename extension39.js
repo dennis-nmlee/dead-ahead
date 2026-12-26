@@ -1,7 +1,7 @@
 // One new authored shot per chapter. Keep its clock independent of the
 // existing motion splines and from the mail case's chain of custody.
 import {revealAt} from './cable41.js?v=41'
-import {followups} from './lines39.js?v=41'
+import {followups} from './lines39.js?v=43'
 import {extraWords} from './script39.js?v=39'
 export const flights=[2,6,9]
 const opening=[0,1,2,4,5,6,7,9,10,11,13,14]
@@ -33,7 +33,7 @@ const air={
 }
 export const hearing={
  title:'Senda  ·  17:43|森达  ·  17:43|森達  ·  17:43',
- action:'What did the painter actually receive? Attach the correct amount.|油漆工实际拿到了多少钱？附上正确的金额。|髹油師傅實收幾多？附上啱嘅銀碼。',
+ action:'What did the painter receive?|油漆工实际拿到了多少钱？附上正确的金额。|髹油師傅實收幾多？附上啱嘅銀碼。',
  options:['36   ·   Bus fare|36   ·   车费|36   ·   車費','4,000   ·   Wages|4,000   ·   工资|4,000   ·   人工'],
  success:'The officer matches the fare to the signature. The copy goes on file.|官员核对了车费和签名，将存根归档。|主任對過車費同簽名，收低張底單。',
  miss:'The clerk reads the faded line aloud. “Thirty-six. Bus fare.”|职员读出褪色的字：“三十六元，车费。”|職員讀出褪色嗰行字：「三十六蚊，車費。」'
@@ -44,7 +44,7 @@ export function cue39(s){
  const title=airborne?row[0]:row.title
  const line=(text,a,b,vo)=>({title,text,a,b,vo})
  const speak=(vo,a,b)=>line(extraWords[vo],a,b,vo)
- const [a,b]=airborne?[10,17]:h?[12,18]:[({0:6,1:6,3:10,5:9.5,7:6,8:9,10:10.5})[m]??11,18.5]
+ const [a,b]=airborne?[10,17]:h?[12,18]:[6,18.5]
  if(t<6)return speak(opening[m],0,6)
  if(t<a)return h?speak(15,6,a):line(airborne?row[1]:row.setup,6,a)
  if(t<b&&!s.done[20])return {a,b,title,id:20,note:airborne?row[2]:row.action,options:row.options,type:airborne?'mesh':'detail',fx:'clue'}
@@ -84,6 +84,14 @@ export function step39(s,dt,reading){
  const old=cue39(s)
  const speed=reading&&old.text?.length&&old.id==null&&s.m!==11?.78:1
  s.extra=Math.min(30,s.extra+dt*speed)
+ // Resolve a mark before checking expiry, even if a single stalled
+ // frame crosses both the end of the spoken line and the deadline.
+ if(s.m===11&&!s.done[20]&&s.mark43!=null&&s.extra>=12){
+  const now=s.extra
+  s.extra=s.answer40=12
+  act39(s,{safe:s.mark43===0})
+  s.extra=now
+ }
  if(!s.done[20]&&s.extra>=(s.phase==='lead'?17:s.m===11?18:18.5))act39(s,null)
 }
 export const review39=s=>{
@@ -93,6 +101,6 @@ export const review39=s=>{
  const steps=[0,6,answered,...(flights.includes(s.m)?[revealAt(s)]:[]),19.8,23.8,25.2,s.extra].filter(t=>t<=s.extra).sort((a,b)=>a-b)
  const lines=steps.map(extra=>cue39({...s,extra,done:extra<answered?{}:s.done}).text).filter(Boolean)
  // Immediate questions carry their own setup.
- if([0,1,7].includes(s.m)&&s.extra>=6)lines.splice(1,0,followups[s.m].action)
+ if([0,1,3,4,5,7,8,10].includes(s.m)&&s.extra>=6)lines.splice(1,0,followups[s.m].action)
  return [...new Set(lines)]
 }

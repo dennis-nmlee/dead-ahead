@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=42) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=42&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=43) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=43&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -20,7 +20,7 @@ Follow a courier, a union driver, a surveyor and an auditor through six fictiona
 <img src="pass41.jpg" width="30%" alt="Choosing a lane on the mountain pass with the coach visible in the mirror">
 </p>
 
-[Try the river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=varda) · [See the latest playtest notes](REVIEW41.md)
+[Try the river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=varda) · [See the latest playtest notes](REVIEW43.md)
 
 **Follow LU 407** · Find the yellow case inside the van. Watch the doors swing shut and catch the number as it leaves. Once Pilar picks you up, the radio comes into view on her dashboard. Keep an eye on the road. Two vans in the same livery are on their way to the airport.
 
@@ -42,6 +42,8 @@ These are mobile-sized WebGL captures. The case, cargo doors, plates and other v
 
 **Opening music** · Tap **Play sound** to listen on the cover. Starting the journey also unlocks audio. If you muted an earlier session, choose **Unmute**. Music follows each scene through the hearing, the animated ending and the credits. Pause suspends the soundtrack.
 
+**If the game is silent** · Open **Settings → Restore sound & test**. This resets audio preferences and plays two clicks. Check your device’s media volume and audio output. If music still fails, switch on **Direct music** and return to the game. [Playback details](AUDIO.md)
+
 The narrator follows the yellow case from the first delivery to your ending. Start the journey to hear the opening. Use the speaker on a briefing or report to stop or replay its summary. On a solo flight, tap the speaker to hear the briefing or go straight into the action.
 
 Free, browser-based and tap-only. No account, installation, analytics, API keys or external asset hosts. Portrait and landscape work. Use portrait for larger dialogue.
@@ -54,12 +56,12 @@ Each link opens a single chapter in memory. Replays, setting changes and exits h
 
 | Chapter | Journey |
 | --- | --- |
-| [Luma in the rain](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=rain) | Photograph the disputed delivery. Decide whether to help the porter, then use the radio in Pilar’s car. |
-| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
-| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
-| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
-| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
-| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=varda) | Synchronise with the bank clock, thread the cable cars, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
+| [Luma in the rain](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=rain) | Photograph the disputed delivery. Decide whether to help the porter, then use the radio in Pilar’s car. |
+| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
+| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
+| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
+| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
+| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=43&flight=varda) | Synchronise with the bank clock, thread the cable cars, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
 
 <p>
 <img src="harbour37.jpg" width="31%" alt="Eno overboard at the harbour">
@@ -77,7 +79,7 @@ The screenshots show the WebGL game. The earlier silent [30-second capture of th
 4. Tap **Ⅱ** or press Escape to pause. Review dialogue, adjust settings or replay from an unlocked chapter. Replaying replaces your active run and preserves unlocked chapters. The game pauses on loss of focus. Saves stay in this browser.
 5. Select **EN**, **简体** or **粵語** on the cover or from pause. Settings include captions, wider touch tolerance, reduced motion, automatic or manual graphics, master mute and separate levels for narration, music and effects. Turn off **Narration** for the original radio captions. **Review dialogue** also retains that script. English narration is recorded. With 简体 or 粵語, the game tries an installed Mandarin or Cantonese voice and falls back to the English recording. Disable the device voice to prefer English with translated subtitles. **More reading time** slows most spoken passages and extends the time between ending captions. It leaves response windows unchanged.
 
-Each chapter has two timed sections. In Varda, both share a continuous moving camera. Time after an early answer compresses automatically. When **Next ›** appears, tap the caption to move on or let it continue by itself. In a controlled 60 Hz simulation with taps 0.95 seconds after each cue, chapters 1–11 took about 39–45 seconds each. The final hearing keeps its 60-second clock. Actual times vary with choices, reading settings and performance. There are 50 opportunities including one intentional silence. A full-evidence test run used 49 gameplay taps. On the final shot, the harbour clock compresses 17 minutes of story time. The ending keeps playing while you read. Use **Ⅱ** to freeze it or **Replay** to see it again.
+Each chapter has two timed sections. In Varda, both share a continuous moving camera. Time after an early answer compresses automatically. When **Next ›** appears, tap the caption to move on or let it continue by itself. In a controlled 60 Hz simulation with taps 0.95 seconds after each cue, chapters 1–11 took about 37–47 seconds each. Chapter 12 took about 51 seconds before the animated ending. At the hearing you can mark a receipt while the officer speaks and change your mark until the line ends. Actual times vary with choices, reading settings and performance. There are 50 opportunities including one intentional silence. A full-evidence test run used 49 gameplay taps. On the final shot, the harbour clock compresses 17 minutes of story time. The ending keeps playing while you read. Use **Ⅱ** to freeze it or **Replay** to see it again.
 
 Existing unlocked chapters, endings and settings carry over. An older save partway through a flight resumes on its existing route. Replay that chapter to see the new approach.
 
@@ -113,12 +115,12 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 
 ## Verification
 
-Use Node.js 22 or later. Browser tests require Python, Playwright and Chromium. Set CHROMIUM to a local executable if needed. FFmpeg is used for the audio level check, video capture and optional voice packing.
+Use Node.js 22 or later. Browser tests require Python, Playwright, Chromium and WebKit. Set CHROMIUM to a local executable if needed. FFmpeg is used for the audio level check, video capture and optional voice packing.
 
 ```sh
 node --test *.test.js
 python3 -m pip install playwright
-python3 -m playwright install chromium
+python3 -m playwright install chromium webkit
 python3 browser.py
 python3 layout37.py
 python3 layout39.py
@@ -129,6 +131,8 @@ python3 check_audio.py
 python3 check_voice38.py
 python3 reset42.py
 python3 sound42.py
+python3 mobileaudio43.py
+python3 hearing43.py
 FULL_LEVELS=1 python3 levels42.py
 python3 capture39.py
 ```

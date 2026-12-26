@@ -41,6 +41,8 @@ with server() as base, sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM'),
                                        args=['--autoplay-policy=user-gesture-required'])
     page = browser.new_page(**playwright.devices['iPhone 13'])
+    # This test isolates the Web Audio graph. mobileaudio43.py exercises media playback.
+    page.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}})")
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(base + '/audio-test')

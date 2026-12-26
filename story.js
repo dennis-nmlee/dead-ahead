@@ -238,7 +238,7 @@ The yard used all 48 signatures to secure a loan. It built the section of flood 
 `),
 chapter(`
 The nine o’clock entry|九点的记录|九點嗰項紀錄
-Sunday afternoon. Varda is where we keep the payroll servers. I’ve booked fifteen minutes with the duty manager to review Thursday’s approvals. I thought it would take one minute to find Vale’s name.|周日下午。我是伊雷娜。工资系统设在瓦尔达。我跟值班经理约了十五分钟，查周四的审批记录。原以为一分钟就能找出韦尔的名字。|星期日下晝。我係伊蓮娜。出糧系統設喺華達。我約咗當值經理十五分鐘，查星期四嘅批核紀錄。以為一分鐘就搵到韋爾個名。
+Sunday afternoon. Varda is where we keep the payroll servers. I’ve booked fifteen minutes with the duty manager to review Thursday’s approvals. Eno says Vale offered him a job to stay away from the hearing.|周日下午。我是伊雷娜。工资系统设在瓦尔达。我跟值班经理约了十五分钟，查周四的审批记录。埃诺说，韦尔答应给他一份工作，条件是不去听证会。|星期日下晝。我係伊蓮娜。出糧系統設喺華達。我約咗當值經理十五分鐘，查星期四嘅批核紀錄。埃諾話，韋爾應承畀份工佢，條件係唔好去聆訊。
 Manager: There’s your approval. Forty-eight wages settled. Thursday, nine sharp.|经理：这是你批的。48人工资结清。周四九点整。|經理：呢度你批嘅。48個人出齊糧。星期四九點正。
 Irena: Who put the file together?   Manager: Your office.|伊雷娜：谁汇总的文件？　经理：你们部门。|伊蓮娜：邊個整合份文件？　經理：你哋部門。
 Irena: On Thursday morning my office consisted of me and a dead fern.|伊雷娜：周四早上办公室里只有我和一盆枯死的蕨。|伊蓮娜：星期四朝早間房得我同一盆枯咗嘅芒萁。

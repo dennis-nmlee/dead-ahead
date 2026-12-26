@@ -1,0 +1,17 @@
+.restore43{width:100%;border-color:#deb46588;color:#ffda9a}#test43:not(:empty){padding:.5rem 0;color:#91ebd7}
+.proof39 section.marked43{outline:4px solid #7bfce0;box-shadow:0 0 0 7px #064943,0 6px 18px #001b24b0}
+.proof39 section.marked43:after{content:'✓';position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#07534e;color:white;font-size:19px}
+#hud #notice span{animation:ack43 .18s ease-out}
+@keyframes ack43{from{transform:translateY(5px);opacity:.25}}
+@media(max-height:440px){#hud[data-shot=tail] .proof39{top:45%}#hud[data-shot=tail] .proof39 section{padding:6px 9px}}
+@media(orientation:portrait) and (max-height:560px){
+ #page.final .verdict{width:100%;padding:0 10px;gap:4px}
+ #page.final .shell{gap:8vh}
+ #page.final .epilogue39{top:64px;width:32dvh}
+ #hud[data-shot=tail] #cue{width:93%;left:50%;top:14%;bottom:auto}
+ #hud[data-shot=tail] #cue>span{font-size:.9rem;line-height:1.16;padding:6px}
+}
+@media(orientation:landscape) and (max-height:390px){
+ #hud .still39{top:23%;width:min(26vw,44vh)}
+}
+@media(max-height:540px){.proof39 section.marked43:after{width:20px;height:20px;font-size:15px;bottom:4px;right:4px}}

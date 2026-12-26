@@ -52,11 +52,11 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    }
    return q
   }
-  const opening=line(0),setup=[0,1,7].includes(m)?null:line(6),q=cue39({...s,extra:13})
+  const opening=line(0),setup=[0,1,3,4,5,7,8,10].includes(m)?null:line(6),q=cue39({...s,extra:13})
   assert.equal(opening.b,6)
   assert.equal(setup?.b??6,q.a)
   assert.equal(q.id,20)
-  assert.ok([0,1,7].includes(m)?q.a===6:q.a>=8&&q.a<=12)
+  assert.ok([0,1,3,4,5,7,8,10].includes(m)?q.a===6:q.a>=8&&q.a<=12)
   assert.equal(q.b,airborne(m)?17:m===11?18:18.5)
   assert.equal(q.type,airborne(m)?'mesh':'detail')
   assert.equal(q.text,undefined)
@@ -282,5 +282,20 @@ test('The fare and Pilar’s message can restore one missing carbon and turn a b
   assert.equal(ending(s),photo||restored?0:3)
   assert.equal(act39(s,{safe:true}),false)
   assert.equal(s.proof.length,photo||restored?5:4)
+ }
+})
+
+test('A receipt marked during the voice line counts once after a stalled frame',()=>{
+ for(const mark of [0,1]){
+  const s=shot(11)
+  step39(s,7)
+  s.mark43=mark
+  const hits=s.hit,miss=s.miss
+  step39(s,12)
+  assert.ok(s.done[20])
+  assert.equal(s.answer40,12)
+  assert.equal(s.hit,hits+(1-mark))
+  assert.equal(s.miss,miss+mark)
+  assert.equal(act39(s,{safe:true}),false)
  }
 })

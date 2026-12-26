@@ -1,4 +1,4 @@
-import {vardaStage} from './varda37.js?v=41'
+import {vardaStage} from './varda37.js?v=43'
 import {bankRun,crossing,linkPhase,clockTime} from './cable41.js?v=41'
 // Three launch runs. Coordinates and lens keys use metres and seconds. A key
 // has time, position, aim point, vertical field of view and optional bank.

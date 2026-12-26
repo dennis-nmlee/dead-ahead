@@ -1,3 +1,4 @@
+import {actor,perform} from './actors43.js?v=43'
 // Physical staging for the five walking interiors and the quay.
 // All measurements are in metres. Furniture stays fixed as the lens travels.
 import * as T from './three.js'
@@ -12,12 +13,39 @@ const build=(parent,x,y,z,fill)=>{
  const b=new Block();fill(b);return place(parent,b.finish(),x,y,z)
 }
 const arrival={3:11.9,4:10.9,8:10.75,10:8.4,11:12.65}
+const shadeGeo=new T.CircleGeometry(1,18),shadeMat=new T.MeshBasicMaterial({color:0x0c1219,transparent:true,opacity:.26,depthWrite:false})
+function shadow(r,o){
+ const contact=place(r,new T.Mesh(shadeGeo,shadeMat),0,.013,0)
+ contact.rotation.x=-Math.PI/2
+ contact.scale.set(.44,.29,1)
+ o.userData.contact=contact
+}
+function play(o,t,pose){
+ perform(o,t,pose)
+ const c=o.userData.contact
+ c.position.x=o.position.x;c.position.z=o.position.z
+}
+// The camera is at local Z 2.79 when the guard reaches out. Yan's
+// sleeve enters from below the lens and locks to the moving wrist.
+function kitArm(k,grip){
+ k.arm.visible=grip>.01
+ if(!k.arm.visible)return
+ const wrist=k.palm.applyQuaternion(k.guard.quaternion).add(k.guard.position)
+ const start=new V(-.287,.59,2.63),delta=wrist.sub(start),len=delta.length()
+ k.arm.position.copy(start)
+ k.arm.quaternion.setFromUnitVectors(new V(0,1,0),delta.normalize())
+ k.arm.scale.y=len*grip/1.09
+}
 function stage(w){
  const m=w.m,h=arrival[m],r=new T.Group()
  w.scene.add(r);r.position.set(...point(m,h))
  const ahead=new V(...point(m,h-.4));r.lookAt(ahead)
  const kit={r}
- const human=(name,x,z,k=1,yaw=0)=>place(r,prop(name),x,.025,z,yaw,k)
+ const human=(name,x,z,k=1,yaw=0)=>{
+  const o=place(r,actor(name),x,.008,z,yaw,k)
+  shadow(r,o)
+  return o
+ }
  const leg=(b,x,z)=>b.box(x,.48,z,.036,.91,.05,trim,7)
  function desk(width,wood){
   build(r,0,0,0,b=>{
@@ -48,10 +76,25 @@ function stage(w){
    for(let j=0;j<15;j++)b.box(-.16+j*.009,.098,.2,.003+j%4*.001,.025,.002,ink)
   }))
  }else if(m===4){
+  kit.palm=new V()
+  kit.arm=new T.Group()
+  r.add(kit.arm)
+  const sleeve=new T.CylinderGeometry(.049,.087,1,16)
+  const forearm=place(kit.arm,new T.Mesh(sleeve,new T.MeshPhongMaterial({color:0x14425a})),0,.5,0)
+  forearm.userData.local=true
+  const contact=(x,y,z,rx,ry,rz,color)=>{
+   const joint=place(kit.arm,new T.Mesh(new T.SphereGeometry(1,10,6),new T.MeshPhongMaterial({color})),x,y,z)
+   joint.scale.set(rx,ry,rz);joint.userData.local=true
+   joint.geometry.addEventListener('dispose',()=>joint.material.dispose())
+  }
+  sleeve.addEventListener('dispose',()=>forearm.material.dispose())
+  for(const j of [.71,.79,.87])contact(0,j,0,.061,.023,.061,0x123448)
+  contact(0,.93,0,.058,.018,.058,0xd99a43)
+  contact(0,.96,0,.055,.041,.055,0x112739)
+  contact(0,1.06,0,.052,.085,.046,0xce845b)
+  for(let i=0;i<4;i++)contact(.011,1.09+i*.019,.014,.068,.018,.043,0xde9d72)
+  contact(-.031,1.083,-.039,.037,.068,.028,0xc18860)
   kit.guard=human('guard',-.19,3.55)
-  kit.guard.geometry=kit.guard.geometry.clone()
-  kit.guard.userData.local=true
-  kit.rest=kit.guard.geometry.attributes.position.array.slice()
   kit.bag=build(r,.31,.1,.04,b=>{
    b.add('bag',0,0,0,0,1.38)
    b.box(0,.25,.255,.48,.17,.023,0xaf7437)
@@ -71,9 +114,9 @@ function stage(w){
    b.plane('48',0,.77,-.216,.38)
   })
  }else if(m===8){
-  kit.bus=human('bus',-1.95,-5.75,1,Math.PI)
+  kit.bus=place(r,prop('bus'),-1.95,.01,-5.75,Math.PI)
   kit.family=[human('courier',.37,3.65,1,-.23),human('worker',-.28,3.35,.96,.12)]
-  kit.family.push(human('suitcase',.87,3.68,.85))
+  kit.family.push(place(r,prop('suitcase'),.87,.016,3.68,0,.85))
   desk(1.68,false)
   kit.driver=human('guard',.58,-.61,1,-.48)
   build(r,0,.97,0,b=>{
@@ -152,6 +195,7 @@ function stage(w){
 export function walking(w,s,id,rig){
  const {m,t}=s,k=w.ground??=stage(w),{r}=k,pts=[],a=w.c.aspect,quiet=w.opt.reduce
  const at=(n,time=.7,fallback=60)=>ease((t-(s.at[n]??fallback))/time)
+ const window=(a,b,r=.5)=>ease((t-a)/r)*ease((b-t)/r)
  const push=(x,y,z,u,v,d,vertical,horizontal,start,length)=>{
   const blend=ease((t-start)/length)
   const h=quiet?0:.055*Math.sin(.58*t)
@@ -166,26 +210,32 @@ export function walking(w,s,id,rig){
   const view=ease((t-9.8)/2.28)*ease((21-t)/2.6)
   const grab=at(5)
   k.mail[1].position.y=1.16+.13*grab;k.mail[1].position.z=.19*grab
-  k.clerk.rotation.y=.41+.67*ease((t-18)/2)
+  const choice=at(7),worried=window(17.5,22.74),warn=s.record[3]===0?choice:0
+  const point=window(8.43,15.2)*(1-grab)
+  k.clerk.rotation.y=.41+.29*point-.31*worried+.32*choice
+  play(k.clerk,t,{look:-.36*worried+.25*point-.34*warn,nod:.32*point+.38*grab*(1-worried)+.23*warn*Math.sin(t*5.8),
+   lean:.1*worried+.07*point,talk:window(0,3.43)+window(17.57,21.2),
+   reach:{1:[.28,1.3,.46,point],'-1':[-.12,1.34,.22,worried]}})
   push(.43-.36*view,1.58,2.67-1.22*view,-.21+.21*view,1.22+.084*view,0,53-19*view,46-.1*view,6,4)
   if(id===5)k.mail.forEach((o,i)=>offer(o,i,0,.164,.2))
  }else if(m===4){
   const move=ease((t-5)/5.7),search=ease((t-9.35)/3.45)*ease((20.7-t)/2.6)
   const slide=ease((t-18.7)/1.7),grab=at(7),saved=s.record[4]===0?grab:0
-  k.guard.position.set(-.12-.29*move,.035,3.55-3.5*move+slide*.23)
-  // Keep the shoes planted under braking, flex the knees, then turn the upper body.
-  const stumble=slide*(1-saved),pos=k.guard.geometry.attributes.position
-  const stride=Math.sin(4*Math.PI*move)*Math.sin(Math.PI*move)
-  k.guard.rotation.set(0,-.38*search+.25*move,0)
-  for(let i=0;i<pos.count;i++){
-   const j=i*3,x=k.rest[j],y=k.rest[j+1],z=k.rest[j+2]
-   const torso=ease((y-.44)/1.24),knee=Math.sin(Math.PI*Math.min(1,y/.96))
-   const step=stride*Math.sign(x)*(1-ease(y/.79))
-   const reach=stumble*ease((Math.abs(x)-.155)/.053)*ease((y-.71)/.16)*ease((1.43-y)/.47)
-   pos.setXYZ(i,x-stumble*torso*.22+Math.sign(x)*reach*.18,y-.154*stumble*ease(y/1.01)+Math.max(0,step)*.065+reach*.26,
-    z+torso*(search*.21+stumble*.39)+knee*stumble*.133+step*.178+reach*.225)
-  }
-  pos.needsUpdate=true
+  const caught=s.record[4]===0,age=caught?t-(s.at[7]??99):-3
+  const grip=ease(age/.29)*ease((1.47-age)/.49)
+  const stumble=slide*(1-ease((age-.28)/.94))*(1-ease((t-26.78)/1.5)),brake=window(18.67,20.47),answer=at(1,.49)
+  k.guard.position.set(-.12-.29*move,.006,3.55-3.5*move+slide*.23)
+  // Turn into the aisle, take six steps away from Yan and plant both
+  // shoes before the carriage jolts. Bracing moves joints, never cloth.
+  const turn=ease((t-4.88)/1.03)*(1-ease((t-9.77)/1.14))
+  const walk=ease(move*13)*ease((1-move)*13)
+  k.guard.rotation.y=3.19*turn+.56*search+.23*slide
+  play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.34*stumble+.13*brake,
+   duck:.17*stumble+.057*brake,roll:.16*stumble-.08*brake,twist:.23*brake,
+   nod:.18*search+.12*answer*(1-move)+.19*saved,look:.19*search-.36*stumble+.097*Math.sin(4.88*t)*stumble,
+   talk:window(9.5,12.8)+window(18.3,20.6),
+   reach:{1:[.5,.9,.27,search*(1-slide)],'-1':[-.29,1.19+brake*.22+.044*Math.sin(4.8*t)*stumble,.66,stumble+grip*(1-stumble)]}})
+  kitArm(k,grip)
   const out=s.record[4]===1?grab:0
   k.bag.position.set(.31+.08*slide-.18*out,.15+.14*at(5)-.238*slide+.69*out,.04+.63*slide+.32*out)
   const visible=at(5,.56)
@@ -196,13 +246,30 @@ export function walking(w,s,id,rig){
   if(id===1||id===7)offer(k.guard,0,0,1.06,0)
   if(id===5||id===7)offer(k.bag,1,0,.25,.27)
  }else if(m===8){
-  const aboard=ease((t-(s.at[1]??9.2))/2.9),step=ease((t-9.3)/3.7),log=ease((t-11)/2.25)*ease((21-t)/2.5)
-  k.family.forEach((o,i)=>{
-   o.position.x=[.37,-.28,.87][i]-2.28*ease(aboard*1.8)
-   o.position.z=[3.65,3.35,3.68][i]-5.25*ease((aboard-.23)/.77)
-   o.rotation.y=-Math.PI*ease(aboard*1.55)
-   o.position.y=.025+.042*Math.abs(Math.sin(aboard*21))*(1-aboard)
-  })
+  const step=ease((t-9.3)/3.7),log=ease((t-11)/2.25)*ease((21-t)/2.5)
+  const call=s.at[1]??9.2,wave=window(2.9,call+.39,.47)
+  // Follow the front of the coach. Stop short of its bumper and the desk.
+  // The case is pulled by its handle, trailing its owner's right hand.
+  for(let i=0;i<2;i++){
+   const o=k.family[i],u=t-call-.22-.29*i,duration=3.53-.55*i
+   const travel=ease(u/duration),walking=ease(travel*10)*ease((1-travel)*10)
+   const dx=i?-1.93:-1.09,dz=i?-1.46:-2.38,offset=i?-.28:.37
+   o.position.set(offset+dx*travel,.008,(i?3.35:3.65)+dz*travel)
+   o.rotation.y=(i?.27:-.25)*(1-ease((u+.26)/.88))+Math.atan2(dx,dz)*ease((u+.26)/.88)
+   const reach=i?{}:{'-1':[-.29,1.58+.05*Math.sin(t*6),.29,wave],1:[.36,.94,-.17,.99]}
+   play(o,t,{seed:i*2.68,walk:walking,distance:travel*Math.hypot(dx,dz),look:i?.54*wave:-.48*window(1.35,3.23),
+    nod:.12*wave+.11*walking,talk:i?window(9.24,12.77):0,reach})
+   if(!i){
+    const bag=k.family[2]
+    // Projection onto world ground keeps both wheels at the same height.
+    bag.position.set(.35,.006,-.12-.109*walking).applyQuaternion(o.quaternion)
+    bag.position.x+=o.position.x;bag.position.z+=o.position.z
+    bag.rotation.set(.14*walking,o.rotation.y,0,'YXZ')
+   }
+  }
+  const answer=at(5),point=window(10.3,18.8)
+  play(k.driver,t,{look:-.36*window(6,10)+.34*answer,lean:.18*point,nod:.28*point+.14*answer*Math.sin(t*4.4),
+   reach:{'-1':[-.21,1.11,.48,point*(1-answer)]}})
   k.log.rotation.y=-.68*at(5);k.log.position.y=1.024+at(5)*.16
   push(.19+.28*step,1.57,7.31-5.06*step-.88*log,.02+.13*step,1.17+.115*step,2.94-2.94*step,50-16*log,40+13*step-5*log,1.25,3.01)
   if(id===1)for(const o of k.family.slice(0,2))offer(o,0,0,1.09,0)
@@ -220,6 +287,9 @@ export function walking(w,s,id,rig){
   const stamped=at(5,.62)
   k.stamp.position.set(-.65*stamped,1.071+.38*Math.sin(Math.PI*stamped)+.076*stamped,.05)
   k.seal.visible=stamped>.25
+  const reach=window(12.3,19.38,.71)*(1-stamped)
+  play(k.officer,t,{seed:1.69,nod:.24*reach+.15*Math.sin(Math.PI*stamped),lean:.29*reach+.12*window(19.3,21.5),
+    look:-.34*reach+.27*window(19.71,24.2),twist:-.21*reach,reach:{'-1':[-.24,1.38,.59,reach],1:[.34,1.24,.48,window(20.14,23.7)]}})
   push(k.gateX-.38,1.44,speeds[m]*(arrival[m]-7.8)+2.24,k.gateX-.52,1.1,speeds[m]*(arrival[m]-7.8),44,39,1.5,2.68)
   push(.3+.4*pull,1.59,1.61+1.4*pull,.175*pull,1.24+.14*pull,0,37+16*pull,42+14*pull,8.65,4.26)
   if(id===1)offer(k.button,1,0,0,.08)

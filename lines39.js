@@ -22,7 +22,7 @@ export const followups = {
   3: {
     title: 'Return to reception|退回前台|退返去大堂',
     setup: 'The clerk brings down the sealed case. “Vale told me to bin it.”|前台拿来封条完好的箱子。“韦尔叫我扔掉。”|職員拎咗個箱落嚟，封條仲喺度。「韋爾叫我掉咗佢。」',
-    action: 'The label names Irena personally. Show the clerk who she is.|收件人写的是伊雷娜本人。向前台出示身份证明。|收件人寫明係伊蓮娜本人。畀職員睇吓佢嘅身分證明。',
+    action: 'The case is addressed to Irena. Which card proves who she is?|箱子收件人是伊雷娜。哪张证件能证明身份？|個箱寫明畀伊蓮娜。邊張證件證明到佢嘅身份？',
     options: ['Photo ID|带照片的证件|有相嘅證件', 'Company pass|公司门卡|公司門卡'],
     success: 'The clerk checks her face. “Would you mind signing twice? Once for me.”|职员核对了照片。“能签两份吗？我想自己留一份。”|職員對過張相。「可唔可以簽兩份？我想自己留返一份。」',
     miss: 'The night manager checks Irena’s guest record and releases the case.|夜班经理核对了伊雷娜的入住登记，把箱子交给她。|夜更經理對過伊蓮娜嘅入住紀錄，將個箱交畀佢。',
@@ -35,12 +35,12 @@ export const followups = {
     options: ['Lift the whole stack|整叠托起|成疊托起', 'Peel off one sheet|揭下第一页|揭起頭一張'],
     success: 'The pages slide onto a support. Above the fold, a faint line survives.|整叠收据滑上托板。折痕上方还隐约看得见一行字。|成疊收據托上咗塊板。摺痕上面仲隱約見到一行字。',
     miss: 'A corner tears. The guard slips a board under the wet stack.|纸角破了。邮务员把硬板垫进整叠湿纸下面。|紙角爛咗。郵務員攝咗塊硬板喺疊濕紙下面。',
-    exit: 'Irena’s scans all stop at that fold. What did someone cut off?|伊雷娜发来的扫描件都只到那条折痕。上面裁掉了什么？|伊蓮娜傳嚟嘅掃描檔張張都去到條摺痕。上面剪走咗乜？'
+    exit: 'Irena’s scans all stop at the same fold. What did someone cut off?|伊雷娜发来的扫描件都只到同一条折痕。上面裁掉了什么？|伊蓮娜傳嚟嘅掃描檔張張都去到條摺痕。上面剪走咗乜？'
   },
   5: {
     title: 'A message from Miren|米伦的留言|米倫傳嚟嘅留言',
     setup: 'Pilar’s daughter left a message the day she signed that yellow slip.|皮拉尔的女儿签下黄色存根那天，给妈妈留过一条信息。|皮拉爾個女簽張黃底單嗰日，留過個訊息畀阿媽。',
-    action: 'What did she get that day? Open the message.|打开信息，看看她那天收到了什么。|開個訊息睇吓佢嗰日收到乜。',
+    action: 'What did she sign for? Open the message.|打开信息，看看她签收了什么。|開個訊息睇吓佢簽收咗乜。',
     options: ['Read message|查看信息|睇訊息'],
     success: '“Mum, they gave me bus fare. Driving lessons will have to wait.”|“妈，他们就给了车费。学车的事还得等等。”|「媽，佢哋淨係畀咗車錢。學車要遲啲先喇。」',
     miss: 'Pilar remembers that day. Her daughter had just enough for the bus.|皮拉尔还记得那天。女儿拿到的钱只够坐大巴。|皮拉爾仲記得嗰日。個女收到嘅錢啱啱夠搭旅巴。',
@@ -57,16 +57,16 @@ export const followups = {
   8: {
     title: 'Off the record|录音之外|熄咗錄音先講',
     setup: 'At the school a welder whispers, “My son’s an apprentice at the yard.”|到了学校，一名焊工轻声说：“我儿子在船厂当学徒。”|到咗學校，有個焊工細細聲講：「我個仔喺船廠做學徒。」',
-    action: 'The union is recording the meeting. Give him a moment in private.|工会在给会议录音。让他私下说几句。|工會開緊會，有錄音。畀佢私底下講兩句。',
+    action: '“My son works at the yard.” Stop recording so he can speak freely.|“我儿子在船厂上班。”暂停录音，让他放心说。|「我個仔喺船廠做。」暫停錄音，等佢放心講。',
     options: ['Pause recording|暂停录音|暫停錄音'],
-    success: '“His review’s on Monday. I’ll testify if they seal the names.”|“周一就要考评他了。要是能保密，我愿意作证。”|「星期一就到佢做考評。唔公開人名，我就肯作證。」',
+    success: '“My son’s review is Monday. Seal our names and I’ll testify.”|“我儿子周一要考核。封存姓名，我就作证。”|「我個仔星期一考核。唔公開名，我就出嚟作證。」',
     miss: 'He waits until the meeting ends. He’ll only speak in private.|他等到散会才开口。他只肯私下作证。|佢等到散會先開口。佢淨係肯私底下作證。',
     exit: 'The crew vote to let Yan choose. Some won’t testify in public.|工友投票决定让阿欣选。有几个人不愿公开作证。|工友投票決定畀阿欣揀。有幾個人唔肯公開作證。'
   },
   10: {
     title: 'In her own hand|亲笔更正|親筆更正',
-    setup: 'Eno calls. “Vale offered me a job if I skip the public hearing.”|埃诺来电。“韦尔说，只要我不出席公开听证，他就给我一份工作。”|埃諾打嚟。「韋爾話，我唔出席公開聆訊，佢就畀份工我。」',
-    action: 'Irena’s rule attached the signatures automatically. Have her sign the correction.|伊雷娜设的规则自动附上了签名。请她亲笔签署更正书。|伊蓮娜定嘅規矩自動夾咗啲簽名落份報告。請佢親手簽更正書。',
+    setup: 'The correction will also show who approved the error.|更正书会列出当时的审批人。|更正書會寫明當日邊個批。',
+    action: 'Withdraw Irena’s approval. Sign the correction.|撤回伊雷娜的审批，在更正书上签字。|撤回伊蓮娜嘅批核，喺更正書簽名。',
     options: ['Sign correction|签署更正书|簽更正書'],
     success: '“Start with my name.” Irena sends her signed correction to Yan.|“先写我的名字。”伊雷娜把签好的更正书发给阿欣。|「寫我個名先。」伊蓮娜將簽好嘅更正書傳畀阿欣。',
     miss: 'The manager waits. Finally Irena signs and sends the correction to Yan.|经理没催。伊雷娜终于签了字，把更正书发给阿欣。|經理冇催佢。伊蓮娜終於簽咗名，將更正書傳畀阿欣。',

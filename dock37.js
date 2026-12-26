@@ -445,7 +445,7 @@ function follow(r,w,t,side,cast){
   [14.49,-2.37,3.36,20.58],[15.39,-3.67,4.21,13.48],[16.6,-3.41,3.44,4.75],
   [17.64,-2.37,3.9,3.36],[19.24,-1.63,4.86,3.35],[21.69,-2.15,3.38,2.95],
   [22.99,-2.63,3.14,2.29],[24.64,-4.42,2.08,.35],[27,-3.33,1.67,-.66],
-  [28.1,-3.2,1.84,-.88],[29,-3.81,2.62,-.25],[30.3,-6.5,4.38,1.48]
+  [28.1,-3.2,1.84,-.88],[29,-3.81,2.62,-.25],[30.3,-6.5,4.38,1.48],[31.55,-7.84,5.84,4.09]
  ],t)
  const early=flight(t-.19,side),next=flight(t+.26,side),future=flight(t+.46,side)
  const a=next.clone().sub(early).normalize(),b=future.clone().sub(next).normalize()
@@ -563,10 +563,13 @@ function throwLine({ring,line,c,eno,backup},{cast,safe,tap},t){
 export function dock(w,s,id){
  const r=w.tour||build(w,s.seed),{scene,c,mail,raft,cargo,eno}=r,k=w.opt.reduce?0:1
  w.cut=r
- updatePort(r,s.t,k)
- const state=action(r,s,k)
- follow(r,w,s.t,s.routes?.[0]||0,state.cast)
- throwLine(r,state,s.t)
+ // Once even the backup line is secure, let the camera climb and
+ // the sea keep rolling. Keep the original input and save coordinates.
+ const t=s.t+Math.max(0,s.t-29.82)*8
+ updatePort(r,t,k)
+ const state=action(r,t===s.t?s:{...s,t},k)
+ follow(r,w,t,s.routes?.[0]||0,state.cast)
+ throwLine(r,state,t)
  scene.updateMatrixWorld()
  w.r.render(scene,c)
  const boat={object:mail,focus:cargo.localToWorld(new V(0,.182,.108)),side:1}

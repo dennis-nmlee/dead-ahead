@@ -806,16 +806,20 @@ function receiver(scene,side){
  b.box(0,1.286,.161,.099,.322,.032,cream)
  b.box(-.121,1.277,.16,.095,.065,.022,gold)
  b.post(0,1.47,0,.071,.215,skin)
- b.ball(0,1.658,.024,.289,.374,.303,skin,true)
- b.ball(0,1.75,-.014,.337,.253,.351,hair,true)
- b.ball(0,1.631,.175,.054,.057,.039,skin)
- b.box(0,1.574,.157,.076,.016,.019,wood)
- if(side<0)b.ball(0,1.75,-.189,.24,.251,.22,hair,true)
- for(const k of sides){
-  b.ball(k*.058,1.67,.156,.025,.024,.031,iron)
-  b.box(k*.057,1.704,.152,.051,.013,.019,hair)
- }
  b.finish(g)
+ const pivot=new T.Group()
+ pivot.position.set(0,1.49,0);g.add(pivot)
+ const face=new Paint()
+ face.ball(0,1.658,.024,.289,.374,.303,skin,true)
+ face.ball(0,1.75,-.014,.337,.253,.351,hair,true)
+ face.ball(0,1.631,.175,.054,.057,.039,skin)
+ face.box(0,1.574,.157,.076,.016,.019,wood)
+ if(side<0)face.ball(0,1.75,-.189,.24,.251,.22,hair,true)
+ for(const k of sides){
+  face.ball(k*.058,1.67,.156,.025,.024,.031,iron)
+  face.box(k*.057,1.704,.152,.051,.013,.019,hair)
+ }
+ face.finish(pivot).position.y=-1.49
  const arms=sides.map(k=>{
   const part=(c,d)=>{
    const p=new Paint();p.box(0,0,0,d,1,d,c)
@@ -830,7 +834,10 @@ function receiver(scene,side){
   p.quaternion.setFromUnitVectors(up,dir.normalize())
  }
  g.updateMatrixWorld()
- return (reach,box)=>{
+ return (reach,box,t,ack)=>{
+  pivot.rotation.x=.105*reach+.25*Math.sin(Math.PI*ack)
+  pivot.rotation.y=.117*Math.sin(2.23*t+side)-side*.32*ack
+
   for(const {k,upper,lower,hand} of arms){
    const shoulder=new V(.235*k,1.364,0)
    // Close fingers around the two side grips. The arm on the
@@ -909,8 +916,10 @@ export function varda(w,s,id){
  const clear=side?ease((t-29.11)/.53):0
  bike.parcel.position.set(-clear*.621,.183*sin(pi*take)-.145*ease((t-29.64)/.21)*clear,side*.765*clear)
  bike.bands.forEach((b,i)=>b.visible=i===choice&&take>.91)
+ const ack=side?ease((t-29.81)/.19):0
+ bike.parcel.position.y-=.091*ack
  const box=bike.parcel.localToWorld(new V(-.706,1.309,0))
- rig.staff.forEach((receive,i)=>receive(choice===i?reach:0,box))
+ rig.staff.forEach((receive,i)=>receive(choice===i?reach:0,box,t,choice===i?ack:0))
  car.position.set(rail(arcade?tail:sweep,t)[0],0,-149.31)
  car.getObjectByName('roof lamp').position.z=k&&sin(8*t)<0?-.49:.49
  traffic.forEach((o,j)=>{
@@ -933,7 +942,7 @@ export function varda(w,s,id){
  river.uniforms.time.value=t*k
  const [x,y,z,head,pitch,bank,F,H]=rail(course,t)
  const end=ease((t-28.07)/1.19)
- c.position.set(x+8.3*alt,y-4.38*alt,z+side*end*2.58)
+ c.position.set(x+8.3*alt-.27*ack,y-4.38*alt+.12*ack,z+side*(end*2.58+.38*ack))
  sky.position.copy(c.position)
  const target=new V(bx-.68,1.29,bz+.12)
  target.z+=side*(.546*end+.134*take);target.x-=.33*take;target.y+=.153*end

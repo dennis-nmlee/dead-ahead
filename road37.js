@@ -1,5 +1,6 @@
 // Both cars travel over the same measured roads as their passengers. Route
 // changes happen beyond the action windows, so a late vote cannot move a van.
+import {mirror} from './city.js?v=40'
 import {postalVan} from './van40.js?v=40'
 import * as T from './three.js'
 import {Block,prop} from './graphics.js?v=36'
@@ -160,23 +161,114 @@ function luma(scene){
   shadow(g,0,.044,0,name==='bus'||name==='truck'?1.43:1.06,name==='bus'?5.74:name==='truck'?4.46:2.68)
   return g
  })
- const stop=build(scene,(box,b)=>{
-  const [x,,z]=point(1,32)
-  box(x,6.32,z,16,.23,8,steel,8)
-  box(x,5.11,z,13.5,2.26,.45,ink,11)
-  plate(b,'AIRPORT',x,5.11,z+.244,6.52,1.61,'#24433f','#eefff6')
+ // Last overtake, close enough to make out the plate, hatch lip and LEDs.
+ const hatch=traffic[5]
+ build(hatch,(box,b)=>{
+  box(0,.406,2.308,.499,.157,.028,ink)
+  plate(b,'LU 628',0,.406,2.326,.459,.116,'#ebdfb6','#26282b')
+  box(0,.681,2.272,.83,.018,.02,0xc9cbd2)
+  box(0,.774,2.212,1.494,.03,.115,steel)
+  box(0,.585,2.256,.126,.053,.026,0xb9c6c9)
   for(const d of sides){
-   box(x+d*6.1,2.48,z,.38,5,.45,steel)
-   for(let j=0;j<6;j++)box(x+d*6.1,.21+j*.36,z+.25,.41,.189,.03,j%2?amber:ink)
-   b.add('windsock',x+d*7.3,6.56,z+1,0,1.12)
+   box(d*.92,.707,.964,.034,.033,.162,steel)
+   box(d*.922,.592,.142,.012,.32,.012,ink)
+   box(d*.592,.333,2.296,.215,.026,.017,0xaf2323,-2)
+   for(let i=0;i<6;i++)box(d*(.469+.031*i),.608,2.276,.022,.052,.008,0xffb08b,-2)
   }
  })
- return {post,other,plane,traffic,stop}
+ const terminal=airport(scene)
+ return {post,other,plane,traffic,...terminal}
+}
+// One continuous shot connects the postal lane to the train Yan takes.
+// The tracks cross the two approach lanes beyond the final merge. The
+// cargo barrier finishes lifting before the courier enters its sweep.
+function airport(scene){
+ const [x,,z]=point(1,31.07)
+ const stop=build(scene,(box,b)=>{
+  box(0,6.04,0,185,.85,4.15,0x617985,6)
+  box(0,5.69,2.03,185,.24,.21,ink)
+  box(0,6.25,2.12,185,.21,.16,0xb8c8c4)
+  for(let i=-5;i<=5;i++){
+   const u=15*i
+   if(i){
+    box(u,2.8,0,1.24,5.62,1.65,0x73848a,6)
+    box(u,5.2,0,6.2,.87,2.81,0x899a99,6)
+   }
+   for(let h=0;h<5;h++)box(u+h*3,6.55,1.96,.067,.67,.067,steel)
+  }
+  box(0,6.86,1.96,184,.064,.064,steel)
+  for(const d of sides){
+   box(0,6.51,d*.69,185,.15,.14,steel)
+   box(3.19*d,4.96,1.91,6.26,1.27,.38,ink,11)
+   box(3.19*d,4.28,1.9,5.93,.09,.39,0xffebbf,-2)
+   plate(b,d<0?'AIR MAIL':'RAIL LINK',d*3.05,4.96,2.115,4.93,1.065,
+    d<0?'#074c48':'#0f3359','#f7f9e7')
+   for(let j=0;j<2;j++){
+    box(d*6.29,2.95,-j*6,.32,5.92,.33,steel,8)
+    if(j===1)box(d*6.29,5.43,-3,.44,.46,6.5,steel,8)
+    for(let h=0;h<6;h++)box(d*6.29,.21+h*.36,.18-j*6,.34,.18,.04,h%2?amber:ink)
+   }
+   // Sunken lane lights follow the road after the divider.
+   for(let h=0;h<8;h++){
+    box(d*5.83,.03,15-h*5,.15,.05,.38,0xffc462,-2)
+    box(d*.75,.03,-h*5,.093,.04,.29,0x61c8ff,-2)
+   }
+   for(const j of sides)box(d*3.04+j*.38,.027,7.8,.22,.024,1.52,0xe2dfb4,-1,j*.55)
+   box(d*3.04,.027,8.97,.24,.024,2.74,0xe2dfb4)
+  }
+  box(0,.13,-6,1.09,.26,19.4,0xd3d2bd,6)
+  box(0,1.16,-.72,1.46,1.94,3.6,steel,7)
+  box(0,2.13,-.72,1.46,1.37,3.6,0x274353)
+  box(0,2.48,1.09,1.38,.51,.02,0x395569)
+  box(0,2.69,1.102,1.19,.049,.016,0xffd483,-2)
+  box(0,1.55,1.12,1.51,.088,.28,ink)
+  box(.36,1.76,1.097,.45,.298,.03,ink)
+  box(.36,1.77,1.117,.399,.242,.012,0x609190,-2)
+  for(const d of sides){
+   box(.735*d,2.14,-.3,.03,1.38,.062,steel)
+   box(.74*d,2.67,.39,.024,.041,1.1,0xffd483,-2)
+  }
+  for(const d of sides)box(d*.718,2.1,1.09,.1,1.43,.1,0xbaab8b)
+  box(0,2.94,-.72,1.98,.29,3.95,0xeaa329)
+  box(0,3.06,-.72,2.05,.12,4.01,ink)
+  for(let i=0;i<3;i++)box(0,.52+.29*i,1.11,1.39,.152,.055,amber,-2)
+  for(const d of sides){
+   box(.36*d,.61,2.89,.15,1.02,.15,ink)
+   box(.36*d,.88,2.89,.16,.17,.16,amber,-2)
+  }
+  box(-5.63,.67,1.45,.52,1.38,.45,amber)
+  box(-5.63,1.37,1.45,.53,.48,.46,ink)
+  box(-5.63,2.01,1.45,.19,.98,.16,steel)
+  box(-5.63,2.44,1.45,.63,1.21,.48,ink)
+ })
+ mirror(stop)
+ stop.position.set(x,0,z)
+ const arm=build(stop,box=>{
+  box(2.085,0,0,4.17,.14,.1,0xffe8bc,-2)
+  for(let i=0;i<6;i++)box(i*.675+.23,0,.056,.36,.143,.011,0xef3a36,-2)
+  box(0,0,.094,.34,.31,.089,steel)
+ })
+ arm.position.set(-5.63,1.33,1.45)
+ const lamps=sides.map(d=>build(stop,box=>box(-5.63,2.44-d*.26,1.71,.42,.37,.04,d<0?0xff331d:0x5dffc1,-2)))
+ const train=build(stop,(box,b)=>{
+  for(const d of [-1,0,1]){
+   const at=d*18.07
+   b.add('train',at,0,0,-pi/2,.86)
+   // Glints in the saloon windows move with the cars.
+   for(const j of [0,2,3,4,5,6,7,8,10]){
+    box(at+(j-5)*1.47,2.73,1.265,1.23,.083,.026,0xffe3ad,-2)
+    box(at+(j-5)*1.47,2.1,1.265,1.23,.82,.024,0x476069)
+   }
+   if(d)box(d*9.03,1.53,0,1.41,1.94,1.92,ink)
+  }
+ })
+ train.position.y=6.6
+ return {stop,arm,lamps,train}
 }
 // Time, side, lane, speed. Staggered by distance, with the two slower
 // outer lanes leaving the centre clear for the postal convoy.
 const overtake=[[1.04,1,3.98,.49],[2.76,-1,4.08,.39],[12.43,-1,3.59,.45],
- [18.89,1,3.73,.41],[20.47,-1,3.58,.54],[28.7,1,3.56,.44]]
+ [18.89,1,3.73,.41],[20.47,-1,3.58,.54],[28.7,1,3.96,.44]]
 function drive(w,s,id,k){
  const {c,road:{post,other,plane,traffic}}=w
  const t=s.t,side=s.routes?.[0]||(rand(s.seed,45)>.5?1:-1)
@@ -191,14 +283,17 @@ function drive(w,s,id,k){
  const gap=20-12.84*chase+4.93*join-5.01*call-2.75*slow+run*(5.13+2.68*Math.sin(.93*t))
  const rear=time+gap/speeds[1]
  const off=side*(1.44-1.34*join)+join*k*.52*Math.sin(t*1.24)
- const p=steer(post.g,1,rear,next,off)
+ const mail=ease((t-27.84)/1.33),rail=ease((t-28.99)/1.01)
+ const p=steer(post.g,1,rear,next,off*(1-mail)-3.1*mail)
+ // Yaw through the lane change, then square up under the gantry.
+ post.g.rotation.y+=.127*Math.sin(pi*mail)
  const away=-side
  const decoy=steer(other.g,1,rear+(.021+.029*Math.sin(1.06*t))*(1-join)+join*.36,away*ease((t-8.6)/.95),-side*1.44)
  other.g.visible=t<22
  const lens=chase*(1-join)
  const catchUp=time-pedal*.213
  const sway=k*(.38*Math.sin(1.53*t)*(1-lens)+join*1.13*Math.cos(t*.65))
- c.position.copy(place(1,catchUp,next,sway))
+ c.position.copy(place(1,catchUp,next,sway*(1-rail)+rail*2.8))
  const buckle=k*Math.sin(pi*clamp(press/.6))
  c.position.y=1.29+.14*join+.041*k*Math.cos(5.3*t)-.125*buckle-.17*lens
  const look=p.clone().lerp(decoy,.493*ease((9.65-t)/1.05))
@@ -208,6 +303,13 @@ function drive(w,s,id,k){
  const horizon=place(1,catchUp+2.29,next,.3)
  horizon.y=2.33+ease((t-26.1)/1.01)*ease((29.54-t)/1.29)*7.26
  look.lerp(horizon,(1-open)*.35)
+ const {arm,lamps,train}=w.road
+ arm.rotation.z=1.49*ease((t-28.12)/.83)
+ lamps[0].visible=t<28.9;lamps[1].visible=!lamps[0].visible
+ train.position.x=(t-29.18)*36
+ train.visible=t>26.6
+ look.y+=1.37*ease((t-28.3)/1.32)
+ look.x+=3.36*rail
  const dist=look.distanceTo(c.position)
  const wide=2.93+.24*join+1.59*(1-chase)-1.73*call+1.91*join
  const half=Math.min(wide*open+.453*dist*(1-open)+3.11*(1-chase),dist*.608)
@@ -230,10 +332,11 @@ function drive(w,s,id,k){
   g.visible=t<eta+1.46&&(i<2||t>8.6)
   if(g.visible)steer(g,1,loc,next,d*offset)
  }
- const destination=roadPos(1,32)
+ const destination=roadPos(1,30.3)
  plane.position.copy(destination);plane.position.x+=(t-27.63)*34
  plane.position.z-=9-(t-27.63)*5.3
- plane.position.y=26.1+3.64*(t-27.63)
+ plane.position.y=20.4+3.64*(t-27.63)
+ plane.scale.setScalar(1.23)
  plane.rotation.set(-.076,1.413,-.053)
  plane.visible=t>25.65
  if(id===5)return [target(post.g,0,.505,.119),target(other.g,0,.505,.119,0)]

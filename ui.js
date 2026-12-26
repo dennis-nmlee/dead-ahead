@@ -1,11 +1,11 @@
 import {filmed} from './witness41.js?v=41'
-import {review39} from './extension39.js?v=41'
+import {review39} from './extension39.js?v=43'
 import {words} from './words38.js?v=38'
 import {enabled} from './narration38.js?v=39'
 import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
-import {paths} from './encounters.js?v=36'
-import * as book from './story.js?v=41'
-import {story,clues,choices,consequences,endings} from './story.js?v=41'
+import {paths} from './encounters.js?v=43'
+import * as book from './story.js?v=43'
+import {story,clues,choices,consequences,endings} from './story.js?v=43'
 import {cities,city,person,who,times} from './routes.js?v=36'
 import {merits,ending} from './state.js?v=36'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
@@ -99,7 +99,9 @@ export function ui(mode,data,s,m,back,part=0){
  if(mode==='settings'){
   const toggle=(key,title)=>row(t(title),B('set'+key,opt[key]?'On|开|開':'Off|关|關','ghost '+(opt[key]?'on':''),'aria-label="'+t(title)+'" aria-pressed="'+!!opt[key]+'"'))
   const volume=(k,v)=>row('<label for="'+k+'">'+t(v)+'</label>','<input id="'+k+'" type="range" min="0" max="1" step=".05" value="'+(opt[k]??.9)+'">')
-  html=head(options)+languages+toggle('mute','Mute|静音|靜音')+toggle('narration','Narration|旁白|旁白')+volume('voice','Voice volume|旁白音量|旁白音量')+(l&&opt.narration?toggle('useLocal','Device voice|优先使用普通话|優先用廣東話')+small('Use an installed voice if available. Otherwise the recorded English narrator plays.|有本机普通话语音时优先使用，否则播放英文录音。|有內置廣東話語音就會用，否則播放英文錄音。'):'')+volume('music','Music|音乐|音樂')+volume('effects','Effects|音效|音效')+toggle('captions','Dialogue captions|对话字幕|對話字幕')+toggle('reduce','Reduce motion|减少动态|減少動態')+toggle('reading','More reading time|延长字幕时间|加長字幕時間')+toggle('assist','Wider touch area|扩大点按范围|加大觸控範圍')+row(t('Graphics|画质|畫質'),'<div>'+['Auto|自动|自動','Low|低|低','High|高|高'].map((v,k)=>B('q'+k,v,'chip '+(k===opt.quality?'on':''))).join('')+'</div>')+small('Listen first. Tap when the gold line appears. Pause to review the dialogue. Each clear action restores 1% kit.|先看对话。金线出现后才需点按。暂停可回看对话。完成动作可恢复1%设备。|睇完對話，見到金線先撳。暫停可以重溫對話。做到動作就補返1%裝備。')+B('credits','Credits|制作名单|製作名單')
+  const restore=B('restoreaudio','Restore sound & test|恢复并测试声音|恢復同測試聲音','ghost restore43')+'<div id="test43" class="small" role="status"></div>'
+  const direct=toggle('media','Direct music|直接播放音乐|直接播放音樂')+small('If the score stays silent, try Direct music. On some phones the volume buttons control this mode.|如果听不到配乐，请试用直接播放音乐。部分手机需用机身音量键调节。|聽唔到配樂就試吓直接播放音樂。部分手機要用機身音量掣調校。')
+  html=head(options)+languages+toggle('mute','Mute|静音|靜音')+restore+direct+toggle('narration','Narration|旁白|旁白')+volume('voice','Voice volume|旁白音量|旁白音量')+(l&&opt.narration?toggle('useLocal','Device voice|优先使用普通话|優先用廣東話')+small('Use an installed voice if available. Otherwise the recorded English narrator plays.|有本机普通话语音时优先使用，否则播放英文录音。|有內置廣東話語音就會用，否則播放英文錄音。'):'')+volume('music','Music|音乐|音樂')+volume('effects','Effects|音效|音效')+toggle('captions','Dialogue captions|对话字幕|對話字幕')+toggle('reduce','Reduce motion|减少动态|減少動態')+toggle('reading','More reading time|延长字幕时间|加長字幕時間')+toggle('assist','Wider touch area|扩大点按范围|加大觸控範圍')+row(t('Graphics|画质|畫質'),'<div>'+['Auto|自动|自動','Low|低|低','High|高|高'].map((v,k)=>B('q'+k,v,'chip '+(k===opt.quality?'on':''))).join('')+'</div>')+small('Listen first. Tap when the gold line appears. Pause to review the dialogue. Each clear action restores 1% kit.|先看对话。金线出现后才需点按。暂停可回看对话。完成动作可恢复1%设备。|睇完對話，見到金線先撳。暫停可以重溫對話。做到動作就補返1%裝備。')+B('credits','Credits|制作名单|製作名單')
  }
  if(mode==='list')html=head(chapters)+small('Replay starts from the chapter save and replaces your active run. Unlocked chapters stay open.|重玩会从该章存档开始，替换当前进度。已解锁章节保留。|重玩會由嗰章存檔開始，取代而家進度。解鎖咗嘅章節會保留。')+'<div class="chapters">'+story.map((c,i)=>B('pick'+i,'<span class="nums">'+num(i)+'</span><div class="photo" style="'+chapterArt(i)+'"></div>'+(data.base[i]?t(c.title):'···')+'<span>'+(data.base[i]?t(cities[city[i]]):'—')+'</span>',s&&i===m?'here':'',data.base[i]?s&&i===m?'aria-current="step"':'':'disabled')).join('')+'</div>'
  if(mode==='debrief'){

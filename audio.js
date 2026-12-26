@@ -1,3 +1,4 @@
+import {playbackSession,appleMobile,mediaPlayer,testSpeaker,stopTest} from './playback43.js?v=43'
 // DEAD AHEAD  |  Audio graph.
 // One AudioContext for the life of the page. Playback starts after unlock.
 // Music assets are local. All movement, machinery and interface sounds are
@@ -55,22 +56,74 @@ function output(){
   duck=gain(score)
   lowpass=filter(duck,'lowpass',12600,.45)
 }
+let unlocked=false, manual=false, backup=false, speakingNow=false
+let watchdog=0, monitorStarted=false
+const announce=()=>window.dispatchEvent(new Event('soundstate'))
+const media=mediaPlayer(announce,fetchCue)
+const direct=()=>manual||backup
+function syncMedia(){
+ if(direct())media.mix(unlocked&&!mute&&!paused,music,speakingNow)
+}
+function setDirect(wanted,auto=false){
+ const previous=direct()
+ if(auto)backup=wanted
+ else{manual=wanted;backup=false}
+ if(previous===direct()){syncMedia();return}
+ if(ctx)blend(score.gain,direct()?0:music*1.02)
+ if(direct()){
+  syncMedia()
+  media.cue([...schedule].map(i=>tracks[i]),position)
+ }else media.stop()
+ announce()
+}
+function monitor(){
+ if(!ctx||ctx.startRendering||paused||mute||!music||direct()||watchdog)return
+ const mark=ctx.currentTime
+ watchdog=setTimeout(()=>{
+  watchdog=0
+  if(!direct()&&!paused&&!mute&&music&&!document.hidden&&ctx.currentTime<=mark+.01)setDirect(true,true)
+  announce()
+ },850)
+}
+function status(){
+ if(mute)return 'muted'
+ if(!unlocked)return 'ready'
+ if(!music&&!effects)return 'empty'
+ if(direct()&&music)return media.playing()?'playing':media.blocked()?'blocked':'starting'
+ if(ctx?.state==='running'&&(running||!music))return 'playing'
+ return !watchdog&&ctx?.state!=='running'?'blocked':'starting'
+}
 function mix(m, f, off) {
   music=bound(m)
   effects=bound(f)
   mute=!!off
+  if(mute)stopTest()
+  syncMedia()
   if(!ctx)return
-  blend(score.gain,music*1.02)
+  blend(score.gain,direct()?0:music*1.02)
   blend(fx.gain,effects)
   // An extra 0.63 dB after reconstruction protects inter-sample peaks.
   blend(master.gain,mute?0:.93)
 }
 function unlock() {
+  const firstTap=!unlocked
+  unlocked=true
+  const permitted=!mute&&playbackSession()
+  if(!firstTap&&direct()&&!mute)media.retry()
+  if(!mute&&firstTap&&!permitted&&appleMobile()&&!direct())setDirect(true,true)
   const AC=window.AudioContext||window.webkitAudioContext
-  if(!AC)return
+  if(!AC){setDirect(true,true);syncMedia();return}
+  syncMedia()
   if(!ctx){
-    try{ctx=new AC({latencyHint:'interactive'})}catch{return}
-    output()
+    try{
+     try{ctx=new AC({latencyHint:'interactive'})}catch{ctx=new AC()}
+     output()
+    }catch{
+     ctx?.close?.().catch(()=>{})
+     ctx=null
+     setDirect(true,true);return
+    }
+    ctx.onstatechange=()=>{announce();if(!paused&&ctx.state!=='running')monitor()}
     delay=ctx.createDelay(.5)
     delay.delayTime.value=.13
     delay.connect(gain(fx,.18))
@@ -82,17 +135,23 @@ function unlock() {
     first.connect(master)
     first.start()
     mix(music,effects,mute)
-    setInterval(tick,108)
+    if(!monitorStarted){setInterval(tick,108);monitorStarted=true}
     if(schedule){world();tick()}
   }
-  if(!paused&&ctx.state!=='running')ctx.resume().catch(()=>{})
+  if(!paused&&ctx.state!=='running')ctx.resume().catch(announce)
+  if(!paused&&(firstTap||ctx.state!=='running'))monitor()
 }
 function pause(value) {
+  const wasPaused=paused
   paused=!!value
+  if(paused){clearTimeout(watchdog);watchdog=0;stopTest()}
+  else if(wasPaused&&unlocked&&!mute)playbackSession()
+  syncMedia()
   if(!ctx)return
   if(paused)ctx.suspend().catch(()=>{})
   else{
-    if(ctx.state!=='running')ctx.resume().catch(()=>{})
+    if(ctx.state!=='running')ctx.resume().catch(announce)
+    if(wasPaused)monitor()
     tick()
   }
 }
@@ -163,7 +222,8 @@ function change(id,index,seq,offset=0,force=false){
   position=offset
   atChange=ctx?time():0
   tension=0;moving=false;sheltered=false
-  if(!ctx){warm(tracks[seq[0]]);return}
+  if(direct())media.cue([...seq].map(i=>tracks[i]),offset,force)
+  if(!ctx){if(!direct())warm(tracks[seq[0]]);return}
   world()
   if(!force&&seq[0]!=='6'&&running?.key===tracks[seq[0]]){
     stage=1
@@ -211,6 +271,7 @@ async function load(){
     }
     loadAfter=now+Math.max(.25,end-offset-3)
     running={key,src,volume,next:loadAfter}
+    announce()
     stage++;failures=0
     if(schedule[0]==='6'&&stage===schedule.length)stage=1
   }catch{
@@ -218,6 +279,7 @@ async function load(){
       // Retry the right cue before advancing. A failed download never
       // tears down the previous loop or leaves a rejected promise cached.
       failures++
+      if(failures>=2&&!running&&!direct())setDirect(true,true)
       loadAfter=time()+(failures===1?.38:1.25)
       if(failures>=2){failures=0;stage++}
     }
@@ -676,6 +738,16 @@ function travel(s,previous){
    for(const f of [309,385])grain('triangle',f,f*.95,.085,.53,-.43,0,.04,.13,bed.amp)
   }
  }
+ if(m===1&&!s.underpass){
+  if(cross(27.49))rush(-.61,1.83,.22)
+  if(cross(28.34)){
+   rush(.83,2.43,.28)
+   for(let i=0;i<8;i++)for(const gap of [0,.082]){
+    grain('noise',1610,396,.16,.103,.83-.216*i,.29*i+gap,.005,.19,bed.amp)
+    grain('triangle',182,55,.062,.135,.75-.202*i,.29*i+gap,.008,.26,bed.amp)
+   }
+  }
+ }
  if(m===1||m===7){
   const passing=s.underpass?[3,6.8,11.12,18.2,23.8]:m===1?[1.04,2.76,12.43,18.89,20.47,28.7]:[3.4,15.7,22.6]
   passing.forEach((at,i)=>{
@@ -714,6 +786,9 @@ function travel(s,previous){
   rush(.36,1.3,.18)
  }
  if(m===6){
+  if(s.record?.[6]===0&&cross(s.at[7]+.25)){
+   for(const delay of [0,.38])grain('triangle',675,780,.14,.25,-.32,delay,.014,.09,bed.amp)
+  }
   if(cross(7.84)||cross(14.66))rush(s.routes[0]*.66,1,.34)
   if(s.at[0]&&cross(s.at[0]+.12))grain('triangle',417,61,.083,1.14,-.26,0,.025,.21,bed.amp)
   if(cross(21.77))rush(-.52,3.47,.37)
@@ -742,7 +817,8 @@ function travel(s,previous){
 // Keep voice on the master mute and limiter. The backing bus preserves the
 // chosen balance of effects and score while leaving space for the narrator.
 function speaking(active){
+  speakingNow=active;syncMedia()
   if(ctx)blend(backing.gain,active ? .47 : 1,active ? .032 : .16)
 }
 const voiceBus=()=>ctx?{ctx,out:spoken}:null
-export const sound = {title,prepareChapter,prepareVerdict,verdict,voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}
+export const sound = {status,setDirect,testSpeaker,title,prepareChapter,prepareVerdict,verdict,voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}

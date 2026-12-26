@@ -125,10 +125,17 @@ export function pose(s){
  const flail=gate(t,20.08,20.39)*(1-gate(t,20.4,20.75))
  const turn=gate(t,18.74,19.98),step=gate(t,19.61,20.09)
  const low=down*(1-rise),strain=gate(lift,-.08,.55)*(1-gate(lift,.55,1.52))
+ // The porter watches the lane, indicates the bay, listens to his
+ // earpiece, then gives the driver a clear signal before the departure.
+ const guide=gate(t,.2,1.03)*(1-gate(t,2.46,3.47))
+ const radio=gate(t,4.22,5.07)*(1-gate(t,12.94,13.72))
+ const clear=gate(t,15.48,16.72)*(1-gate(t,18.72,19.39))
+ const look=gate(t,.64,1.81)*(1-gate(t,3.4,4.62))
  const inhale=.009*Math.sin(t*3.48)
  const hips=new V(-.155+.126*turn-.074*low-.038*rise,.899-.732*low-.036*land+inhale*.25,.105*step-.203*low+.096*rise+.112*strain)
- const roll=.29*low+.075*land-.17*strain
- const attitude=new T.Euler(.046-.387*low+.474*strain+.031*land+inhale,1.27*(1-turn)+.195*low,roll,'YXZ')
+ hips.x+=.042*guide+.062*radio-.056*clear
+ const roll=-.047*guide+.084*clear+.29*low+.075*land-.17*strain
+ const attitude=new T.Euler(.046-.387*low+.474*strain+.031*land+inhale,1.27*(1-turn)+.195*low-.54*look-.24*radio,roll,'YXZ')
  const feet=[],palms=[]
  for(const d of dirs){
   const lead=d>0,pull=gate(lift,-.04,.81),reach=gate(t,20.69,21.28)*(1-gate(lift,.6,1.53))
@@ -136,6 +143,10 @@ export function pose(s){
    new V(-.238,.095,.063)
   const shoulder=new V(d*.21,.443,0).applyEuler(attitude).add(hips)
   const palm=shoulder.clone().add(new V(.069*d,-.53,.132+.045*Math.sin(3*t+d)))
+  if(lead){
+   palm.lerp(shoulder.clone().add(new V(.143,.09+.11*Math.sin(5*t),.438)),guide)
+   palm.lerp(shoulder.clone().add(new V(.31,.352,.18+.116*Math.sin(t*5.72))),clear)
+  }else palm.lerp(new V(-.183,1.56,.19),radio)
   palm.lerp(shoulder.clone().add(new V(.446*d,.152* d,.173)),flail)
   if(lead){
    palm.lerp(shoulder.clone().add(new V(.12,-.081,.48)),low)
@@ -196,7 +207,7 @@ export function makePorter(world){
   root.updateMatrixWorld()
   chest.position.copy(hips);chest.rotation.copy(attitude)
   const nod=assist?.22*gate(age,1.93,2.19)*(1-gate(age,2.19,2.54)):0
-  const glance=gate(t,25.11,25.78)*rise
+  const glance=gate(t,25.11,25.78)*rise-.63*gate(t,.35,1.44)*(1-gate(t,3.4,4.38))
   head.rotation.set(.08+.10*skid-.12*rise+.22*low+.08*Math.sin(t*2.4)+nod,-.29+.145*Math.sin(t*1.68)+.41*rise+glance,-.15*low)
   limbs.forEach(({thigh,leg,shoe,sleeve,cuff,hand},i)=>{
    const d=dirs[i],hip=new V(.102*d,0,0).applyEuler(attitude).add(hips)

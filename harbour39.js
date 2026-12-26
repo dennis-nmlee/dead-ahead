@@ -1,3 +1,4 @@
+import {ensemble} from './actors43.js?v=43'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'
@@ -530,6 +531,8 @@ export function harbour(world,endingId,seconds,reduce=false){
  handleLines(h,t,casts[endingId]??Infinity,reduce)
  view(h,t,world.c.aspect||1,reduce)
  life(h,t,reduce)
+ h.c.updateMatrixWorld()
+ ensemble(h.scene,h.c,t,'quay')
  world.r.render(h.scene,h.c)
  return h
 }

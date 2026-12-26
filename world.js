@@ -1,11 +1,12 @@
-import {road} from './road37.js?v=41'
+import {ensemble} from './actors43.js?v=43'
+import {road} from './road37.js?v=43'
 import {sea} from './skiff36.js?v=37'
-import {dock} from './dock37.js?v=41'
-import {mill} from './mill37.js?v=37'
-import {varda} from './varda37.js?v=41'
-import {walking} from './ground37.js?v=39'
-import {lens} from './cinema.js?v=41'
-import {pursuit} from './pursuit.js?v=41'
+import {dock} from './dock37.js?v=43'
+import {mill} from './mill37.js?v=43'
+import {varda} from './varda37.js?v=43'
+import {walking} from './ground37.js?v=43'
+import {lens} from './cinema.js?v=43'
+import {pursuit} from './pursuit.js?v=43'
 import {project} from './picking.js?v=36'
 import {Software} from './software.js?v=36'
 import {railView} from './interiors.js?v=36'
@@ -123,6 +124,7 @@ export class World{
   c.updateProjectionMatrix();c.updateMatrixWorld()
   this.fill.position.copy(c.position);this.fill.position.y+=1
   if(this.rain){this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
+  if(this.walker)for(const chunk of Object.values(this.pool))ensemble(chunk,c,t,m)
   r.render(scene,c)
   return project(pts,c)
  }

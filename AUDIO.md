@@ -2,6 +2,16 @@
 
 The first clear, high double ping points toward a timed opportunity. A low mechanical click confirms a hit. Two bright overtones distinguish a precise hit. A short descending knock marks a miss. The direction comes from the horizontal position of the target. Visual prompts let people play with sound muted.
 
+## Mobile playback in version 43
+
+Tap **Play sound** on the cover or start the game. The game requests a playback session on browsers that support one. A missing volume field in a legacy save now gets a default level. The game preserves deliberate zero levels and mute. **Settings → Restore sound & test** resets the music, effects, voice, narration and mute preferences. It plays two locally generated clicks through the browser’s media player, including from pause.
+
+The normal mix runs through Web Audio. If the audio clock stalls, the context is unavailable, or an Apple mobile browser refuses the session request, the game can switch the score to a native media element. **Direct music** selects this path manually. When the media player rejects a streamed file the game retries the same MP3 as a local blob. This uses the compressed music cache. No third party is involved.
+
+Direct music is separate from the game limiter. Some devices use their own volume controls for media. Recorded narration and synthesised effects still need a working Web Audio context. The two clicks check the media path only. A moving playback clock cannot confirm the volume at a specific phone speaker.
+
+Run `python3 mobileaudio43.py` for the mobile browser regression cases. The test substitutes the playback-session interface and exercises the real browser decoders, output meter and media clock. It runs in Playwright Chromium and WebKit.
+
 ## Narration
 
 An original English script was recorded with a synthetic narrator using OpenAI Sound. No performer impersonation or outside soundtrack was used. Twelve chapter files contain 12 introductions, 43 in-motion lines and 12 reports. One more file holds the six alternate ending lines. Edition 39 adds 18 spoken cues across two more files. The library now holds 91 regions, including legacy reports. The current campaign goes directly from the hearing to an ending, skipping the old final report. Each card offers a short spoken summary. Read the printed card for the full account, including consequences specific to your save.

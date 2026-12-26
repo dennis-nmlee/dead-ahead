@@ -1,23 +1,24 @@
+import {airReply} from './rhythm43.js?v=43'
 import {witness} from './witness41.js?v=41'
 import {printFrame} from './focus40.js?v=40'
-import {routeDelta,extraDelta} from './tempo40.js?v=41'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=41'
-import {harbour,clearHarbour} from './harbour39.js?v=39'
-import {approach,clearApproach} from './approaches39.js?v=41'
-import {objects,clearObjects} from './objects39.js?v=41'
+import {routeDelta,extraDelta} from './tempo40.js?v=43'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=43'
+import {harbour,clearHarbour} from './harbour39.js?v=43'
+import {approach,clearApproach} from './approaches39.js?v=43'
+import {objects,clearObjects} from './objects39.js?v=43'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=39'
 import {pick} from './picking.js?v=36'
 import {evidence,presentPaper} from './evidence.js?v=36'
-import {story,endings,choices,clues} from './story.js?v=41'
+import {story,endings,choices,clues} from './story.js?v=43'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
 import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
-import {hitTest} from './encounters.js?v=36'
-import {ui,num,lang} from './ui.js?v=42'
-import {sound} from './audio.js?v=42'
-import {World} from './world.js?v=41'
+import {hitTest} from './encounters.js?v=43'
+import {ui,num,lang} from './ui.js?v=43'
+import {sound} from './audio.js?v=43'
+import {World} from './world.js?v=43'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -58,6 +59,10 @@ function clearSets(){
 }
 opt.narration??=true
 opt.voice??=.9
+opt.music??=.72
+opt.effects??=.85
+opt.mute??=false
+opt.media??=false
 opt.useLocal??=true
 const lines=takes.map(row=>row.filter(e=>e.line))
 let lastLine=null
@@ -83,10 +88,11 @@ const parents={newgame:'home',settings:'home',list:'home',review:'pause',credits
 function titleControl(){
  const b=page.querySelector('[data-action=titleaudio]')
  if(!b)return
- const playing=!!sound.voiceBus()&&!opt.mute
- b.setAttribute('aria-pressed',String(playing))
- b.querySelector('span').textContent=t(playing?'Mute|静音|靜音':opt.mute?'Unmute|取消静音|開聲':'Play sound|播放声音|播放聲音')
+ const state=sound.status()
+ b.setAttribute('aria-pressed',String(state==='playing'))
+ b.querySelector('span').textContent=t(({playing:'Mute|静音|靜音',muted:'Unmute|取消静音|開聲',starting:'Starting…|启动中…|開緊聲…',empty:'Restore|恢复声音|恢復聲音',blocked:'Retry|重试|再試'})[state]||'Play sound|播放声音|播放聲音')
 }
+window.addEventListener('soundstate',titleControl)
 function scoreForPage(){
  if(mode==='home')sound.title()
  else if(mode==='intro')sound.scene(idx)
@@ -148,6 +154,7 @@ function beginPlay(){
  save(data)
  insert.replaceChildren()
  hud.dataset.shot=s.phase
+ hud.dataset.chapter=s.m
  hud.dataset.street=s.m?'no':'yes'
  still.clear()
  hud.dataset.flying=world.flying?'yes':'no'
@@ -184,6 +191,7 @@ function finish(){
  clearSets()
  data.screen='debrief';sound.tension(0);sound.event('finish');menu('debrief')
  debriefAt=performance.now()
+ if(!opt.reduce)page.animate([{opacity:0},{opacity:.15,offset:.24},{opacity:1}],{duration:810,easing:'ease-out'})
 }
 let replayLine=false
 function freeze(value){
@@ -240,12 +248,28 @@ function click(k){
   location.assign(url.href)
   return
  }
+ if(k==='restoreaudio'||k==='titleaudio'&&mode==='home'&&!opt.music&&!opt.effects){
+  Object.assign(opt,{music:.72,effects:.85,voice:.9,narration:true,mute:false})
+  mix();sound.unlock()
+  menu(mode,true)
+  sound.testSpeaker().then(ok=>{
+   const label=$('test43')
+   if(label)label.textContent=t(ok?'Two clicks. Still silent? Try Direct music and check media volume.|两声轻响。仍听不到？请试用直接播放音乐并检查媒体音量。|兩聲輕響。仲聽唔到？試吓直接播放音樂，同埋睇吓媒體音量。':'Audio blocked. Open in Safari or Chrome and tap again.|浏览器阻止了播放。请在 Safari 或 Chrome 中重试。|瀏覽器阻止咗播放。用 Safari 或 Chrome 再試。')
+  })
+  return
+ }
  if(k==='titleaudio'&&mode==='home'){
-  opt.mute=!!sound.voiceBus()&&!opt.mute
+  opt.mute=sound.status()==='playing'
   mix();sound.unlock();sound.pause(false)
+  if(!opt.mute)sound.event('select')
   titleControl();save(data);return
  }
  sound.unlock();mix()
+ if(k==='setmedia'){
+  opt.media=!opt.media
+  sound.setDirect(opt.media)
+  menu(mode,true);return
+ }
  if(k==='newgame'&&s&&!data.preview)return menu('newgame')
  if(k==='cancelnew'&&mode==='newgame')return menu(parents.newgame)
  if(k==='confirmnew'&&mode==='newgame'&&!data.preview){
@@ -322,7 +346,7 @@ function leave(){
 function returnToPage(){
  if(document.hidden||mode==='final'&&frozen)return
  if(pausedBranch)return
- if(sound.voiceBus())sound.pause(false)
+ if(sound.voiceBus()||sound.status()!=='ready')sound.pause(false)
 }
 document.addEventListener('visibilitychange',()=>document.hidden?leave():returnToPage())
 window.addEventListener('pagehide',()=>{leave();save(data)})
@@ -363,6 +387,7 @@ function result(e,p,ok){
   if(idx===7&&e.id===1)return 'Coach braking|大巴刹车|旅巴收掣'
   return 'Unverified|未核实|未核實'
  }
+ if(e.id===7&&idx===11)return p.side?'Open hearing|公开听证|公開聆訊':'Names sealed|姓名保密|姓名保密'
  if(e.id===7)return choices[idx][p.side]
  if(e.id===5)return idx===1?'LU 407 · Connected|LU 407 · 已接通|LU 407 · 駁通咗':clues[idx]
  if(e.id===10)return 'Line away|救生圈已抛出|掟咗救生圈'
@@ -373,6 +398,20 @@ function result(e,p,ok){
 hud.addEventListener('pointerdown',ev=>{
  if(mode!=='play'||ev.target.closest('button')||!ev.isPrimary)return
  ev.preventDefault();sound.unlock()
+ // The player can mark either receipt as soon as the documents appear.
+ // Keep the narrator and the paper visible until the comparison is complete.
+ if(idx===11&&s.phase==='tail'&&s.extra>=6&&s.extra<12&&!s.done[20]){
+  const cards=[...insert.querySelectorAll('.proof39 section')]
+  const i=cards.findIndex(el=>{
+   const b=el.getBoundingClientRect()
+   return ev.clientX>=b.left&&ev.clientX<=b.right&&ev.clientY>=b.top&&ev.clientY<=b.bottom
+  })
+  if(i>=0){
+   s.mark43=s.mark43===i?null:i
+   cards.forEach((el,j)=>el.classList.toggle('marked43',s.mark43===j))
+   sound.event('stamp');save(data);return
+  }
+ }
  if(!displayed&&skipLine&&s.phase==='tail'&&performance.now()>advanceAt){
   const rect=$('sub').firstElementChild?.getBoundingClientRect()
   if(rect&&ev.clientX>=rect.left-6&&ev.clientX<=rect.right+6&&ev.clientY>=rect.top-4&&ev.clientY<=rect.bottom+4){
@@ -451,6 +490,10 @@ function extraFrame(dt){
  if(!idx)sound.motion({t:s.extra,m:1,underpass:true},prior)
  if(s.extra>=30)return matchCut()
  if(Math.floor(prior/2)!==Math.floor(s.extra/2))save(data)
+ if(idx===11&&prior<12&&s.extra>=12&&s.mark43!=null){
+  const ok=s.mark43===0
+  sound.event(ok?'clue':'miss');save(data)
+ }
  const q=cue39(s),t0=s.extra,live=q.id===20
  displayed=live?q:null
  if(live&&shownId!==20){
@@ -474,19 +517,21 @@ function extraFrame(dt){
  put('sub',beat?radio(t(q.text)).replace('</div>',tip+'</div>'):'')
  const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09:'+Math.floor(30+t0):idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(t0*.68))):t(q.title)
  put('stats','<b>'+num(idx)+'　'+title+'</b>')
- put('cue',live?'<span>'+t(q.note)+'</span>':'')
+ const marking=idx===11&&t0>=6&&t0<12
+ put('cue',marking?'<span>'+t(s.mark43==null?'Tap what the painter received|点选油漆工实收的款项|撳髹油師傅實收嗰筆錢':'Marked · Tap to change|已选中 · 可点按更改|揀咗 · 可以再撳改')+'</span>':live?'<span>'+t(q.note)+'</span>':'')
  hud.dataset.kind=q.type||''
  hud.style.setProperty('--left',String(1-(t0-q.a)/(q.b-q.a)))
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  const root=$('targets')
  pts=drawExtra(live?20:null)
- const early=[3,4,8].includes(idx)
- const show=atlas[idx]>0&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
+ const early=idx===4
+ const show=atlas[idx]>0&&(![3,8].includes(idx)||s.at[20]!=null)&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
  const comparison=idx===11&&t0>=6&&t0<18&&!s.done[20]
  if(comparison&&!insert.firstChild){
   insert.className=''
   const docket=(label,item,amount)=>'<section><small>'+t(label)+'  /  36-048</small>'+t(item)+'<strong>'+amount+'</strong><em>U48　·　'+t('Painter|油漆工|髹油師傅')+'</em></section>'
   insert.innerHTML='<div class="proof39">'+docket('Receipt|收据|收據','Received for bus fare|实收车费|實收車費','36')+docket('Payroll|工资表|糧單','Wages claimed paid|申报已付工资|報稱已出糧','4,000')+'</div>'
+  if(s.mark43!=null)insert.querySelectorAll('section')[s.mark43]?.classList.add('marked43')
  }else if(show&&!insert.firstChild){
   const i=atlas[idx]
   insert.className=early?'early':idx===0||idx===5?'memory':''
@@ -533,15 +578,17 @@ function tick(dt){
   else narrator.stop()
  }
  const wave=idx===2&&beat?.a===14.8
- const line=wave?(s.t<16.2?'A wave!|浪来了！|有大浪！':'Eno’s overboard!|埃诺落水了！|埃諾跌咗落水！'):voiceLine?words[idx][voiceLine]:beat?.line
- put('sub',talking?radio(t(line)):'')
+ const onRadio=idx===1&&beat?.a===8.8
+ const line=onRadio?(s.t>=12.22?'Brake!|刹车！|收掣！':voiceLine?'The case is on its way to the airport.|箱子正送往机场。|個箱送緊去機場。':s.at[5]==null?'Dispatch: Eno meets the plane in Ostra.|调度：埃诺在奥斯特拉接机。|調度：埃諾喺奧斯特拉接機。':'LU 407: Airport. Eno collects it in Ostra.|LU 407：去机场，埃诺在奥斯特拉取件。|LU 407：去機場，埃諾喺奧斯特拉收件。'):wave?(s.t<16.2?'A wave!|浪来了！|有大浪！':'Eno’s overboard!|埃诺落水了！|埃諾跌咗落水！'):voiceLine?words[idx][voiceLine]:beat?.line
+ const reply=world.flying&&!beat?airReply(s):''
+ put('sub',talking?radio(t(line)):reply?radio(t(reply)):'')
  const missed=s.lastMiss&&s.t-s.lastMiss.at<2.35
  const flag=missed?'<span class="late"> × '+t(s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  until-=dt
- if(until<=0||talking||e)$('notice').replaceChildren()
- if(idx===11){
+ if(until<=0||e||reply||talking&&until<.32)$('notice').replaceChildren()
+ if(idx===11&&until<=0){
   const fallback=s.t>8.68&&s.t<12.55&&s.at[1]==null?'The guard lets you through.|门卫帮你开了闸。|護衛幫你開咗閘。':
    s.t>18.1&&s.t<22.12&&s.at[5]==null?'No timestamp. The officer will count the other records.|没有时间戳，申诉员将核对其余记录。|冇時間印，主任會核對其餘紀錄。':''
   if(fallback)put('notice','<span>'+t(fallback)+'</span>')
@@ -560,8 +607,9 @@ function tick(dt){
   pts=display(root,{m:idx,...e,items,u},s,t)
  }
  hud.style.setProperty('--left',String(1-u))
- put('cue',e?'<span>'+t(e.note)+'</span>':'')
+ const question=idx===10&&e?.id===7?'Vale offered Eno a job to skip the hearing. Name Eno?|韦尔用工作换埃诺缺席听证。公开埃诺的姓名吗？|韋爾用份工換埃諾唔出席聆訊。寫佢個名嗎？':e?.note
+ put('cue',e?'<span>'+t(question)+'</span>':'')
  sound.tension(e?.type==='mesh'?.12+.51*u:talking?.04:.11)
  sound.motion?.(s,prev)
 }
-mix();menu(flight!=null||sample?'intro':'home')
+mix();sound.setDirect(opt.media);menu(flight!=null||sample?'intro':'home')
