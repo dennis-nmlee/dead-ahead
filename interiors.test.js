@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Box3} from './three.js'
 import {block} from './blocks.js'
 import {point,duration} from './routes.js'
-import {Block,proto} from './graphics.js?v=33'
+import {Block,proto} from './graphics.js?v=35'
 
 // Headless swept-path check. Remove the horizontal road markings and canvas
 // lettering, then compare floor-level solids against all three possible paths.

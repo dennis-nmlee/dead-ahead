@@ -229,6 +229,12 @@ function event(name, pan=0) {
       grain('noise',894,2814,.162,.12,p,.024,.012)
       return
     }
+    case 'linked': {
+      grain('triangle',485,915,.19,.11,p,.012,.003)
+      grain('sine',962,1260,.092,.13,p,.074,.007)
+      grain('noise',1730,780,.18,.089,p,.018,.001)
+      return
+    }
     case 'blast': {
       const lead=.023,pitch=.895+Math.random()*.21
       // A dry crack, bass impact, short metallic splinters and escaping air.

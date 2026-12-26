@@ -1,9 +1,10 @@
 // Camera profiles. Metres for displacement and degrees for lens angle.
 // Handheld, pursuit, gimbal, dolly, carriage, launch, coach and sprint rigs
 // all move continuously through the same geometry as their subjects.
-import {droneCam} from './fpv.js?v=33'
-import {at,speeds,height,clamp,ease} from './routes.js?v=33'
-import {sway} from './chase.js?v=33'
+import {streetLens} from './pursuit.js?v=35'
+import {droneCam} from './fpv.js?v=35'
+import {at,speeds,height,clamp,ease} from './routes.js?v=35'
+import {sway} from './chase.js?v=35'
 // side travel / lift / bank / focal push / base pitch / lookahead
 const rigs=[
  [.19,.14,.036,6,.13,1.65], [.63,.38,.083,12,.58,1.03], null,
@@ -13,6 +14,7 @@ const rigs=[
 ]
 export function lens(s,reduce=false){
  const {t,m}=s
+ if(!m)return streetLens(s,reduce)
  if(!rigs[m])return droneCam(s,reduce)
  const [offset,lift,tilt,push,pitch,lead]=rigs[m]
  const pos=at(s,t),look=at(s,t+lead),past=at(s,t-.34),next=at(s,t+.34)

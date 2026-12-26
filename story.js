@@ -1,6 +1,6 @@
 // Each line is English | Simplified Chinese | spoken Hong Kong Cantonese.
 export const aims = [
- 'Courier · Collect the case at the depot|快递员 · 去货站取箱子|速遞員 · 去貨站攞箱嘢',
+ 'Courier · Follow the van|快递员 · 跟上货车|速遞員 · 跟實架貨車',
  'Union driver · Catch up with the van|工会司机 · 追上货车|工會司機 · 追上架貨車',
  'Surveyor · Watch the handover at the dock|勘测员 · 盯住码头交接|測量員 · 睇實碼頭交收',
  'Auditor · Find the case in the hotel|审计员 · 在酒店找到箱子|核數師 · 喺酒店搵返箱嘢',
@@ -27,7 +27,7 @@ export const choices = [
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],
  ['Seat together|安排同车|安排同車','Take statement|录口供|錄口供'],
  ['Seat nurse|让给护士|讓畀護士','Seat messenger|让给信使|讓畀信差'],
- ['Shield clerk|保护文员|保護文員','Name signer|点名签字人|公開簽署人'],
+ ['Keep Eno private|为埃诺保密|幫埃諾保密','Name Eno|写出埃诺的名字|寫低埃諾個名'],
  ['Seal names|封存姓名|保密姓名','File in public|公开提交|公開提交'],
 ]
 const chapter = s => {
@@ -38,8 +38,8 @@ const chapter = s => {
 export const story = [
 chapter(`
 Signed for|有人签收了|有人簽收咗
-Friday morning in Luma. I’m Yan. I carry sealed documents. Today a union hired me to collect a case of wage receipts for the claims desk at Senda port.|周五早上，卢马。我叫阿欣，专送密封文件。今天工会托我取一箱工资收据，送到森达港申诉处。|星期五朝早，盧馬。我叫阿欣，專送密封文件。今日工會託我攞一箱出糧收據，送去森達港申訴處。
-Yan: Two streets to the depot. I can already feel rain in my socks.|阿欣：还有两条街才到货站，袜子已经湿透了。|阿欣：仲有兩條街先到貨站，對襪已經濕晒。
+I’m Yan, a courier. The union sent me to collect case U48 for Senda port. That’s it on the back of the van. I haven’t signed for it yet.|我是快递员阿欣。工会让我把 U48 号箱送到森达港。箱子就在前面货车的后架上。可我还没签收啊。|我係速遞員阿欣。工會叫我送 U48 號箱去森達港。箱嘢就喺前面架貨車嘅尾架度。我都未簽收喎。
+Yan: There’s the collection van. My case is still on the rack.|阿欣：收件车就在前面，我的箱子还在架子上。|阿欣：收件車喺前面，箱嘢仲喺架上面。
 Dispatch: Is that you, Yan? Your case left six minutes ago.|调度：阿欣？你那箱东西六分钟前就取走了。|調度：阿欣？你箱嘢六分鐘前有人攞咗。
 Yan: Who signed for it?   Dispatch: You did.|阿欣：谁签收的？　调度：你自己。|阿欣：邊個簽收㗎？　調度：你自己囉。
 Yan: Check the badge number.   Dispatch: Nineteen.|阿欣：查查工牌号。　调度：19号。|阿欣：睇吓張證幾多號。　調度：十九號。
@@ -94,7 +94,7 @@ Control: We’ve got him. Cold, cross, asking for a phone.|调度：人救上来
 Eno: I booked the van with that badge. Payroll had ordered the originals shredded.|埃诺：我用旧工牌叫了货车。工资组已经下令销毁原件。|埃諾：我用張舊證叫咗貨車。出糧嗰組落咗令要碎晒啲正本。
 Eno: They can recall company deliveries. They can’t recall the public mail.|埃诺：公司能召回内部递送的文件，进了邮局就管不着了。|埃諾：公司可以叫停內部派件，寄咗去郵局佢哋就管唔到。
 Eno: Tell Irena at the hotel. I put her name on the case.|埃诺：通知酒店里的伊雷娜。箱子上写的是她的名字。|埃諾：通知酒店嗰個伊蓮娜。箱面寫咗佢個名。
-Eno sent the message about the signatures. He diverted the case before payroll could recall it and meant to escort it himself. I call the hotel and put Eno through to Irena.|提到签名的消息是埃诺发的。他改了地址想保住箱子，原本打算亲自护送。我拨通酒店电话，让他跟伊雷娜说。|講簽名嗰個訊息係埃諾傳嘅。佢改地址係想保住箱嘢，本來諗住親自送。我打去酒店，等佢同伊蓮娜講。
+Eno used Yan’s old badge to save the 48 workers’ receipts from the shredder. The case is headed for Bellac by public mail. He asks me to call Irena at the hotel.|埃诺用了阿欣的旧工牌，保住了48名工人即将被销毁的收据。箱子已改走邮政送往贝拉克。他让我联系酒店里的伊雷娜。|埃諾用阿欣張舊證，救返48個工友嗰疊差啲畀人碎咗嘅收據。箱嘢改由郵局送去貝拉克。佢叫我搵喺酒店嘅伊蓮娜。
 `),
 chapter(`
 A guest by that name|同名住客|同名住客

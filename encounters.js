@@ -1,9 +1,9 @@
-import {evidence} from './evidence.js?v=33'
-import {score,setAction} from './rhythm.js?v=33'
-import {relay} from './relays.js?v=33'
-import {match,combine,perks,markers} from './checks.js?v=33'
-import {choices,clues} from './story.js?v=33'
-import {clamp,rand,options,who,stage} from './routes.js?v=33'
+import {evidence} from './evidence.js?v=35'
+import {score,setAction} from './rhythm.js?v=35'
+import {relay} from './relays.js?v=35'
+import {match,combine,perks,markers} from './checks.js?v=35'
+import {choices,clues} from './story.js?v=35'
+import {clamp,rand,options,who,stage} from './routes.js?v=35'
 export const paths=[
  ['Market|市场|街市','Arcade|骑楼|騎樓'],
  ['Underpass|下穿道|隧道','Flyover|高架桥|天橋'],
@@ -115,6 +115,14 @@ export function active(s,assist=false){
   items=[one('case','Break the seal|拆开封条|拆封',.27)]
   extra.prompt='Recover ticket inside · kit −5|取出箱内车票 · 设备 −5|攞返箱入面張飛 · 裝備 −5'
  }
+ if(!m){
+   for(const p of items)p.sceneId=id
+   if([0,1,8,9].includes(id))extra.paper=true
+   if(id===2)extra.prompt='Tap the passerby to sidestep|点撑伞的行人侧身避让|撳揸遮嘅路人避一避'
+   if(id===3)extra.prompt='Brake lights! Tap either red light|车停了！点任一红灯|架車停喇！撳其中一盞紅燈'
+   if(id===4)extra.prompt='Tap 19 to save the badge number|点 19 保存工号|撳 19 記低證件號碼'
+   if(id===8)items[0].label=recover?'Restore badge · kit −5|恢复工牌记录 · 设备 −5|還原職員證紀錄 · 裝備 −5':key==='second'?'Reconnect|重新连接|駁返線':'Back up the photos|备份照片|備份相片'
+ }
  if(id===5&&m===2)extra.items.forEach(item=>{item.x+=Math.sin(u*4)*.13;item.y=.04+.13*Math.cos(u*5+item.side*3)})
  if(id===5&&m===4)extra.items.forEach(item=>item.y=.16-u*u*.38)
  return {id,j,h,m,type,key,u,items,nav,swapped,...extra,good:u>=.46&&u<=.87,precise:Math.abs(u-.66)<.15}
@@ -158,14 +166,27 @@ export function resolve(s,e,item,assist=false){
   return [item?.label||main,'choice']
  }
  if(type==='choice'){
+  if(m===0)s.helpAt=s.t
+  if(m===11)s.defaultSealed=!item
   s.record[m]=side??(m===11?0:2)
+  if(s.defaultSealed)return ['No reply · names stay private|未回应 · 姓名保密|冇回覆 · 人名保密','choice']
   if(s.record[m]===2)return ['Window missed · no pledge|错过机会，未获支持|錯過機會，冇人承諾幫手','miss']
   if(!s.record[m]){if(m<11)s.support++;trust()}else{s.focus=4;s.earned++}
   return [m===11?choices[m][s.record[m]]:s.record[m]===0?'Crew pledge +1|工友支持 +1|工友支持 +1':'Extra record +1|补充记录 +1|額外紀錄 +1','choice']
  }
  if(type==='bonus')s.link=false
+ if(m===2&&key==='throw'){
+   if(!ok){s.miss++;s.streak=0;return ['Backup boat in position|接应船已到|接應船到咗','near']}
+   s.hit++;s.streak++;s.rescue++;s.guard=Math.min(2,s.guard+1)
+   s.ringAt=s.t
+   return ['Line away|救生圈已抛出|掟咗個救生圈出去','flare']
+ }
  if(!ok){
   s.streak=0;s.miss++
+  if(!m&&[0,8,9].includes(id)){
+    s.detour=true
+    return [id===0?'Sent to voicemail|转到语音信箱|轉咗去留言信箱':'No signal|信号中断|斷咗線','near']
+  }
   if(type==='match')return [m===1&&!s.done[4]?'Next chance · catch the copy|接住副本可补救|接住副本可以補救':s.proof.includes(m)?'No extra cover|未取得额外防护|攞唔到額外保護':score[m].some(([t,i])=>i===8&&t>s.t)?'Recover your copy later|稍后可补救|陣間可以補救':'Unverified|未核实|未核實','miss']
   if(type==='proof')return [s.proof.includes(m)?'Backup missed · original safe|错过备份，原件无损|錯過備份，正本冇事':!s.done[5]?'Check the next clue|留意下一条线索|留意下個線索':'Copy unverified|副本未核实|副本未核實','miss']
   if(type==='board')return [id===10?'Pilar lends a hand|皮拉尔来帮忙了|皮拉爾嚟幫手':'Next bus for the rest|其余乘客乘下一班车|其他人搭下一班','miss']
@@ -188,6 +209,12 @@ export function resolve(s,e,item,assist=false){
  if(precise)s.precise++
  if(e.u>.86&&type!=='hold'){s.near++;fx='near';feedback='Just in time|险些错过|啱啱趕得切'}
  if(precise&&s.precise===4)s.hp=Math.min(100,s.hp+2)
+ if(!m){
+   if(id===0){s.focus=3;return ['Dispatch connected|调度已接通|駁通調度','choice']}
+   if(id===2){s.slipAt=s.t;s.guard=Math.min(2,s.guard+1);return ['Slipped past|已避开|避開咗','near']}
+   if(id===3){s.guard=Math.min(2,s.guard+1);return ['Back in the crowd|隐入人群|混返入人群','clue']}
+   if(id===8&&key!=='salvage'&&type!=='second'){s.guard=Math.min(2,s.guard+1);return ['Backup sent|备份已发送|已傳備份','save']}
+ }
  switch(type){
  case 'route':
   if(key==='unseal'){s.guard=1;return ['Witnessed · seal broken|当面拆封|當面拆封','stamp']}

@@ -34,9 +34,9 @@ Each row covers guaranteed information. A collected clue preserves corroborating
 
 | Leg and local time | Who learns what | Optional record | Handover or unresolved question |
 | --- | --- | --- | --- |
-| 01 · Fri 08:10 · Luma | Dispatch tells Yan that badge 19 redirected her case. Pilar explains the claim. The sender says the signatures are real. | Old badge | Pilar picks Yan up. Neither knows why the address changed. |
+| 01 · Fri 08:10 · Luma | Dispatch says badge 19 signed for U48. Yan follows the van on foot. Someone sent the receipts to Bellac. The porter slips. | Returned badge | Pilar picks Yan up. Four clear photographs give Pilar extra time to identify the van. |
 | 02 · Fri 08:17 · Luma | The driver confirms Ostra and Eno. Yan recognises how an old badge could have survived. | Van log | Yan takes rail to Bellac. Pilar heads home and asks Safiya to watch the transfer. |
-| 03 · Fri 11:20 · Ostra | A wave soaks the case. The rescue crew saves Eno. He identifies himself as the sender, explaining the recall to Safiya. | Pier photo | The launch leaves without Eno. Safiya connects him to Irena. |
+| 03 · Fri 11:20 · Ostra | Eno falls overboard. Safiya can mark the raft or film the mail boat. A successful throw pulls him aboard. A second crew reaches him otherwise. | Pier photo | Eno explains that payroll planned to shred the originals. Safiya connects him with Irena. |
 | 04 · Fri 20:10 · Bellac | Company mail went to Vale's suite. The clerk releases the case against Irena's signature. She recognises the scans she approved. | Delivery slip | The seal remains intact. Yan takes custody and gets the scans. Irena travels to Ostra. |
 | 05 · Sat 06:10 · Bellac | Yan reports badge misuse and learns the licence risk. The guard counts 48 damp sheets. Every scan stops at a fold. | Ticket stub | A dry duplicate is needed to read the missing header. Pilar brings it to the island station. |
 | 06 · Sat 10:30 · Senda | Pilar and Yan match one serial number. Thirty-six crowns bought a fare. The scans made that look like wages. A comparison photo goes to Irena. | Carbon copy | The photo explains one signature. Yan stays with the conservator. Pilar and Safiya pursue the others. |
@@ -49,7 +49,7 @@ Each row covers guaranteed information. A collected clue preserves corroborating
 
 ## Writing and gameplay
 
-The missing consignment triggers a transport recall. The gold sights are automated interceptors and hotel scanning heads. Blue mail drones are friendly. Their survival earns cover when the player defends them. These arcade encounters affect the kit and who can reach the next passage. They never involve firing at people.
+The storm interrupts mobile service. Orange survey drones form a temporary network along the fast routes. Linking them restores communications. A six-link run brings the van closer in Luma and helps track the raft at Ostra. Civilian tasks use the objects already relevant to each job. Missing a photo does not damage equipment.
 
 The rescue boat is responding before the raft choice. A patrol boat can relieve the tug. A comparison photo reaches Irena before the yellow paper is at risk. An anonymous summary and a signed export have different evidentiary value. A signed export can still go into a confidential filing. Each chapter’s timed dilemma leads to a specific debrief line. Keep the same names in Hong Kong Cantonese, Simplified Chinese and the route display.
 

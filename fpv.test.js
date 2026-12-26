@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Block,proto} from './graphics.js?v=33'
+import {Block,proto} from './graphics.js?v=35'
 import {droneCam,flightBlock} from './fpv.js'
 import {speeds,duration} from './routes.js'
 

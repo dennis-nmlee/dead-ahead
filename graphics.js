@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {footprint,texture,finishShader} from './surfaces.js?v=33'
-import {model} from './models.js?v=33'
+import {footprint,texture,finishShader} from './surfaces.js?v=35'
+import {model} from './models.js?v=35'
 const V=T.Vector3,M=T.Matrix4,cache={},tiles={},cube=new T.BoxGeometry()
 const mat=i=>{
  if(tiles[i])return tiles[i]

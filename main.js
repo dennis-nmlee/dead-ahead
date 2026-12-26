@@ -1,19 +1,41 @@
-import {incoming,settle,shoot,aim,plan} from './salvo.js?v=33'
-import {fire} from './barrage.js?v=34'
-import {score,caption} from './rhythm.js?v=33'
-import {presentPaper} from './evidence.js?v=33'
-import {sprint,replies} from './sprint.js?v=33'
-import {story,endings} from './story.js?v=33'
-import {duration,stage,who,person,cities,city,clamp} from './routes.js?v=33'
-import {read,save,begin,next,ending} from './state.js?v=33'
-import {active,resolve,hitTest} from './encounters.js?v=34'
-import {ui,num,lang} from './ui.js?v=34'
-import {sound} from './audio.js?v=33'
-import {World} from './world.js?v=34'
+import {incoming,settle,shoot,plan,relays} from './salvo.js?v=35'
+import {onboard} from './rescue35.js?v=35'
+import {pulse} from './flight35.js?v=35'
+import {photoCue,photoNote} from './pursuit.js?v=35'
+import {instruction,react} from './observe35.js?v=35'
+import {pick} from './picking.js?v=35'
+import {score,caption} from './rhythm.js?v=35'
+import {presentPaper} from './evidence.js?v=35'
+import {sprint,replies,subtitle} from './sprint.js?v=35'
+import {story,endings} from './story.js?v=35'
+import {duration,stage,who,person,cities,city,clamp} from './routes.js?v=35'
+import {read,save,begin,next,ending} from './state.js?v=35'
+import {active,resolve,hitTest} from './encounters.js?v=35'
+import {ui,num,lang} from './ui.js?v=35'
+import {sound} from './audio.js?v=35'
+import {World} from './world.js?v=35'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
-let debriefAt=0,wave=null,shownAt=0,shownId=null,untilFlash=0
+let debriefAt=0,wave=null,shownAt=0,shownId=null
 let s=data.current,idx=s?.m||0,mode='home',world,last,serial=0,cued=-1,displayed=null,pts=[],part=0
+const snapshots=document.createElement('div');snapshots.id='prints';hud.append(snapshots)
+function expose(p){
+ const frame=document.createElement('canvas'),w=frame.width=168,h=frame.height=108
+ const k=view.width/innerWidth,x=p.x*k,y=p.y*k
+ // Copy the frame on the successful pointer event, before the van advances.
+ world.r.render(world.scene,world.c)
+ const area=k*[167,105,118,155][p.serial]
+ frame.getContext('2d').drawImage(view,x-area/2,y-area*h/w/2,area,area*h/w,0,0,w,h)
+ snapshots.append(frame)
+}
+const links={
+  1:'Link orange · LU 407|点橙色 · 联络 LU 407|撳橙色 · 聯絡 LU 407',
+  2:'Link orange · find Eno|点橙色 · 寻找埃诺|撳橙色 · 搵埃諾',
+  5:'Link orange · send scan|点橙色 · 发送扫描件|撳橙色 · 傳掃描檔',
+  6:'Link orange · flood alert|点橙色 · 发送警报|撳橙色 · 發警報',
+  7:'Link orange · guide bus|点橙色 · 引导巴士|撳橙色 · 帶路畀巴士',
+  9:'Link the lit one first|依次点亮橙灯|順住撳橙燈'
+}
 const parents={settings:'home',list:'home',review:'pause',credits:'settings'}
 function menu(name,redraw=false){
  if(!redraw&&name in parents&&name!==mode&&parents[mode]!==name)parents[name]=mode
@@ -32,20 +54,23 @@ function intro(n){
  sound.pause(false);sound.scene(n);menu('intro')
 }
 function beginPlay(){
- try{world??=new World(view);if(world.m!==s.m)world.load(s,opt);else world.resize()}
+ try{world??=new World(view);if(world.m!==s.m||s.t===0)world.load(s,opt);else world.resize()}
  catch(err){console.error(err);page.innerHTML='<div class="shell">'+t('3D could not start. Enable WebGL 2 and reload.|请启用 WebGL 2 并重新加载。|請開啟 WebGL 2 再重新載入。')+'</div>';return}
  s.combat.assist??=opt.assist
  mode=data.screen='play';page.hidden=true;hud.hidden=false
  $('pause').ariaLabel=t('Pause|暂停|暫停')
  $('notice').innerHTML='';$('cue').innerHTML='';$('targets').innerHTML='';$('compare').replaceChildren()
  sound.pause(false);sound.scene(s.m);save(data)
+ hud.dataset.street=s.m?'no':'yes'
+ if(s.t===0||s.m)snapshots.replaceChildren()
  hud.dataset.flying=world.flying?'yes':'no'
- displayed=null;pts=[];wave=null;shownId=null;untilFlash=0;last=0;cued=-1;until=0
+ displayed=null;pts=[];wave=null;shownId=null;last=0;cued=-1;until=0
  // Pay the initial geometry and shader cost before the active clock starts.
- if(s.t===0){
+ if(s.t===0||!world.warmed){
   world.draw(s,[],0)
   const gl=world.r.getContext?.()
-  if(gl&&!world.warmed){gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));world.warmed=true}
+  if(gl)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+  world.warmed=true
  }
  const id=++serial
  const frame=now=>{
@@ -126,6 +151,7 @@ function act(e,p){
   const ticket='<b style="display:inline-block;background:#f0dab0;color:#172637;padding:8px 17px;transform:rotate(-3deg);border-right:4px dashed #aa8759;font:700 15px monospace;text-shadow:none">PM 48　／　36-048</b>'
   v=ticket+'<br>'+t(e.key==='salvage'?'Seal broken · ticket saved · kit −5|已拆封 · 找回车票 · 设备 −5|拆咗封 · 搵返車飛 · 裝備 −5':'Seal broken · wet papers|已拆封 · 文件湿了|拆咗封 · 啲文件濕晒')
  }
+ if(!idx&&p&&e.id===4)fx='clue'
  if(p&&e.type==='board')world.react(e,p,fx)
  notice(v,fx,p?clamp((p.x/innerWidth-.5)*2,-1,1):0)
  if(s.done[e.id]){if(idx===0&&e.id===0)s.answered=!!p;if(p&&e.type!=='board')world.react(e,p,fx);if(e.paper)$('compare').replaceChildren();displayed=null;pts=[];$('targets').innerHTML='';$('cue').innerHTML=''}
@@ -139,44 +165,53 @@ hud.addEventListener('pointerdown',ev=>{
  if(wave){
    if(!pts.length)return
    const x=ev.clientX,y=ev.clientY
-   const victim=aim(pts,x,y,Math.max(44,Math.min(innerWidth,innerHeight)*(opt.assist?.178:.133)))
-   const ok=shoot(s,victim),p=ok?victim:{x,y}
-   if(victim?.mail){
-     pts=pts.filter(o=>o!==victim)
-     document.getElementById('shot'+victim.serial)?.remove()
-     notice('Mail diverted · streak lost|邮机绕行 · 连击中断|郵機改道 · 斷咗連擊','miss')
-     save(data);return
+   const victim=pick(world,pts,x,y,opt.assist)
+   if(idx===9&&victim&&!victim.mail&&victim!==pts.find(p=>!p.mail)){
+     notice('Orange first|先点亮橙灯|撳橙燈先','select');return
    }
+   const ok=shoot(s,victim),p=victim||{x,y},fast=relays.includes(idx)
    const pan=clamp(x/innerWidth*2-1,-1,1)
-   sound.event(idx===3?'select':'shot',pan)
-   fire(world,s,p,ok)
-   world.kick=idx===3?.055:ok?.36:.16
-   if(ok){
-     pts=pts.filter(o=>o!==victim)
-     sound.event(idx===3?'shutter':'blast',pan)
-     if(s.combat.chain%6===0)notice('6× · Cover +1|连中6次 · 防护 +1|連中6次 · 保護 +1','perfect',pan)
-     const el=$('impact')
-     el.style.left=p.x+'px';el.style.top=p.y+'px'
-     el.className='';void el.offsetWidth;el.className='hit'
-     untilFlash=s.t+.22
-     document.getElementById('shot'+victim.serial)?.remove()
+   if(fast){
+     sound.event('shot',pan);pulse(world,s,p,ok)
+     world.kick=ok?.29:.12
+   }else if(!idx&&ok){
+     expose(p)
+     notice(photoNote[p.serial],'shutter',pan)
+     world.kick=.06
+   }else if(idx){
+     react(world,s,p,ok)
+     if(ok)sound.event(({3:'clue',4:'strap',8:'boarding',10:'shutter',11:'strap'})[idx],pan)
    }
+   if(victim)pts=pts.filter(o=>o!==victim)
+   if(victim?.mail)notice('Already linked · chain broken|已连接 · 连击中断|駁咗線 · 斷咗連擊','near',pan)
+   else if(ok){
+     if(idx===9&&s.combat.chain%6!==0)$('notice').replaceChildren()
+     if(fast)sound.event('linked',pan)
+     if(s.combat.chain%6===0)notice(idx===1?'LU 407 locked · cover +1|已锁定 LU 407 · 防护 +1|搵到 LU 407 · 保護 +1':idx===2?'Rescue link · cover +1|救援连线 · 防护 +1|救援連線 · 保護 +1':'6× · Cover +1|连中6次 · 防护 +1|連中6次 · 保護 +1','perfect',pan)
+   }else if(!fast)sound.event('select',pan)
    save(data)
    return
  }
  if(!displayed)return
  // Never let a late shot pick a route or name a witness on the first frame.
- if(displayed.type==='choice'&&displayed.u<.035)return
- const hit=hitTest(pts,ev.clientX,ev.clientY,Math.max(48,diameter()*.62))
+ if(displayed.type==='choice'&&displayed.u<(idx===2?.18:.09))return
+ const hit=pts[0]?.object?pick(onboard(s)?world.launch:world,pts,ev.clientX,ev.clientY,opt.assist):hitTest(pts,ev.clientX,ev.clientY,Math.max(48,diameter()*.62))
  if(hit){const partial=s.partial;act(displayed,hit);if(!partial&&s.partial||displayed?.type==='board')tick(0)}
- else notice(displayed.paper?'Tap the highlighted row|点击高亮行|撳有顏色嗰行':'Tap inside the ring|点击圆环内|撳個圈入面','select')
+ else if(idx||displayed.paper)notice(displayed.paper?'Tap a highlighted line|点选高亮内容|撳有顏色嗰行':'Tap inside the ring|点击圆环内|撳個圈入面','select')
 })
 const diameter=()=>clamp(Math.min(innerWidth,innerHeight)*.244,72,154)
 function message(e){
  if(!e)return ''
- if(!s.m&&!e.id)return 'Tap the phone|点击手机|撳部電話'
+ if(idx===2&&e.id===7&&e.u<.18)return 'South pier · rescue camera|南码头 · 救援艇画面|南碼頭 · 救援艇鏡頭'
+ if(idx===2&&e.id===7)return 'Tap raft to mark Eno · boat to film U48|点筏标记埃诺 · 点船拍下U48|撳筏標記埃諾 · 撳船影低U48'
+ if(idx===2&&e.id===10)return e.u<.19&&!opt.assist?'Ready the ring|准备救生圈|準備救生圈':'Tap Eno’s raft to throw the ring|点埃诺的筏子抛救生圈|撳埃諾隻筏掟救生圈'
+ if(!s.m&&!e.id)return 'Tap to answer|点击接听|撳低接聽'
+ if(!s.m&&e.id===2&&e.u<.19&&!opt.assist)return 'Watch the umbrella|留意雨伞|留意把遮'
+ if(!s.m&&e.id===9)return s.partial?'2 / 2 · Forward it|2 / 2 · 转发|2 / 2 · 轉發':'1 / 2 · New message|1 / 2 · 新消息|1 / 2 · 新訊息'
+ if(!s.m&&e.id===8)return ''
+ if(!s.m&&e.id===7)return 'Tap porter for trust · van for a record|点人获支持 · 点车留记录|撳人有人撐 · 撳車留紀錄'
  if(e.prompt)return e.prompt
- if(e.type==='match')return opt.captions||e.paper?e.challenge:t(e.challenge)+'　'+t(e.ref)
+ if(e.type==='match')return opt.captions?e.challenge:t(e.challenge)+'　'+t(e.ref)
  if(e.key==='salvage')return 'Recover copy · costs 5% kit|补救副本 · 消耗5%设备|救返副本 · 用5%裝備'
  if(e.type==='fork'&&!e.nav.closed&&e.j===0)return 'Tap a route or go straight|点选路线，不点直行|撳一下揀路，唔撳直行'
  if(e.type==='fork')return e.nav.closed?'One side closed · wait to go straight|一侧不通，不点就直走|一邊唔通，唔撳就直行':'Straight ahead if you wait|不点就直走|唔撳就直行'
@@ -184,7 +219,7 @@ function message(e){
    const viable=s.hp>=30&&s.proof.length>=5&&s.proof.length+s.record.filter(v=>v===1).length>=10
    if(s.hp<30)return 'Kit too damaged · under 30%|设备损坏，低于30%|裝備損壞，唔夠30%'
    if(!viable)return 'Not enough proof · public names all|证据不足，公开会披露所有姓名|證據未夠，公開會列晒人名'
-   return s.support>=3?'Both viable · public names Eno and Yan|两种都可行，公开会点名埃诺和阿欣|兩種都得，公開會點名埃諾同阿欣':'Sealed viable · public lacks support|保密可行，公开缺少人证|保密得，公開唔夠人撐'
+   return s.support>=3?'Either for now · public names Yan and Eno|目前均可，公开会点名阿欣和埃诺|暫時都得，公開會點名阿欣同埃諾':'Sealed viable · public lacks support|保密可行，公开缺少人证|保密得，公開唔夠人撐'
  }
  if(e.type==='choice')return sprint[idx][4]
  if(e.hand){
@@ -219,9 +254,9 @@ function tick(dt){
  }
  s.t=target
  damage+=settle(s,target,opt)
- if((s.combat.saved||0)>protectedBefore&&incoming(s,opt))notice('Mail delivered · cover +1|邮机送达 · 防护 +1|郵機送到 · 保護 +1','save')
+ if((s.combat.saved||0)>protectedBefore&&incoming(s,opt))notice('Link intact · cover +1|连接稳定 · 防护 +1|連線穩定 · 保護 +1','save')
  if(damage&&target<duration){sound.event('miss');world.kick=-.52}
- if(s.t>=untilFlash)$('impact').className=''
+ if(idx===2&&s.ringAt!=null&&prev<s.ringAt+.48&&target>=s.ringAt+.48)notice('Eno caught it · cover +1|埃诺接住了 · 防护 +1|埃諾接到喇 · 保護 +1','save')
  if(target>=duration)return finish()
  let e=active(s,opt.assist)
  if(e?.u>=1){act(e,null);e=null}
@@ -230,19 +265,13 @@ function tick(dt){
  const tag=wave?'shoot'+wave.a:e?.id??null
  if(shownId!==tag){
   shownId=tag;shownAt=performance.now()
-  if(wave){sound.event(idx===3?'cue':'run');$('notice').innerHTML=''}
+  if(wave){sound.event(relays.includes(idx)?'run':'cue');$('notice').innerHTML=''}
  }
  if(Math.floor(prev/2)!==Math.floor(s.t/2))save(data)
+ if(idx===2)hud.dataset.flying=onboard(s)?'rescue':'yes'
  const beat=caption(idx,s.t)
- let line=sprint[idx][beat]
- if(idx===11&&beat===1&&s.logs[8]?.passengers>=5)line='Welder: You got us out. I’m on the gates.|焊工：你帮我们撤离了。这次我来帮你开闸。|焊工：你幫我哋走出嚟，今次我幫你開閘。'
- if(idx===0&&beat===0&&!s.done[0])line='Dispatch is calling.|调度来电。|調度打嚟。'
- if(idx===0&&beat===0&&s.done[0]&&!s.answered)line='Voicemail: Yan, you signed six minutes ago.|留言：阿欣，你六分钟前签收了。|留言：阿欣，你六分鐘前簽收咗喇。'
- if(idx===2&&beat===5&&!s.done[10])line='Eno can’t reach the rail.|埃诺够不到栏杆。|埃諾掂唔到欄杆。'
- if(idx===4&&beat===5&&s.done[8])line='Yan: The pages are wet. Every scan cuts off the top.|阿欣：纸湿了。每张扫描件都缺了上面一截。|阿欣：啲紙濕晒。張張掃描檔最頂都少咗一截。'
- if(beat===4&&idx!==11)line=replies[idx][s.record[idx]]||''
- if(beat===4&&idx===11&&s.done[7])line=s.record[11]===1?'Public hearing requested|已申请公开听证|申請咗公開聆訊':'Names sealed|姓名已封存|人名保密'
- put('sub',line&&(e?.type==='choice'||opt.captions)?'<div>'+t(line)+'</div>':'')
+ const line=subtitle(s,beat)
+ put('sub',line&&(e?.type!=='choice'&&opt.captions||!idx&&e?.type==='choice')?'<div>'+t(line)+'</div>':'')
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><strong class="remain">'+Math.ceil(duration-s.t)+'s</strong><div>'+t('KIT|设备|裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+'</div>')
  $('line').firstElementChild.style.transform='scaleX('+s.t/duration+')'
  if(s.t>until)$('notice').innerHTML=''
@@ -254,21 +283,15 @@ function tick(dt){
  if(hud.dataset.kind!==kind){root.replaceChildren();hud.dataset.kind=kind}
  if(wave){
    const c=s.combat
-   const hint=pts.some(p=>p.mail)?'Spare blue|别打蓝色|咪射藍色':idx===3?'Silent pulse|静音脉冲|靜音脈衝':idx===0&&wave.a<5?'Tap drones to fire|点击无人机射击|撳無人機射擊':'Fire|射击|射擊'
-   put('lock','<i></i>'+t(hint)+'　'+c.hits+' / '+plan(idx,s.combat.assist).length+(c.chain>=2?'　<b>×'+c.chain+'</b>':''))
+   const fast=relays.includes(idx),task=pts.find(p=>!p.mail)
+   const hint=!idx?photoCue[task?.serial]:fast?
+      pts.some(p=>p.mail)?'Link orange · skip blue|点橙色 · 避开蓝色|撳橙色 · 避開藍色':idx===1&&s.t>=22.42?'Link orange · call Safiya|点橙色 · 联络萨菲娅|撳橙色 · 聯絡莎菲雅':idx===2&&s.t>25?'Link orange · call Irena|点橙色 · 联系伊雷娜|撳橙色 · 聯絡伊蓮娜':links[idx]:
+      instruction(idx,task?.i)
+   const counter=c.hits+' / '+plan(idx,s.combat.assist).length
+   put('lock',hint&&(fast||task)?'<i></i>'+t(hint)+'　<b>'+counter+'</b>'+(fast&&c.chain>=2?'　×'+c.chain:''):'')
    $('cue').innerHTML=''
-   sound.tension(idx===3?.24:.62+pts.length*.08)
-   const live=new Set(pts.map(p=>'shot'+p.serial))
-   for(const child of [...root.children])if(!live.has(child.id))child.remove()
-   for(const p of pts){
-     let dot=$('shot'+p.serial)
-     if(!dot){
-       dot=document.createElement('div');dot.id='shot'+p.serial;dot.className=p.mail?'target escort':'target hostile'
-       dot.setAttribute('aria-label',p.mail?t('Let mail through|放行邮机|放行郵機'):t(idx===3?'Pulse the lens|点按镜头|撳鏡頭':'Shoot drone|射击无人机|射擊無人機')+' '+(p.serial+1))
-       dot.innerHTML='<i></i><i></i><i></i><i></i>';root.appendChild(dot)
-     }
-     dot.style.cssText='left:'+p.x+'px;top:'+p.y+'px;--d:'+Math.max(53,Math.min(innerWidth,innerHeight)*(p.mail?.143:.20+.046*p.u))+'px;--c:'+(p.u>.72?'#ff4420':'#ffcf7d')
-   }
+   sound.tension(fast?.55+pts.length*.08:idx===11?.52:.19)
+   root.replaceChildren()
    return
  }
  put('lock','')
@@ -279,7 +302,7 @@ function tick(dt){
  const cue=t(message(e))
  $('cue').innerHTML=cue?'<span>'+cue+'</span>':''
  sound.tension(e?e.u*.7+(s.hp<40?.25:0):.05)
- if(e?.paper){root.replaceChildren();return}
+ if(e?.paper||!idx||onboard(s)){root.replaceChildren();return}
  if(root.childElementCount!==pts.length)root.innerHTML=pts.map(()=>'<div class="target"><div class="ring"></div><div class="label"></div></div>').join('')
  pts.forEach((p,i)=>{
   const a=root.children[i]

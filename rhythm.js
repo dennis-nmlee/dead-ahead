@@ -27,7 +27,7 @@ export const cues=[
  '',
  'Flash the headlights for cover. Watch for the van’s plate.|闪车灯可获得防护。留意货车车牌。|閃車頭燈攞保護，睇清楚架貨車嘅車牌。',
  'Follow the mail boat. Watch for a man in the water.|追踪邮船，留意落水的人。|跟實隻郵船，留意有冇人跌落水。',
- 'Let the phone ring. Spare blue mail drones. They bring cover.|别接电话。不要射击蓝色邮政无人机，它能提供防护。|咪聽電話。藍色郵政航拍機會送保護畀你，咪射佢。',
+ 'Let the call go to voicemail. Check the hotel mail for Vale’s suite.|别接电话。查看酒店的信件，找出韦尔的房号。|唔好接電話。睇酒店嘅信，搵韋爾個房號。',
  'Loose cargo. Catch it before it hits the floor.|行李会滑落，落地前接住。|啲行李會跣落嚟，落地前接住。',
  'Find what the scan cut off. Tap the line on the original.|对比扫描件，点出原件上被裁掉的那一行。|對住掃描檔，撳正本畀人裁走嗰行。',
  'Yellow cases hold originals. Leave the bags on the belt.|黄箱装着原件。别碰传送带上的包。|正本放喺黃箱。輸送帶上面啲袋唔好攞。',

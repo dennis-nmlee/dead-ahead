@@ -2,7 +2,7 @@
 // mirrored copy of architectural geometry. Ground markings use distance to
 // the nearest path so a junction doesn't have three surfaces fighting for depth.
 import * as T from './three.js'
-import {point,trunk,amp,split} from './routes.js?v=33'
+import {point,trunk,amp,split} from './routes.js?v=35'
 const signs=['DAWN  •  23','LUMA CENTRAL','19   POST','NIGHT BUS','EAST TRAM','HANA  HOTEL','DOCK  ROAD','COFFEE   07','MERIDIAN','WEST PIER','ANNA   BAKERY','MORNING   STAR','KAI   OPTICS','TAILOR   31','ARROW   EXPRESS','SOUTH   HALL','FIELD   BOOKS','MIRROR  BAR','FRESH   DAILY','29   METRO']
 const shopping=['OLD MARKET','TEA  •  47','FISH MARKET','FRESH  •  07','EAST MARKET']
 const arcades=['GALLERIA','GLASS HALL','PORTICO','WEST HALL','THE ARCADE']

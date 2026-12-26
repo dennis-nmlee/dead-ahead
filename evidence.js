@@ -1,6 +1,7 @@
 // Each record is both the clue and the touch surface. No reference answer is
 // appended to the prompt. Keep rows in document order even on mirrored layouts.
 const tasks={
+ 0:['Which badge did Yan return?|阿欣交回了哪张工牌？|阿欣交返邊張證？',['19','91'],0],
  3:['Find Vale’s mail slot|找到韦尔的信格|搵韋爾個信格', ['806','608'], 0],
  5:['Tap the line cut from the original|点出原件里被裁掉的那一行|喺正本度撳畀人剪走嗰行',
     ['Travel advance · 36|预支车费 · 36|預支車費 · 36','Received in full|全额收讫|全數收妥'], 0],
@@ -16,7 +17,7 @@ export function evidence(m,flip=false){
  if(!task)return
  const [challenge,rows,answer]=task
  const items=rows.map((label,index)=>({name:'document',side:Number(index===answer),label}))
- if(flip&&(m===3||m===7||m===9))items.reverse()
+ if(flip&&(m===0||m===3||m===7||m===9))items.reverse()
  // Nominal positions for preview and replay tools. During play we sample
  // the current viewport for exact bounds after text has wrapped.
  items.forEach((item,i)=>{
@@ -33,6 +34,10 @@ function markup(e,lang){
  const t=s=>s.split('|')[lang]??s
  const line=(i,body)=>'<div class="target" role="button" aria-label="'+t(e.items[i].label)+'">'+body+'</div>'
  const tag=i=>t(e.items[i].label)
+ if(e.m===0){
+  const title=e.id===0?'LUMA　 /　Dispatch|卢马　 /　调度来电|盧馬　 /　調度來電':e.id===5?'Badge returns　/　Winter|冬季工牌归还记录|冬季職員證交還紀錄':e.id===8?'U48　 /　Archive|U48　 /　存档|U48　 /　存檔':'19　 /　“I saw them sign.”|19　 /　“我亲眼看着他们签了字。”|19　 /　「我睇住佢哋簽名。」'
+  return '<div class="mobileNote beat'+e.id+'">'+(e.id===1?'':'<header>'+t(title)+'</header>')+'<div>'+e.items.map((p,i)=>line(i,(e.id===1?(i?'↗ ':'↖ '):'')+tag(i).replace('  ·  ','<small>')+'</small>')).join('')+'</div></div>'
+ }
  if(e.m===3){
   return '<div class="mailroom"><header>'+t('VALE　 /　 8th floor|韦尔　 /　 八楼|韋爾　 /　 八樓')+'</header><div class="slots">'+
     e.items.map((_,i)=>line(i,'<div class="envelope"></div><b>'+tag(i)+keyhole+'</b>')).join('')+'</div></div>'
@@ -68,7 +73,7 @@ function markup(e,lang){
 // Return the painted bounds, including both halves of each paper row. The
 // frame clock owns the progress strip so it freezes exactly on interruption.
 export function presentPaper(root,e,langIndex,reduce){
- const key=[e.m,e.flip,langIndex,!!reduce].join('-')
+ const key=[e.m,e.id,e.items[0].label,e.flip,langIndex,!!reduce].join('-')
  if(root.firstElementChild?.dataset.clue!==key){
   root.innerHTML='<div data-clue="'+key+'" class="dossier'+(reduce?' steady':'')+'">'+markup(e,langIndex)+'<div class="paper-clock"><i></i></div></div>'
  }

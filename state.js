@@ -1,15 +1,15 @@
-import {who,clamp} from './routes.js?v=33'
+import {who,clamp} from './routes.js?v=35'
 export const fresh=(seed=Date.now()>>>0)=>({
  seed,m:0,hp:85,trust:[0,0,0,0],support:0,proof:[],record:[],logs:[],aids:0,guard:0
 })
 export function begin(base){
  const previous=base.record[base.m-1]
- return {...structuredClone(base),t:0,combat:{hits:0,shots:0,lost:0,chain:0,best:0,resolved:{},damage:0},done:{},routes:[],pass:false,streak:0,hit:0,miss:0,precise:0,near:0,rescue:0,repair:0,chain:0,peak:0,doors:0,focus:previous===1?2:0,alarm:false,link:false,skipped:0,shield:previous===0,detour:false,earned:0,partial:0}
+ return {...structuredClone(base),t:0,edition:35,combat:{hits:0,shots:0,lost:0,chain:0,best:0,resolved:{},damage:0},done:{},routes:[],pass:false,streak:0,hit:0,miss:0,precise:0,near:0,rescue:0,repair:0,chain:0,peak:0,doors:0,focus:base.m===1&&base.logs[0]?.plateSet?4:previous===1?2:0,alarm:false,link:false,skipped:0,shield:previous===0,detour:false,earned:0,partial:0}
 }
 export function next(s){
  const out=fresh(s.seed)
  for(const k of Object.keys(out))out[k]=structuredClone(s[k])
- out.logs.push({routes:[...s.routes],passengers:s.passengers||0,kills:s.combat?.hits||0,shots:s.combat?.shots||0,best:s.combat?.best||0,hit:s.hit,miss:s.miss,rescue:s.rescue,precise:s.precise,peak:s.peak,near:s.near,hp:s.hp,doors:s.doors})
+ out.logs.push({routes:[...s.routes],passengers:s.passengers||0,plateSet:!!s.plateSet,kills:s.combat?.hits||0,shots:s.combat?.shots||0,best:s.combat?.best||0,hit:s.hit,miss:s.miss,rescue:s.rescue,precise:s.precise,peak:s.peak,near:s.near,hp:s.hp,doors:s.doors})
  out.m++;out.hp=clamp(out.hp,24,100);return out
 }
 export function ending(s){
@@ -44,6 +44,11 @@ export function read(){
      d.screen='intro'
     }else if(d.current&&d.screen!=='intro')d.current.t=30
     d.v=3
+   }
+   // Earlier versions used different target IDs during civilian chapters.
+   const run=d.current
+   if(run&&!run.edition&&d.screen==='play'&&[0,3,4,8,10,11].includes(run.m)){
+     d.current=begin(d.base[run.m]);d.screen='intro'
    }
    return d
   }}catch{}

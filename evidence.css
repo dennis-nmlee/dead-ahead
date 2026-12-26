@@ -88,3 +88,28 @@
 .fares header{border-bottom:1px dashed #645841;color:#46250b;margin-bottom:10px}
 .fares header:before{content:"✓";display:inline-block;padding:3px 5px;margin-right:8px;transform:rotate(-14deg);color:#a12b1b;border:2px solid;border-radius:50%}
 .fares>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:700 1.24em ui-monospace,monospace}
+.mobileNote{margin:auto;width:min(90%,330px);background:linear-gradient(130deg,#081823f5,#153041f7);border:1px solid #bfd2d044;border-radius:14px;padding:10px 14px 14px;color:#ecf8fc}
+.mobileNote header{text-align:left;font-size:.88em;padding:3px 1px 12px;color:#cbe2e5}
+.mobileNote>div{display:flex;gap:10px}
+.mobileNote .target{display:flex;flex:1 1 0;background:#174b51;color:#fff;border:1px solid #83e5d1b0;box-shadow:none;border-radius:8px;flex-direction:column;min-height:49px}
+.mobileNote .target small{color:#ffcf87;font-size:11px;display:block;padding-top:3px}
+.beat1{background:none;border:0;padding:0;width:100%}.beat1 .target{background:#0a202dED}
+.beat5 .target{font:bold 25px monospace;letter-spacing:.08em}
+#hud[data-street=yes] #compare:not(:has(.beat5)){top:69%}
+#hud[data-street=yes] .dossier>.paper-clock{width:55%;margin:7px auto 0}
+#prints{position:absolute;top:calc(var(--top) + 65px);left:max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#prints canvas{width:clamp(43px,14vw,88px);height:auto;border:1px solid #cee7ee96;box-shadow:1px 3px 9px #0005}
+#hud:not([data-street=yes]) #prints{display:none}
+#hud[data-street=yes] #notice{top:24%}
+#hud[data-street=yes] #lock{top:17%;max-width:61%}
+#hud #lock{white-space:normal;text-transform:none;font-family:inherit;text-align:center;width:max-content;max-width:90%;font-size:clamp(13px,1.75vh,16px);letter-spacing:.005em}
+#hud #lock i{background:#ffac3e;border-radius:50%}
+@media(max-height:540px){
+ #hud[data-street=yes] #compare:not(:has(.beat5)){top:55%}
+ #hud[data-street=yes] #lock{top:5%}
+ #hud[data-street=yes] #notice{top:18%}
+ #prints canvas{width:56px}
+ #hud #lock{max-width:50%;font-size:12px}
+}
+#hud[data-flying=rescue] #stats b:after{content:'   /   S04  ·  LIVE';color:#ffc787;font:700 12px monospace}
+#hud[data-flying=rescue] #cue{font-size:clamp(13px,2vh,17px)}

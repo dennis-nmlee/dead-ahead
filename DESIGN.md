@@ -23,15 +23,15 @@ The original twelve legs of 270 seconds have been recut to 30 seconds each. Each
 |11|Varda|Irena, audit floor|audit trail|
 |12|Senda|Yan, storm quay|timestamp|
 
-Each stage lasts 30 active seconds. The 74 non-shooting encounters in rhythm.js vary in number, timing and order. Every fork closes before the road splits. A decision has room for an immediate reply in the original speaker’s voice. Five documents are touch surfaces. The warehouse belt, icy bends and five quay barriers use projected mesh centres. The evacuation groups can board in any order. The longer script is available after each leg.
+Each stage lasts 30 active seconds. The 74 non-shooting encounters in rhythm.js vary in number, timing and order. Every fork closes before the road splits. A decision has room for an immediate reply in the original speaker’s voice. Six documents are touch surfaces. The warehouse belt, icy bends and five quay barriers use projected mesh centres. The evacuation groups can board in any order. The pause screen and chapter report use the live script including responses.
 
 ## Shooting and camera timing
 
-A disputed shipment triggers an automated recall. Gold sights indicate unmanned interceptors or hotel scanning lenses. In the hotel, pulses quiet the scanners without a blast. Mail carriers with blue envelopes must get through. These are fictional arcade encounters. A missed shot breaks the streak. An expired interceptor can consume cover or damage the kit. A missed inspection can become a later recovery costing five points. Timed decisions never share a window with live targets.
+Tap-firing belongs to six fast stages. A storm has interrupted phone service. Orange survey relays take a link pulse, turn blue and accelerate away. Already-linked blue craft should pass. The courier walks, watches and takes photographs. Other civilians check mail, strap cases down, load baggage, capture timestamps and close the file clasps.
 
-The gaps in the score give 180.45 out of 360 active seconds to shooting. The standard schedule sends 217 interceptors and 16 hotel scanning heads across those windows. The assist option gives longer lifetimes and fewer simultaneous arrivals. Record the setting when the leg starts to avoid moving a saved attack between serial numbers. A fresh chapter adopts the current preference.
+The score assigns 180.45 seconds to physical tasks. The six relay stages occupy 96.78 of those seconds. Standard timing offers 137 relay shots, four photographs, 43 civilian targets and seven already-linked craft. Longer timing offers 96 relay shots, four photographs and 36 civilian targets. Successful taps can clear a wave early. Only lost relay links consume kit or protection in these intervals.
 
-All cameras use the road spline and a moving look point. The FPV runs move at 39, 32 and 52 metres per second along the main axis. Actual speed includes lateral and vertical motion. Clearances are tested on three paths per venue at 180 samples per second against the generated gates, walls and nearby props. Reduced motion keeps the route and removes bank and variable lens exaggeration.
+The camera follows the road with a moving look point. The three FPV courses advance along the principal axis at 39, 32 and 52 metres per second in the simulation. Ostra switches to the rescue launch feed for the raft intervention, then returns to the drone. The street rig eases into a near stop alongside the fallen porter.
 
 Save proof, disclosure decisions, favours and condition. Independent corroboration, a protected witness and a sound chain of custody must come together for the rare ending. Corrections and recovery remain possible until the quay.
 

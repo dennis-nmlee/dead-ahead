@@ -1,7 +1,8 @@
-// The actor clock owns both action and shooting. Interceptors exist only in
-// the intervals between story beats. Nothing can shoot through a decision.
-import {score} from './rhythm.js?v=33'
-import {clamp,rand} from './routes.js?v=33'
+// Each interlude belongs to one job. No target can overlap a story choice.
+import {schedule} from './observe35.js?v=35'
+export const relays=[1,2,5,6,7,9]
+import {score} from './rhythm.js?v=35'
+import {clamp,rand} from './routes.js?v=35'
 export const waves=score.map(row=>{
  const windows=[]
  let a=0
@@ -19,6 +20,11 @@ export function plan(m,assist=false){
  if(targets.has(key))return targets.get(key)
  const all=[]
  for(const [i,[a,b]] of waves[m].entries()){
+  if(!relays.includes(m)){
+    const row=m?schedule(m,i,a,b,assist):i===1?[{i,j:0,birth:a,end:17.7},{i,j:1,birth:17.7,end:b}]:[{i,j:0,birth:a,end:b}]
+    for(const p of row)all.push({...p,serial:all.length})
+    continue
+  }
   const time=b-a,life=Math.min(time,(m<1?2:m<5?1.74:1.51)+(assist?.57:0))
   const n=1+Math.max(0,Math.round((time-life)/(tempo[m]*(assist?1.29:1))))
   for(let j=0;j<n;j++){
@@ -36,7 +42,7 @@ export function plan(m,assist=false){
 // A blue dispatch runner passes through the most crowded part of a wave.
 // Only players who protect it by intercepting another craft earn the cover.
 export const couriers=waves.map((row,m)=>row.flatMap(([a,b],i)=>
- [3,4,6,8,9,10,11].includes(m)&&b-a>=3.9?
+ [2,6,9].includes(m)&&b-a>=3.9?
  [{serial:'mail'+i,i,birth:a+.72,end:a+Math.min(3.36,b-a-.24)}]:[]))
 export function incoming(s,opt={}){
  const [a,b]=waves[s.m].find(([a,b])=>s.t>=a&&s.t<b)||[]
@@ -46,6 +52,7 @@ export function incoming(s,opt={}){
    if(p.birth>s.t)break
    if(n.resolved[p.serial]||s.t>=p.end)continue
    const u=clamp((s.t-p.birth)/(p.end-p.birth)),v=opt.reduce?.1:u
+   if(!relays.includes(s.m)){items.push({...p,u});continue}
    const route=s.routes[0]||0,seed=s.seed+s.m*133+route*79
    const pattern=Math.floor(rand(seed,p.i+54)*4),dir=rand(seed,23+p.i)>.5?1:-1
    // A four-slot formation keeps simultaneous neighbours in distinct sectors.
@@ -80,6 +87,7 @@ export function settle(s,until,opt={}){
   if(p.end>until)break
   if(c.resolved[p.serial])continue
   c.resolved[p.serial]=-1;c.lost++;c.chain=0
+  if(!relays.includes(s.m))continue
   if(s.shield){s.shield=false;continue}
   if(s.guard>0){s.guard--;continue}
   if(c.lost%2===1&&c.damage<18){
@@ -109,6 +117,8 @@ export function shoot(s,target){
  if(couriers[s.m].some(p=>p.birth<=s.t&&s.t<p.end&&p.i===target.i))c.protected=target.i
  c.resolved[target.serial]=1;c.hits++;c.chain++
  c.best=Math.max(c.best,c.chain)
+ // Four clear photos identify the van. Pilar recognises it on the next leg.
+ if(!s.m&&c.hits===4){s.guard=Math.min(2,s.guard+1);s.plateSet=true}
  if(c.chain%6===0){s.hp=Math.min(100,s.hp+2);s.guard=Math.min(2,s.guard+1)}
  return true
 }

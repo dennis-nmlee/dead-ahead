@@ -36,8 +36,9 @@ function advance(ms) {
   frame(nowMs += ms)
 }
 function tap(index) {
-  const ring = hud.querySelectorAll(wave?'.hostile':'.target')[index].getBoundingClientRect()
-  const x = ring.x + ring.width / 2, y = ring.y + ring.height / 2
+  const target = wave ? pts.filter(p=>!p.mail)[index] : pts[index]
+  const {x,y}=target
+  if (wave && (document.querySelector('.hostile')||!target.object?.isObject3D)) throw Error('nonphysical target')
   document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointerdown', {
     clientX:x, clientY:y, bubbles:true, cancelable:true, pointerType:'touch', isPrimary:true
   }))
@@ -49,7 +50,7 @@ window.checkSlowClock = () => {
   for (const ms of [1000, 1000, 7000, 5000, 11000, 4900]) advance(ms)
   if (mode !== 'play' || Math.abs(s.t - 29.9) > .00001) throw Error('early finish')
   advance(101)
-  if (s.t !== 30 || mode !== 'debrief' || Object.keys(s.done).length !== 9 || s.combat.lost !== 8 ||
+  if (s.t !== 30 || mode !== 'debrief' || Object.keys(s.done).length !== 9 || s.combat.lost !== 4 ||
       s.record[0] !== 2 || s.routes[0] !== 0) throw Error('slow clock, missed fork or skipped choice')
 }
 window.playChapter = ([chapter, choice, collect, render]) => {
@@ -71,7 +72,7 @@ window.playChapter = ([chapter, choice, collect, render]) => {
         const n=pts.length
         tap(0)
         taps++
-        check(pts.length===n-1, 'missed a visible drone')
+        check(pts.length===n-1, 'missed object ' + (pts[0]?.serial??'?')+' ')
       }
       const e = displayed
       if (!e || e.u < .55 || seen.has(e.id)) continue
@@ -113,7 +114,7 @@ window.playChapter = ([chapter, choice, collect, render]) => {
   } finally {
     renderer.render = original
   }
-  check(s.combat.hits === plan(chapter).length && s.combat.lost===0 && s.combat.shots===s.combat.hits,'all drones')
+  check(s.combat.hits === plan(chapter).length && s.combat.lost===0 && s.combat.shots===s.combat.hits,'all physical targets '+s.combat.hits+'/'+plan(chapter).length)
   check(handovers === [1,1,0,0,0,0,0,0,0,0,1,1][chapter], 'handover count')
   check(mode === 'debrief' && page.matches('.debrief'), 'debrief')
   check(seen.size === score[chapter].length && Object.keys(s.done).length === score[chapter].length, 'event count')
@@ -176,13 +177,13 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  74 encounters, 233 targets, 4 handovers, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  74 encounters, 184 3D targets, 4 handovers, {taps} taps, summary and credits OK", flush=True)
 
     click('list')
     click('pick0')
     click('go')
     page.evaluate('checkSlowClock()')
-    print('30 seconds with stalled frames, no taps and 9 decisions and 8 drones OK', flush=True)
+    print('30 seconds with stalled frames, no taps and 9 decisions and 4 photos OK', flush=True)
 
 
 if __name__ == "__main__":

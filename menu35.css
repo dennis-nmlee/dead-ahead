@@ -1,0 +1,65 @@
+/* The case file uses the same colours as the in-play cues. */
+.hero .eyebrow {letter-spacing:.045em;line-height:1.38;margin-bottom:4px}
+.hero h2 {text-wrap:balance;line-height:1.08}
+.intro .shell,.intro .stack,.summary .shell {gap:12px}
+.intro .stack>.eyebrow {font-size:.8rem;line-height:1.38;letter-spacing:.055em}
+.intro .stack>.small:last-of-type {border-left:2px solid #ffbd5e91;padding-left:11px;color:#d8e9f0}
+.decision {border-left:3px solid var(--accent);background:linear-gradient(90deg,#483b263f,transparent);padding:10px 0 10px 13px}
+.decision .row {margin-bottom:5px}
+.decision .row b {font-size:.82rem;color:#a6e3d6;white-space:nowrap}
+.decision p,.debrief .shell>p {line-height:1.4}
+.tally .statrow:first-child {padding-top:1px}
+.tally .small {margin:5px 0}
+.file-counts {display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;gap:1px;border-top:1px solid #89adbd3d;border-bottom:1px solid #89adbd3d}
+.file-counts>div {text-align:center;background:#1229329c;padding:8px 0 7px;font-size:.92rem;font-variant-numeric:tabular-nums}
+.file-counts span {font-size:.76rem;display:block;color:#c3d3d8;margin-bottom:5px}
+.file-counts small {display:block;font:normal .7rem/1.3 sans-serif;letter-spacing:0;color:#b0c4cd}
+.notes {border-bottom:1px solid #8babb835}
+.notes summary {display:flex;align-items:center;min-height:44px;justify-content:space-between;font-size:.9rem;font-weight:600;cursor:pointer;color:#d3e2e8}
+.notes summary::-webkit-details-marker {display:none}
+.notes summary:after {content:'+';font-size:1.15rem;color:var(--accent)}
+.notes[open] summary:after {content:'−'}
+.notes .inside {padding:3px 0 15px}
+.notes .small,.notes .lineup {margin-top:9px}
+.entry {display:flex;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid #859aaa26;font-size:.92rem}
+.entry:last-child {border:0;padding-bottom:0}
+.entry p.small {margin:3px 0 0}
+.ending-still {width:48px;aspect-ratio:1;background-image:url(ends.webp);background-size:200% 300%;border-radius:3px;flex:none}
+.summary .notes+.notes {margin-top:-12px}
+.conversation .transcript+.transcript {border-top:1px solid #7897a533}
+.chapters button.here {color:var(--accent);background:linear-gradient(90deg,transparent,#ffbd5e12,transparent)}
+.chapters button.here .photo {outline:1px solid var(--accent)}
+.chapters button .photo {flex:none}
+@media (orientation:portrait) {
+ .intro .photo {width:min(100%,30dvh)}
+ .intro .shell:has(.file-counts) .photo {width:min(100%,19dvh)}
+ .intro .shell:has(.file-counts) .stack {gap:9px}
+}
+@media (max-width:360px) {
+ .file-counts span {margin:0 0 3px}
+ .intro .row,.pause .row {gap:6px}
+ .intro .row .ghost,.pause .row .ghost {padding:0 7px}
+ .hero {gap:10px}
+ .hero .face {width:48px}
+}
+@media (max-height:560px) {
+ .intro .shell,.intro .stack {gap:8px}
+ .intro .stack>.small {font-size:.83rem}
+ .intro .hero .face {width:44px}
+ .hero h2 {font-size:1.55rem}
+ .intro .stack .eyebrow,.hero .eyebrow {letter-spacing:.03em}
+}
+@media (max-width:360px) {
+ .file-counts {grid-template-columns:1fr 1.1fr 1fr 1.04fr}
+ .file-counts>div {padding:6px 0}
+ .file-counts span {font-size:.7rem}
+ .file-counts small {font-size:.66rem}
+ .hero .eyebrow {letter-spacing:0}
+}
+@media (max-height:660px) and (orientation:portrait) {
+ .intro .shell:has(.file-counts) .photo {display:none}
+ .intro .stack>p {font-size:.94rem;line-height:1.4}
+ .intro .stack>p.small {font-size:.84rem}
+ .intro .stack>.eyebrow {letter-spacing:.025em;font-size:.76rem}
+ .intro .photo {width:min(100%,21dvh)}
+}

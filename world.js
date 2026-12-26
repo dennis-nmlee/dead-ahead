@@ -1,16 +1,20 @@
-import {lens} from './cinema.js?v=33'
-import {paintShots} from './barrage.js?v=34'
-import {setPiece,sway} from './chase.js?v=33'
-import {Software} from './software.js?v=33'
-import {railView} from './interiors.js?v=33'
+import {watch,onboard} from './rescue35.js?v=35'
+import {lens} from './cinema.js?v=35'
+import {pursuit} from './pursuit.js?v=35'
+import {flight} from './flight35.js?v=35'
+import {observe} from './observe35.js?v=35'
+import {project} from './picking.js?v=35'
+import {setPiece,sway} from './chase.js?v=35'
+import {Software} from './software.js?v=35'
+import {railView} from './interiors.js?v=35'
 import * as T from './three.js'
-import {block} from './blocks.js?v=33'
-import {prop,proto,release} from './graphics.js?v=33'
-import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=33'
+import {block} from './blocks.js?v=35'
+import {prop,proto,release} from './graphics.js?v=35'
+import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=35'
 const V=T.Vector3
 const fog=[0x5c8696,0x79929b,0x9dced5,0x694737,0xf0cab0,0xb0deee,0x22363b,0xb0b9bc,0xccc5af,0xe7a67c,0xa69c93,0x596f80]
 const distances=[48,240,140,34,32,235,90,180,49,185,34,80]
-const actors=['umbrella','van','tug','commuter','guard','boat','forklift','bus','worker','airplane','commuter','worker']
+const actors=['worker','van','tug','commuter','guard','boat','forklift','bus','worker','airplane','commuter','worker']
 export class World{
  constructor(canvas){
   const options={antialias:true,alpha:false,powerPreference:'high-performance'}
@@ -21,7 +25,8 @@ export class World{
  }
  load(s,opt){
   if(this.scene)release(this.scene)
-  this.reaction=null;this.pool={};this.targets=[];this.opt=opt;this.kick=0
+  if(this.launch){release(this.launch.scene);this.launch=null}
+  this.pursuit=null;this.closing=0;this.reaction=null;this.pool={};this.targets=[];this.opt=opt;this.kick=0
   const m=this.m=s.m,scene=this.scene=new T.Scene()
   this.flying=[2,6,9].includes(m);this.fast=speeds[m]>8;this.r.walk=m===0
   scene.background=new T.Color(fog[m])
@@ -87,6 +92,7 @@ export class World{
    const start=+k*6
    this.pool[k].visible=t<start+6.35&&(start-t)*speeds[m]<distances[m]*1.14
   }
+  if(onboard(s))return watch(this,s,items)
   const air=this.flying,boat=m===5,h=height[m],bob=reduce?0:boat?.14*Math.sin(t*2):this.fast?.011*Math.sin(12*t):.03*Math.sin(t*10)
   const rig=lens(s,reduce)
   this.kick*=Math.exp(-dt*7)
@@ -99,7 +105,11 @@ export class World{
   this.fill.position.copy(c.position);this.fill.position.y+=1
   if(this.rain){this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
   if(!air){
-  const lead=this.fast?2.4:5.3,tt=t+lead+Math.sin(t*.35)*(this.fast?.62:1.6)
+  if(m===1){
+   const goal=s.combat.best>=6?1:0
+   this.closing=(this.closing||0)+(goal-(this.closing||0))*(1-Math.exp(-dt*2))
+  }
+  const lead=m===1?1.52-.62*this.closing:this.fast?2.4:5.3,tt=t+lead+Math.sin(t*.35)*(m===1?.16:this.fast?.62:1.6)
   const follow=d=>point(m,d,(s.routes[0]||0)*ease((t-(s.turnTime??0))/1.6))
   const a=new V(...follow(tt));a.x+=this.fast?1.6:m===4||m===6?.74:1.02;a.y+=m===9?h-16:m===2?-at(s,tt)[1]:Math.abs(bob)*1.5
   this.actor.position.copy(a);const aim=new V(...follow(tt+.25));aim.x+=a.x-follow(tt)[0];this.actor.lookAt(aim.setY(a.y));this.actor.rotateZ(bob*.68)
@@ -117,7 +127,12 @@ export class World{
    pos.needsUpdate=true
   }
   }
-  const jets=paintShots(this,s,swarm,dt)
+  const subjects=m===0?pursuit(this,s,swarm,items):this.fast?flight(this,s,swarm,dt):observe(this,s,swarm,dt)
+  if(!m){
+    r.render(scene,c)
+    return project(subjects,c)
+  }
+  const jets=project(subjects,c)
   const list=setPiece(this,s,items,dt)||[]
   if(list.length)items=[]
   for(let i=0;i<Math.max(items.length,this.targets.length);i++){

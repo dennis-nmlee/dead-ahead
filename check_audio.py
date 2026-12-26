@@ -121,7 +121,7 @@ with server() as base, sync_playwright() as playwright:
         s.mix(.75,.85,false)
         let i=0
         for (const key of ['cue','hit','perfect','miss','choice','clue','door',
-          'save','near','finish','select','shot','blast','run']) setTimeout(() => s.event(key, Math.sin(i)), i++ * 264)
+          'save','near','finish','select','shot','linked','run','shutter','strap']) setTimeout(() => s.event(key, Math.sin(i)), i++ * 264)
     }""")
     # Order forces a new first cue on each transition, covering all 6 tracks.
     for i, mission in enumerate([1, 3, 5, 8, 11, 2, 4, 6, 7, 9, 10]):

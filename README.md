@@ -1,12 +1,12 @@
 # DEAD AHEAD | 前路未明
 
-[**Play in your browser**](https://dennis-nmlee.github.io/dead-ahead/?v=34)　·　[Watch the three FPV runs](https://dennis-nmlee.github.io/dead-ahead/fpv.mp4)
+[**Play now**](https://dennis-nmlee.github.io/dead-ahead/?v=35)　·　[Watch the new cut](https://dennis-nmlee.github.io/dead-ahead/pursuit.mp4)　·　[Read the 20-point review](REVIEW.md)
 
 <img src="cover.webp" width="215" align="right" alt="Dead Ahead cover">
 
 Someone signed for your delivery. They used your name.
 
-Yan has a short walk to a freight depot and a long weekend ahead of her. Forty-eight people are waiting for their wages. The only thing standing between them and a ferry about to leave port is a case of receipts that has already been collected.
+Yan spots her delivery on the back of a van. Someone has already signed for it with the badge she handed in last winter. The van is carrying the original receipts for forty-eight unpaid workers.
 
 Follow a courier, a union driver, a surveyor and an auditor through six fictional cities. Bank between container stacks, dive through the flooded mill and fly a sealed list under an airport terminal. Shoot down automated interceptors and protect the mail drones. The journey continues when you miss.
 
@@ -18,16 +18,16 @@ No installation, account, payment or API key. Play on a phone or desktop. Portra
 
 ## How to play
 
-1. Tap **Start journey**. Read the brief at your own pace. Tap **Follow Yan** to move. Answer the ringing phone.
-2. **Tap a gold sight to fire.** A red sight is about to expire. Leave the blue envelope drones alone. Shoot an interceptor during a blue delivery to earn cover. Six hits in a row earn two kit points and one charge of cover. A stray shot breaks your streak. In the hotel, tap the gold scanner lenses to send a silent pulse. Hit every target without a stray shot to earn the perfect stage mark.
+1. Tap **Start journey**, then **Play as Yan**. Answer dispatch. Look for the yellow U48 case, the turquoise 19, the destination and the plate. Photograph them by tapping the printed surfaces on the van.
+2. On the six fast routes, tap an orange survey drone to fire a pulse that reconnects the emergency network. Leave blue relays alone. At the airport only the lit drone is ready. Six consecutive links restore two kit points and add one protection charge.
 3. Tap a ring before its coloured arc runs out. Watch for a second ring after the first tap. When the game says **No tap**, let the call pass.
 4. Check the fork labels. One path shields a hit, the other lengthens the next three windows. Their positions change between scenes. Wait to go straight. Earlier evidence, damage and trust can change which paths are open.
 5. Read the source. Tap the missing line, follow the money or trace who moved the signatures. Some stages offer a second chance at a cost of five kit points. Condition carries over. At a dilemma, the labels show whether you earn a pledge or another record. Read them before you tap.
-6. Tap **Ⅱ** to pause, review the captions, see your route or check what the port needs. The debrief includes the full conversation under **Dialogue**. It shows your path in gold and alternatives in dashes. Your condition, evidence, relationships and filing decision determine one of six endings.
+6. Tap **Ⅱ** to pause or review what you heard. After each chapter check what your decision changed. An unverified exhibit includes a recovery hint and a retry button. You can continue without it.
 
-**12 stages × 30 seconds = six minutes of active play.** The schedule reserves 180.45 seconds for tap shooting. Standard play has 233 shooting targets (217 interceptors and 16 hotel scanners), 11 protected mail drones and 74 other timed events. A fast shot can clear a target before the next one appears. Pick the yellow cases off the conveyor, dodge four icy bends, help passengers onto two buses and lift five barriers on the run to the port. Two-step actions can take two taps, while silence and waiting can be deliberate. The briefs, debriefs, dialogue archive and endings let you read at your own pace. Pauses and restarts are separate.
+**12 stages × 30 seconds = six minutes of active play.** The authored schedule has 74 story encounters plus 184 physical targets on standard timing. The 180.45 seconds between story beats now include 96.78 seconds of pulse shooting across six stages, four van photographs and five civilian jobs. These are scheduled windows. A quick tap can clear a target early. Briefings, reports and credits take as long as you like.
 
-Coming back from a previous release? Completed chapters, settings and unlocked endings carry over. An unfinished stage from an earlier version restarts at its briefing to avoid dropping you into a decision on the new clock.
+Existing chapter unlocks, settings and endings carry over. If a previous save was mid-stage on one of the six routes whose activities changed, it resumes at the start of that chapter.
 
 ## Controls and access
 
@@ -40,12 +40,12 @@ Coming back from a previous release? Completed chapters, settings and unlocked e
 ## In motion
 
 <p>
-<img src="port-fpv.jpg" width="31%" alt="Gold targets in the container course">
-<img src="mill-fpv.jpg" width="31%" alt="A blue mail drone crosses the flooded mill">
-<img src="airfield-fpv.jpg" width="31%" alt="A tight turn under an airport service deck">
+<img src="van.jpg" width="31%" alt="U48 on the rear rack in Luma">
+<img src="port-fpv.jpg" width="31%" alt="FPV flight in the cargo channel">
+<img src="rescue.jpg" width="31%" alt="Eno and the line from the rescue launch">
 </p>
 
-Browser captures from the live 3D engine. The [10.5-second clip](fpv.mp4) joins three sequences of scripted taps on the in-game clock, with the game's pursuit cue mixed in. Frames were sampled at 16 per simulated second. This is not a device performance benchmark. The [original clip](gameplay.mp4) documents the earlier release.
+[Gameplay clip](pursuit.mp4) · 13.5 seconds of scripted in-engine captures from the street, all three FPV courses and the rescue launch. Sampled at 16 frames per simulated second, with the original drive cue mixed separately. This clip demonstrates the interaction and art direction. The sampling rate says nothing about phone performance. Older video files are historical captures.
 
 ## Run locally
 
@@ -65,7 +65,8 @@ Open [localhost on port 8000](http://localhost:8000/). For GitHub Pages, publish
 | state.js, story.js, sprint.js | Save snapshots, consequences, trilingual script and short captions, six outcomes |
 | rhythm.js, routes.js, encounters.js, checks.js, relays.js | Seeded paths, closures, action windows, matching and linked actions |
 | evidence.js, evidence.css | Interactive source documents and touch boundaries |
-| salvo.js, barrage.js | Attack patterns, timing, protected mail, hit testing, five interceptor frames and pooled impact effects |
+| salvo.js, picking.js, flight35.js | Encounter clock, raycasting and scene-depth checks, flight formation, link pulses and protected craft |
+| pursuit.js, rescue35.js, observe35.js | Van, animated street encounters, live rescue camera and five civilian activities |
 | cinema.js, fpv.js | Twelve camera profiles, three vertical courses, bank and field of view |
 | surfaces.js | Texture scale, mipmaps, procedural finishes and specular response |
 | world.js, chase.js, graphics.js, blocks.js | Camera, props, scene streaming, batched geometry, instancing and quality |
@@ -92,10 +93,10 @@ FULL_AUDIO=1 python3 check_audio.py
 ```
 
 - The engine suite tests fire windows, escort outcomes, shot spacing, frame stalls, nine FPV route clearances, seeded decisions, branch continuity, interior clearances, tap timing, evidence recovery, omitted inputs, save restoration, translations and all six endings. It includes entire campaigns with irregular frame times.
-- The browser smoke test checks the first tap, fork and shot, pause, transcript, language switch, reload, resume and interruption. Layout checks cover 320 × 568, 390 × 844, 844 × 390 and 1280 × 720. The outcome runner advances the frame clock in Chromium and taps projected rings. It disables audio and skips most raster work. The separate audio test exercises playback, levels and transitions.
-- Three AI reviewers followed timed mobile Chromium runs in English, Simplified Chinese and Hong Kong Cantonese. They flagged recurring prompts and a predictable rhythm. This led to paired attacks, protected couriers, the stamped fare check and a final gate after filing. Their observations come from scripted taps, game text and screen captures.
+- The browser smoke test checks touch, the first phone call, the fork, a photo, interruption, pausing, saves, language and reload. Layout checks cover 320 × 568, 390 × 844, 844 × 390 and 1280 × 720. The six-ending run uses a stepped clock, real pointer handlers and UI, suppressing most rasterisation for speed.
+- See [the release review](REVIEW.md) for the three AI critics’ scope, issues found and changes. They sampled the game. The six complete ending paths were checked separately by automation.
 - For the original campaign, five independent AI playtesters reviewed accelerated runs and sampled gameplay from the player's perspective. They caught unclear evidence rules, conflicting prop markings and a dip in variety midway through the campaign. These led to clearer filing requirements, a visual receipt comparison, matching challenges and new linked handovers.
-- A throttled test with 280 ms latency, 230 kB/s download throughput and music requests deliberately blocked reached the first action and pause screen. That checks resilience when music is unavailable.
+- A previous release reached the first action in a throttled local test with audio blocked. No mainland endpoint, physical iPhone or device frame rate is certified here.
 
 ## Limits and credits
 

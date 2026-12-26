@@ -48,12 +48,14 @@ with sync_playwright() as pw:
     p.reload()
     tap('start')
     touch('#hud[data-kind=fork] .target')
-    touch('#hud .hostile')
+    p.wait_for_function("document.querySelector('#hud[data-kind=shoot] #lock')?.textContent.length>0")
+    p.touchscreen.tap(218,445)  # painted yellow case on the moving van
+    assert not p.locator('.hostile').count()
     p.wait_for_function("JSON.parse(localStorage['da.1']).current.combat.hits>0",timeout=3500)
     p.evaluate("window.dispatchEvent(new Event('blur'))")
     p.locator('.pause').wait_for()
     assert saved()['current']['routes'][0]==-1
-    print('Touch, hit, pause, caption review, language, reload, resume, route, first shot, interruption OK',flush=True)
+    print('Touch, hit, pause, caption review, language, reload, resume, route, first photograph, interruption OK',flush=True)
     p.close()
     p=b.new_page(viewport={'width':1280,'height':720})
     p.on('pageerror',lambda e:errors.append(str(e)))
@@ -63,8 +65,8 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':w,'height':h})
         failures=p.evaluate("""async () => {
           const url=document.querySelector('script[type=module]').src
-          const {ui}=await import(new URL('ui.js',url))
-          const {newSave,begin}=await import(new URL('state.js',url))
+          const {ui}=await import(new URL('ui.js'+new URL(url).search,url))
+          const {newSave,begin}=await import(new URL('state.js'+new URL(url).search,url))
           const data=newSave(),page=document.querySelector('main'),failed=[]
           data.opt.reduce=true;document.documentElement.className='still'
           for(let lang=0;lang<3;lang++){

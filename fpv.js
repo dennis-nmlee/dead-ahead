@@ -1,8 +1,8 @@
 // FPV lanes. Each course has a shared approach, three independent runs
 // between dividers, and a shared exit. The scenery streams in six-second bays.
 import * as T from './three.js'
-import {Block} from './graphics.js?v=33'
-import {at,point,split,speeds,amp,clamp,rand} from './routes.js?v=33'
+import {Block} from './graphics.js?v=35'
+import {at,point,split,speeds,amp,clamp,rand} from './routes.js?v=35'
 
 export function droneCam(s,reduce=false){
  const {m,t}=s, pos=at(s,t)
@@ -22,7 +22,7 @@ export function droneCam(s,reduce=false){
 const teal=0x69fff6,lamp=0xffe39c,red=0xff4c30,white=0xe7f3ed,steel=0x526874,coal=0x182431,orange=0xf77b26
 const cargo=[0xa83922,0x9a6232,0x2c6284,0x30736c,0xaa4d33,0x73878a,0x504b4e,0x315467]
 const sides=[-1,1],sea={},plane=new T.PlaneGeometry()
-function basin(b,m,z,len){
+export function basin(b,m,z,len){
  if(!sea[m]){
   sea[m]=new T.ShaderMaterial({
    fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),water:{value:new T.Color(m===2?0x155864:0x0b3035)}},

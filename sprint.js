@@ -2,11 +2,11 @@
 export const sprint = [
  [
   'Dispatch: Yan, you signed for that case six minutes ago.|调度：阿欣，你六分钟前就签收了那只箱子。|調度：阿欣，你六分鐘前簽收咗箱嘢喇喎。',
-  'Yan: I’m two streets away. Read me the badge number.|阿欣：我还隔着两条街呢。工牌几号？|阿欣：我仲差兩條街先到喎。張證幾多號？',
+  'Yan: I’m behind the van. Who signed for U48?|阿欣：我还在货车后面。谁签收了 U48？|阿欣：我仲喺架貨車後面。邊個簽收咗 U48？',
   'Dispatch: Nineteen.  Yan: I handed that in last winter.|调度：19号。　阿欣：那张去年冬天就交回去了。|調度：19號。　阿欣：嗰張上年冬天交返去㗎喇。',
-  'Pilar: 48 signatures. Three months’ work. Nobody got paid.|皮拉尔：48个人都签了字。三个月的工资，谁也没拿到一分。|皮拉爾：48個人簽晒名。三個月糧，冇人收過一個仙。',
+  'Pilar: Bellac? Those receipts are all 48 workers have to prove they’re owed wages.|皮拉尔：贝拉克？48名工人全靠这些收据讨薪。|皮拉爾：貝拉克？48個工友全靠啲收據追糧㗎。',
   'A porter slips. Help him up or track the van?|搬运工滑倒了。扶他起来，还是追踪货车？|個搬運工跣低咗。扶佢起身定追架貨車？',
-  'Message from badge 19: “I watched them sign.”|19号工牌发来消息：“我亲眼看着他们签的。”|19號證傳咗個訊息嚟：「我親眼睇住佢哋簽名。」'
+  'Badge 19: “I saw them sign. They never got paid.”|19号工牌：“我看着他们签了字。他们没拿到钱。”|19號證：「我睇住佢哋簽名。佢哋冇收過錢。」'
  ],
  [
   'Pilar: Belt on. Only one of these dents is mine.|皮拉尔：系好安全带。车上这些坑，只有一个是我撞的。|皮拉爾：扣好安全帶。架車咁多凹痕，得一個係我撞㗎。',
@@ -14,13 +14,13 @@ export const sprint = [
   'Pilar: LU 407, who’s meeting the case in Ostra?|皮拉尔：LU 407，谁在奥斯特拉接箱子？|皮拉爾：LU 407，邊個喺奧斯特拉接貨？',
   'Driver: Eno from payroll.  Yan: His office took my badge.|司机：工资组的埃诺。　阿欣：我的工牌就是他们组收的。|司機：出糧嗰個埃諾。　阿欣：我張證就係佢嗰組收返㗎。',
   'Pilar: One bar left. Warn the crew or track the flight?|皮拉尔：只剩一格信号。通知工友还是查航班？|皮拉爾：得返一格訊號。通知工友定查航班？',
-  'Pilar: My friend Safiya flies a drone over those docks.|皮拉尔：我朋友萨菲娅在那片码头飞无人机。|皮拉爾：我朋友莎菲雅喺嗰個碼頭放航拍機。'
+  'Pilar: I’ll call Safiya. She flies the harbour survey drone.|皮拉尔：我找萨菲娅。她负责港口的测绘无人机。|皮拉爾：我搵莎菲雅，佢負責喺碼頭飛測量機。'
  ],
  [
   'Safiya: There’s Eno. I’d know that moustache anywhere.|萨菲娅：找到埃诺了。那两撇胡子，隔多远都认得。|莎菲雅：搵到埃諾喇。嗰兩撇鬚，幾遠都認得。',
   'Safiya: That’s Yan’s case. It’s bound for Bellac.|萨菲娅：那是阿欣的箱子，要运去贝拉克。|莎菲雅：嗰箱係阿欣嘅，要送去貝拉克。',
   'Safiya: South pier, berth 04. Eno’s boarding the mail boat.|萨菲娅：南码头04号泊位。埃诺正登上邮船。|莎菲雅：南碼頭04號泊位，埃諾上緊郵船。',
-  'A wave sweeps Eno overboard. Control sends a rescue boat.|巨浪把埃诺卷下海，调度派出了救援艇。|個大浪捲咗埃諾落海，控制室即刻派救援艇。',
+  'Control: Eno’s overboard. Switching to the rescue camera.|调度：埃诺落水了，切换到救援艇画面。|控制室：埃諾跌咗落海，轉去救援艇個鏡頭。',
   'Safiya: Mark Eno’s raft or keep filming the case?|萨菲娅：标出埃诺的救生筏，还是继续拍箱子？|莎菲雅：標低埃諾隻救生筏，定繼續影個箱？',
   'Rescued, Eno gasps, “I used Yan’s badge. They’d shred the receipts.”|埃诺获救了：“阿欣的工牌是我用的。他们下令销毁原件。”|救返埃諾喇。「係我用咗阿欣張證。佢哋話要碎晒啲正本。」'
  ],
@@ -112,3 +112,21 @@ export const replies=[
  ['Nurse: They’ve been on since midnight.|护士：他们从半夜就开始值班了。|護士：佢哋半夜開工到依家。','Messenger: Straight to Irena. I promise.|信使：保证亲手交给伊雷娜。|信差：我包親手交畀伊蓮娜。'],
  ['Eno: Thank you for asking.|埃诺：谢谢你先问过我。|埃諾：多謝你問過我。','Eno: Tell me before you publish.|埃诺：公开之前告诉我。|埃諾：公開之前同我講聲。']
 ]
+
+// The pause transcript and the live subtitles share the same state.
+export function subtitle(s,beat){
+ const m=s.m
+ let line=sprint[m][beat]
+ if(m===1&&beat===0&&s.logs[0]?.plateSet)line='Pilar: Four clear photos. LU 407, straight ahead.|皮拉尔：四张照片很清楚。LU 407，就在前面。|皮拉爾：四張相好清楚。LU 407，就喺前面。'
+ if(m===11&&beat===1&&s.logs[8]?.passengers>=5)line='Welder: You got us out. I’m on the gates.|焊工：你帮我们撤离了。这次我来帮你开闸。|焊工：你幫我哋走出嚟，今次我幫你開閘。'
+ if(m===0&&beat===0&&!s.done[0])line='Dispatch is calling.|调度来电。|調度打嚟。'
+ if(m===0&&beat===0&&s.done[0]&&!s.answered)line='Voicemail: Yan, you signed six minutes ago.|留言：阿欣，你六分钟前签收了。|留言：阿欣，你六分鐘前簽收咗喇。'
+ if(m===2&&beat===5&&s.ringAt!=null&&s.t<s.ringAt+.48)line='Safiya: Catch!|萨菲娅：接住！|莎菲雅：接住！'
+ if(m===2&&beat===5&&!s.done[10])line='Eno can’t reach the rail.|埃诺够不到栏杆。|埃諾掂唔到欄杆。'
+ if(m===2&&beat===5&&s.done[10]&&!s.ringAt&&s.t<25.17)line='Control: Another crew is pulling alongside.|调度：接应船正靠近。|控制室：接應船埋緊嚟。'
+ if(m===2&&beat===5&&s.done[10]&&!s.ringAt&&s.t>=25.17)line='Backup crew: He’s safe. Eno says payroll meant to shred U48.|接应船：人救上来了。埃诺说工资组要销毁U48。|接應船：救咗佢上船。埃諾話出糧嗰班人要碎咗U48啲嘢。'
+ if(m===4&&beat===5&&s.done[8])line='Yan: The pages are wet. Every scan cuts off the top.|阿欣：纸湿了。每张扫描件都缺了上面一截。|阿欣：啲紙濕晒。張張掃描檔最頂都少咗一截。'
+ if(beat===4&&m!==11&&s.done[7])line=replies[m][s.record[m]]||''
+ if(beat===4&&m===11&&s.done[7])line=s.record[11]===1?'Public hearing requested|已申请公开听证|申請咗公開聆訊':'Names sealed|姓名已封存|人名保密'
+ return line
+}

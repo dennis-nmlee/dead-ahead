@@ -1,7 +1,7 @@
 // Moving props are batched like the rest of the level. Each pick comes from
 // projecting the object pivot, including on the CPU renderer. No DOM offsets.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=33'
+import {Block,prop} from './graphics.js?v=35'
 
 const cache=new WeakMap()
 const steel=0x657987,black=0x15212b,ink=0x0b151c,paint=0xe8e7d7,amber=0xffac19
