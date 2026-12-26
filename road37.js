@@ -1,5 +1,6 @@
 // Both cars travel over the same measured roads as their passengers. Route
 // changes happen beyond the action windows, so a late vote cannot move a van.
+import {postalVan} from './van40.js?v=40'
 import * as T from './three.js'
 import {Block,prop} from './graphics.js?v=36'
 import {rand,ease,clamp,point,speeds} from './routes.js?v=36'
@@ -90,64 +91,75 @@ function shadow(root,x,y,z,w,d){
  const shade=mount(root,new T.Mesh(shadeGeo,shadeMat),x,y,z)
  shade.scale.set(w,1,d);shade.raycast=()=>{}
 }
+// Arc progress is in 16 m road sections. Rolling into the queue gives the
+// plate shot some room, then the cars accelerate into the selected branch.
+// The braking response moves the observer, never the leading vehicle.
+const urban=[
+ [0,0,1.19],[2.6,3.37,1.05],[4.2,4.59,.62],[8.6,7.23,.78],
+ [11.7,10.75,1.29],[13.2,12.65,1.11],[16.7,15.51,.53],
+ [18.1,16.43,.96],[21.25,20.72,1.32],[24.4,23.82,.72],
+ [26.2,25.11,.89],[29.95,30.46,1.19]
+]
+function distance(t){
+ let i=1
+ while(i<urban.length-1&&t>urban[i][0])i++
+ const [start,a,da]=urban[i-1],[end,b,db]=urban[i]
+ const span=end-start,u=(t-start)/span
+ return a+(b-a)*ease(u)+span*u*(1-u)*(da*(1-u)-db*u)
+}
+// Break reflections into imperfect bands across the wet asphalt. The
+// low-detail renderer skips this transparent shader, leaving the lamps.
+const streakMat=new T.ShaderMaterial({
+ transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ vertexShader:`varying vec2 p;
+ void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 p;
+ void main(){
+  float a=pow(max(0.,1.-length(p)),1.38);
+  float b=fract(sin(floor(p.y*58.)*32.5)*4123.);
+  gl_FragColor=vec4(1.,.099,.028,a*(.062+.28*b));
+ }`
+})
 function van(scene,truePost){
- const g=mount(scene,new T.Group())
- mount(g,prop('van'),0,0,-2.7,pi)
- shadow(g,0,.048,-2.28,1.31,3.48)
- build(g,(box,b)=>{
-  // A service rack carries the canvas parcel and the stamped transit plate.
-  box(0,.776,.29,1.91,.127,.8,ink)
-  box(0,.84,.33,1.84,.062,.77,steel)
-  for(const side of sides){
-   box(.805*side,1.34,.274,.068,1.12,.12,steel)
-   box(.861*side,1.23,.536,.08,.76,.071,steel)
-   box(.835*side,.975,.691,.182,.203,.025,signal,-2)
-   box(.836*side,.846,.69,.18,.049,.026,0xffe1a0,-2)
-   box(.79*side,2.19,.038,.25,.069,.044,signal,-2)
-  }
-  box(0,1.22,.356,1.36,.668,.523,0xf9ab19)
-  box(0,1.511,.35,1.39,.13,.566,0xffcf40)
-  box(0,1.377,.356,1.395,.034,.556,ink)
-  for(const side of sides){
-   box(side*.519,1.216,.35,.111,.729,.608,ink)
-   box(side*.519,1.368,.668,.137,.138,.033,steel)
-   box(side*.519,1.366,.693,.091,.089,.031,ink)
-  }
-  box(0,1.636,.364,.311,.061,.073,ink)
-  for(const d of sides)box(.133*d,1.591,.363,.053,.106,.064,ink)
-  plate(b,truePost?'U48':'P26',0,1.172,.634,.644,.276)
-  box(0,1.953,.11,1.72,.495,.091,ink)
-  plate(b,truePost?'LU 407':'LU 704',0,1.958,.161,1.674,.473,'#ffe4a2','#111920')
-  box(0,.563,.039,1.212,.225,.07,ink)
-  plate(b,'LUMA   POST',0,.566,.082,1.18,.209)
- })
- const lights=build(g,box=>{
-  for(const d of sides)box(.916*d,1.481,.266,.14,.27,.088,amber,-2)
- })
+ const g=postalVan({plate:truePost?'LU 407':'LU 704',plateScale:1.53})
+ scene.add(g)
+ shadow(g,0,.048,-2.59,1.24,3.12)
  const brakes=build(g,box=>{
+  // Rear LED bars are only energised while braking.
+  box(0,2.256,.012,.493,.038,.008,0xff3b16,-2)
   for(const d of sides){
-   box(.84*d,1.14,.73,.22,.43,.06,0xff180e,-2)
-   for(let i=0;i<3;i++)box(.84*d,1.04+.105*i,.765,.159,.062,.014,0xffc495,-2)
+   box(d*.904,1.064,.045,.096,.383,.006,0xff230e,-2)
+   for(let i=0;i<6;i++)box(d*.904,.925+.054*i,.051,.074,.017,.004,0xffaf8e,-2)
   }
-  box(0,1.68,.656,1.18,.075,.05,0xff210b,-2)
-  box(0,1.68,.684,1.12,.038,.008,0xffac70,-2)
- })
- const call=build(g,box=>{
-  for(let i=0;i<6;i++)box((i-2.5)*.104,2.333,-.302,.081,.069,.133,0x63ffd7,-2)
  })
  const spray=build(g,box=>{
-  for(const d of sides)for(let i=0;i<47;i++){
-   const f=rand(84,i),x=d*(.88+f*rand(86,i)*.48)
-   box(x,.1+f*.13*rand(22,i),f*1.74,.018,.016,.025+rand(46,i)*.111,i%3?0x7f989f:0xb2cbd1,-2)
+  for(const d of sides)for(let i=0;i<49;i++){
+   const f=rand(84,i),x=d*(.84+f*rand(86,i)*.52)
+   box(x,.065+f*.17*rand(22,i),f*1.99-.56,.014,.018,.032+rand(46,i)*.147,i%3?0x7f989f:0xb2cbd1,-2)
   }
  })
  for(const p of spray.children)p.raycast=()=>{}
- return {g,lights,call,spray,brakes}
+ for(const d of sides)for(let i=0;i<3;i++){
+  const glint=mount(brakes,new T.Mesh(shadeGeo,streakMat),d*.87,.023+i*.001,1.83)
+  glint.scale.set(.39-.11*i,1,1.07+i*.29)
+  glint.raycast=()=>{}
+ }
+ return {g,spray,brakes}
 }
 function luma(scene){
  const post=van(scene,true),other=van(scene,false)
  const plane=mount(scene,prop('airplane'))
- const tail=mount(scene,prop('taxi'))
+ const traffic=['taxi','car','truck','taxi','bus','car'].map(name=>{
+  const g=mount(scene,new T.Group())
+  mount(g,prop(name),0,0,0,pi)
+  const big=name==='bus'||name==='truck'
+  for(const end of [-1,1])for(const side of sides){
+   const axle=name==='bus'?(end<0?3:2.7):name==='truck'?(end<0?2.78:2.57):1.35
+   shadow(g,side*(big?1.12:.81),.045,axle*end,big?.24:.19,big?.42:.34)
+  }
+  shadow(g,0,.044,0,name==='bus'||name==='truck'?1.43:1.06,name==='bus'?5.74:name==='truck'?4.46:2.68)
+  return g
+ })
  const stop=build(scene,(box,b)=>{
   const [x,,z]=point(1,32)
   box(x,6.32,z,16,.23,8,steel,8)
@@ -159,60 +171,73 @@ function luma(scene){
    b.add('windsock',x+d*7.3,6.56,z+1,0,1.12)
   }
  })
- return {post,other,plane,tail,stop}
+ return {post,other,plane,traffic,stop}
 }
+// Time, side, lane, speed. Staggered by distance, with the two slower
+// outer lanes leaving the centre clear for the postal convoy.
+const overtake=[[1.04,1,3.98,.49],[2.76,-1,4.08,.39],[12.43,-1,3.59,.45],
+ [18.89,1,3.73,.41],[20.47,-1,3.58,.54],[28.7,1,3.56,.44]]
 function drive(w,s,id,k){
- const {c,road:{post,other,plane,tail}}=w
- const t=s.t,side=rand(s.seed,45)>.5?1:-1
- const join=ease((t-8.6)/1.85),chase=ease(t/3.98)
+ const {c,road:{post,other,plane,traffic}}=w
+ const t=s.t,side=s.routes?.[0]||(rand(s.seed,45)>.5?1:-1)
+ const join=ease((t-8.6)/1.66),chase=ease(t/3.92)
  const route=s.routes?.[0]||0
- const next=route*ease((t-8.6)/.67)
- const time=t-1.23*ease((t-.65)/3.3)+1.2*ease((t-20)/8)
+ const next=route*ease((t-8.6)/.7)
+ const time=distance(t)
  const call=ease((t-11)/2.16)*ease((20.32-t)/2.48)
  const run=ease((t-20.2)/5.4)
- const slow=ease((t-12.9)/3.9),pedal=ease((t-(s.at[1]??17.78))/1.12)
- const safety=(pedal*2.96-slow*2.17)*ease((21.3-t)/2.74)
- const gap=safety+17-10.42*chase+3.82*join-4.14*call+run*(4.15+2.89*Math.sin(.93*t))
+ const slow=ease((t-12.9)/3.9),press=t-(s.at[1]??17.78)
+ const pedal=ease(press/.96)*ease((21.21-t)/3.25)
+ const gap=20-12.84*chase+4.93*join-5.01*call-2.75*slow+run*(5.13+2.68*Math.sin(.93*t))
  const rear=time+gap/speeds[1]
- const off=side*(1.594-.91*join)+join*k*.41*Math.sin(t*1.82)
+ const off=side*(1.44-1.34*join)+join*k*.52*Math.sin(t*1.24)
  const p=steer(post.g,1,rear,next,off)
- const away=route===0?-side:-route
- const decoy=steer(other.g,1,rear+(.08+.034*Math.sin(1.06*t))*(1-join)+join*1.82,away*ease((t-8.6)/1.3),-side*1.594)
- other.g.visible=t<18
+ const away=-side
+ const decoy=steer(other.g,1,rear+(.021+.029*Math.sin(1.06*t))*(1-join)+join*.36,away*ease((t-8.6)/.95),-side*1.44)
+ other.g.visible=t<22
  const lens=chase*(1-join)
- c.position.copy(place(1,time,next,k*.23*Math.sin(2.02*t)+join*1.19*Math.cos(t*.66)))
- c.position.y=1.38+.32*join+.051*k*Math.cos(5.3*t)
- const look=p.clone().lerp(decoy,.48*ease((9.5-t)/.9))
- look.y=1.52+.14*call
+ const catchUp=time-pedal*.213
+ const sway=k*(.38*Math.sin(1.53*t)*(1-lens)+join*1.13*Math.cos(t*.65))
+ c.position.copy(place(1,catchUp,next,sway))
+ const buckle=k*Math.sin(pi*clamp(press/.6))
+ c.position.y=1.29+.14*join+.041*k*Math.cos(5.3*t)-.125*buckle-.17*lens
+ const look=p.clone().lerp(decoy,.493*ease((9.65-t)/1.05))
+ look.y=1.51-.52*lens-.09*call-.27*buckle
  const drag=1-ease((t-17.85)/1.91)
  const open=1-ease((t-19.36)/3.4)
- const horizon=place(1,time+2.29,next,.3);horizon.y=2.32
- look.lerp(horizon,(1-open)*.31)
+ const horizon=place(1,catchUp+2.29,next,.3)
+ horizon.y=2.33+ease((t-26.1)/1.01)*ease((29.54-t)/1.29)*7.26
+ look.lerp(horizon,(1-open)*.35)
  const dist=look.distanceTo(c.position)
- const wide=4.36+1.16*(1-chase)-1.34*call+1.02*join-(1-join)*.29
- const half=wide*open+.421*dist*(1-open)+2.8*(1-chase)
- const height=dist*(.47-.136*lens-.143*call+.092*(1-drag))
- aim(c,look,half,height,k*(.019*Math.sin(1.6*t)+.018*Math.sin(t*.93)))
- const connected=s.at?.[5]!=null
+ const wide=2.93+.24*join+1.59*(1-chase)-1.73*call+1.91*join
+ const half=Math.min(wide*open+.453*dist*(1-open)+3.11*(1-chase),dist*.608)
+ const height=dist*(.51-.248*lens-.171*call+.11*(1-drag))
+ const bank=side*join*ease((13.04-t)/2.64)-route*ease((t-20)/3)*ease((28-t)/3)
+ aim(c,look,half,height,k*(.013*Math.sin(1.55*t)+.056*bank+.02*Math.sin(t*.89)*(1-lens)))
  for(const o of [post,other]){
   o.spray.visible=!!k
-  o.spray.position.z=.31*Math.sin(t*31)
-  o.spray.scale.y=.98+.47*Math.sin(22*t)
-  o.lights.visible=(o===post&&s.at?.[5]!=null&&t<11.21||t<3.7)&&(!k||Math.sin(8*t)>.07)
-  o.call.visible=o===post&&connected&&t<12.88
-  o.brakes.visible=o===post&&t>12.81&&t<18.46
+  o.spray.position.z=.29*Math.sin(t*31)
+  o.spray.scale.y=.94+.49*Math.sin(22*t)
+  const brake=o===post&&t>12.81&&t<18.46
+  o.brakes.visible=brake
+  for(const light of o.g.userData.lamps.children){
+   light.material.emissive.setHex(brake?0xff2518:0x230202)
+   light.material.color.setHex(brake?0xff4534:0x96201a)
+  }
  }
- steer(tail,1,time+3.87+.31*Math.sin(t*.34),next,-3.4)
- tail.rotation.y+=pi
- tail.visible=t>10
+ for(const [i,[eta,d,offset,v]] of overtake.entries()){
+  const g=traffic[i],loc=distance(eta)+(t-eta)*v
+  g.visible=t<eta+1.46&&(i<2||t>8.6)
+  if(g.visible)steer(g,1,loc,next,d*offset)
+ }
  const destination=roadPos(1,32)
- plane.position.copy(destination);plane.position.x+=(t-27.36)*19
- plane.position.z-=2+(t-27.36)*2.4
- plane.position.y=17.1+2.8*(t-24.3)
- plane.rotation.set(.08,1.76,-.153)
- plane.visible=t>21.7
- if(id===5)return [target(post.g,0,1.957,.165),target(other.g,0,1.957,.165,0)]
- if(id===1)return [target(post.g,0,1.68,.688)]
+ plane.position.copy(destination);plane.position.x+=(t-27.63)*34
+ plane.position.z-=9-(t-27.63)*5.3
+ plane.position.y=26.1+3.64*(t-27.63)
+ plane.rotation.set(-.076,1.413,-.053)
+ plane.visible=t>25.65
+ if(id===5)return [target(post.g,0,.505,.119),target(other.g,0,.505,.119,0)]
+ if(id===1)return [target(post.g,.904,1.24,.044)]
  return []
 }
 const crag=new T.DodecahedronGeometry(1,0)
@@ -284,12 +309,16 @@ function miren(scene,seed){
   const vehicle=mount(scene,new T.Group())
   mount(vehicle,prop(name))
   const y=name==='van'?2.45:3.12,z=name==='van'?1.96:3.47
+  shadow(vehicle,0,.04,0,name==='van'?1.09:1.33,name==='van'?2.92:4.2)
   const lamp=build(vehicle,box=>{
    box(0,y,z,1.19,.14,.34,ink)
    for(const d of sides){
     box(.42*d,y+.12,z,.38,.17,.28,amber,-2)
-    box(.76*d,.719,z+.82,.32,.141,.12,0xfff2b3,-2)
    }
+  })
+  build(vehicle,box=>{
+   const front=name==='van'?2.7:4
+   for(const d of sides)box((name==='van'?.69:.91)*d,name==='van'?.67:.79,front+.018,.29,.119,.04,0xfff2b3,-2)
   })
   return {vehicle,lamp}
  })
@@ -317,39 +346,48 @@ function ascend(w,s,id,k){
   rock.position.set(x-clear*4*(1-u),size*.51+.04+hop,z+.9*(1-u))
   rock.rotation.set((k*2.35*u+i)%pi,i*.471,i*.07+u*.84*k)
  }
- const time=crawl(t)
+ // Advance as soon as the player commits. The approach is common to
+ // both lanes, so a late tap still has the entire original decision window.
+ const commit=s.at?.[1]??8.55
+ const lead=Math.max(0,8.55-commit)*.88
+ const clock=t+lead*ease((t-commit)/(.62+.39*lead))*ease((23-t)/12)
+ const surge=ease((t-17.97)/3.44)-ease((t-21.73)/4.01)
+ const sprint=ease((t-27.1)/2.77)
+ const time=crawl(clock)+1.2*surge+.58*sprint
  const route=s.routes?.[0]||0
- const join=ease((t-8.97)/1.12)*ease((12.19-t)/1.76)
+ const join=ease((clock-8.59)/1.17)*ease((12.19-clock)/1.76)
  const lane=clear*2.11*join
  const eye=place(7,time,route,lane)
- const inspect=ease((t-.87)/3.34)*ease((9.8-t)/.8)
- const high=ease((t-17.42)/4.71)*ease((29.9-t)/3.11)
- eye.y+=1.83+.736*inspect+high*.73+k*.055*Math.sin(t*6)
+ const inspect=ease((t-.87)/3.34)*ease((9.72-clock)/1.11)
+ const high=ease((t-17.42)/4.71)*ease((27.9-t)/3.11)
+ eye.y+=1.62+.946*inspect+high*.27+k*.055*Math.sin(t*6)
  eye.x+=k*.228*Math.sin(t*1.87)
- const look=place(7,time+1.17,route,clear*1.91*ease((t-8.97)/1.22)*ease((11.12-t)/1.41))
+ const look=place(7,time+1.17,route,clear*1.91*ease((clock-8.4)/1.11)*ease((11.12-clock)/1.41))
  look.y+=1.29+.5*high
  const pin=fall.localToWorld(new V(0,.53,.46))
  look.lerp(pin,inspect)
- const pass=ease((t-11)/3)*ease((23-t)/2)
- eye.x+=1.77*pass
- look.x+=1.21*pass
+ const pass=ease((clock-10.52)/2.03)*ease((23.8-t)/2)
+ eye.x+=1.83*pass+1.64*sprint
+ look.x+=1.3*pass+1.9*sprint
  c.position.copy(eye)
  const dist=look.distanceTo(eye)
- const half=(1-inspect)*dist*.478+inspect*5.14
- const height=(1-inspect)*dist*.565+inspect*3.39
- const roll=.056*Math.sin(t*1.76)+.047*Math.sin(t*.79)
+ const half=(1-inspect)*dist*(.46+k*(surge*.08+sprint*.059))+inspect*5.14
+ const height=(1-inspect)*dist*(.561+k*(surge*.097+sprint*.069))+inspect*3.39
+ const turn=route*(ease((time-8)/1.76)-2*ease((time-10.1)/2.13)+ease((time-13)/2))
+ const roll=.022*Math.sin(t*1.76)+.018*Math.sin(t*.79)+turn*.077-clear*join*.043
  aim(c,look,half,height,k*roll)
  const follow=Math.max(-1,time-1.41)
- steer(convoy,7,follow,route)
+ steer(convoy,7,follow,route,1.84*pass+clear*2.11*ease((follow-6.3)/.83)*ease((8.71-follow)/.67)*(1-pass))
  convoy.rotation.y+=pi
  for(const [i,{vehicle,lamp}] of w.road.relief.entries()){
-  const eta=16.6+i*1.53
-  const loc=crawl(eta)+(eta-t)*.81
+  const eta=[12.65,19.73,21.11][i]
+  const dt=i===0?eta-clock:eta-t
+  const loc=crawl(eta)+dt*.81+(i===0?0:1.08)
   const oncoming=roadPos(7,loc,route)
   oncoming.x-=1.82
   const approach=place(7,loc-.13,route,-1.82)
   vehicle.position.copy(oncoming);vehicle.lookAt(approach)
-  vehicle.visible=t>9.65&&t<eta+.53
+  vehicle.visible=clock>9.65&&dt>-.54
   lamp.visible=!k||Math.sin(t*7+1.2*i)>.01
  }
  if(id!==1)return []

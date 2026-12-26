@@ -1,4 +1,4 @@
-import {review39} from './extension39.js?v=39'
+import {review39} from './extension39.js?v=40'
 import {words} from './words38.js?v=38'
 import {enabled} from './narration38.js?v=39'
 import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
@@ -19,7 +19,7 @@ const why=[
  'You protected Eno in Varda and sealed the names at the port. The full file and the crew’s support persuaded him to sign.|你在瓦尔达保护了埃诺，到港后又封存了姓名。证据齐全，工友也支持，他终于愿意签名。|你喺華達保護咗埃諾，到碼頭又封存咗人名。有齊證據同工友支持，佢終於肯簽名。'
 ]
 const day=m=>['Fri|周五|星期五','Sat|周六|星期六','Sun|周日|星期日'][Math.floor(m/4)]
-const chapterArt=i=>'background-image:url(chapters37.webp);'+tile(i,3,4)
+const chapterArt=i=>i===1?'background-image:url(shutter40.webp);background-size:202% 202%;background-position:0% 100%':'background-image:url(chapters37.webp);'+tile(i,3,4)
 const decision=(s,m)=>m===11&&s.defaultSealed?'Names sealed by default|默认封存姓名|自動封存人名':choices[m][s.record[m]]||(['Porter or van|搬运工或货车|搬運工定貨車','Crew or flight|工友或航班|工友定航班','Raft or case|救生筏或箱子|救生筏定箱','Clerk or register|前台或登记簿|前台定登記簿','Guard or mailbag|邮务员或邮袋|郵務員定郵袋','Skiff or papers|小艇或文件|小艇定文件','Crew or order|工友或指令|工友定指令','Coach or log|大巴或记录|旅巴定紀錄','Family or statement|家属或口供|屋企人定口供','Union or bank|工会或银行|工會定銀行','Eno’s name|埃诺的名字|埃諾個名','Filing|提交|遞交'][m])
 const fold=(title,body)=>'<details class="notes"><summary>'+title+'</summary><div class="inside">'+body+'</div></details>'
 export function graph(routes){
@@ -54,7 +54,9 @@ export function ui(mode,data,s,m,back,part=0){
  const head=(title)=>row('<h2>'+t(title)+'</h2>',B(back,'← '+t('Back|返回|返回')))
  const photo='<div class="photo" style="'+chapterArt(m)+'"></div>'
  const clock=t(day(m))+' '+times[m]
- const preview=data.sample?'<p class="eyebrow">'+t('Finale preview · Sample case · Save unchanged|结局试玩 · 示例档案 · 不影响存档|結局試玩 · 示例檔案 · 唔影響存檔')+'</p>':data.preview?'<p class="eyebrow">'+t('Solo flight · Campaign save unchanged|单独试飞 · 不影响剧情存档|單獨試飛 · 唔影響故事存檔')+'</p>':''
+ const soloRoad=m===1||m===7
+ const replay=soloRoad?'Chase again|重新追车|再追一次':'Fly again|重新试飞|再飛一次'
+ const preview=data.sample?'<p class="eyebrow">'+t('Finale preview · Sample case · Save unchanged|结局试玩 · 示例档案 · 不影响存档|結局試玩 · 示例檔案 · 唔影響存檔')+'</p>':data.preview?'<p class="eyebrow">'+t(soloRoad?'Solo chase · Campaign save unchanged|单独追车 · 不影响剧情存档|單獨追車 · 唔影響故事存檔':'Solo flight · Campaign save unchanged|单独试飞 · 不影响剧情存档|單獨試飛 · 唔影響故事存檔')+'</p>':''
  const fullGame='Full game|完整游戏|完整遊戲'
  const listen=enabled(opt)?B('listen','<svg viewBox="0 0 24 24" aria-hidden="true"><g class="speak38"><path d="M2 9h4l6-5v16l-6-5H2z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></g><path class="stop38" d="M5 5h14v14H5z"/></svg><span>'+t('Listen|听旁白|聽旁白')+'</span>','voice38','aria-label="'+t('Listen to narration|播放旁白|播放旁白')+'" aria-pressed="false"'):''
  const hero='<div class="hero"><div class="face" style="'+tile(who[m],2,2)+'"></div><div><div class="eyebrow">'+num(m)+' / 12 · '+tag+' · '+location+' · '+clock+'</div><h2>'+t(act.title)+'</h2></div>'+(['intro','debrief'].includes(mode)?listen:'')+'</div>'
@@ -75,9 +77,9 @@ export function ui(mode,data,s,m,back,part=0){
  let html=''
  if(mode==='home'){
   const start=!s?'Start journey|开始旅程|出發':data.screen==='summary'?'Your journey|旅程回顾|旅程回顧':data.screen==='final'?'Hear the decision|听取裁定|聽裁決':t(resume)+' · '+num(m)+' '+tag
-  return '<div class="poster"></div><div class="wash"></div><div class="shell">'+row('<span class="mark"><i class="logo"></i></span>',languages)+'<div class="start"><div><div class="eyebrow">前 路 未 明　 /　 12 × 60s</div><h1>DEAD<br><span>AHEAD</span></h1></div><p class="tag">'+t('Someone signed for your delivery.<br>They used your name.|有人签收了你的货。<br>用的是你的名字。|有人簽收咗你件貨。<br>用嘅係你個名。')+'</p>'+B('start',start,'primary')+pair(B('list',chapters),B('settings',options))+'</div></div>'
+  return '<div class="poster"></div><div class="wash"></div><div class="shell">'+row('<span class="mark"><i class="logo"></i></span>',languages)+'<div class="start"><div><div class="eyebrow">前 路 未 明　 /　 '+t('12 CHAPTERS|12 章|12 章')+' </div><h1>DEAD<br><span>AHEAD</span></h1></div><p class="tag">'+t('Someone signed for your delivery.<br>They used your name.|有人签收了你的货。<br>用的是你的名字。|有人簽收咗你件貨。<br>用嘅係你個名。')+'</p>'+B('start',start,'primary')+pair(B('list',chapters),B('settings',options))+'</div></div>'
  }
- if(mode==='intro')html=photo+'<div class="stack">'+preview+hero+(book.aims?'<div class="eyebrow">'+t(book.aims[m])+'</div>':'')+line(act.intro)+(m===11?caseStatus()+small(rules):'')+small(m===0?guide:brief)+B('go',t('Play as |扮演|扮演')+tag+(opt.reading?'':'　·　60s'),'primary')+row(B('home',home),languages)+(m===11?fold(t('Eno’s request|埃诺的请求|埃諾嘅請求'),small(eno)):'')+'</div>'
+ if(mode==='intro')html=photo+'<div class="stack">'+preview+hero+(book.aims?'<div class="eyebrow">'+t(book.aims[m])+'</div>':'')+line(act.intro)+(m===11?caseStatus()+small(rules):'')+small(m===0?guide:brief)+B('go',t('Play as |扮演|扮演')+tag,'primary')+row(B('home',home),languages)+(m===11?fold(t('Eno’s request|埃诺的请求|埃諾嘅請求'),small(eno)):'')+'</div>'
  if(mode==='pause')html=hero+B('resume',resume,'primary')+pair(B('settings',options),B('review','Review dialogue|回看对话|重溫對話'))+pair(B('list',chapters),B('restart','Restart chapter|本章重来|重玩呢章'))+small(m===0?guide:brief)+caseStatus()+small(rules)+fold(t('Route|路线|路線'),graph(s.routes)+(m===11?small(eno):''))+row(B('home',home),languages)
  if(mode==='review'){
   const lines=takes[m].filter(e=>e.line&&e.a<=s.t).map(e=>lineFor(s,e))
@@ -120,10 +122,10 @@ export function ui(mode,data,s,m,back,part=0){
   const earned=badges.map((v,k)=>a[k]?'<span class="pin">'+t(v)+'</span>':'').join('')
   const personal=graph(s.routes)+stats('Your route|所走路线|你行嘅路',route||'—')+stats('Actions / precise|行动 / 精准|行動 / 精準',s.hit+' / '+s.precise)+(earned?'<div class="lineup">'+earned+'</div>':'')
   const filed=m===11&&s.received?'<div class="signed">'+t('PORT RECEIPT|港口回执|碼頭收據')+'　U48 <svg viewBox="0 0 115 36"><path pathLength="1" d="M2 28Q50 -21 26 22T45 11Q36 34 65 9C33 41 60 30 76 19S97 14 81 25Q89 12 112 12"/></svg></div>':''
-  if(data.preview&&!data.sample)return '<div class="shell">'+hero+choice+line(act.outro)+progress+special+detail+B('restart','Fly again|重新试飞|再飛一次','primary')+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
+  if(data.preview&&!data.sample)return '<div class="shell">'+hero+choice+line(act.outro)+progress+special+detail+B('restart',replay,'primary')+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
   html=hero+filed+choice+line(act.outro)+'<div class="tally">'+progress+special+detail+'</div>'+B('next',nextTitle,'primary')+caseStatus()+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
  }
- if(data.preview&&!data.sample&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart','Fly again|重新试飞|再飛一次'),B('home',fullGame))+small(brief)+languages
+ if(data.preview&&!data.sample&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart',replay),B('home',fullGame))+small(brief)+languages
  if(mode==='final'){
   const id=ending(s),end=endings[id]
   let beat=end.beats[part]

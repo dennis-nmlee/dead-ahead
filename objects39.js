@@ -1,3 +1,4 @@
+import {underpass} from './dash40.js?v=40'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
 import * as T from './three.js'
@@ -89,45 +90,11 @@ function set(m){
  const b=new Block(),back=new Block(),set=group(scene),table=group(scene)
  const stripe=wood?0xb07d52:0x3c5864
  const cut=m===0?.36:.49
+ if(m!==0){
  b.box(0,-.042,0,3,.078,cut*2,wood?oak:m===4?0x698187:0x334553,wood?9:6)
  for(const j of sides)b.box(0,-.012,j*cut,3,.024,.015,stripe)
- if(m===0){
-  b.box(0,.08,-.4,2,.17,.11,black,6)
-  b.box(0,.1,-.34,1,.072,.03,ink)
-  for(let i=0;i<7;i++)b.box(0,.074+i*.008,-.32,.98,.003,.022,trim)
-  for(const d of sides)b.box(.84*d,.44,-.38,.12,.95,.12,black,6,0,d*.23)
-  // The rear rack and its plate travel with the van, independently of the
-  // street sliding under the passenger window. No loop seam in this shot.
-  const van=group(scene,0,-1.1,-4.1),rack=new Block()
-  rack.add('van',0,0,-2.7,pi,1)
-  rack.box(0,.775,.29,1.91,.13,.8,ink)
-  rack.box(0,1.22,.356,1.36,.668,.523,0xf9ab19)
-  rack.box(0,1.511,.35,1.39,.13,.566,0xffcf40)
-  rack.box(0,1.377,.356,1.395,.034,.556,ink)
-  rack.box(0,1.636,.364,.311,.061,.073,ink)
-  for(const d of sides){
-   rack.box(.805*d,1.34,.274,.068,1.12,.12,trim)
-   rack.box(.84*d,1.14,.73,.22,.43,.06,0xff381a,-2)
-   rack.box(.84*d,1.22,.765,.16,.056,.012,0xffc495,-2)
-   rack.box(.519*d,1.216,.35,.111,.729,.608,ink)
-   rack.box(.519*d,1.368,.668,.137,.138,.033,trim)
-   rack.box(.133*d,1.591,.363,.053,.106,.064,ink)
-  }
-  rack.box(0,1.953,.11,1.72,.495,.091,ink)
-  van.add(rack.finish())
-  van.name='post'
-  back.box(0,-1.18,-94,10,.11,230,0x3b4248,4)
-  for(let i=-1;i<34;i++)for(const d of sides){
-   back.box(d*1.89,-1.11,-i*6,.08,.01,3,cream)
-   back.box(d*9,4,-i*6,8,15,5.92,0x8b9b9f,i&3)
-   if(i%2===0)back.add('streetlight',d*4,-1,-i*6,0,.76)
-  }
-  mov.push((t,r)=>{
-   set.position.z=t*5.1*r
-   van.position.set(.23*r*Math.sin(t*.59),-1.1+.012*r*Math.sin(t*6),-4.1-.5*r*Math.sin(.31*t))
-   van.rotation.y=.027*r*Math.cos(t*.59)
-  })
- }else if(m===1){
+ }
+ if(m===1){
   // Kiosk on an island platform. The train brakes alongside the shelter.
   b.box(0,-.87,-4,85,.2,17,0x787e80,6)
   b.box(0,-.764,-2.96,85,.012,.15,gold)
@@ -213,20 +180,6 @@ function set(m){
   const mat=new T.MeshBasicMaterial({map})
   dispose.push(mat,map)
   const a=new T.Mesh(sheet,mat);a.rotation.x=-pi/2;a.position.set(x,y,z);a.scale.set(w,d,1);p.add(a);return a
- }
- if(m===0){
-  const van=scene.getObjectByName('post')
-  const label=(text,y,z,width,height,bg,fg)=>{
-   const plate=print(van,0,y,z,width,height,(g,w,h)=>{
-    g.fillStyle=bg;g.fillRect(0,0,w,h)
-    g.strokeStyle=g.fillStyle=fg;g.lineWidth=4;g.strokeRect(5,5,w-10,h-10)
-    g.font='900 '+Math.round(h*.84)+'px sans-serif';g.textAlign='center'
-    g.fillText(text,w/2,h*.8,w*.92)
-   })
-   plate.rotation.x=0
-  }
-  label('LU 407',1.958,.161,1.674,.473,'#ffe4a2','#111920')
-  label('U48',1.172,.634,.644,.276,'#14272d','#ffedbf')
  }
  const target=(o,index=0)=>{targets.push({object:o,side:index,safe:!index});return o}
  const shadow=(x,z,w,d)=>part(table,x,-.001,z,w,.003,d,0x15212a)
@@ -346,7 +299,8 @@ function set(m){
   }
  }
  scene.add(set,table)
- return {scene,c,m,targets,mov,dispose}
+ const chase=m===0?underpass(scene,c,table):null
+ return {scene,c,m,targets,mov,dispose,chase}
 }
 export function clearObjects(w){
  if(!w.objects39)return
@@ -362,15 +316,16 @@ export function objects(w,s,t,id){
  const single=targets.length===1
  // A message is a brief cut-in. Give the player a look back out of
  // the vehicle once the response has played, even when the cue was missed.
- const pocket=m===0||m===5||m===8
+ const pocket=m===0||m===1||m===5||m===8
  const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
- const r=S(t,.25,9)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
+ const r=S(t,.25,m===1?5.98:9)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
  const w0=single?.34:.536
  const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
  const elevation=.11+.97*r-.25*l
  c.aspect=a;c.fov=360/pi*Math.atan(Math.max(.414,.5/a))
  c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+.078*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
  c.lookAt(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+ if(state.chase)state.chase(s,t,k)
  c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
  w.r.render(scene,c)
  return id===20?project(targets,c):[]

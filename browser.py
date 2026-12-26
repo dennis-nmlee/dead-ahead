@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     p.reload()
     tap('start')
     p.wait_for_function("document.querySelector('#hud[data-kind=mesh] #cue')?.textContent.includes('19')")
-    p.touchscreen.tap(153,368)
+    p.touchscreen.tap(151,432)
     p.wait_for_function("JSON.parse(localStorage['da.1']).current.proof.includes(0)",timeout=3500)
     p.evaluate("window.dispatchEvent(new Event('blur'))")
     p.locator('.pause').wait_for()

@@ -68,6 +68,7 @@ window.playChapter=([chapter,choice,collect,detail=true])=>{
    seen.add(e.id)
    const extra=e.id===20
    if(extra){
+    if(e.options)check(pts.length===e.options.length,"all options have targets")
     check(e.type===(airborne?'mesh':'detail'),'extra cue type')
     check(s.phase===(airborne?'lead':'tail'),'extra cue phase')
    }
@@ -201,15 +202,15 @@ def run(browser, url):
     page.evaluate('checkSlowClock()')
     print('60 seconds with stalled frames, no taps and all 4 timeouts OK', flush=True)
     previous = page.evaluate("localStorage['da.1']")
-    for slug, chapter in [('varda',9),('mill',6),('ostra',2)]:
-        page.goto(url+'?v=39&flight='+slug)
+    for slug, chapter in [('luma',1),('miren',7),('varda',9),('mill',6),('ostra',2)]:
+        page.goto(url+'?v=40&flight='+slug)
         page.locator('[data-action=go]').wait_for()
         click('go')
         page.evaluate('playChapter',[chapter,0,True,True])
         assert page.locator('[data-action=restart]').count()==1
         assert page.evaluate("localStorage['da.1']") == previous
-        print(slug, 'standalone flight and unchanged campaign save OK',flush=True)
-    page.goto(url+'?v=39&finale=1')
+        print(slug, 'standalone chapter and unchanged campaign save OK',flush=True)
+    page.goto(url+'?v=40&finale=1')
     page.locator('[data-action=go]').wait_for()
     click('go')
     page.evaluate('playChapter', [11, 0, True, True])

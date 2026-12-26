@@ -1,7 +1,9 @@
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=39'
+import {printFrame} from './focus40.js?v=40'
+import {routeDelta,extraDelta} from './tempo40.js?v=40'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=40'
 import {harbour,clearHarbour} from './harbour39.js?v=39'
 import {approach,clearApproach} from './approaches39.js?v=39'
-import {objects,clearObjects} from './objects39.js?v=39'
+import {objects,clearObjects} from './objects39.js?v=40'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=39'
@@ -10,15 +12,15 @@ import {evidence,presentPaper} from './evidence.js?v=36'
 import {story,endings,choices,clues} from './story.js?v=39'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
-import {takes,read,save as persist,begin,next,ending,advance,apply,current,clockRate,routeNames} from './take37.js?v=37'
+import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=36'
-import {ui,num,lang} from './ui.js?v=39'
-import {sound} from './audio.js?v=39'
-import {World} from './world.js?v=39'
+import {ui,num,lang} from './ui.js?v=40'
+import {sound} from './audio.js?v=40'
+import {World} from './world.js?v=40'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
-// Public flight links run in memory and cannot replace a player's campaign.
-const flight=new Map([['ostra',2],['mill',6],['varda',9]]).get(new URL(location.href).searchParams.get('flight'))
+// Public chase and flight links run in memory and cannot replace a player's campaign.
+const flight=new Map([['luma',1],['miren',7],['ostra',2],['mill',6],['varda',9]]).get(new URL(location.href).searchParams.get('flight'))
 const sample=flight==null&&new URL(location.href).searchParams.get('finale')==='1'
 const save=value=>sample||flight!=null||persist(value)
 if(sample){
@@ -43,7 +45,8 @@ let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
 const preload=new Image(),portraits=new Image()
 function prefetch(m){
  if(!Number.isInteger(m)||m>11)return
- if(atlas[m]>=0)preload.src=atlas[m]<4?'details39a.webp':'details39b.webp'
+ still.preload(m)
+ if(atlas[m]>0)preload.src=atlas[m]<4?'details39a.webp':'details39b.webp'
  if(m===11){sound.prepareVerdict();portraits.src='people39.webp'}
  narrator.warm(m<7?13:14)
 }
@@ -67,16 +70,7 @@ function readCard(){
  if(mode==='debrief')narrator.say(idx,words[idx].length-1)
  if(mode==='final'&&!part)narrator.say(12,ending(s))
 }
-const snapshots=document.createElement('div');snapshots.id='prints';hud.append(snapshots)
-function expose(p){
- const frame=document.createElement('canvas'),w=frame.width=168,h=frame.height=108
- const k=view.width/innerWidth,x=p.x*k,y=p.y*k
- // Copy the frame on the successful pointer event, before the van advances.
- world.r.render(world.scene,world.c)
- const area=k*[167,105,118,155][p.serial]
- frame.getContext('2d').drawImage(view,x-area/2,y-area*h/w/2,area,area*h/w,0,0,w,h)
- snapshots.append(frame)
-}
+const still=printFrame(hud)
 const parents={settings:'home',list:'home',review:'pause',credits:'settings'}
 function menu(name,redraw=false){
  narrator.stop()
@@ -102,6 +96,7 @@ function intro(n){
  sound.pause(false);sound.scene(n);menu('intro')
 }
 function beginPlay(){
+ skipLine=null
  narrator.stop()
  lastLine=null
  narrator.warm(s.m)
@@ -118,12 +113,12 @@ function beginPlay(){
  sound.pause(false)
  prefetch(s.m)
  if(s.phase==='tail'&&s.m===11)sound.verdict(s.extra)
- else sound.scene(s.m)
+ else sound.scene(s.phase==='tail'&&!s.m?1:s.m)
  save(data)
  insert.replaceChildren()
  hud.dataset.shot=s.phase
  hud.dataset.street=s.m?'no':'yes'
- if(s.t===0||s.m)snapshots.replaceChildren()
+ still.clear()
  hud.dataset.flying=world.flying?'yes':'no'
  displayed=null;pts=[];shownId=null;last=0;until=0;$('sub').replaceChildren()
  // Pay the initial geometry and shader cost before the active clock starts.
@@ -242,7 +237,12 @@ function click(k){
  if(k==='home')sound.pause(true)
  menu(k)
 }
+// The finger leaving the last subtitle can generate a compatibility click
+// on a report button under it, even after a slow scene teardown.
+let touchInPlay=false
+window.addEventListener('pointerdown',e=>{if(e.isPrimary)touchInPlay=hud.contains(e.target)&&!e.target.closest('button')},true)
 page.addEventListener('click',e=>{
+ if(touchInPlay&&(e.detail||e.pointerType)){touchInPlay=false;return}
  // A tap aimed at the last drone must not accidentally skip the report.
  if(mode==='final'&&e.detail>0&&e.timeStamp-filmStarted<350)return
  if(mode==='debrief'&&e.detail>0&&e.timeStamp-debriefAt<360)return
@@ -255,9 +255,9 @@ window.addEventListener('blur',()=>{narrator.stop();pause()})
 window.addEventListener('resize',()=>{if(world&&world.scene){world.resize();if(frozen&&mode==="final")harbour(world,ending(s),movieTime,opt.reduce)}})
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();pause()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='final'?freeze(!frozen):mode==='play'?pause():mode==='pause'&&beginPlay()})
-let until=0
+let until=0,advanceAt=0,skipLine=null
 function notice(v,fx,pan=0){
- $('notice').innerHTML='<span>'+t(v)+'</span>';until=s.t+.86
+ $('notice').innerHTML='<span>'+t(v)+'</span>';until=1.16
  sound.event(fx,pan)
  const miss=fx==='miss'
  world.kick=miss?-.9:.46
@@ -274,6 +274,7 @@ const verdict=[
 ]
 function result(e,p,ok){
  if(!ok){
+  if(idx===1&&e.id===5)return '704! Switching back to 407.|是704！改追407。|係704！追返407。'
   if(idx===1&&e.id===1)return 'Auto brake|自动刹车|自動收掣'
   if(idx===9)return 'Occupied · diverting|有人，改走骑楼|有人，轉去騎樓'
   if(idx===3&&e.id===1)return verdict[3]
@@ -290,6 +291,20 @@ function result(e,p,ok){
 hud.addEventListener('pointerdown',ev=>{
  if(mode!=='play'||ev.target.closest('button')||!ev.isPrimary)return
  ev.preventDefault();sound.unlock()
+ if(!displayed&&skipLine&&s.phase==='tail'&&performance.now()>advanceAt){
+  const rect=$('sub').firstElementChild?.getBoundingClientRect()
+  if(rect&&ev.clientX>=rect.left-6&&ev.clientX<=rect.right+6&&ev.clientY>=rect.top-4&&ev.clientY<=rect.bottom+4){
+   const q=cue39(s)
+   if(q.b===skipLine&&q.vo==null&&q.text){
+    s.extra=q.b
+    skipLine=null
+    sound.event('select')
+    if(s.extra>=30)matchCut()
+    else{save(data);tick(0)}
+    return
+   }
+  }
+ }
  if(!displayed||!pts.length||ev.timeStamp>0&&ev.timeStamp<shownAt)return
  const {clientX:x,clientY:y}=ev,e=displayed
  const slip=e.id===20&&idx===11&&pts.find((p,i)=>{
@@ -300,14 +315,18 @@ hud.addEventListener('pointerdown',ev=>{
   (pts[0].object?pick(world.cut||world,pts,x,y,opt.assist):hitTest(pts,x,y))
  if(!p)return
  if(e.id===20){
+  s.answer40=s.extra
   const good=act39(s,p)
+  if(good)still.show(idx,20,p,opt.reduce)
   sound.event(!good?'miss':idx===2||idx===9?'shutter':idx===8?'select':idx===6?'strap':'clue')
   displayed=null;pts=[];$('targets').replaceChildren();$('cue').replaceChildren()
   save(data);return
  }
  const ok=apply(s,e,p)
  const shot=!idx&&p.serial!=null
- if(shot)expose(p)
+ s.response40??={}
+ s.response40[e.id]=s.t
+ if(ok)still.show(idx,e.id,p,opt.reduce)
  const msg=result(e,p,ok)
  const fx=!ok?'miss':shot?'shutter':idx===1&&e.id===1?'bend':e.fx
  if(msg)notice(msg,fx,clamp((x/innerWidth-.5)*2,-1,1))
@@ -327,12 +346,15 @@ function drawExtra(id){
  return objects(world,s,t,id)
 }
 function matchCut(){
+ skipLine=null
  narrator.stop();lastLine=null;shownId=null;last=0;displayed=null;pts=[]
  for(const el of ['targets','sub','cue','notice','compare','lock'])$(el).replaceChildren()
  insert.replaceChildren()
- snapshots.replaceChildren()
+ still.clear()
  if(transition(s))return finish()
+ if(s.phase==='tail')world.leaveStreet()
  if(s.phase==='tail'&&s.m===11){sound.verdict();narrator.warm(12)}
+ else if(s.phase==='tail'&&!idx)sound.scene(1)
  else if(s.phase==='route'){clearApproach(world);narrator.warm(idx)}
  hud.dataset.shot=s.phase
  hud.dataset.kind=''
@@ -342,7 +364,8 @@ function matchCut(){
 }
 function extraFrame(dt){
  const prior=s.extra
- step39(s,dt,opt.reading)
+ step39(s,extraDelta(s,dt,opt,narrator.busy()),opt.reading)
+ if(!idx)sound.motion({t:s.extra,m:1,underpass:true},prior)
  if(s.extra>=30)return matchCut()
  if(Math.floor(prior/2)!==Math.floor(s.extra/2))save(data)
  const q=cue39(s),t0=s.extra,live=q.id===20
@@ -357,9 +380,15 @@ function extraFrame(dt){
  }
  if(idx===11&&prior<24.5&&t0>=24.5)sound.event('latch')
  if(idx===11&&prior<2.7&&t0>=2.7)sound.event('sail',-.2)
- if(idx===9&&prior<23.6&&t0>=23.6)sound.event('clue')
+ if(idx===9&&prior<21.74&&t0>=21.74)sound.event('clue')
  const beat=q.text&&(q.vo==null||opt.captions)
- put('sub',beat?radio(t(q.text)):'')
+ // Quiet inserts are optional once read. Keep the car moving until
+ // its exit line and never advance over speech or an unanswered cue.
+ const canPass=s.phase==='tail'&&s.done[20]&&idx!==11&&q.vo==null&&q.text&&(idx!==0||q.b===30)
+ const skip=canPass?q.b:null
+ if(skipLine!==skip){skipLine=skip;advanceAt=performance.now()+750}
+ const tip=skip&&performance.now()>=advanceAt?'<span class="turn40"> '+t('Next|继续|繼續')+' ›</span>':''
+ put('sub',beat?radio(t(q.text)).replace('</div>',tip+'</div>'):'')
  const title=idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(t0*.68))):t(q.title)
  put('stats','<b>'+num(idx)+'　'+title+'</b>')
  put('cue',live?'<span>'+t(q.note)+'</span>':'')
@@ -369,7 +398,7 @@ function extraFrame(dt){
  const root=$('targets')
  pts=drawExtra(live?20:null)
  const early=[3,4,8].includes(idx)
- const show=atlas[idx]>=0&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
+ const show=atlas[idx]>0&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
  const comparison=idx===11&&t0>=6&&t0<18&&!s.done[20]
  if(comparison&&!insert.firstChild){
   insert.className=''
@@ -398,18 +427,19 @@ function extraFrame(dt){
    if(idx===11){p.x=bounds.left+bounds.width/2;p.y=bounds.top+bounds.height/2}
   })
  }else if(root.firstChild)root.replaceChildren()
- sound.tension(idx===11?.86:live?.53:.06)
+ sound.tension(idx===11?.86:live?.53:!idx?.43:.06)
 }
 function tick(dt){
  if(auxiliary(s))return extraFrame(dt)
  const prev=s.t
- advance(s,prev+dt*clockRate(s,opt.reading))
+ advance(s,prev+routeDelta(s,dt,opt,narrator.busy()))
  if(s.t>=duration)return matchCut()
  if(Math.floor(prev/2)!==Math.floor(s.t/2))save(data)
  const beat=current(s),e=displayed=beat?.id!=null?beat:null
  if(s.lastMiss&&s.lastMiss.at>prev&&s.lastMiss.at<=s.t)sound.event('miss')
  if((e?.id??null)!==shownId){
   shownId=e?.id??null;shownAt=performance.now()
+  if(e)still.clear()
   if(e)sound.event(e.type==='hold'?'select':'cue')
  }
  const talking=beat?.line&&opt.captions
@@ -424,7 +454,8 @@ function tick(dt){
  const flag=missed?'<span class="late"> × '+t(s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
- if(s.t>until||talking||e)$('notice').replaceChildren()
+ until-=dt
+ if(until<=0||talking||e)$('notice').replaceChildren()
  if(idx===11){
   const fallback=s.t>8.68&&s.t<12.55&&s.at[1]==null?'The guard lets you through.|门卫帮你开了闸。|護衛幫你開咗閘。':
    s.t>18.1&&s.t<22.12&&s.at[5]==null?'No timestamp. The officer will count the other records.|没有时间戳，申诉员将核对其余记录。|冇時間印，主任會核對其餘紀錄。':''

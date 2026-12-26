@@ -1,92 +1,80 @@
-// The courier follows a collection van at walking pace through the market.
-// Metres along the street, independent of aspect ratio, roll and focal length.
+// Luma loading bay. The door hinges, case, security tag and route slip
+// share the van's frame. Nothing rides outside the vehicle.
 import * as T from './three.js'
 import {at,ease,clamp} from './routes.js?v=36'
-import {Block,prop,sign} from './graphics.js?v=36'
-const V=T.Vector3
-const body=new T.BoxGeometry()
-const shadow=new T.CircleGeometry(.5,24)
-const shade=new T.MeshBasicMaterial({color:0x071219,transparent:true,opacity:.56,depthWrite:false})
-const paint=new Map()
-function part(group,x,y,z,w,h,d,color){
- if(!paint.has(color))paint.set(color,new T.MeshPhongMaterial({color,shininess:39}))
- const m=new T.Mesh(body,paint.get(color))
- m.position.set(x,y,z);m.scale.set(w,h,d);group.add(m);return m
-}
-const plate=new T.PlaneGeometry(),stock=new Map()
-function lettering(text,w,h,color){
- if(stock.has(text))return stock.get(text)
- const c=document.createElement('canvas');c.height=192;c.width=Math.round(c.height*w/h)
- const ctx=c.getContext('2d')
- ctx.fillStyle='#101e23';ctx.fillRect(0,0,c.width,c.height)
- ctx.fillStyle=color;ctx.font='900 144px Arial, sans-serif';ctx.textAlign='center';ctx.fillText(text,c.width/2,151,c.width*.92)
- ctx.strokeStyle=color;ctx.lineWidth=5;ctx.strokeRect(4,4,c.width-8,c.height-8)
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- const mat=new T.MeshBasicMaterial({map});stock.set(text,mat);return mat
-}
-function print(group,text,x,y,z,w,h,color){
- const p=new T.Mesh(plate,lettering(text,w,h,color))
- p.position.set(x,y,z);p.scale.set(w,h,1);group.add(p);return p
+import {Block} from './graphics.js?v=36'
+import {postalVan} from './van40.js?v=40'
+const V=T.Vector3,flat=new T.PlaneGeometry()
+const ink=0x16232a,metal=0x9fa5a3
+const mats=new Map()
+function print(root,text,x,y,z,w,h){
+ if(!mats.has(text)){
+  const c=document.createElement('canvas');c.height=288;c.width=Math.round(288*w/h)
+  const g=c.getContext('2d'),W=c.width,H=c.height
+  const tag=text==='19',ticket=text==='BELLAC'
+  g.fillStyle=tag?'#9cdfcd':ticket?'#eadfc6':'#e9a42c'
+  g.fillRect(0,0,W,H)
+  g.fillStyle='#132426';g.font='900 '+(tag?174:ticket?106:226)+'px Arial,sans-serif'
+  g.textAlign='center';g.fillText(text,W/2,tag?205:ticket?222:220,W*.93)
+  if(tag||ticket){
+   if(ticket){g.fillStyle='#24404b';g.fillRect(0,0,W,66);g.fillStyle='#efecda';g.font='bold 44px monospace';g.fillText('LUMA  /  POST',W/2,49,W*.92)}
+   g.fillStyle='#223239'
+   for(let i=0;i<W*.8;i+=6)g.fillRect(W*.1+i,236,1+i%5,35)
+  }
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  mats.set(text,new T.MeshBasicMaterial({map}))
+ }
+ const p=new T.Mesh(flat,mats.get(text));p.position.set(x,y,z);p.scale.set(w,h,1);root.add(p)
+ return p
 }
 function build(world){
- const pedestrian=prop('umbrella')
- world.scene.add(pedestrian)
- const rack=new T.Group(),van=prop('van'),crate=new T.Group()
- const pool=new T.Mesh(shadow,shade)
- pool.rotation.x=-Math.PI/2;pool.scale.set(2.75,6.4,1);pool.position.set(0,.036,-2.72)
- van.rotation.y=Math.PI;van.position.z=-2.72
- rack.add(van,pool,crate)
- const b=new Block(),iron=0x21303a,trim=0x939fa6,amber=0xe69219
- // Steel hitch, splash guard, two latches and striped reflectors.
- b.box(0,.67,.31,1.8,.11,.78,iron)
- b.box(0,.735,.29,1.8,.028,.77,trim)
- for(const d of [-1,1]){
-  b.box(.73*d,.55,.14,.1,.13,.84,iron)
-  b.box(.815*d,.9,.32,.058,.42,.68,trim)
-  b.box(.846*d,1.07,.31,.038,.044,.66,iron)
-  b.box(.84*d,1.05,.69,.09,.31,.046,0xfd4242,-2)
-  b.box(.84*d,1.09,.718,.09,.045,.02,0xffcf80,-2)
-  b.box(.789*d,1.82,.046,.047,.85,.025,iron)
-  for(let j=0;j<4;j++)b.box(d*(.52+j*.102),.666,.71,.059,.094,.012,0xffb338,-2,0,-.45)
+ const rack=new T.Group(),van=postalVan({open:true}),crate=new T.Group()
+ const b=new Block(),hold=new Block()
+ // Secured parcels, low against the bulkhead. Keep the walking space clear.
+ for(let i=0;i<5;i++){
+  const d=i%2?1:-1,level=Math.floor(i/2)
+  hold.box(d*.336,.847+level*.366,-1.38,.626,.36,.58,i%3===0?0x8b6948:0xb18e64,9)
+  hold.box(d*.336,.847+level*.366,-1.38,.084,.363,.587,0xd6b786)
+  hold.box(d*.336-.13,.91+level*.366,-1.086,.153,.082,.007,0xe7ded0)
  }
- rack.add(b.finish())
- const post=print(rack,'L U M A    /    POST',0,2.11,.052,1.24,.195,'#e9e3c8')
- part(crate,0,1.08,.33,1.35,.61,.55,amber)
- part(crate,0,1.398,.33,1.4,.12,.58,0xffbf34)
- part(crate,0,1.33,.33,1.38,.028,.59,iron)
- part(crate,0,.797,.33,1.39,.094,.59,iron)
+ rack.add(van,crate,hold.finish())
+ b.box(0,.97,-.501,1.11,.54,.576,0xe69e24,12)
+ b.box(0,.704,-.501,1.135,.067,.59,ink)
+ b.box(0,1.189,-.501,1.145,.046,.605,ink)
+ b.box(0,1.252,-.501,1.14,.092,.60,0xf2ac28,12)
+ b.box(0,1.306,-.492,.296,.049,.061,ink)
  for(const d of [-1,1]){
-  part(crate,d*.59,1.108,.33,.094,.734,.61,iron)
-  part(crate,d*.59,1.291,.655,.117,.155,.039,trim)
-  part(crate,d*.59,1.292,.68,.07,.08,.02,iron)
-  for(let k=0;k<3;k++)part(crate,d*(.4+k*.052),1.08,.609,.025,.42,.024,0xf8ae30)
+  for(let n=0;n<4;n++)b.box(d*(.235+n*.056),.943,-.209,.022,.354,.019,0xf3b03e)
+  b.box(.441*d,.988,-.502,.062,.633,.626,ink)
+  b.box(.441*d,1.159,-.178,.097,.149,.035,metal,6)
+  b.box(.441*d,1.158,-.157,.067,.089,.016,ink)
+  b.box(.441*d,1.14,-.143,.045,.036,.018,0x859099)
+  for(const h of [.783,1.283])b.box(.441*d,h,-.176,.031,.019,.028,0x5e6161)
+  b.box(.116*d,1.302,-.491,.039,.064,.072,ink)
  }
- const mark=print(crate,'U48',0,1.1,.627,.65,.363,'#ffe9af')
- const dest=print(rack,'BELLAC',.33,1.764,.06,.767,.31,'#fff3c7')
- const badge=print(rack,'19',-.38,1.764,.06,.433,.35,'#83eada')
- const reg=print(rack,'LU 407',0,.609,.74,.93,.272,'#fee698')
- // The focus light is mounted beside each printed label, never on the lens.
- const lamps=[mark,badge,dest,reg].map(p=>{
-   const mat=new T.MeshBasicMaterial({color:0xffefad})
-   const bar=new T.Mesh(body,mat)
-   bar.position.copy(p.position);bar.position.y-=p.scale.y*.5+.025;bar.position.z+=.006
-   bar.scale.set(p.scale.x,.037,.01)
-   p.parent.add(bar)
-   return bar
- })
- const lights=new T.Group()
- for(const d of [-1,1])part(lights,d*.839,1.013,.714,.097,.277,.03,0xbc2419)
- rack.add(lights);world.scene.add(rack)
- return {scene:world.scene,rack,pedestrian,lights,van,crate,mark,dest,badge,post,reg,lamps}
+ b.box(-.335,1.278,-.169,.039,.147,.035,ink)
+ b.box(-.335,1.237,-.12,.064,.037,.035,metal)
+ crate.add(b.finish())
+ const mark=print(crate,'U48',0,.953,-.208,.39,.169)
+ const dest=print(crate,'BELLAC',.31,1.013,-.171,.215,.125)
+ dest.rotation.z=-.048
+ const badge=print(crate,'19',-.335,1.075,-.116,.199,.321)
+ badge.rotation.z=-.056
+ const spot=new T.PointLight(0xffdaa7,.9,2.2,1.6)
+ spot.position.set(.23,1.964,-.26);rack.add(spot)
+ const pool=new T.Mesh(new T.CircleGeometry(.5,24),new T.MeshBasicMaterial({color:0x0b151c,transparent:true,opacity:.57,depthWrite:false}))
+ pool.rotation.x=-Math.PI/2;pool.scale.set(2.4,5.98,1);pool.position.set(0,.039,-2.66);rack.add(pool)
+ world.scene.add(rack)
+ return {scene:world.scene,rack,van,crate,mark,badge,dest,reg:van.userData.plate,spot}
 }
-const brake=t=>t<19.25?t:19.25+.87*(1-Math.exp(-(t-19.25)/.87))
-const restart=t=>Math.max(0,t-24.6)
-const walk=t=>brake(t)+restart(t)-.66*(1-Math.exp(-restart(t)/.66))
+const gate=(t,a,b)=>ease((t-a)/(b-a))
+// Yan arrives on foot and bends in to check the load before the shutters
+// swing shut. The van only moves after both doors have latched.
+const bay=11.1
 export function blocking(s){
  const {t}=s
- const b=brake(t)
- const ahead=3.02-.87*ease((b-2)/4)+.48*Math.sin(b*.735)+.68*ease((b-17)/3)
- const rear=brake(t)+ahead+restart(t)**2*.22+restart(t)*.48
+ const depart=1.09*gate(t,19.75,21.6)+.76*Math.max(0,t-24.9)**2
+ const rear=bay+depart/1.86
  const origin=new V(...at(s,rear)),tail=new V(...at(s,rear+.35)).sub(new V(...at(s,rear-.35))).normalize()
  const right=new V(-tail.z,0,tail.x)
  origin.addScaledVector(right,.35)
@@ -94,61 +82,41 @@ export function blocking(s){
 }
 export function streetLens(s,reduce){
  const {origin,tail,right}=blocking(s),t=s.t,k=reduce?0:1
- const focus=ease((t-4.2)/1.1)*ease((20.4-t)/1.45)
- const crouch=ease((t-20)/1.15)*ease((25.8-t)/1.1)
- const dodge=s.slipAt?ease((t-s.slipAt)/.47)*ease((10.85-t)/.68):0
- const cam=new V(...at(s,walk(t))).addScaledVector(right,k*(.25*Math.sin(.79*t)-.2+.38*dodge))
- cam.z=at(s,walk(t))[2]
- cam.y=1.57+k*(.052*Math.sin(.71*t)+.025*Math.cos(walk(t)*9))-.31*crouch
- const look=origin.clone().addScaledVector(right,-.35+.29*focus-.34*crouch)
- look.y=1.18-.27*crouch+.21*ease((t-8)/3)*ease((20-t)/2)-.56*ease((t-24.5)/.89)*ease((27.8-t)/1.25)
- return {pos:cam.toArray(),look:look.toArray(),roll:k*.023*Math.cos(t*.92),fov:78-9*focus,wideFov:50-12*focus}
+ const start=blocking({...s,t:0}).origin
+ const approach=1-gate(t,-1.3,5.35),inspect=gate(t,6.25,12.2),read=inspect*(1-gate(t,16.9,18.38))
+ const close=gate(t,17.94,20.62),trip=gate(t,19.8,21.25)*(1-gate(t,25,27.43))
+ const chase=gate(t,25.14,30)
+ const dist=3.34+6.34*approach+.90*(1-inspect)-.006*t
+ const cam=start.clone().addScaledVector(tail,-dist).addScaledVector(right,-.55*read-.75*close+k*(-1.09*approach+.106*Math.sin(t*1.04)))
+ cam.z=start.z+dist
+ cam.y=1.53-.37*read-.34*trip-.53*chase+k*(.02*Math.sin(t*1.08)+.035*approach*Math.cos(t*10))
+ const look=origin.clone().addScaledVector(right,-.14*read-1.14*trip-.08+.34*chase)
+ look.y=1.035+.23*approach+.071*read+.24*close-.39*trip-.66*chase
+ const f=gate(t,3,6)*(1-close)
+ return {pos:cam.toArray(),look:look.toArray(),roll:k*(.018*Math.cos(t*.9)+.047*trip*Math.sin(t*2.08)-.065*chase),fov:79-6*f-6*read+11*trip+8*chase,wideFov:48-12*f-11*read+6*trip}
 }
 export function pursuit(world,s,swarm,items){
  const a=world.pursuit?.scene===world.scene?world.pursuit:world.pursuit=build(world)
- const {t}=s,{origin,tail,right}=blocking(s)
- const {actor,foot}=world
+ const {t}=s,{origin,tail,right}=blocking(s),{actor,foot}=world
  a.rack.position.copy(origin)
  a.rack.rotation.y=Math.atan2(-tail.x,-tail.z)
- const trip=ease((t-20.05)/.61),help=s.record[0]===0?ease((t-(s.helpAt??22))/.81):0
- const ground=trip*(1-help),stop=blocking({...s,t:20.5})
- const man=origin.clone().addScaledVector(right,-1.38).addScaledVector(tail,-.22)
- man.lerp(stop.origin.clone().addScaledVector(stop.right,-1.37-.63*help-1.2*ease((t-24.7)/1.3)).addScaledVector(stop.tail,-.4),trip)
- actor.position.copy(man);actor.rotation.set(-ground*1.08,a.rack.rotation.y+Math.PI-.1*trip,ground*.39,'YXZ')
- actor.position.y=.03+.022*Math.sin(t*14)*(1-trip)+ground*.072
+ const shut=gate(t,18.1,19.66)
+ a.van.userData.shut(shut)
+ a.crate.visible=shut<1
+ a.spot.intensity=.95*(1-shut)
+ a.badge.rotation.z=-.056+(world.opt.reduce?0:.035*Math.sin(t*4.42))
+ const braking=t>19.42&&t<20||t>21.15&&t<25
+ a.van.userData.lamps.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(braking?0xff3111:0x370603)})
+ const trip=gate(t,20.05,20.75),help=s.record[0]===0?gate(t,s.helpAt??22,(s.helpAt??22)+.81):0
+ const ground=trip*(1-help),stop=blocking({...s,t:0})
+ const man=stop.origin.clone().addScaledVector(stop.right,-1.48-.13*gate(t,17,19)-.39*help-1.6*gate(t,25.3,26.7)).addScaledVector(stop.tail,-.04-.24*trip)
+ actor.position.copy(man);actor.rotation.set(-ground*.78,a.rack.rotation.y+Math.PI-.46*trip,ground*.39,'YXZ')
+ actor.position.y=.03+.007*Math.sin(t*3)*(1-trip)+ground*.072
  foot.position.copy(man);foot.position.y=.046
- // A commuter cuts across Yan’s path. A tap starts a short sidestep.
- const ped=a.pedestrian
- ped.visible=t>6.6&&t<11.02
- if(ped.visible){
-   const f=t-8.75
-   const from=new V(...at(s,8.75+.72*f))
-   const to=blocking({...s,t:8.75+.72*f}).origin
-   const axis=to.sub(from).normalize()
-   const across=new V(-axis.z,0,axis.x)
-   ped.position.copy(from).addScaledVector(axis,2.28).addScaledVector(across,-.14+f*(.54+f*f*.1+1.8*ease((Math.abs(f)-.7)/1.2)))
-   ped.position.y=.027*Math.abs(Math.sin(t*8))
-   ped.rotation.y=Math.atan2(across.x-axis.x,across.z-axis.z)
-   ped.rotation.z=.034*Math.cos(t*8)
- }
- const decel=t>9.55&&t<11.05||t>19.6&&t<24.6
- a.lights.children.forEach(o=>{o.material.emissive.setHex(decel?0xff3214:0x41130a)})
- const pts=[],ev=items[0]
- const id=swarm[0]?.serial??null
- a.lamps.forEach((o,i)=>{
-   o.visible=i===id||s.combat.resolved[i]===1
-   o.material.color.setHex(i===id?0xffe699:0x37e9c8)
-   o.scale.y=i===id?.047+(world.opt.reduce?0:.016*Math.sin(t*8)):.019
- })
  a.rack.updateMatrixWorld();actor.updateMatrixWorld()
- const expose=(e,object,label)=>({...e,object,focus:label.getWorldPosition(new V()),stunt:true})
+ const pts=[],expose=(e,object,label)=>({...e,object,focus:label.getWorldPosition(new V()),stunt:true})
  for(const p of swarm)pts.push(expose(p,[a.crate,a.badge,a.dest,a.reg][p.serial],[a.mark,a.badge,a.dest,a.reg][p.serial]))
- if(!swarm.length)for(const item of items){
-   if(item.sceneId===7)pts.push(item.side?expose(item,a.rack,a.mark):{...item,object:actor,focus:actor.localToWorld(new V(0,.92,0)),stunt:true})
-   else if(item.sceneId===2)pts.push({...item,object:ped,focus:ped.localToWorld(new V(0,1.38,0)),stunt:true})
-   else if(item.sceneId===3)pts.push(expose(item,a.lights,a.lights.children[0]))
-   else if(item.sceneId===4)pts.push(expose(item,a.post,a.post))
- }
+ for(const item of items)if(item.sceneId===7)pts.push(item.side?{...item,object:a.rack,focus:a.rack.localToWorld(new V(0,1.16,.02)),stunt:true}:{...item,object:actor,focus:actor.localToWorld(new V(0,.88,0)),stunt:true})
  return pts
 }
 export const photoCue=[

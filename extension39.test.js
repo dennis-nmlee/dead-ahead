@@ -52,11 +52,11 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    }
    return q
   }
-  const opening=line(0),setup=line(6),q=cue39({...s,extra:13})
+  const opening=line(0),setup=m===1?null:line(6),q=cue39({...s,extra:13})
   assert.equal(opening.b,6)
-  assert.equal(setup.b,q.a)
+  assert.equal(setup?.b??6,q.a)
   assert.equal(q.id,20)
-  assert.ok(q.a>=8&&q.a<=12)
+  assert.ok(m===1?q.a===6:q.a>=8&&q.a<=12)
   assert.equal(q.b,airborne(m)?17:m===11?18:18.5)
   assert.equal(q.type,airborne(m)?'mesh':'detail')
   assert.equal(q.text,undefined)
@@ -67,14 +67,14 @@ test('Every chapter has one translated intervention and a complete 30-second scr
   const row=m===11?hearing:followups[m]
   if(row){
    assert.equal(q.title,row.title)
-   if(m!==11)assert.equal(setup.text,row.setup)
+   if(setup&&m!==11)assert.equal(setup.text,row.setup)
    assert.equal(q.note,row.action)
    assert.deepEqual(q.options,row.options)
    assert.equal(q.options.length,[0,5,8,10].includes(m)?1:2)
    q.options.forEach(translated)
   }else assert.equal(q.options,undefined)
   const result=cue39({...s,extra:q.b})
-  assert.equal(result.b,airborne(m)?23.8:m===11?19.8:24.6)
+  assert.equal(result.b,m===9?21.8:airborne(m)?23.8:m===11?19.8:24.6)
   const exit=line(result.b)
   if(m===11){
    assert.equal(exit.b,25.2)

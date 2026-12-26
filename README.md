@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=39) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=39&finale=1) · [Watch the Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=40) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=40&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=40&finale=1) · [Watch the Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -11,6 +11,16 @@ Yan recognises the yellow mail case on the van ahead. It contains the original r
 Follow a courier, a union driver, a surveyor and an auditor through six fictional cities. Photograph a badge in the rain, catch a falling mail guard and decide whose names to put on the record.
 
 **English · 简体中文 · 香港粵語**
+
+**Follow LU 407** · Find the yellow case inside the van. Watch the doors swing shut and catch the number as it leaves. Once Pilar picks you up, the radio comes into view on her dashboard. Keep an eye on the road. Two vans in the same livery are on their way to the airport.
+
+<p>
+<img src="cargo40.jpg" width="30%" alt="Case U48 inside the mail van in Luma">
+<img src="dashboard40.jpg" width="30%" alt="The chase from Pilar’s passenger seat">
+<img src="luma40.jpg" width="30%" alt="Two postal vans in the rain">
+</p>
+
+These are mobile-sized WebGL captures. The case, cargo doors, plates and other vehicles are 3D objects. Brief photographic details appear after selected taps while the action keeps moving.
 
 **The six o’clock sailing** · Play the final minute with a sample case or bring your own evidence from the campaign. Compare the yellow receipt against payroll, then watch the harbour signal. Each of six outcomes has a real-time 3D sequence, a personal epilogue and a replay. The sample leaves your saved game alone.
 
@@ -24,15 +34,17 @@ Free, browser-based and tap-only. No account, installation, analytics, API keys 
 
 <br clear="right">
 
-## Take a single flight
+## Jump into a chase or flight
 
-Each link opens a 60-second chapter in memory. Replays, setting changes and exits here leave your campaign save untouched.
+Each link opens a single chapter in memory. Replays, setting changes and exits here leave your campaign save untouched.
 
-| Flight | Journey |
+| Chapter | Journey |
 | --- | --- |
-| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=39&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
-| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=39&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
-| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=39&flight=varda) | Synchronise with the bank clock, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
+| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=40&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
+| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=40&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
+| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=40&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
+| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=40&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
+| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=40&flight=varda) | Synchronise with the bank clock, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
 
 <p>
 <img src="harbour37.jpg" width="31%" alt="Eno overboard at the harbour">
@@ -50,7 +62,7 @@ The screenshots show the WebGL game. The silent [30-second capture of the second
 4. Tap **Ⅱ** or press Escape to pause. Review dialogue, adjust settings or replay from an unlocked chapter. Replaying replaces your active run and preserves unlocked chapters. The game pauses on loss of focus. Saves stay in this browser.
 5. Select **EN**, **简体** or **粵語** on the cover or from pause. Settings include captions, wider touch tolerance, reduced motion, automatic or manual graphics, master mute and separate levels for narration, music and effects. Turn off **Narration** for the original radio captions. **Review dialogue** also retains that script. English narration is recorded. With 简体 or 粵語, the game tries an installed Mandarin or Cantonese voice and falls back to the English recording. Disable the device voice to prefer English with translated subtitles. **More reading time** slows most spoken passages and extends the time between ending captions. It leaves response windows unchanged.
 
-Each of the twelve chapters contains two 30-second shots. The default clock gives 12 minutes of active play before the ending, excluding briefings, reports and pauses. There are 50 opportunities including one intentional silence. A full-evidence test run used 49 gameplay taps. On the final shot, the harbour clock compresses 17 minutes of story time. The ending keeps playing while you read. Use **Ⅱ** to freeze it or **Replay** to see it again.
+Each of the twelve chapters contains two moving shots. Time after an early answer compresses automatically. When **Next ›** appears, tap the caption to move on or let it continue by itself. In a controlled 60 Hz simulation with taps 0.95 seconds after each cue, chapters 1–11 took about 40–45 seconds each. The final hearing keeps its 60-second clock. Actual times vary with choices, reading settings and performance. There are 50 opportunities including one intentional silence. A full-evidence test run used 49 gameplay taps. On the final shot, the harbour clock compresses 17 minutes of story time. The ending keeps playing while you read. Use **Ⅱ** to freeze it or **Replay** to see it again.
 
 Existing unlocked chapters, endings and settings carry over. An older save partway through a flight resumes on its existing route. Replay that chapter to see the new approach.
 
@@ -69,6 +81,8 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 | Files | Responsibility |
 | --- | --- |
 | main.js, ui.js, direction36.js, style sheets | Input, menu, responsive radio, timed panels, settings and replay |
+| tempo40.js, focus40.js | Pacing after a response, protected listening time and contextual photographs |
+| van40.js, dash40.js, pursuit.js, road37.js | Postal vehicle, opening shot, passenger view and road pursuits |
 | extension39.js, lines39.js, script39.js | Second shot, new interactions, transcripts and voice cues |
 | approaches39.js, objects39.js, harbour39.js | Three flight approaches, eight close-up sets, hearing and six animated outcomes |
 | take37.js, state.js, story.js | Original shot clock, spoken lines, decisions, saves, briefings, outcomes and endings |
@@ -79,7 +93,7 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 | narration38.js, words38.js, timings38.js, localvoice38.js | Narrator, trilingual script, recording cues and installed voices |
 | audio.js, software.js | Web Audio and a lower-detail fallback renderer |
 
-[Direction and route plan](DESIGN.md) · [Story bible and continuity, with spoilers](STORY.md) · [Five critics and fixes](REVIEW39.md) · [Earlier tests](REVIEW37.md) · [Model catalogue](MODELS.md) · [Audio measurements](AUDIO.md)
+[Direction and route plan](DESIGN.md) · [Story bible and continuity, with spoilers](STORY.md) · [Pacing review and release checks](REVIEW40.md) · [Previous five critics](REVIEW39.md) · [Earlier tests](REVIEW37.md) · [Model catalogue](MODELS.md) · [Audio measurements](AUDIO.md)
 
 ## Verification
 
@@ -93,15 +107,16 @@ python3 browser.py
 python3 layout37.py
 python3 layout39.py
 python3 outcomes.py
+python3 chase40.py
 python3 check_audio.py
 python3 check_voice38.py
 python3 capture39.py
 ```
 
-The test suite includes earlier engine modules preserved for regression testing. Tests for the new material include extension39.test.js, harbour39.test.js and approaches39.test.js. Both video captures use controlled clocks. The outcome runner steps the actual frame loop and dispatches pointer events at projected targets. It skips most rasterisation and mutes sound. Browser smoke, layout, audio and capture tests run separately.
+The test suite includes earlier engine modules preserved for regression testing. The new pursuit tests cover time compression, moving vehicles, door clearance, projected touch targets and tap-through from subtitles into the report. Both video captures use controlled clocks. The outcome runner steps the actual frame loop and dispatches pointer events at projected targets. It skips most rasterisation and mutes sound. Browser smoke, layout, audio and capture tests run separately.
 
 ## Limits and credits
 
 The game uses stylised geometry and short authored routes. The three flights and two road journeys branch spatially. Some quieter scenes have one path, with choices affecting records or relationships. The story cuts between chapters. Phone and paper panels briefly cover the scene. The software fallback simplifies lighting, water and particles. Physical iPhone playback, device frame rates and mainland China connectivity have not been verified. The host must be reachable on the player's network.
 
-An original Dennis Lee project developed with AI assistance for writing, translation, code, tests, artwork and sound. Screenshots and clips come from the game. OpenAI Image supplied the illustrated assets, eight close-up inserts and six epilogue portraits. OpenAI Sound supplied the synthetic English narrator and seven original musical cues, mixed dynamically. Browser synthesis adds effects. All characters and events are fictional. The vendored Three.js r170 module uses the [MIT licence](THREE-LICENSE.txt).
+An original Dennis Lee project developed with AI assistance for writing, translation, code, tests, artwork and sound. Screenshots and clips come from the game. OpenAI Image supplied the illustrated assets, the original evidence inserts, eight new photographic details and six epilogue portraits. OpenAI Sound supplied the synthetic English narrator and seven original musical cues, mixed dynamically. Browser synthesis adds effects. All characters and events are fictional. The vendored Three.js r170 module uses the [MIT licence](THREE-LICENSE.txt).

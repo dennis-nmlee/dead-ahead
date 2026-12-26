@@ -277,6 +277,77 @@ function bridge({b,m,x,i,j,z,t,box,light}){
   light(X-q*W*.24,Y-1.16,z+.39,wide?4.92:2.81,hue)
  }
 }
+// Beyond the last viaduct the streets give way to a freight apron. The
+// plane crosses the road near section 32, with clear sky above the fences.
+function perimeter({m,a,box,add,light,b},q,at,Z,D,E){
+ if(at>42)return
+ const start=at-.75
+ const edge=t=>point(m,t,q)[0]+8.06*q
+ for(let j=0;j<4;j++){
+  const t=start+j*.375,x=edge(t),xx=edge(t+.375),z=-a*t
+  const l=Math.hypot(xx-x,6),angle=-Math.atan2(xx-x,6)
+  const rail=(h,w,d,color,k=-1)=>box((x+xx)/2,h,z-3,w,d,l+.09,color,k,angle)
+  rail(.22,.47,.42,0x6e8186,6)
+  rail(.61,.086,.094,0x91a2a5)
+  rail(1.44,.053,.045,steel)
+  rail(2.27,.076,.079,0x91a2a5)
+  box(x,1.28,z,.097,2.56,.097,steel)
+  // Slim uprights catch the headlights as the camera runs along the fence.
+  for(let i=1;i<5;i++)box(x+(xx-x)*i/5,1.3,z-1.2*i,.029,1.88,.029,0x34464b)
+  box(x-q*.26,.41,z,.1,.14,.31,amber,-2,angle)
+  box(x,2.52,z,.16,.13,.18,red,-2)
+  if(j%2===0)light(x,2.55,z+.15,1.36,red)
+ }
+ if(at<30){
+  // The loading bays sit outside the widest point of the bend.
+  const x=E+q*26
+  box(x,3.9,Z,20,7.8,D-.42,0x89a2a7,6)
+  box(x,7.84,Z,21.8,.4,D-.16,0x33434c,7)
+  box(x-q*10.3,6.89,Z,.7,.38,D-.41,0x087679)
+  for(const d of [-1,1]){
+   const z=Z+5.8*d
+   box(x-q*10,3.13,z,.23,6.22,10.19,steel)
+   for(let i=0;i<3;i++)box(x-q*10.14,1.21+i*1.58,z,.08,1.47,9.93,0x586971,7)
+   box(x-q*10.31,6.28,z,.31,.1,3.4,ivory,-2)
+   light(x-q*10.53,6.25,z,2.48,ivory)
+  }
+  if(at===29.25)add('windsock',edge(at)+q*4,0,Z,.4,1.18)
+ }else if(at<34.5){
+  const x=edge(at)+q*4.03
+  box(x,2.34,Z,.14,4.71,.14,amber)
+  box(x,4.66,Z,3.72,.13,.12,amber)
+  for(let j=-2;j<=2;j++){
+   box(x+.79*j,4.78,Z,.21,.19,.19,ivory,-2)
+   light(x+.79*j,4.8,Z+.15,.89,ivory)
+  }
+  for(let j=0;j<12;j++){
+   const u=x+q*(4*j+1)
+   box(u,.18,Z,.31,.36,.29,0x4e87f8,-2)
+   if(j%2===0)light(u,.23,Z+.18,1.69,0x589eff)
+  }
+ }else if(at===35.25){
+  // Glazed terminal and control tower are beyond the flight path.
+  const x=edge(at)+q*35
+  box(x,4.17,Z,60,8.41,17,0x324149,7)
+  box(x,8.72,Z,62,.47,21,0xc5d1d0,6)
+  for(let j=-8;j<=8;j++){
+   box(x+3.46*j,6.57,Z+8.55,3.31,2.89,.15,j%4?0x7cacb1:0xffd89e,-2)
+   box(x+3.46*j,2.25,Z+8.6,.24,4.5,.34,0xb4c3c2)
+  }
+  box(x,4.72,Z+9,60,.45,1.85,0x177072)
+  if(q===1){
+   const tower=x-19
+   box(tower,12,Z,3.54,24,4.28,0xa4acad,6)
+   box(tower,21.16,Z,8.02,1.14,7,steel)
+   box(tower,23,Z,7.52,2.8,6.56,0x355461)
+   for(let i=-3;i<=3;i++)box(tower+i*1.055,23,Z+3.3,.09,2.8,.12,0x91a2a5)
+   box(tower,24.49,Z,8.55,.4,7.55,0xa0aeb5)
+   box(tower,26.32,Z,.18,3.49,.18,steel)
+   box(tower,28.08,Z,.25,.27,.25,red,-2)
+   light(tower,28.12,Z,1.6,red)
+  }else b.plane('LUMA    •    CARGO',x,6.51,Z+8.71,13,0,'#fee2a1')
+ }
+}
 export function city(ctx){
  const {m,i,j,b,n,r,pick,w,L,t,z,a,box,add,building}=ctx,walk=m===0
  const shadows=[],glows=[]
@@ -291,6 +362,7 @@ export function city(ctx){
   let far=-Infinity
   for(let h=-4;h<=4;h++)far=Math.max(far,q*point(m,at+h*.75/count,q)[0])
   const E=(far+w*.5)*q,X=E+q*(walk?3:10.44)
+  if(m===1&&at>=24.75){perimeter(ctx,q,at,Z,D,E);continue}
   const H=walk?15+Math.floor(r(key)*4)*6:17+Math.floor(r(key)*6)*12
   const kind=walk?pick([1,3,0,1,3],key+7):pick([0,1,0,2],key+8)
   const towers=walk||q<0||split(at)<.6
@@ -337,8 +409,8 @@ export function city(ctx){
   }else{
    if(q<0||gap<13){
     const V=E+q*2.91,c=pick(['bus','taxi','truck','car','van'],key+69)
-    const length=c==='bus'?13.51:c==='truck'?9.6:6.5
-    add(c,V,0,Z,q===1?Math.PI:0);shade(V,Z,4.26,length)
+    const length=c==='bus'?11.5:c==='truck'?8.6:5.7
+    add(c,V,0,Z,q===1?Math.PI:0);shade(V,Z,c==='bus'||c==='truck'?3.05:2.6,length)
     const S=P+q*7.42
     add('streetlight',S,0,Z+4,-q*1.57)
     light(S-q*.86,5.41,Z+4,4.28,ivory)

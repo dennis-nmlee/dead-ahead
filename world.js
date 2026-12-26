@@ -1,16 +1,16 @@
-import {road} from './road37.js?v=37'
+import {road} from './road37.js?v=40'
 import {sea} from './skiff36.js?v=37'
 import {dock} from './dock37.js?v=37'
 import {mill} from './mill37.js?v=37'
 import {varda} from './varda37.js?v=37'
 import {walking} from './ground37.js?v=39'
-import {lens} from './cinema.js?v=36'
-import {pursuit} from './pursuit.js?v=36'
+import {lens} from './cinema.js?v=40'
+import {pursuit} from './pursuit.js?v=40'
 import {project} from './picking.js?v=36'
 import {Software} from './software.js?v=36'
 import {railView} from './interiors.js?v=36'
 import * as T from './three.js'
-import {block} from './blocks.js?v=36'
+import {block} from './blocks.js?v=40'
 import {prop,release} from './graphics.js?v=36'
 import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3
@@ -68,10 +68,18 @@ export class World{
   }else this.rain=null
   this.resize()
  }
+ leaveStreet(){
+  // The in-car radio and ticket desk each own a separate scene. Release
+  // the streamed district before allocating a second set of buffers.
+  if(this.m!==0&&this.m!==1)return
+  for(const chunk of Object.values(this.pool))release(chunk)
+  this.pool={}
+  this.r.renderLists?.dispose()
+ }
  resize(){
   const c=this.c,w=innerWidth,h=innerHeight,quality=this.opt.quality
   this.r.setPixelRatio(Math.min(devicePixelRatio,quality===2?2:quality===1?.72:this.level))
-  this.r.setSize(w,h,false);c.aspect=w/h;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
+  this.r.setSize(w,h,false);c.aspect=w/h;c.zoom=1;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
  draw(s,id=null,dt=.016){
   const {scene,c,m,r,opt}=this,t=s.t,low=opt.quality===1||(!opt.quality&&this.level<.95),reduce=opt.reduce
@@ -89,7 +97,7 @@ export class World{
    return project(raw,this.cut.c)
   }
   const interior=[3,4,8,10,11].includes(m)
-  const forward=interior?Math.min(9,t):t
+  const forward=m===0?11:interior?Math.min(9,t):t
   const i=Math.floor(forward/6),end=i+Math.ceil(distances[m]/speeds[m]/6*(low?.86:1.1))
   for(let k in this.pool)if(+k<i-1||+k>end){release(this.pool[k]);delete this.pool[k]}
   for(let k=i-1;k<=end;k++)if(!this.pool[k])scene.add(this.pool[k]=block(m,k,s.seed))
@@ -99,6 +107,12 @@ export class World{
   if(m===4)for(const chunk of Object.values(this.pool))railView(chunk,t,reduce)
   this.kick*=Math.exp(-dt*8)
   c.fov=(c.aspect<.82?rig.fov:rig.wideFov)+(reduce?0:this.kick*.46)
+  c.zoom=1
+  if(!m){
+   const focus=ease((t-2.6)/2.2)*(1-ease((t-17.62)/2.65))
+   const badge=ease((t-8.45)/3.9)*(1-ease((t-16.83)/1.3))
+   c.zoom=1+focus*(c.aspect<.82?.31+.54*badge:.52+badge*.48)
+  }
   c.position.set(...rig.pos);c.lookAt(...rig.look);c.rotateZ(rig.roll)
   if(m===0){
    const capture=id===1||id===5?[{serial:id===1?0:1,side:1}]:[]

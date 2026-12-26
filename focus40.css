@@ -1,0 +1,13 @@
+#focus40{
+ pointer-events:none; position:absolute; z-index:2;
+ top:calc(env(safe-area-inset-top) + max(87px,12vh)); right:max(4vw,env(safe-area-inset-right));
+ width:min(46vw,26vh,245px); aspect-ratio:1;
+ background-size:202% 202%;background-repeat:no-repeat;
+ border:1px solid #f6edcaab; box-shadow:0 6px 24px #01091499,0 0 0 4px #0a141bb3;
+}
+@media (orientation:landscape){
+ #focus40{top:29%; width:min(25vw,43vh,245px)}
+}
+/* Keep results below the camera subject, out of the photographic inset. */
+#hud[data-shot=route] #notice{top:auto;bottom:calc(11% + env(safe-area-inset-bottom))}
+.turn40{white-space:nowrap;color:#ffce85;font-size:.8em;letter-spacing:.03em;font-weight:650}

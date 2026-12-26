@@ -4,17 +4,17 @@
 export const followups = {
   0: {
     title: 'The passenger seat|副驾驶座|乘客位',
-    setup: 'Yan climbs in, dripping wet. Pilar laughs. “That seat’s seen worse.”|阿欣浑身湿透地上了车。皮拉尔笑了。“这座位还淋过更大的雨呢。”|阿欣濕到滴水咁上車。皮拉爾笑住話：「張櫈試過濕得仲犀利呀。」',
-    action: 'Someone’s still using Yan’s old badge. Tell dispatch before they hang up.|有人还在用阿欣的旧工牌。趁调度还没挂断，赶快报备。|有人仲用緊阿欣張舊證。趁調度未收線，快啲報咗先。',
+    setup: 'Pilar: That seat’s seen worse.|皮拉尔：这座位还淋过更大的雨呢。|皮拉爾：張櫈試過濕得仲犀利呀。',
+    action: 'Tell dispatch to freeze the stolen badge.|通知调度冻结被盗的工牌。|叫調度停用張畀人偷咗嘅證。',
     options: ['Report badge 19|报备19号工牌|舉報盜用19號證'],
-    success: 'Dispatch finds the return slip. Payroll took badge 19 back last winter.|调度查到退还单了。去年冬天，工资组收回了19号工牌。|調度搵到張收條。上年冬天出糧嗰組收返咗19號證。',
+    success: 'Dispatch blocks badge 19. Payroll signed for it last winter.|调度停用了19号工牌。去年冬天，是工资组签收的。|調度停用咗19號證。上年冬天係出糧嗰組簽收嘅。',
     miss: 'The call drops. Dispatch logs the duplicate pickup under Yan’s name.|电话断了。调度把重复取件的情况记在了阿欣名下。|斷咗線。調度喺阿欣名下記低咗重複取件呢件事。',
     exit: 'If the report goes public, Yan could lose her courier licence.|记录一旦公开，阿欣可能丢掉快递员执照。|份紀錄一公開，阿欣可能會畀人停牌。'
   },
   1: {
-    title: 'Two ways out of Luma|离开卢马的两条路|點樣離開盧馬',
-    setup: 'The case is bound for a hotel in Bellac, by air and then by boat.|箱子要先搭飞机，再坐船送到贝拉克的酒店。|個箱要搭飛機再搭船，送去貝拉克間酒店。',
-    action: 'Safiya has Ostra covered. How can Yan reach the hotel first?|奥斯特拉有萨菲娅盯着。阿欣怎么才能抢先到酒店？|奧斯特拉有莎菲雅睇住。阿欣點先可以早一步到酒店？',
+    title: 'Airport rail link · 20 min later|机场快线 · 20分钟后|機場快綫 · 20分鐘後',
+    // The airport station appears as the plane departs. Go straight to the tickets.
+    action: 'U48 still has a boat to catch in Ostra. Beat it to Bellac.|箱子在奥斯特拉还要转船。抢在它前面到贝拉克。|個箱去到奧斯特拉仲要轉船。搶先一步去貝拉克。',
     options: ['Train to Bellac|火车直达贝拉克|火車直去貝拉克', 'Flight to Ostra|飞往奥斯特拉|飛去奧斯特拉'],
     success: 'Yan books the express. She sends Safiya her arrival time.|阿欣订了快车票，把到站时间发给萨菲娅。|阿欣訂咗特快車張飛，將到站時間傳畀莎菲雅。',
     miss: 'The express leaves. Pilar finds Yan a seat on the next train.|快车开走了。皮拉尔给阿欣找到了下一班火车的座位。|特快車走咗。皮拉爾幫阿欣搵到下一班車有位。',

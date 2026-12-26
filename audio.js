@@ -557,7 +557,7 @@ function tick() {
 // Crossings are on the game clock. A restored save never repeats the previous geography.
 function travel(s,previous){
  const {t,m}=s
- moving=m===0?t<20||t>25:m===11?t<4||t>8.8&&t<12.7:t<({3:10,4:8,8:12,10:6.6}[m]||0)
+ moving=m===0?t<5.3||t>25:m===11?t<4||t>8.8&&t<12.7:t<({3:10,4:8,8:12,10:6.6}[m]||0)
  if(!ctx||paused||!bed||mission!==m||mute||!effects)return
  const inRoom=m===9&&t>10.72&&t<14.18
  if(inRoom!==sheltered){
@@ -569,7 +569,21 @@ function travel(s,previous){
   grain('noise',405,2118,strength,len*.59,p,0,len*.31,.12,bed.amp)
   grain('noise',2443,174,strength*.88,len*.67,-p,len*.41,len*.13,.21,bed.amp)
  }
- if(m===1){
+ if(m===0&&cross(19.6))event('door',.16)
+ if(m===1||m===7){
+  const passing=s.underpass?[3,6.8,11.12,18.2,23.8]:m===1?[1.04,2.76,12.43,18.89,20.47,28.7]:[3.4,15.7,22.6]
+  passing.forEach((at,i)=>{
+   if(!cross(at))return
+   const side=i%2?-.74:.76
+   rush(side,.82,.22)
+   grain('triangle',232,84,.088,.74,side,0,.16,.08,bed.amp)
+  })
+  if(cross(.42)||cross(17.86)||cross(23.54)){
+   grain('triangle',82,237,.092,2.5,-.08,0,.65,.08,bed.amp)
+   grain('triangle',168,455,.048,2.46,.11,0,.8,.03,bed.amp)
+  }
+ }
+ if(m===1&&!s.underpass){
   if(cross(12.9))grain('noise',2334,771,.164,1.6,.32,0,.32,.02,bed.amp)
   if(cross(26.16))rush(-.62,2.4,.22)
  }

@@ -1,6 +1,6 @@
 // One new authored shot per chapter. Keep its clock independent of the
 // existing motion splines and from the mail case's chain of custody.
-import {followups} from './lines39.js?v=39'
+import {followups} from './lines39.js?v=40'
 import {extraWords} from './script39.js?v=39'
 export const flights=[2,6,9]
 const opening=[0,1,2,4,5,6,7,9,10,11,13,14]
@@ -43,7 +43,7 @@ export function cue39(s){
  const title=airborne?row[0]:row.title
  const line=(text,a,b,vo)=>({title,text,a,b,vo})
  const speak=(vo,a,b)=>line(extraWords[vo],a,b,vo)
- const [a,b]=airborne?[10,17]:h?[12,18]:[({0:9,1:10,3:10,5:9.5,8:9,10:10.5})[m]??11,18.5]
+ const [a,b]=airborne?[10,17]:h?[12,18]:[({0:8,1:6,3:10,5:9.5,8:9,10:10.5})[m]??11,18.5]
  if(t<6)return speak(opening[m],0,6)
  if(t<a)return h?speak(15,6,a):line(airborne?row[1]:row.setup,6,a)
  if(t<b&&!s.done[20])return {a,b,title,id:20,note:airborne?row[2]:row.action,options:row.options,type:airborne?'mesh':'detail',fx:'clue'}
@@ -53,7 +53,10 @@ export function cue39(s){
   if(t<25.2)return speak(16,19.8,25.2)
   return speak(17,25.2,30)
  }
- if(airborne)return t<23.8?line(row[ok?3:4],a,23.8):speak(opening[m]+1,23.8,30)
+ if(airborne){
+  const reveal=m===9?21.8:23.8
+  return t<reveal?line(row[ok?3:4],a,reveal):speak(opening[m]+1,reveal,30)
+ }
  const exit=Math.min(24.6,Math.max(20.8,(s.at[20]??18.5)+7))
  return t<exit?line(ok?row.success:row.miss,a,exit):line(row.exit,exit,30)
 }
@@ -87,5 +90,8 @@ export const review39=s=>{
  const end=flights.includes(s.m)?17:s.m===11?18:18.5
  const answered=s.done[20]?(s.at[20]??end):Infinity
  const steps=[0,6,answered,19.8,23.8,25.2,s.extra].filter(t=>t<=s.extra).sort((a,b)=>a-b)
- return [...new Set(steps.map(extra=>cue39({...s,extra,done:extra<answered?{}:s.done}).text).filter(Boolean))]
+ const lines=steps.map(extra=>cue39({...s,extra,done:extra<answered?{}:s.done}).text).filter(Boolean)
+ // The train connection is explained in the live question itself.
+ if(s.m===1&&s.extra>=6)lines.splice(1,0,followups[1].action)
+ return [...new Set(lines)]
 }
