@@ -190,6 +190,25 @@ function ring(hz, p, amp=.12, t=0, len=.48) {
   grain('sine', hz, hz*.998, amp, len, p, t, .006, .8)
   grain('sine', hz*2.68, hz*2.63, amp*.25, len*.55, p, t, .005)
 }
+// Sustained friction or motor whine. The contour follows the mechanism
+// through spin-up, travel and release. Knocks use separate short grains.
+function motion(type, pan, later, contour, q=1.1) {
+  const start = time() + later
+  const out = gain(stereo(fx, pan), 0)
+  const src = voice(type, contour[0][1])
+  const band = type === 'noise' ? filter(out,'bandpass',contour[0][1],q) : null
+  const pitch = band ? band.frequency : src.frequency
+  src.connect(band || out)
+  pitch.setValueAtTime(contour[0][1], start)
+  out.gain.setValueAtTime(0, start)
+  for (const [at, hz, level] of contour) {
+    pitch.exponentialRampToValueAtTime(hz, start + at)
+    out.gain.linearRampToValueAtTime(level, start + at)
+  }
+  if (band) src.start(start, Math.random()*2)
+  else src.start(start)
+  src.stop(start + contour[contour.length-1][0] + .012)
+}
 function event(name, pan=0) {
   if (!ctx || paused || mute || !effects) return
   const p = bound(pan,-.93,.93)
@@ -200,6 +219,106 @@ function event(name, pan=0) {
     duck.gain.setTargetAtTime(1, now + .14, .19)
   }
   switch (name) {
+    case 'shot': {
+      // Fast synthetic pulse, followed by the charging contact. Leave space
+      // in the middle of the stereo field for the distant hit and next cue.
+      const pitch=.96+Math.random()*.08
+      grain('noise',5660,1760,.46,.057,p*.25,0,.001)
+      grain('triangle',1590*pitch,188,.159,.136,p*.4,0,.001,.19)
+      grain('sine',326*pitch,83,.22,.121,p*.3,0,.002)
+      grain('noise',894,2814,.162,.12,p,.024,.012)
+      return
+    }
+    case 'blast': {
+      const lead=.023,pitch=.895+Math.random()*.21
+      // A dry crack, bass impact, short metallic splinters and escaping air.
+      grain('noise',2850,362,.52,.198,p,lead,.001,.42)
+      grain('sine',176*pitch,49,.295,.327,p,lead,.004)
+      grain('triangle',614*pitch,110,.117,.205,p,lead,.002)
+      grain('noise',520,171,.51,.419,p,lead+.017,.018)
+      for(let j=0;j<3;j++){
+        const t=.061+j*.058+Math.random()*.02
+        const side=bound(p*.69+(Math.random()-.5)*.8,-.9,.9)
+        grain('noise',4330,1250,.19,.088,side,t,.001)
+        grain('sine',pitch*(2290+59*j*j),1180,.034,.145,side,t,.001,.2)
+      }
+      return
+    }
+    case 'belt':
+      // Contactor, motor and the accelerating conveyor rollers.
+      latch(p)
+      motion('triangle',p,.02,[[.04,87,.05],[.34,183,.083],[.61,179,.055],[.83,183,0]])
+      motion('noise',p,.04,[[.04,441,.12],[.41,1280,.26],[.75,950,0]])
+      for (const [i, t] of [.08,.223,.343,.441,.528,.607].entries()) {
+        const side = p*.72 + (i-2.5)*.095
+        grain('noise',1982,413,.34,.127,side,t,.002,.19)
+        grain('sine',386,136,.108,.122,side,t)
+      }
+      return
+    case 'bend':
+      // Two narrow rubber squeals against a much wider wash of road spray.
+      motion('noise',p,.01,[[.07,481,.19],[.23,1950,.36],[.41,1400,.23],[.69,480,0]])
+      motion('noise',p,0,[[.06,720,.16],[.21,1310,.52],[.27,1190,.33],[.38,1430,.46],[.58,691,0]],14)
+      motion('triangle',p,.035,[[.086,518,.013],[.194,762,.051],[.237,737,.025],[.31,775,.038],[.5,504,0]])
+      return
+    case 'gate':
+      // Audible teeth slow to a stop, followed by the end of travel.
+      latch(p)
+      motion('triangle',p,.015,[[.03,148,.047],[.16,334,.073],[.315,321,.046],[.451,123,0]])
+      for (const t of [.049,.107,.169,.236,.311,.396]) {
+        grain('noise',3450,694,.36,.09,p,t,.001,.24)
+        grain('triangle',972,585,.092,.074,p,t,.001)
+      }
+      thump(p,.21,256,.466)
+      grain('sine',871,846,.054,.42,p,.469,.002,.34)
+      return
+    case 'stamp':
+      // Broad rubber face hitting paper, then the little spring return.
+      thump(p,.25,275)
+      grain('noise',2132,463,.53,.147,p,0,.001)
+      grain('triangle',434,186,.094,.105,p,.008)
+      grain('noise',624,3543,.28,.203,p,.066,.038)
+      grain('sine',1172,839,.066,.148,p,.121,.001)
+      return
+    case 'flare':
+      thump(p,.22,316)
+      grain('noise',3662,464,.54,.29,p,0,.001,.58)
+      motion('noise',p,.035,[[.028,961,.114],[.149,3789,.232],[.31,2130,.11],[.66,3010,0]])
+      for (const t of [.087,.13,.206,.295,.34])
+        grain('noise',5523,1361,.22,.053,p,t,.001)
+      return
+    case 'strap':
+      grain('noise',3921,722,.34,.221,p,0,.032)
+      thump(p,.25,192,.047)
+      motion('noise',p,.06,[[.031,378,.23],[.09,712,.3],[.163,519,0]],3.4)
+      latch(p,.151)
+      return
+    case 'boarding':
+      // Air valve opens, pressure drops and the folded door catches.
+      grain('noise',2687,711,.39,.085,p)
+      motion('noise',p,0,[[.026,4700,.245],[.109,3578,.24],[.225,3217,.178],[.56,860,0]])
+      motion('sine',p,.041,[[.063,333,.051],[.174,447,.043],[.438,216,0]])
+      thump(p,.19,184,.464)
+      grain('noise',1141,196,.41,.178,p,.487,.003)
+      return
+    case 'shutter':
+      // Mirror up, curtain travel, mirror slap and damped return.
+      for (const [t, a] of [[0,1],[.077,.79],[.113,.43]]) {
+        grain('noise',4370,1442,.36*a,.064,p,t,.001)
+        grain('triangle',962,441,.107*a,.068,p,t,.002)
+        grain('noise',1331,513,.39*a,.111,p,t+.006,.002)
+      }
+      grain('sine',295,169,.117,.114,p,.079)
+      return
+    case 'run':
+      // A ferry horn from the quay with uneven reeds, a breath and a reflection.
+      motion('noise',p,0,[[.049,1042,.198],[.198,757,.139],[.61,413,0]])
+      for (const [f, a] of [[177,.092],[354.6,.073],[531,.042],[718,.031]]) {
+        motion('triangle',p,0,[[.054,f*.94,a*.72],[.105,f,a],[.41,f*1.007,a*.76],[.57,f*.88,0]])
+      }
+      grain('noise',980,304,.27,.72,-p,.32,.132,.47)
+      grain('triangle',358,326,.052,.72,-p,.34,.118,.48)
+      return
     case 'cue':
       ring(995,p,.115,0,.22)
       ring(1330,p,.089,.092,.29)
@@ -263,7 +382,7 @@ function setTension(level) {
 
 // Scene foley. Constant sources get a slow drift in either pitch or spectral
 // centre. The more exposed events have their own clocks and azimuths.
-const footSeconds = [.52,0,0,.58,.5,0,.44,0,.37,0,.535,.333]
+const footSeconds = [.52,0,0,.58,.5,0,0,0,.37,0,.535,.333]
 function world() {
   if (bed) {
     blend(bed.amp.gain, 0, .17)
@@ -307,14 +426,21 @@ function world() {
   switch (mission) {
     case 0: rain(); layer(175,.18,-.1,87,.1); break
     case 1: motor(94,.06); layer(971,.09,.23,216,.34); break
-    case 2: wind(); motor(198,.028); layer(394,.018,-.43,29,.36,'triangle'); break
+    case 2: case 6: case 9: {
+      // Fast three-motor interference with uneven power under changes in load.
+      const rpm=mission===6?189:mission===9?224:208
+      wind();motor(rpm,.027)
+      layer(rpm*1.91,.018,-.43,29,.36,'triangle')
+      layer(rpm*1.96,.016,.42,32,.41,'triangle')
+      layer(1540,.104,.53,441,.72)
+      if(mission===6)layer(874,.083,-.55,131,.58)
+      break
+    }
     case 3: layer(113,.11,-.2,18,.17); layer(618,.038,.37,176,.085); break
     case 4: motor(77,.039); layer(910,.076,-.49,57,1.8); break
     case 5: wind(); motor(65,.044); break
-    case 6: motor(124,.032); layer(1316,.072,.58,140,.54); break
     case 7: motor(112,.048); wind(); break
     case 8: layer(187,.19,.32,93,.27); layer(716,.074,-.55,145,.63); break
-    case 9: wind(); motor(90,.044); layer(721,.012,.29,6,.098,'sine'); break
     case 10: layer(248,.079,-.32,37,.46); layer(121,.016,.12,3,.19,'sine'); break
     case 11: rain(); wind(); motor(71,.029); break
   }
@@ -363,6 +489,9 @@ function tick() {
       foley('triangle',235,83,.085,1.41,-p,.13,.18,.14)
       break
     case 2: case 9:
+      // A support column whips past one ear.
+      foley('noise',398,2010,.22,.285,p,0,.064,.18)
+      foley('noise',1125,227,.258,.343,p*.72,.077,.061,.15)
       foley('noise',176,980,.18,2.87,p,0,1.39,0)
       foley('noise',914,179,.22,3.3,-p,1.21,.177,0)
       break

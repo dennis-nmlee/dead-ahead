@@ -23,7 +23,7 @@ PLANS = [
     ("The other ledgers", "0" * 10 + "10", "0" + "1" * 11),
     ("Half today", "1" * 11 + "0", "0" * 12),
     ("The missing witness", "1" * 12, "1" * 12),
-    ("The second signature", "0" * 12, "1" * 12),
+    ("The second signature", "011001000000", "1" * 12),
 ]
 
 DRIVER = """
@@ -36,7 +36,7 @@ function advance(ms) {
   frame(nowMs += ms)
 }
 function tap(index) {
-  const ring = $('targets').children[index].getBoundingClientRect()
+  const ring = hud.querySelectorAll(wave?'.hostile':'.target')[index].getBoundingClientRect()
   const x = ring.x + ring.width / 2, y = ring.y + ring.height / 2
   document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointerdown', {
     clientX:x, clientY:y, bubbles:true, cancelable:true, pointerType:'touch', isPrimary:true
@@ -49,7 +49,7 @@ window.checkSlowClock = () => {
   for (const ms of [1000, 1000, 7000, 5000, 11000, 4900]) advance(ms)
   if (mode !== 'play' || Math.abs(s.t - 29.9) > .00001) throw Error('early finish')
   advance(101)
-  if (s.t !== 30 || mode !== 'debrief' || Object.keys(s.done).length !== 10 ||
+  if (s.t !== 30 || mode !== 'debrief' || Object.keys(s.done).length !== 9 || s.combat.lost !== 8 ||
       s.record[0] !== 2 || s.routes[0] !== 0) throw Error('slow clock, missed fork or skipped choice')
 }
 window.playChapter = ([chapter, choice, collect, render]) => {
@@ -66,6 +66,13 @@ window.playChapter = ([chapter, choice, collect, render]) => {
     renderer.render = () => {}
     for (let step = 0; step < 180 && mode === 'play'; step++) {
       advance(200)
+      if (mode !== 'play') break
+      while (wave && pts.some(p=>!p.mail)) {
+        const n=pts.length
+        tap(0)
+        taps++
+        check(pts.length===n-1, 'missed a visible drone')
+      }
       const e = displayed
       if (!e || e.u < .55 || seen.has(e.id)) continue
       seen.add(e.id)
@@ -77,10 +84,19 @@ window.playChapter = ([chapter, choice, collect, render]) => {
         if (index < 0) continue  // Closed lane. Wait to go straight.
       }
       if (e.type === 'choice') index = pts.findIndex(p => p.side === choice)
-      if (e.type === 'match') index = pts.findIndex(p => t(e.ref).endsWith(t(p.label)))
+      if (['match','belt','endorse'].includes(e.type)) index = pts.findIndex(p => p.side === 1)
+      if (e.type === 'bend') index = pts.findIndex(p => p.safe)
+      for (const p of pts) check(p.x > 0 && p.x < innerWidth && p.y > 0 && p.y < innerHeight,'offscreen target '+e.id)
       check(index >= 0, 'missing target ' + e.id)
       tap(index)
       taps++
+      if (e.type === 'board') {
+        check(pts.length===2,'remaining passengers')
+        tap(1)
+        check(pts.length===1,'last passenger')
+        tap(0)
+        taps+=2
+      }
       if (e.type === 'double') {
         check(s.partial === 1, 'first tap ' + e.id)
         advance(100)
@@ -97,9 +113,10 @@ window.playChapter = ([chapter, choice, collect, render]) => {
   } finally {
     renderer.render = original
   }
-  check(handovers === (chapter ? 2 : 1), 'handover count')
+  check(s.combat.hits === plan(chapter).length && s.combat.lost===0 && s.combat.shots===s.combat.hits,'all drones')
+  check(handovers === [1,1,0,0,0,0,0,0,0,0,1,1][chapter], 'handover count')
   check(mode === 'debrief' && page.matches('.debrief'), 'debrief')
-  check(seen.size === 10 && Object.keys(s.done).length === 10, 'event count')
+  check(seen.size === score[chapter].length && Object.keys(s.done).length === score[chapter].length, 'event count')
   check(s.record[chapter] === choice && s.proof.includes(chapter) === collect, 'decision')
   check(s.routes.length === 1 && s.logs.length === chapter, 'route history')
   return taps
@@ -159,13 +176,13 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  120 encounters, 23 handovers, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  74 encounters, 233 drones, 4 handovers, {taps} taps, summary and credits OK", flush=True)
 
     click('list')
     click('pick0')
     click('go')
     page.evaluate('checkSlowClock()')
-    print('30 seconds with stalled frames, no taps and 10 decisions OK', flush=True)
+    print('30 seconds with stalled frames, no taps and 9 decisions and 8 drones OK', flush=True)
 
 
 if __name__ == "__main__":

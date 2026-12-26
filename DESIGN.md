@@ -12,18 +12,26 @@ The original twelve legs of 270 seconds have been recut to 30 seconds each. Each
 |---|---|---|---|
 |1|Luma|Yan, rain market|badge|
 |2|Luma|Pilar, road chase|van log|
-|3|Ostra|Safiya, survey drone|loading photo|
+|3|Ostra|Safiya, container FPV|loading photo|
 |4|Bellac|Irena, hotel|register|
 |5|Bellac|Yan, train|ticket|
 |6|Senda|Pilar, launch|carbon copy|
-|7|Ostra|Irena, plant|crop order|
+|7|Ostra|Irena, flooded mill FPV|crop order|
 |8|Miren|Safiya, pass|manifest|
 |9|Miren|Pilar, evacuation|testimony|
-|10|Varda|Safiya, aircraft|fax|
+|10|Varda|Safiya, airfield FPV|fax|
 |11|Varda|Irena, audit floor|audit trail|
 |12|Senda|Yan, storm quay|timestamp|
 
-The first ring appears just under half a second into each leg. At three seconds a junction offers a side passage or the main lane. Between six and eleven seconds you act on the preceding chapter’s decision and your route. You have two opportunities to verify an exhibit. The decision at twenty seconds stays open longer than a reflex action. The last five seconds include the handover to the next character. Six short caption lines carry the scene. The longer script is available after each leg.
+Each stage lasts 30 active seconds. The 74 non-shooting encounters in rhythm.js vary in number, timing and order. Every fork closes before the road splits. A decision has room for an immediate reply in the original speaker’s voice. Five documents are touch surfaces. The warehouse belt, icy bends and five quay barriers use projected mesh centres. The evacuation groups can board in any order. The longer script is available after each leg.
+
+## Shooting and camera timing
+
+A disputed shipment triggers an automated recall. Gold sights indicate unmanned interceptors. Mail carriers with blue envelopes must get through. These are fictional arcade encounters. A missed shot breaks the streak. An expired interceptor can consume cover or damage the kit. A missed inspection can become a later recovery costing five points. Timed decisions never share a window with live targets.
+
+The gaps in the score give 180.45 out of 360 active seconds to shooting. The standard schedule sends 233 interceptors across those windows. The assist option gives longer lifetimes and fewer simultaneous arrivals. Record the setting when the leg starts to avoid moving a saved attack between serial numbers. A fresh chapter adopts the current preference.
+
+All cameras use the road spline and a moving look point. The FPV runs move at 39, 32 and 52 metres per second along the main axis. Actual speed includes lateral and vertical motion. Clearances are tested on three paths per venue at 180 samples per second against the generated gates, walls and nearby props. Reduced motion keeps the route and removes bank and variable lens exaggeration.
 
 Save proof, disclosure decisions, favours and condition. Independent corroboration, a protected witness and a sound chain of custody must come together for the rare ending. Corrections and recovery remain possible until the quay.
 

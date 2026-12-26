@@ -1,39 +1,58 @@
 import * as T from './three.js'
-import {model} from './models.js'
+import {footprint,texture,finishShader} from './surfaces.js?v=33'
+import {model} from './models.js?v=33'
 const V=T.Vector3,M=T.Matrix4,cache={},tiles={},cube=new T.BoxGeometry()
 const mat=i=>{
  if(tiles[i])return tiles[i]
  const p={vertexColors:true,side:T.DoubleSide}
- if(i>=0){
-   const map=new T.TextureLoader().load(''+(i<4?'build':'materials')+'.webp')
-   map.anisotropy=4;map.colorSpace=T.SRGBColorSpace
-   map.repeat.set(.494,.494)
-   map.offset.set(.003+.5*(i%2),.003+.5*(1-Math.floor(i%4/2)))
-   p.map=map
- }
- return tiles[i]=(i===-2||i>=0&&i<4?new T.MeshBasicMaterial(p):new T.MeshPhongMaterial({...p,shininess:i===4?56:24,specular:i===4?0x75899d:0x292c32}))
+ if(i>=0)p.map=texture(T,i)
+ if(i===-2||i>=0&&i<4)return tiles[i]=new T.MeshBasicMaterial(p)
+ const tile=new T.MeshPhongMaterial({...p,shininess:i===12?5:i===4?56:i===5?46:32,specular:i===12?0x040404:i===4?0x75899d:i===5?0x56585b:0x2a2f35})
+ tile.onBeforeCompile=finishShader
+ tile.customProgramCacheKey=()=>'surface-v1'
+ return tiles[i]=tile
 }
-// Bake each multi-part object once. Clones share geometry and materials.
-function write(b,g,m,c,light=1){
+// Bake each multi-part object once. Share one draw per material, preserving
+// the finish of individual lamps, glazed windows, steel parts and cloth.
+function write(b,g,m,c,light=1,part=null,face=null){
  const {position:p,normal:n,uv:u}=g.attributes,nm=new T.Matrix3().getNormalMatrix(m),v=new V(),o=b.p.length/3
+ const box=g.type==='BoxGeometry',glaze=part&&part.roughness<.3
+ const shine=part?glaze?1.4:part.metalness>.4?1:.15:b.shine
+ const {k}=b
  for(let i=0;i<p.count;i++){
+  const U=u?u.getX(i):0,V0=u?u.getY(i):0
   v.fromBufferAttribute(p,i).applyMatrix4(m);b.p.push(v.x,v.y,v.z)
+  const depth=v.z,height=v.y,across=v.x
   v.fromBufferAttribute(n,i).applyNormalMatrix(nm);b.n.push(v.x,v.y,v.z)
-  b.c.push(c.r*light,c.g*light,c.b*light)
-  b.u.push(u?u.getX(i):0,u?u.getY(i):0)
+  // Faint contact darkening under cornices and along lower wall edges.
+  const ao=light*(box&&light===1&&Math.abs(v.y)<.2?.84+.16*V0:1)
+  b.c.push(c.r*ao,c.g*ao,c.b*ao)
+  b.f.push(box?U*2-1:0,box?V0*2-1:0,shine,light>1?1:0)
+  if(face&&k>=0){
+   const [W,H,D,X,Y,Z]=face,nx=n.getX(i),ny=n.getY(i)
+   const [tx,ty]=footprint[k],w=nx?D:W,h=ny?D:H
+   if(k<4){
+    // Always show a complete window group, even on partial floors. On
+    // small art prints keep the whole image, while tower walls repeat.
+    b.u.push(U*Math.max(1,Math.round(w/tx)),V0*Math.max(1,Math.round(h/ty)))
+   }else if(!face[6]){
+    // Axis-aligned tiles match exactly across stream boundaries.
+    b.u.push((nx?depth:across)/tx,(ny?-depth:height)/ty)
+   }else b.u.push(((U-.5)*w+(nx?Z:X))/tx,((V0-.5)*h+(ny?-Z:Y))/ty)
+  }else b.u.push(U,V0)
  }
  for(let i=0;i<(g.index?.count??p.count);i++)b.i.push(o+(g.index?g.index.array[i]:i))
 }
 function geometry(b){
  const g=new T.BufferGeometry()
- for(const [k,v] of Object.entries({position:b.p,normal:b.n,color:b.c,uv:b.u}))g.setAttribute(k,new T.Float32BufferAttribute(v,k==='uv'?2:3))
+ for(const [k,v] of Object.entries({position:b.p,normal:b.n,color:b.c,uv:b.u,finish:b.f}))g.setAttribute(k,new T.Float32BufferAttribute(v,k==='uv'?2:k==='finish'?4:3))
  g.setIndex(b.i);g.computeBoundingBox();return g
 }
-const batch=()=>({p:[],n:[],u:[],i:[],c:[]})
+const batch=(k=-1)=>({p:[],n:[],u:[],i:[],c:[],f:[],k,shine:k===12?0:k===9?.03:k>=7?.77:k===5?.42:.24})
 export function proto(name){
  if(cache[name])return cache[name]
  const obj=model(name),b=batch()
- obj.updateMatrixWorld(true);obj.traverse(o=>{if(o.isMesh)write(b,o.geometry,o.matrixWorld,o.material.color,o.material.isMeshBasicMaterial?2:1)})
+ obj.updateMatrixWorld(true);obj.traverse(o=>{if(o.isMesh)write(b,o.geometry,o.matrixWorld,o.material.color,o.material.isMeshBasicMaterial?1.55:1,o.material)})
  const g=geometry(b),a=g.boundingBox.getSize(new V()),mid=g.boundingBox.getCenter(new V())
  return cache[name]={g,mid,size:Math.max(a.x,a.y,a.z),a}
 }
@@ -52,16 +71,25 @@ export function sign(text,color='#e5ae59'){
 const face=new T.PlaneGeometry()
 export class Block {
  constructor(){this.group=new T.Group();this.bins={};this.objs={}}
- bin(k){return this.bins[k]??=batch()}
- box(x,y,z,w,h,d,c,k=-1,yaw=0,roll=0){write(this.bin(k),cube,transform(x,y,z,w,h,d,yaw,roll),new T.Color(c))}
+ bin(k){return this.bins[k]??=batch(k)}
+ box(x,y,z,w,h,d,c,k=-1,yaw=0,roll=0){write(this.bin(k),cube,transform(x,y,z,w,h,d,yaw,roll),new T.Color(c),1,null,[w,h,d,x,y,z,yaw||roll])}
  plane(text,x,y,z,w,yaw=0,color){
   const m=new T.Mesh(face,sign(text,color));m.position.set(x,y,z);m.rotation.y=yaw;m.scale.set(w,w*.195,1);this.group.add(m)
  }
  strip(ax,ay,az,bx,by,bz,w,c,k=-1){
+  // Broad unmarked ribbons are the woven runners in station interiors.
+  // Paint and traffic lines stay solid on their thin strips.
+  if(k===-1&&w>1.2)k=12
   const b=this.bin(k),o=b.p.length/3,v=new T.Color(c)
   b.p.push(ax-w/2,ay,az,ax+w/2,ay,az,bx+w/2,by,bz,bx-w/2,by,bz)
-  b.u.push(0,0,1,0,1,1,0,1)
-  for(let i=0;i<4;i++){b.n.push(0,1,0);b.c.push(v.r,v.g,v.b)}
+  const [tx,ty]=footprint[k]||[1,1]
+  const dz=az-bz,dy=by-ay,inv=1/(Math.hypot(dz,dy)||1)
+  for(let i=0;i<4;i++){
+   const u=i===1||i===2?1:-1,edge=k===4&&u<0?.88:1
+   b.u.push((i<2?ax:bx)/tx+u*w/(2*tx),-(i<2?az:bz)/ty)
+   b.n.push(0,dz*inv,dy*inv);b.c.push(v.r*edge,v.g*edge,v.b*edge)
+   b.f.push(u,0,b.shine,0)
+  }
   b.i.push(o,o+1,o+2,o,o+2,o+3)
  }
  add(n,x,y,z,yaw=0,s=1){

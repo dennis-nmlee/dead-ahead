@@ -25,8 +25,8 @@ export const choices = [
  ['Tow skiff|拖小艇|拖小艇','Save papers|抢救文件|救文件'],
  ['Alert crew|提醒工人|提工友','Copy order|拍下指令|影低指示'],
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],
- ['Board families|帮家属上车|帶家屬上車','Take statement|录口供|錄口供'],
- ['Carry medic|接送医护|接載醫護','Carry bank file|送银行文件|送銀行文件'],
+ ['Seat together|安排同车|安排同車','Take statement|录口供|錄口供'],
+ ['Seat nurse|让给护士|讓畀護士','Seat messenger|让给信使|讓畀信差'],
  ['Shield clerk|保护文员|保護文員','Name signer|点名签字人|公開簽署人'],
  ['Seal names|封存姓名|保密姓名','File in public|公开提交|公開提交'],
 ]
@@ -158,8 +158,8 @@ My girl signed for thirty-six crowns. Her pay slip says she received four thousa
 `),
 chapter(`
 The top drawer|最上面的抽屉|最頂嗰格
-I’ve come back to the yard in Ostra. Payroll works above the metal shop. I used to know which press was running from the way my tea shook.|我是伊雷娜，回到了奥斯特拉船厂。工资组在金工车间楼上。以前只要看茶水怎么晃，我就知道哪台冲床在开。|我係伊蓮娜，返到奧斯特拉船廠。出糧嗰組喺五金工場樓上。以前望吓杯茶點震，我就知邊部啤機開緊工。
-Irena: Eno, I’m heading upstairs. Where’s the scanner log?|伊雷娜：埃诺，我在上楼。扫描记录放哪儿？|伊蓮娜：埃諾，我上緊樓。掃描紀錄擺咗喺邊？
+The metal shop is under water. I’m Irena. I’ve sent our inspection drone in to lift the yellow cases off the belt. Payroll kept the scanner log upstairs.|金工车间进水了。我是伊雷娜，正派巡检无人机进去取出传送带上的黄箱。工资组把扫描记录放在了楼上。|五金工場水浸。我係伊蓮娜，派咗巡查用嘅航拍機入去，拎返輸送帶上面啲黃箱。出糧嗰組將掃描紀錄擺咗喺樓上。
+Irena: Eno, I’ve got the office camera. Where’s the scanner log?|伊雷娜：埃诺，我能看到办公室监控了。扫描记录在哪？|伊蓮娜：埃諾，睇到辦公室個鏡頭喇。掃描紀錄喺邊？
 Eno: Top drawer. Behind the birthday cards.|埃诺：最上面的抽屉。生日卡后面。|埃諾：最頂嗰格櫃桶，生日卡後面。
 A card from the welders. Forty-eight little drawings of Eno’s moustache.|焊工送的卡片上，画了48对埃诺的小胡子。|焊工送嗰張卡，畫咗48對埃諾嘅八字鬚。
 Wednesday, 16:20. Forty-eight travel receipts scanned in full.|周三下午4时20分。完整扫描了48张车费收据。|星期三下晝四點二。48張車費收據，張張都掃足。
@@ -170,7 +170,7 @@ Eno: Yesterday I saw those samples attached to the wage report.|埃诺：昨天�
 Irena: That’s when you used the badge.   Eno: Yes.|伊雷娜：所以你用了工牌。　埃诺：是。|伊蓮娜：所以你用咗張證。　埃諾：係。
 The flood alarm sounds downstairs. The scanner’s about to lose power.|楼下响起水浸警报。扫描仪快断电了。|樓下響水浸警報。部掃描機就快冇電。
 A few welders still have their ear protectors on.|几个焊工还戴着隔音耳罩。|有幾個焊工仲戴住隔音耳罩。
-The shift chief counts everyone out. A fine day to be on the stairs.|班长清点人数，全员撤出。今天走楼梯真明智。|管工點齊人，全部出晒嚟。好彩今日行樓梯。
+The shift chief counts everyone out. The last welder has water in both boots.|班长清点完人数，全员撤出。最后一个焊工的靴子里灌满了水。|管工點齊人，全部出晒嚟。最後嗰個焊工兩隻水靴都入晒水。
 Eno: The bank’s branch in Varda has my first batch. The full pages.|埃诺：瓦尔达的银行分行收过第一批。整页的。|埃諾：華達間銀行分行收過第一批。成張紙嗰批。
 Irena: Send me the date. I’ll ask the bank to hold the file.|伊雷娜：发我日期。我请银行保留档案。|伊蓮娜：傳個日期畀我。我請銀行留起份檔案。
 Eno: Will they blame me?   Irena: I signed off on it too.|埃诺：他们会怪我吗？　伊雷娜：别忘了，我也签过字。|埃諾：會唔會入我數？　伊蓮娜：我都有份簽名㗎。
@@ -218,8 +218,8 @@ We’re off the slope. The crew authorise Yan to file either way, but some won�
 `),
 chapter(`
 The last express seat|快车最后一个座位|快車最後一個位
-At our first stop I sent the bank a scan. Irena needs the stamped originals in Varda before her two o’clock appointment. I’m flying them in on the survey plane. A colleague will meet me on the runway.|中途停机时，我把扫描件发给了银行。伊雷娜两点要在瓦尔达见值班经理，得在那之前拿到盖章的原件。我坐勘测机送过去，同事会来机场接我。|中途停機嗰陣，我傳咗掃描檔畀銀行。伊蓮娜兩點要喺華達見當值經理，之前要攞到蓋印嘅正本。我搭測量機送過去，有同事嚟接我。
-Safiya: The clouds have swallowed half the runway. We’re going the long way round.|萨菲娅：云吞掉了半条跑道。我们得绕个圈。|莎菲雅：啲雲遮咗半條跑道。我哋要兜路。
+We’ve landed at Varda. I’m Safiya. The plane’s stuck on the apron, so I’m flying the stamped papers under the terminal by drone. Irena needs them at the bank by two. A colleague is picking me up.|我是萨菲娅。我们在瓦尔达落地了。飞机困在停机坪上，我改用无人机从航站楼底下把盖章原件送出去。伊雷娜两点前得在银行拿到。同事会来接我。|我係莎菲雅。我哋喺華達落咗地，架機困喺停機坪。我要用航拍機經客運大樓底送份蓋咗印嘅正本出去。伊蓮娜兩點前喺銀行要用。有同事嚟接我。
+Safiya: I’m taking the drone under the service deck.|萨菲娅：我让无人机从维修平台底下穿过去。|莎菲雅：我放部航拍機喺維修平台底穿過去。
 Irena: The bank matched all forty-eight fares. It just sent me a fax.|伊雷娜：银行核对了全部48笔车费。刚给我发了传真。|伊蓮娜：銀行對齊晒48筆車錢。啱啱傳真咗畀我。
 Safiya: A fax?   Irena: It’s quite the occasion.|萨菲娅：传真？　伊雷娜：难得一见吧。|莎菲雅：傳真？　伊蓮娜：好難得呀。
 The bank kept the travel claims separately from the wage report.|银行把交通报销和工资报告分开存档。|銀行將車費單同出糧報告分開存檔。
@@ -234,7 +234,7 @@ The local shuttle takes another hour. Irena needs those bank records too.|普通
 Safiya: Irena, if they call in that loan, can they finish the wall?|萨菲娅：伊雷娜，要是银行收回贷款，墙还能完工吗？|莎菲雅：伊蓮娜，如果銀行追返筆貸款，幅牆起唔起得完？
 Irena: I don’t know. I’m sorry.|伊雷娜：我不知道。对不起。|伊蓮娜：我唔知。對唔住。
 Safiya: Mum would say a painter shouldn’t have to buy her a wall.|萨菲娅：我妈会说，不能要个油漆工替她付修墙的钱。|莎菲雅：我阿媽會話，冇理由要個油漆工幫佢畀錢起牆。
-My colleague gets me to Irena in time. I give her the stamped list and the bank reference. The same signatures secured a fare refund and a loan. Who put them on the wage report?|同事及时把我送到伊雷娜那里。我把盖章的名单和银行编号交给她。一套签名既报销了车费，又办下了贷款。是谁把签名附在了工资报告上？|同事趕得切車我去見伊蓮娜。我交咗蓋印嘅名單同銀行編號畀佢。同一批簽名報咗車費，又借到錢。邊個將啲簽名夾落出糧報告？
+The drone drops off the stamped list. My colleague gets me to Irena with the bank reference. Those same signatures secured a loan for the flood wall protecting my mother’s home.|无人机送到了盖过章的名单。同事载我去见伊雷娜，我把银行编号交给她。那些签名给防洪墙换来了一笔贷款，墙后就是我妈的家。|航拍機送到份蓋咗印嘅名單。同事車我去見伊蓮娜，我交咗個銀行編號畀佢。嗰啲簽名借到錢起防洪牆，幅牆後面就係我阿媽間屋。
 `),
 chapter(`
 My signature|我的签名|我個簽名

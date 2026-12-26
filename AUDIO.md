@@ -23,6 +23,8 @@ The first gesture unlocks one Web Audio context. Each cue loads on demand. Durin
 
 The effects in [audio.js](./audio.js) use short noise envelopes, resonances, pitch changes and a short echo. Footfalls alternate stereo position, rain has two independent noise bands and motors have a slow drift in pitch. Luma has passing cars. Bellac has distant latches and rail joints. Senda has spray and boat horns. The weather and motor beds fade away at the endings. The game has no recorded speech.
 
+A tap in a firing window plays a short directional pulse. A hit adds impact noise, with game-space pan derived from the horizontal tap position. The engine, wind and mechanical beds change on the three FPV courses. Firing uses the existing effects bus and master limiter.
+
 ## Check the mix
 
 Run from the repository root with Python Playwright and its Chromium browser installed. Set the CHROMIUM environment variable to use a different executable.

@@ -12,7 +12,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=roo
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=os.environ.get('BASE_URL',f'http://127.0.0.1:{server.server_port}/')
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+    b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-webgl'] if os.getenv('CPU') else ['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
     errors=[]
     p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1)
     p.set_default_timeout(30000)
@@ -29,11 +29,13 @@ with sync_playwright() as pw:
     tap('home')
     tap('start')
     tap('go')
-    p.wait_for_function("document.querySelector('.target')!=null")
-    def touch():
-        rect=p.locator('.target').first.bounding_box()
-        p.touchscreen.tap(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
-    touch()
+    def touch(selector):
+        x,y=p.wait_for_function("""q=>{
+            const rect=document.querySelector(q)?.getBoundingClientRect()
+            return rect ? [rect.x+rect.width/2,rect.y+rect.height/2] : false
+        }""",arg=selector).json_value()
+        p.touchscreen.tap(x,y)
+    touch('#hud[data-kind=info] .target')
     p.locator('#pause').tap()
     before=saved()
     assert before['current']['hit']>0, before
@@ -45,12 +47,13 @@ with sync_playwright() as pw:
     assert before['current']==saved()['current']
     p.reload()
     tap('start')
-    p.wait_for_function("document.querySelectorAll('.target').length===2")
-    touch()
+    touch('#hud[data-kind=fork] .target')
+    touch('#hud .hostile')
+    p.wait_for_function("JSON.parse(localStorage['da.1']).current.combat.hits>0",timeout=3500)
     p.evaluate("window.dispatchEvent(new Event('blur'))")
     p.locator('.pause').wait_for()
     assert saved()['current']['routes'][0]==-1
-    print('Touch, hit, pause, caption review, language, reload, resume, route, interruption OK',flush=True)
+    print('Touch, hit, pause, caption review, language, reload, resume, route, first shot, interruption OK',flush=True)
     p.close()
     p=b.new_page(viewport={'width':1280,'height':720})
     p.on('pageerror',lambda e:errors.append(str(e)))

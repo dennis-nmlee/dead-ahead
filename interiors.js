@@ -1,4 +1,4 @@
-import {point,amp} from './routes.js?v=30'
+import {point,amp} from './routes.js?v=33'
 
 // Metres. The train body stays in the camera's reference frame. A periodic
 // landscape moves past the observation windows. The rows have distinct depths.

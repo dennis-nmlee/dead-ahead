@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Box3} from './three.js'
 import {block} from './blocks.js'
 import {point,duration} from './routes.js'
-import {Block,proto} from './graphics.js'
+import {Block,proto} from './graphics.js?v=33'
 
 // Headless swept-path check. Remove the horizontal road markings and canvas
 // lettering, then compare floor-level solids against all three possible paths.
@@ -11,7 +11,7 @@ test('interiors leave room for the camera and an offset guide', () => {
  const {plane,strip,finish} = Block.prototype
  try {
   Block.prototype.plane=Block.prototype.strip=()=>{}
-  for(const m of [3,4,6,10]){
+  for(const m of [3,4,10]){
    for(let i=-1;i<=duration/6+1;i++){
     const points=[]
     for(let tick=-20;tick<=140;tick++){
@@ -21,8 +21,8 @@ test('interiors leave room for the camera and an offset guide', () => {
       points.push({x,z,t,side})
      }
     }
-    const offset=m===4||m===6?.74:1.02
-    const radius=m===6?.71:.22
+    const offset=m===4?.74:1.02
+    const radius=.22
     function check(name,box){
      if(box.max.y<.14||box.min.y>1.84)return
      for(const {x,z,t,side} of points){

@@ -1,12 +1,15 @@
-import {Software} from './software.js'
-import {railView} from './interiors.js?v=30'
+import {lens} from './cinema.js?v=33'
+import {paintShots} from './barrage.js?v=33'
+import {setPiece,sway} from './chase.js?v=33'
+import {Software} from './software.js?v=33'
+import {railView} from './interiors.js?v=33'
 import * as T from './three.js'
-import {block} from './blocks.js?v=30'
-import {prop,proto,release} from './graphics.js'
-import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=30'
+import {block} from './blocks.js?v=33'
+import {prop,proto,release} from './graphics.js?v=33'
+import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=33'
 const V=T.Vector3
-const fog=[0x5c8696,0x79929b,0xd5e0dd,0x694737,0xf0cab0,0xb0deee,0x789599,0xb0b9bc,0xccc5af,0xbbd7ed,0xa69c93,0x596f80]
-const distances=[48,240,545,34,32,235,65,180,49,1250,34,80]
+const fog=[0x5c8696,0x79929b,0x9dced5,0x694737,0xf0cab0,0xb0deee,0x22363b,0xb0b9bc,0xccc5af,0xe7a67c,0xa69c93,0x596f80]
+const distances=[48,240,140,34,32,235,90,180,49,185,34,80]
 const actors=['umbrella','van','tug','commuter','guard','boat','forklift','bus','worker','airplane','commuter','worker']
 export class World{
  constructor(canvas){
@@ -20,13 +23,13 @@ export class World{
   if(this.scene)release(this.scene)
   this.reaction=null;this.pool={};this.targets=[];this.opt=opt;this.kick=0
   const m=this.m=s.m,scene=this.scene=new T.Scene()
-  this.fast=speeds[m]>8;this.r.walk=m===0
+  this.flying=[2,6,9].includes(m);this.fast=speeds[m]>8;this.r.walk=m===0
   scene.background=new T.Color(fog[m])
   scene.fog=new T.FogExp2(fog[m],1.89/distances[m])
   scene.add(new T.HemisphereLight(0xfff8ef,0x8c9bab,m===0||m===11?1.26:1.94))
   const key=new T.DirectionalLight(0xffedd2,1.95);key.position.set(-5,9,4);scene.add(key)
   this.fill=new T.PointLight(0xffcf84,6,8);scene.add(this.fill)
-  this.actor=prop(actors[m]);scene.add(this.actor)
+  this.actor=prop(actors[m]);if(!this.flying)scene.add(this.actor)
   this.walker=[0,3,4,8,10,11].includes(m)
   if(this.walker){
    const mesh=this.actor
@@ -40,7 +43,7 @@ export class World{
   }))
   this.foot.rotation.x=-Math.PI/2;this.foot.userData.local=true
   this.foot.scale.set(this.walker?1.65:4,this.walker?1.1:m===7?13:6,1)
-  if(![2,5,9].includes(m))scene.add(this.foot)
+  if(![2,5,6,9].includes(m))scene.add(this.foot)
   if([0,1,7,11].includes(m)){
    const g=new T.BufferGeometry(),p=[]
    for(let i=0;i<560;i++){
@@ -59,6 +62,7 @@ export class World{
   this.r.setSize(w,h,false);c.aspect=w/h;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
  react(e,p,fx){
+  if(p.stunt||p.box)return
   const obj=this.targets[p.pick]||this.targets.find(o=>o.name===p.name&&o.visible)
   if(!obj)return
   const fly=obj.clone()
@@ -66,7 +70,7 @@ export class World{
   this.scene.add(fly)
   this.reaction={fly,age:0,base:fly.scale.x,local:this.c.worldToLocal(fly.position.clone()),way:p.side||Math.sign(p.x-innerWidth/2)||1,drop:fx==='miss',heavy:p.ground}
  }
- draw(s,items=[],dt=.016){
+ draw(s,items=[],dt=.016,swarm=[]){
   const {scene,c,m,r,opt}=this,t=s.t,low=opt.quality===1||(!opt.quality&&this.level<.95),reduce=opt.reduce
   if(!opt.quality){
    this.frames.push(dt)
@@ -79,18 +83,26 @@ export class World{
   const i=Math.floor(t/6),end=i+Math.ceil(distances[m]/speeds[m]/6*(low?.86:1.1))
   for(let k in this.pool)if(+k<i-1||+k>end){release(this.pool[k]);delete this.pool[k]}
   for(let k=i-1;k<=end;k++)if(!this.pool[k])scene.add(this.pool[k]=block(m,k,s.seed))
-  const air=m===2||m===9,boat=m===5,h=height[m],bob=reduce?0:boat?.16*Math.sin(t*2):this.fast?.012*Math.sin(12*t):.03*Math.sin(t*10)
-  const p=new V(...at(s,t)),look=new V(...at(s,t+(this.fast?1.1:1.65)))
-  c.position.copy(p);c.position.y+=h+bob
-  this.kick*=Math.exp(-dt*6)
-  look.y+=h-(air?(.37*speeds[m]):this.fast?1.35:.18)
-  c.lookAt(look);if(!reduce){c.rotateZ((boat?.032:air?.05:.006)*Math.sin(t*(this.fast?.65:5)));c.rotateX(this.kick*.035)}
+  if(this.flying)for(const k in this.pool){
+   const start=+k*6
+   this.pool[k].visible=t<start+6.35&&(start-t)*speeds[m]<distances[m]*1.14
+  }
+  const air=this.flying,boat=m===5,h=height[m],bob=reduce?0:boat?.14*Math.sin(t*2):this.fast?.011*Math.sin(12*t):.03*Math.sin(t*10)
+  const rig=lens(s,reduce)
+  this.kick*=Math.exp(-dt*7)
+  c.fov=(c.aspect<.82?rig.fov:rig.wideFov)+(reduce?0:this.kick*2)
+  c.updateProjectionMatrix()
+  c.position.set(...rig.pos);c.lookAt(...rig.look);c.rotateZ(rig.roll)
+  if(!reduce)c.rotateX(this.kick*.027)
+  if(!reduce&&s.bank&&t-s.bank.t<1.16)c.rotateZ(s.bank.side*.112*Math.sin(Math.PI*(t-s.bank.t)/1.16)**2)
   c.updateMatrixWorld()
   this.fill.position.copy(c.position);this.fill.position.y+=1
   if(this.rain){this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
+  if(!air){
   const lead=this.fast?2.4:5.3,tt=t+lead+Math.sin(t*.35)*(this.fast?.62:1.6)
-  const a=new V(...at(s,tt));a.x+=this.fast?1.6:m===4||m===6?.74:1.02;a.y+=m===9?h-16:m===2?-at(s,tt)[1]:Math.abs(bob)*1.5
-  this.actor.position.copy(a);const aim=new V(...at(s,tt+.25));aim.x+=a.x-at(s,tt)[0];this.actor.lookAt(aim.setY(a.y));this.actor.rotateZ(bob*.68)
+  const follow=d=>point(m,d,(s.routes[0]||0)*ease((t-(s.turnTime??0))/1.6))
+  const a=new V(...follow(tt));a.x+=this.fast?1.6:m===4||m===6?.74:1.02;a.y+=m===9?h-16:m===2?-at(s,tt)[1]:Math.abs(bob)*1.5
+  this.actor.position.copy(a);const aim=new V(...follow(tt+.25));aim.x+=a.x-follow(tt)[0];this.actor.lookAt(aim.setY(a.y));this.actor.rotateZ(bob*.68)
   this.foot.position.copy(a);this.foot.position.y=at(s,tt)[1]+.045
   if(this.walker){
    const pos=this.actor.geometry.attributes.position,A=pos.array,B=this.baseLeg
@@ -104,7 +116,10 @@ export class World{
    }
    pos.needsUpdate=true
   }
-  const list=[]
+  }
+  const jets=paintShots(this,s,swarm,dt)
+  const list=setPiece(this,s,items,dt)||[]
+  if(list.length)items=[]
   for(let i=0;i<Math.max(items.length,this.targets.length);i++){
     let item=items[i],o=this.targets[i]
     if(!item){if(o)o.visible=false;continue}
@@ -113,11 +128,12 @@ export class World{
      this.targets[i]=o=prop(item.name);o.name=item.name;scene.add(o)
     }
     const {mid,size}=proto(o.name),u=item.u
-    const depth=(item.depth||2.1)*(1.6-.84*u),fh=Math.tan(c.fov*Math.PI/360)*depth
+    const depth=(item.depth||(air?1.15:2.1))*(1.6-.84*u),fh=Math.tan(c.fov*Math.PI/360)*depth
     const span=fh*Math.min(c.aspect,1)
     const target=new V(item.x*span,item.y*fh,-depth).applyMatrix4(c.matrixWorld)
-    o.scale.setScalar(span*(.36+.13*u)/size)
+    o.scale.setScalar(span*(item.small?.31:.36+.13*u)/size)
     o.quaternion.copy(c.quaternion);o.rotateX(.18);o.rotateY(.28*Math.sin(t*2+i))
+    if(item.slip){o.rotateZ((reduce?.85:ease(u*4))*1.04);o.rotateX(-.26)}
     o.position.copy(target).sub(mid.clone().multiplyScalar(o.scale.x).applyQuaternion(o.quaternion));o.visible=true
     // Large roadside objects stay on the surface. Their rings follow their projected centres.
     const ground=(!air&&!boat&&!item.symbol&&['cone','gate','worker','guard','bag','luggage','barrier','van','cart','trolley','bus','courier'].includes(o.name))
@@ -148,6 +164,6 @@ export class World{
    fly.scale.setScalar(a.base*(1-u*u))
    if(u===1||reduce){fly.removeFromParent();this.reaction=null}
   }
-  r.render(scene,c);return list
+  r.render(scene,c);return swarm.length?jets:list
  }
 }

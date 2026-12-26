@@ -7,11 +7,11 @@ const min=Math.min,max=Math.max,abs=Math.abs,round=Math.round
 const srgb=x=>min(255,Math.sqrt(max(x,0))*255)|0
 function texture(map){
  if(!map?.image?.width)return null
- if(texels.has(map))return texels.get(map)
+ if(texels.get(map)?.version===map.version)return texels.get(map)
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
  const w=canvas.width=map.image.width,h=canvas.height=map.image.height
  ctx.drawImage(map.image,0,0)
- const obj={w,h,p:ctx.getImageData(0,0,w,h).data,x:map.offset.x,y:map.offset.y,u:map.repeat.x,v:map.repeat.y}
+ const obj={w,h,version:map.version,tile:map.wrapS===T.RepeatWrapping,p:ctx.getImageData(0,0,w,h).data,x:map.offset.x,y:map.offset.y,u:map.repeat.x,v:map.repeat.y}
  texels.set(map,obj)
  return obj
 }
@@ -121,9 +121,12 @@ export class Software{
     const z=1/iz,dist=z*fog,fade=min(1,dist*dist/(.86+dist*dist*.85))
     let R=r,G=g,B=b
     if(tex){
-     const xx=((tex.x+tex.u*(l*au+k*bu+h*cu)*z)*tex.w)|0
-     const yy=((1-tex.y-tex.v*(l*av+k*bv+h*cv)*z)*tex.h)|0
-     const i=(min(tex.w-1,xx)+min(tex.h-1,yy)*tex.w)*4
+     const xx=(tex.x+tex.u*(l*au+k*bu+h*cu)*z)*tex.w
+     const yy=(1-tex.y-tex.v*(l*av+k*bv+h*cv)*z)*tex.h
+     // All repeating surfaces are power-of-two. Wrap signed UVs like WebGL.
+     const u0=tex.tile?(Math.floor(xx)&(tex.w-1)):max(0,min(tex.w-1,xx|0))
+     const v0=tex.tile?(Math.floor(yy)&(tex.h-1)):max(0,min(tex.h-1,yy|0))
+     const i=(u0+v0*tex.w)*4
      R*=tex.p[i]/255;G*=tex.p[i+1]/255;B*=tex.p[i+2]/255
     }else if(road||water){
      const worldx=eye.x+z*((x-W*.5)*right[0]/F+(H*.5-y)*right[4]/F-right[8])

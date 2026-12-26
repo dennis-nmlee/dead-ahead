@@ -103,3 +103,28 @@ html.still *{animation:none!important}
 .route-name{font-size:.91rem;font-weight:650;color:#ffcb75}
 @media(max-height:650px){.intro .photo{max-width:25dvh}.intro .stack{gap:9px}.intro .shell{gap:9px}.debrief .shell{gap:9px}}
 @media(max-height:500px) and (orientation:landscape){#sub{bottom:4px}.target .label{font-size:12px}#stats b{font-size:12px}.remain{margin-left:5px;font-size:12px}#cue{width:44%;font-size:.78rem}.debrief .map{height:43px}}
+#hud[data-kind="board"] .label,#hud[data-kind="belt"] .label,#hud[data-kind="gate"] .label{font-size:clamp(12px,3.5vw,15px);max-width:30vw;padding:5px 6px}
+#hud[data-kind="board"] #notice{top:26%}
+#hud[data-kind="gate"] #line i{background:#ff855e}
+#hud[data-kind="bend"] .label{min-width:66px}
+#hud[data-kind="choice"] small{font-size:clamp(10px,2.9vw,12px);letter-spacing:.02em}
+#hud[data-kind="choice"] .label{padding:5px 7px}
+#hud[data-kind="match"] .label,#hud[data-kind="fork"] .label{max-width:39vw}
+@media(max-height:500px){#hud[data-kind="board"] #notice{display:none}
+#hud[data-kind="board"] .label{max-width:22vw;font-size:11px}
+#hud .label{max-width:23vw}#hud[data-kind="choice"] .label{padding:4px 7px}}
+#lock,#impact{position:absolute;pointer-events:none}
+#lock{top:max(13.6%,calc(var(--top) + 52px));left:50%;transform:translateX(-50%);font:700 clamp(12px,1.75vh,15px)/1.2 ui-monospace,monospace;letter-spacing:.025em;white-space:nowrap;border-radius:3px;text-transform:uppercase;color:#fff8eb;background:#0a151ee3;padding:6px 10px;border-left:2px solid #ff6e3b}
+#lock b{color:#ffce72}#lock i{display:inline-block;background:#ff6438;width:7px;height:7px;border-radius:50%;margin-right:7px}#lock:empty{display:none}
+.hostile{filter:drop-shadow(1px 1px 2px #0d1015);border-radius:33%}
+.hostile i{position:absolute;width:21%;height:21%;border:solid var(--c);border-width:2px 0 0 2px;border-radius:3px 0 0 0}
+.hostile i:nth-child(2){right:0;transform:rotate(90deg)}.hostile i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}.hostile i:nth-child(4){bottom:0;transform:rotate(270deg)}
+#impact.hit{transform:translate(-50%,-50%) rotate(45deg);width:40px;height:40px;animation:cross .22s ease-out forwards;background:linear-gradient(#fff,#fff) 50% 0/3px 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 3px no-repeat;mask:radial-gradient(circle,#0000 22%,#000 24%);-webkit-mask:radial-gradient(circle,#0000 22%,#000 24%)}
+@keyframes cross{0%{opacity:1;scale:1}100%{opacity:0;scale:1.7}}
+#hud[data-flying=yes] #shade{background:linear-gradient(#08121e91,transparent 23%,transparent 66%,#07172699),radial-gradient(ellipse,#02182500 51%,#00122895 99%)}
+#hud[data-flying=yes] #stats b:after{content:' ▸ FPV';letter-spacing:1px;color:#a1fff5;font-size:10px}
+#hud[data-kind=shoot] #notice{top:20%;font-size:.85rem}
+@media(max-height:540px){#lock{top:5%;font-size:12px}#hud[data-kind=shoot] #notice{top:14%}#hud[data-flying=yes] #stats b:after{content:''}}
+
+.escort{border:2px dashed #79f6ff;border-radius:50%;background:#00ccef26;box-shadow:0 0 12px #00adfa99}
+.escort:after{content:"";position:absolute;inset:11%;border-radius:50%;border:1px solid #c4ffffa8}

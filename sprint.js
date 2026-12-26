@@ -1,4 +1,4 @@
-// Six five-second captions per leg. The fifth accompanies the decision.
+// Six captions synced to the chapter decision. The fifth accompanies the decision.
 export const sprint = [
  [
   'Dispatch: Yan, you signed for that case six minutes ago.|调度：阿欣，你六分钟前就签收了那只箱子。|調度：阿欣，你六分鐘前簽收咗箱嘢喇喎。',
@@ -35,15 +35,15 @@ export const sprint = [
  [
   'Yan: Someone used my old badge. I’m reporting it.|阿欣：有人冒用我的旧工牌。我要报失。|阿欣：有人冒用我張舊證。我要報失。',
   'Inspector: If that goes public, they’ll suspend your licence.|查票员：记录一公开，你的执照就会被停。|查票員：份紀錄一公開，你就會畀人停牌。',
-  'Yan: Give me a receipt. I’m collecting them.|阿欣：给我张回执吧。我最近正收集这个。|阿欣：畀張收據我吖。我最近儲緊收據。',
+  'Guard: My canvas bag has the stamp.  Yan: Good. Another receipt.|邮务员：印章在我的帆布袋里。　阿欣：好，又多一张回执。|郵務員：個印喺我個帆布袋。　阿欣：好，又多張收據。',
   'Brakes screech. The guard stumbles. Bag PM 48 skids away.|刹车声刺耳。邮务员一踉跄，PM 48号邮袋滑了出去。|架車急煞。郵務員跣一跣，PM 48號郵袋滑咗出去。',
   'Catch the guard or chase the bag with his stamp?|扶住邮务员，还是追回装着印章的邮袋？|扶實郵務員，定追返個裝住印章嘅郵袋？',
   'Guard: Got my bag back. Seal intact. Open it, Yan.|邮务员：邮袋拿回来了。封条完好，阿欣，开箱吧。|郵務員：攞返個袋喇。封條冇爛，阿欣，開箱啦。'
  ],
  [
   'Pilar: Read the top, Yan. My glasses are somewhere underwater.|皮拉尔：阿欣，念念第一行。我的眼镜在海底呢。|皮拉爾：阿欣，讀吓第一行。我副眼鏡喺海底呀。',
-  'Yan: Travel advance. 36 crowns.  Pilar: The fare to Miren!|阿欣：预付车费，36元。　皮拉尔：去米伦的票价！|阿欣：預支車費，36蚊。　皮拉爾：咪就係去米倫嘅車錢！',
-  'Yan: 36-048. Same number. The scan just says “received in full”.|阿欣：36-048。编号一样。扫描件上只剩“已全额收到”。|阿欣：36-048。編號一樣。掃描檔淨係寫住「全數收妥」。',
+  'Yan: Travel advance. 36 crowns.  Pilar: The fare to Miren!|阿欣：预支车费，36元。　皮拉尔：去米伦的票价！|阿欣：預支車費，36蚊。　皮拉爾：咪就係去米倫嘅車錢！',
+  'Yan: 36-048. Same number. The scan just says “received in full”.|阿欣：36-048。编号一样。扫描件上只剩“全额收讫”。|阿欣：36-048。編號一樣。掃描檔淨係寫住「全數收妥」。',
   'Yan sends Irena the photo. A towrope snags our papers.|阿欣把照片发给伊雷娜。拖绳勾住了我们的文件袋。|阿欣傳咗張相畀伊蓮娜。條拖纜勾住我哋個文件袋。',
   'Tow the stranded skiff or pull the yellow copy free?|拖走熄火的小艇，还是抢救黄色存根？|拖走隻死咗火嘅小艇，定救返張黃色底單？',
   'Irena: That explains one signature. What about the other 47?|伊雷娜：这解释了一个签名。剩下47个呢？|伊蓮娜：咁就解釋到一個簽名。仲有嗰47個呢？'
@@ -67,22 +67,22 @@ export const sprint = [
  [
   'Pilar: Bags on laps. The seats are for people.|皮拉尔：包放腿上。座位留给人。|皮拉爾：啲袋放大髀。留返啲位畀人坐。',
   'Daughter: Mum, ask us before you give out our names.|女儿：妈，公开我们的名字之前，先问问我们。|女兒：媽，開我哋名之前，問過我哋先啦。',
-  'Welder: Who’ll hear this tape? My boy’s up for review Monday.|焊工：谁能听到这段录音？我儿子周一考评。|焊工：邊個會聽到段錄音？我個仔星期一考核喎。',
+  'Welder: My family’s at the lower stop. Who’ll hear this tape?|焊工：我家人在下站。谁能听到这段录音？|焊工：我屋企人喺下站。邊個會聽到段錄音？',
   'Two families at the lower stop. One last minibus behind us.|下站有两家人在等。后面只剩最后一辆小巴。|下一站有兩家人等緊。後面得返尾班小巴。',
-  'Help them aboard or record the welder while he’s willing?|帮家属上车，还是趁焊工愿意作证赶紧录音？|帶家屬上車，定趁個焊工肯講即刻錄低？',
+  'Keep two families together or record the welder?|让两家人同车，还是给焊工录音？|畀兩家人坐埋同一架車，定幫焊工錄音？',
   'Pilar: Pass the phone around. Let Yan hear you.|皮拉尔：把电话传下去。让阿欣听听你们怎么说。|皮拉爾：傳個電話落去。等阿欣聽吓大家點講。'
  ],
  [
-  'Safiya: Half the runway’s in cloud. We’ll circle.|萨菲娅：云遮住了半条跑道。我们再绕一圈。|莎菲雅：啲雲遮咗半條跑道。我哋兜多個圈。',
+  'Safiya: Drone’s under the terminal. Papers on board.|萨菲娅：无人机飞到航站楼下面了。文件在机上。|莎菲雅：航拍機喺客運大樓下面，載住份文件。',
   'Irena: Bank fax just in. All 48 fares reimbursed.|伊雷娜：银行传真到了。船厂报销了全部48笔车费。|伊蓮娜：收到銀行份傳真喇。船廠報銷晒48筆車錢。',
   'Irena: Those signatures on my wage certificate secured a loan.|伊雷娜：同一批签名，又凭我开的工资付清证明办下了贷款。|伊蓮娜：同一批簽名，憑我張出糧證明又借到筆錢。',
   'Safiya: For Ostra’s flood wall? Mum lives behind it.|萨菲娅：拿去修奥斯特拉的防洪墙了？我妈就住在墙后。|莎菲雅：攞去起奧斯特拉幅防洪牆？我阿媽就住喺牆後面。',
-  'One express seat. Give it to the nurse or bank messenger?|快车只剩一个座位。让给护士还是送银行文件的信使？|快車得返一個位。讓畀護士定送銀行文件嗰個信差？',
+  'Pilot: Who gets your airport train seat? Nurse or messenger?|机师：你的机场快线座位让给护士还是信使？|機師：你個機場快綫位讓畀護士定信差？',
   'Safiya: Mum wouldn’t make a painter pay for her wall.|萨菲娅：我妈不会让一个油漆工替她掏钱修墙。|莎菲雅：我阿媽點會要個油漆工幫佢畀錢起牆呀？'
  ],
  [
   'Irena: Wednesday, 17:00. Eno uploaded the cropped signatures.|伊雷娜：周三17:00，埃诺上传了裁好的签名。|伊蓮娜：星期三17:00，埃諾上載咗裁好嘅簽名。',
-  'At 18:00, Vale moved them into “Wages received”.|18:00，韦尔把签名移进了“已收工资”文件夹。|18:00，韋爾將啲簽名搬入「已收人工」個資料夾。',
+  'At six, someone moved them into “Wages received”.|六点，有人把签名移进了“已收工资”文件夹。|六點，有人將啲簽名搬入「已收人工」個資料夾。',
   'Irena: My rule attached them. Thursday at nine, I signed.|伊雷娜：我设的规则自动附上了签名。周四九点，我签字批准了。|伊蓮娜：我定嘅規矩自動夾埋啲簽名。星期四九點，我簽名批咗。',
   'Eno: Vale offered me a job if I keep quiet.|埃诺：韦尔说，只要我不作证，就给我一份工作。|埃諾：韋爾話，我唔出聲就畀份工我。',
   'An anonymous summary or a signed record naming Eno?|要匿名摘要，还是有埃诺姓名的签署版记录？|要匿名摘要，定攞有埃諾個名嘅簽署版紀錄？',
@@ -96,4 +96,19 @@ export const sprint = [
   'Seal the names or name everyone for an immediate hearing?|封存姓名，还是公开所有人姓名，立即听证？|保密人名，定公開晒所有人名，即刻聆訊？',
   'Yan: Forty-eight originals. This time you sign for them.|阿欣：48张原件。这次换你签收。|阿欣：48張正本。今次到你簽收喇。'
  ]
+]
+
+// A reply to a decision comes over the line while that window is still open.
+export const replies=[
+ ['Porter: I’ll tell Pilar where you are.|搬运工：我告诉皮拉尔你在哪儿。|搬運工：我話畀皮拉爾知你喺邊。','Yan: LU 407. Got you.|阿欣：LU 407。记住你了。|阿欣：LU 407。記住你喇。'],
+ ['Daughter: I kept my copy, Mum.|女儿：妈，我还留着存根。|阿女：媽，我張底單仲喺度。','Safiya: I can meet that flight.|萨菲娅：那班飞机我赶得上。|莎菲雅：嗰班機我趕得切。'],
+ ['Rescue: We see him!|救援艇：看到他了！|救援艇：見到佢喇！','Safiya: Seal’s intact. Get Eno!|萨菲娅：封条没破。快去救埃诺！|莎菲雅：封條冇爛。快啲救埃諾！'],
+ ['Clerk: Stay here. I’ll get a witness.|前台：等我找个人作证。|前台：等陣，我搵人做證。','Irena: He signed for it himself.|伊雷娜：是他亲自签收的。|伊蓮娜：佢親手簽收㗎。'],
+ ['Guard: Give me a second. My knee.|邮务员：等等，我的膝盖……|郵務員：等陣，我個膝頭……','Yan: Under the seat!|阿欣：在座位底下！|阿欣：喺張櫈底呀！'],
+ ['Skipper: I owe you a tow.|船长：下回换我拖你。|船長：下次到我拖你。','Yan: The ink’s still dry.|阿欣：还好，字迹没湿。|阿欣：好彩啲字冇濕。'],
+ ['Welder: Cut the power!|焊工：快断电！|焊工：快啲截電！','Irena: There. Vale’s initials.|伊雷娜：这里有韦尔的签名缩写。|伊蓮娜：有韋爾個簡簽。'],
+ ['Driver: I see your tail lights.|司机：看见你的尾灯了。|司機：見到你盞尾燈喇。','Safiya: That’s Pilar’s handwriting.|萨菲娅：是皮拉尔的笔迹。|莎菲雅：係皮拉爾啲字。'],
+ ['Pilar: Make room at the back!|皮拉尔：后面让个位置！|皮拉爾：後面唧一唧呀！','Welder: The staple was crooked.|焊工：信封上那颗钉子是歪的。|焊工：信封口粒釘係歪嘅。'],
+ ['Nurse: They’ve been on since midnight.|护士：他们从半夜就开始值班了。|護士：佢哋半夜開工到依家。','Messenger: Straight to Irena. I promise.|信使：保证亲手交给伊雷娜。|信差：我包親手交畀伊蓮娜。'],
+ ['Eno: Thank you for asking.|埃诺：谢谢你先问过我。|埃諾：多謝你問過我。','Eno: Tell me before you publish.|埃诺：公开之前告诉我。|埃諾：公開之前同我講聲。']
 ]

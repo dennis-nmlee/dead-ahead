@@ -32,5 +32,5 @@ export function relay(s,id){
  const opening=id===2&&s.m!==0
  if(!opening&&id!==9)return
  const [name,label]=(opening?links:finishes)[s.m][s.partial?1:0].split('/')
- return {name,label,help:opening?s.record[s.m-1]:null}
+ return {name,label,help:s.m?s.record[s.m-1]:null}
 }

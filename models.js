@@ -5,7 +5,7 @@ export const names = `car taxi van truck bus worker commuter courier umbrella gu
 case document phone radio gate cone cart panel rope camera lifeRing toolbox lamp bag lock switch beacon drum ticket binoculars
 boat tug drone airplane tram train ferry forklift container pallet crate winch crane buoy antenna windsock turbine pine palm planter luggage seat desk chair sofa fountain cabinet monitor trolley barrier sign kiosk vending fan generator stairs rack chandelier statue suitcase terminal barrierArm
 badge log photo register stub carbon order manifest cassette fax audit stamp
-lighthouse tetrapod fender mooring lifeRaft yacht shipStand radome controlTower tank apronTractor dockBell`.split(/\s+/)
+lighthouse tetrapod fender mooring lifeRaft yacht shipStand radome controlTower tank apronTractor dockBell badge91`.split(/\s+/)
 const prototypes=new Map(), materials=new Map(), geometries=new Map()
 const pi=Math.PI, h=pi/2, sides=[-1,1]
 const black=0x151b23, rubber=0x20242a, steel=0x8192a1, chrome=0xc7d4d9, white=0xf0efdf, cream=0xd8c6a5, orange=0xe95b28, brass=0xc79b56, gold=0xffc03b, red=0xb6232b, navy=0x23374b, teal=0x1a737d, glass=0x193244, wood=0x87513b, bark=0x50443d, green=0x3c7159
@@ -54,7 +54,10 @@ function loft(c,stations) {
   for(let i=1;i<=6;i++)idx.push(0,i+1,i,end,end+i,end+i+1)
   const geom=new T.BufferGeometry()
   geom.setIndex(idx);geom.setAttribute('position', new T.Float32BufferAttribute(p,3))
-  geom.computeVertexNormals();add(geom,c,0,0,0)
+  // Keep broad glass panes flat. A smoothed normal interpolated from the
+  // pillars would bend a reflection across the centre of a windscreen.
+  const body=c===glass?geom.toNonIndexed():geom
+  body.computeVertexNormals();add(body,c,0,0,0)
 }
 function wheels(x,z,r) {
   for(const s of sides){
@@ -91,6 +94,43 @@ function auto(name){
     b(tail,s*(w-.31),r+.277,-l+.015,.37,.18,.058)
     b(amber,s*(w-.105),r+.31,l-.076,.105,.09,.065)
     if(van)b(c,s*(w-.127),(top+y)/2,-.94,.12,top-y,3.19,0,0,s*.063)
+  }
+  // Shadow mask under the roof, paired rain wipers and rear hatch fittings.
+  const height=top-.07-y,slope=(f-endF)/height
+  b(black,0,top-.185,endF+.096*slope+.006,(w-.25)*2,.166,.021,-Math.atan(slope))
+  for(const s of sides){
+    const x=s*(w-.235)*.49
+    rod(black,x-.28,y+.032,f-.052*slope+.019,x+.268,y+.144,f-.164*slope+.019,.015,.015,5)
+    rod(black,x-.2,y,f-.02*slope+.012,x+.03,y+.09,f-.11*slope+.016,.012,.012,5)
+    b(black,s*(w-.312),r+.275,-l+.023,.435,.216,.037)
+    b(white,s*(w-.244),r+.281,-l-.014,.152,.045,.015)
+    b(chrome,s*(w+.109),y+.09,f-.407,.1,.077,.011)
+    b(rubber,s*w,y-.318,0,.02,.066,1.29*l)
+    if(van){
+      b(teal,s*(w-.036),1.45,-.939,.028,.176,3.17,0,0,s*.063)
+      b(gold,s*(w-.025),1.273,-.939,.026,.065,3.17,0,0,s*.063)
+      b(steel,s*(w-.058),1.864,-.94,.022,.03,3.14,0,0,s*.063)
+      b(c,s*.435,1.606,-l+.073,.845,1.36,.109)
+      b(black,s*.443,1.796,-l+.01,.689,.666,.044)
+      b(glass,s*.443,1.8,-l-.017,.63,.591,.023)
+      b(teal,s*.425,1.286,-l+.01,.82,.147,.04)
+      b(black,s*.382,1.08,-l,.207,.078,.022)
+    }
+    if(truck){
+      b(steel,s*1.163,2.167,-4.003,.096,2.74,.041)
+      for(const y of [1.42,2.12,2.94]){
+        b(steel,s*1.054,y,-4.004,.275,.095,.052)
+        b(rubber,s*.583,y,-4.02,.084,.121,.042)
+      }
+    }
+  }
+  b(tail,0,top-.073,endA-.005,.37,.036,.028)
+  b(black,0,r+.051,-l+.005,1.67*w,.124,.07)
+  if(!truck&&!van){
+    for(let i=1;i<5;i++){
+      const t=i/5
+      b(0x344a58,0,y-.02+t*height,a+(endA-a)*t-.003,(w-.276)*2,.011,.008)
+    }
   }
   b(black,0,r+.28,l-.018,w*.85,.227,.061)
   for(let j=0;j<3;j++)b(steel,0,r+.208+j*.075,l+.016,w*.8,.012,.018)
@@ -130,12 +170,28 @@ function person(name){
   e(pants,0,.881,0,.207,.15,.131)
   loft(coat,[[.81,.22,.148,-.142],[1.02,.188,.142,-.138],[1.321,.23,.148,-.123],[1.423,.199,.09,-.092],[1.458,.085,.069,-.077]])
   b(black,0,1.124,.144,.016,.57,.011)
+  // Jacket collar, zip, flap pockets and a clipped pass.
+  cyl(pants,0,1.435,0,.118,.075,.092)
+  b(steel,0,1.34,.142,.025,.046,.013)
+  for(const s of sides){
+    b(pants,s*.096,.942,.144,.104,.022,.017,0,0,s*.28)
+    b(black,s*.106,.034,s*step+.047,.133,.019,.247)
+    if(work||guard)b(work?chrome:0x3e495b,s*.11,1.219,-.131,.053,.334,.022)
+  }
+  b(cream,-.085,1.216,.151,.073,.081,.012)
+  b(teal,-.085,1.245,.159,.071,.021,.008)
+  b(steel,-.086,1.204,.16,.046,.013,.007)
   if(work||guard) {
     for(const s of sides) b(work?chrome:0x3e495b,s*.115,1.219,.141,.06,.36,.015)
     b(work?chrome:black,0,1.012,0,.393,.065,.305)
   }
   if(deliver){
     b(black,0,1.15,-.235,.421,.468,.265);b(orange,0,1.196,-.25,.435,.156,.266)
+    b(chrome,0,1.3,-.369,.385,.028,.012)
+    for(const s of sides){
+      b(rubber,s*.159,1.144,-.368,.029,.435,.019)
+      b(steel,s*.159,1.108,-.377,.047,.056,.012)
+    }
     for(const s of sides) rod(black,s*.156,1.4,.098,s*.163,1.07,.138,.031)
   }
   for(const s of sides) {
@@ -153,11 +209,15 @@ function person(name){
   for(const s of sides){
     e(skin,s*.106,1.588,.022,.021,.033,.019)
     e(hair,s*.041,1.609,.129,.012,.008,.008)
+    b(hair,s*.044,1.629,.126,.043,.009,.011,0,0,-.056*s)
     if(rain||deliver)e(hair,s*.098,1.555,-.02,.038,.143,.101)
   }
+  b(0x814537,0,1.544,.131,.05,.008,.009)
   e(skin,0,1.58,.136,.019,.025,.023)
   if(work||guard) {
     e(work?gold:navy,0,1.712,0,.145,.105,.146)
+    cyl(work?cream:steel,0,1.708,0,.146,.02,.145)
+    b(work?gold:brass,0,1.742,.138,.056,.058,.012,.15)
     e(work?gold:black,0,1.681,.052,.155,.024,.19)
   }
   if(rain){
@@ -244,6 +304,12 @@ function interactive(name) {
   case 'case':
     loft(0xde5828,[[0,.239,.088,-.088,.011],[.027,.254,.098,-.098,.011],[.321,.254,.098,-.098,.011],[.348,.239,.088,-.088,.011]])
     for(const s of sides){
+      for(const y of [.061,.279]){
+        b(0xab3e21,0,y,s*.098,.415,.018,s===1?.016:.007)
+        b(0xfd8143,0,y+.01,s*.099,.402,.009,.007)
+      }
+      b(steel,s*.081,.355,0,.04,.022,.048)
+      b(rubber,s*.251,.17,0,.009,.302,.012)
       b(black,s*.183,.173,0,.036,.35,.205)
       b(steel,s*.183,.302,.109,.052,.066,.024)
       b(black,s*.183,.303,.122,.023,.031,.01)
@@ -259,11 +325,18 @@ function interactive(name) {
     b(white,0,.163,.014,.224,.309,.012)
     b(teal,-.016,.266,.022,.141,.024,.004)
     b(steel,0,.314,.023,.115,.034,.016)
+    b(rubber,0,.314,.03,.079,.01,.002)
+    b(0x35669e,-.045,.076,.024,.079,.009,.004,0,0,.21)
+    b(0x35669e,-.042,.078,.024,.034,.009,.004,0,0,-.5)
     ring(red,.059,.071,.025,.034,.004)
     for(let j=0;j<7;j++) b(navy,-.006,.225-j*.019,.022,j%3===1?.113:.176,.006,.003)
     break
   case 'phone':
     loft(black,[[0,.034,.006,-.006,.003],[.008,.039,.006,-.006,.003],[.15,.039,.006,-.006,.003],[.158,.034,.006,-.006,.003]])
+    b(steel,0,.077,0,.078,.139,.009)
+    b(navy,0,.076,-.005,.072,.136,.0023)
+    for(const y of [.116,.134])disk(chrome,-.021,y,-.0056,.008,.00142)
+    for(const y of [.116,.134])disk(glass,-.021,y,-.0059,.005,.001)
     b(0x126476,0,.079,.006,.071,.133,.002)
     b(steel,0,.151,.006,.021,.002,.002)
     disk(aqua,0,.11,.007,.016,.003); disk(teal,0,.115,.009,.006,.002)
@@ -275,7 +348,11 @@ function interactive(name) {
     b(rubber,0,.071,0,.074,.142,.047)
     cyl(black,-.023,.197,0,.006,.119,.004)
     cyl(steel,.019,.151,0,.011,.021)
+    cyl(steel,-.023,.153,0,.008,.018)
+    cyl(rubber,.019,.156,0,.012,.008)
     b(aqua,0,.117,.024,.059,.021,.003)
+    for(let j=0;j<4;j++)b(navy,-.021+.005*j,.114+.001*j,.026,.003,.005+.002*j,.002)
+    b(navy,.013,.117,.026,.023,.008,.002)
     for(let i=0;i<6;i++)b(steel,0,.092-.008*i,.025,.055,.003,.005)
     for(let j=0;j<3;j++)b([orange,chrome,amber][j],-.02+j*.02,.027,.026,.013,.014,.006)
     b(orange,-.038,.095,0,.009,.037,.026)
@@ -531,7 +608,7 @@ function environment(name){
   else if(names.indexOf(name)<56)industrial(name)
   else if(names.indexOf(name)<67)lobby(name)
   else if(names.indexOf(name)<80)fixtures(name)
-  else if(names.indexOf(name)<92)clue(name)
+  else if(names.indexOf(name)<92||name==='badge91')clue(name)
   else marine(name)
 }
 function industrial(name){
@@ -941,13 +1018,15 @@ function numeral(value,x,y,z,s,c=navy){
 }
 function clue(name){
   switch(name){
+  case 'badge91':
   case 'badge':
     b(chrome,0,.061,0,.093,.122,.008)
     b(white,0,.061,.005,.084,.112,.003)
     b(teal,0,.097,.008,.085,.033,.003)
     disk(navy,-.02,.054,.01,.012,.003)
     e(navy,-.02,.027,.009,.016,.013,.002)
-    numeral(1,.007,.041,.009,.013);numeral(9,.025,.041,.009,.013)
+    numeral(name==='badge'?1:9,.007,.041,.012,.013)
+    numeral(name==='badge'?9:1,.026,.041,.012,.013)
     b(steel,0,.128,.002,.029,.038,.013)
     ring(black,0,.151,.001,.014,.004)
     break

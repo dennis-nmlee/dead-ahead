@@ -8,16 +8,16 @@ The object catalogue counts reusable model definitions, including variations wit
 
 | Prop | Width × height × depth (m) | Triangles |
 | --- | --- | ---: |
-| car | 2.192 × 1.480 × 4.610 | 1612 |
-| taxi | 2.192 × 1.671 × 4.610 | 1660 |
-| van | 2.352 × 2.352 × 5.510 | 1636 |
-| truck | 2.832 × 3.565 × 8.110 | 2328 |
-| bus | 2.832 × 3.300 × 11.110 | 2192 |
-| worker | 0.652 × 1.816 × 0.502 | 2924 |
-| commuter | 0.652 × 1.768 × 0.662 | 2552 |
-| courier | 0.652 × 1.768 × 0.760 | 2880 |
-| umbrella | 1.092 × 2.090 × 1.148 | 2968 |
-| guard | 0.644 × 1.816 × 0.407 | 2828 |
+| car | 2.192 × 1.480 × 4.610 | 1872 |
+| taxi | 2.192 × 1.671 × 4.610 | 1920 |
+| van | 2.352 × 2.352 × 5.510 | 2040 |
+| truck | 2.832 × 3.565 × 8.110 | 2708 |
+| bus | 2.832 × 3.300 × 11.110 | 2452 |
+| worker | 0.652 × 1.816 × 0.502 | 3188 |
+| commuter | 0.652 × 1.768 × 0.662 | 2732 |
+| courier | 0.652 × 1.768 × 0.760 | 3120 |
+| umbrella | 1.092 × 2.090 × 1.148 | 3148 |
+| guard | 0.644 × 1.816 × 0.407 | 3092 |
 | streetlight | 0.344 × 5.615 × 1.478 | 152 |
 | bollard | 0.200 × 0.876 × 0.200 | 192 |
 | hydrant | 0.561 × 0.980 × 0.531 | 360 |
@@ -26,10 +26,10 @@ The object catalogue counts reusable model definitions, including variations wit
 | trafficLight | 0.430 × 3.691 × 0.521 | 240 |
 | bin | 0.680 × 1.021 × 0.680 | 184 |
 | tree | 4.186 × 6.700 × 4.079 | 1232 |
-| case | 0.517 × 0.429 × 0.230 | 444 |
-| document | 0.247 × 0.330 × 0.040 | 440 |
-| phone | 0.078 × 0.158 × 0.016 | 468 |
-| radio | 0.080 × 0.257 × 0.052 | 240 |
+| case | 0.517 × 0.429 × 0.230 | 588 |
+| document | 0.247 × 0.330 × 0.040 | 476 |
+| phone | 0.078 × 0.158 × 0.016 | 684 |
+| radio | 0.080 × 0.257 × 0.052 | 396 |
 | gate | 3.988 × 2.571 × 0.242 | 436 |
 | cone | 0.423 × 0.695 × 0.423 | 204 |
 | cart | 0.705 × 1.013 × 1.020 | 624 |
@@ -88,7 +88,7 @@ The object catalogue counts reusable model definitions, including variations wit
 | suitcase | 0.426 × 1.054 × 0.273 | 468 |
 | terminal | 0.768 × 1.665 × 0.631 | 168 |
 | barrierArm | 4.186 × 1.401 × 0.504 | 216 |
-| badge | 0.093 × 0.169 × 0.016 | 620 |
+| badge | 0.093 × 0.169 × 0.017 | 620 |
 | log | 0.229 × 0.169 × 0.042 | 1732 |
 | photo | 0.183 × 0.191 × 0.015 | 156 |
 | register | 0.254 × 0.322 × 0.055 | 584 |
@@ -113,7 +113,11 @@ The object catalogue counts reusable model definitions, including variations wit
 | apronTractor | 2.063 × 2.330 × 3.864 | 1144 |
 | dockBell | 0.655 × 2.068 × 0.732 | 324 |
 
-Each of the 104 catalogue entries was built using the same mesh-merging function as the renderer. The check found no out-of-range triangle indices, empty meshes or non-finite attribute values.
+An extra badge91 mesh reverses the digits for the first decision. It shares its dimensions and triangle count with badge and is excluded from the catalogue total. Each of the 104 catalogue entries was built using the same mesh-merging function as the renderer. The check found no out-of-range triangle indices, empty meshes or non-finite attribute values.
+
+The catalogue totals 101,852 triangles across its definitions. These meshes are instanced, culled and streamed. This number does not measure triangles per frame. The procedural interceptors, blue mail carrier, shafts, optical flares and fragmentation effects in barrage.js are outside this table.
+
+Each of eight image tiles has its own mip chain. The renderer adds five generated finishes for cargo ribs, concrete, industrial decking, service panels and herringbone flooring. Wall coordinates use physical dimensions so a change in wall height repeats the surface instead of stretching it. A separate finish attribute lets glazing, metal and fabric respond differently to the same light. The CPU renderer uses simpler shading.
 
 ## Reproducing the geometry check
 
@@ -127,6 +131,7 @@ import { proto } from './graphics.js'
 let triangles = 0
 const shapes = new Set()
 for (const name of names) {
+  if(name === "badge91") continue
   const { g, a } = proto(name)
   assert.ok(g.index.count > 0)
   assert.ok(g.index.count % 3 === 0)
@@ -141,7 +146,7 @@ for (const name of names) {
   console.log(name, size, count)
   triangles += count
 }
-console.log(names.length, triangles)
+console.log(shapes.size, triangles)
 JS
 ```
 
@@ -151,4 +156,4 @@ The dimensions and triangle count check flags accidental copies. It cannot judge
 
 The harbour is laid out around the outermost routes in each six-second section. The western branch follows crane yards and dry docks. The eastern branch passes the breakwater or open water. A marine shader uses the camera's forward position as the clock, so a pause also stops the ripples. It uses the lead boat's position and heading for an approximate wake. The water reflects sky colour and a procedural sun glint. It has no screen-space reflection pass.
 
-The terrain around Varda uses procedural hills, approach lights, an airport apron and an urban grid. The cloud banks are translucent noise-shaded planes. The last leg leads to the storm quay's receiving counter.
+Varda’s FPV route dives below the terminal through service trenches, hangars and gantries. The older high-altitude aircraft scenery remains in the repository for reference. The last leg leads to the storm quay's receiving counter.

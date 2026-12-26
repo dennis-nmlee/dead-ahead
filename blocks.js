@@ -1,10 +1,12 @@
-import {city,mirror} from './city.js?v=30'
-import {pass} from './pass.js?v=30'
-import {coast} from './coast.js?v=30'
-import {interior} from './interiors.js?v=30'
-import {point,trunk,split,width,speeds,rand,clamp} from './routes.js?v=30'
-import {Block} from './graphics.js'
+import {flightBlock} from './fpv.js?v=33'
+import {city,mirror} from './city.js?v=33'
+import {pass} from './pass.js?v=33'
+import {coast} from './coast.js?v=33'
+import {interior} from './interiors.js?v=33'
+import {point,trunk,split,width,speeds,rand,clamp} from './routes.js?v=33'
+import {Block} from './graphics.js?v=33'
 export function block(m,i,seed){
+ if(m===2||m===6||m===9)return flightBlock(m,i,seed)
  // Five scenery sections change every six seconds, independently of the one fork.
  const b=new Block(),a=speeds[m],w=width[m],L=6*a,n=i*6,t=n+3,j=clamp(i,0,4),x=trunk(m,t),z=-a*t,f=split(t),r=k=>rand(seed+m*500,i*53+k),pick=(ar,k)=>ar[Math.floor(r(k)*ar.length)]
  const box=b.box.bind(b),add=b.add.bind(b)
@@ -25,8 +27,8 @@ export function block(m,i,seed){
   city({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
   return mirror(b.finish())
  }
- if([3,4,6,10].includes(m))interior({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
- if([2,5,9,11].includes(m))coast({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
+ if([3,4,10].includes(m))interior({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
+ if([5,11].includes(m))coast({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
  if([7,8].includes(m))pass({m,i,seed,b,a,w,L,n,t,j,x,z,f,r,pick,box,add,road,lanes,building})
  return b.finish()
 }
