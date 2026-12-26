@@ -2,7 +2,7 @@ import {sprint} from './sprint.js?v=30'
 import {story,endings} from './story.js?v=30'
 import {duration,stage,who,person,cities,city,clamp} from './routes.js?v=30'
 import {read,save,begin,next,ending} from './state.js?v=30'
-import {active,resolve,hitTest} from './encounters.js?v=30'
+import {active,resolve,hitTest,starts} from './encounters.js?v=30'
 import {ui,num,lang} from './ui.js?v=30'
 import {sound} from './audio.js'
 import {World} from './world.js?v=30'
@@ -37,7 +37,7 @@ function beginPlay(){
  const id=++serial
  const frame=now=>{
   if(mode!=='play'||id!==serial)return
-  const dt=last?Math.min(.4,Math.max(0,(now-last)*.001)):0
+  const dt=last?Math.max(0,(now-last)*.001):0
   last=now;tick(dt)
   if(mode==='play')requestAnimationFrame(frame)
  }
@@ -140,13 +140,20 @@ function message(e){
 function put(id,v){const el=$(id);if(el._last!==v){el.innerHTML=v;el._last=v}}
 function tick(dt){
  const prev=s.t
- s.t+=dt
- if(s.t>=duration){
-  if(displayed&&!s.done[displayed.id])act(displayed,null)
-  return finish()
+ // A slow renderer may skip an entire opportunity. Charge elapsed active
+ // time in full and resolve missed windows in order, just as at full speed.
+ const target=Math.min(duration,prev+dt)
+ for(let i=0;i<starts.length;i++){
+  const end=starts[i+1]??duration
+  if(end>target)break
+  if(s.done[i])continue
+  s.t=end-.001
+  const missed=active(s,opt.assist)
+  if(missed)resolve(s,missed,null,opt.assist)
  }
+ s.t=target
+ if(target>=duration)return finish()
  let e=active(s,opt.assist)
- if(displayed&&displayed.id!==e?.id&&!s.done[displayed.id]){act(displayed,null);e=active(s,opt.assist)}
  if(e?.u>=1){act(e,null);e=null}
  displayed=e
  if(Math.floor(prev/2)!==Math.floor(s.t/2))save(data)
@@ -159,7 +166,7 @@ function tick(dt){
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><strong class="remain">'+Math.ceil(duration-s.t)+'s</strong><div>'+t('KIT|设备|裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+'</div>')
  $('line').firstElementChild.style.transform='scaleX('+s.t/duration+')'
  if(s.t>until)$('notice').innerHTML=''
- pts=world.draw(s,e?.items||[],dt)
+ pts=world.draw(s,e?.items||[],Math.min(dt,.4))
  if(e&&e.id!==cued){
   $('notice').innerHTML=''
   cued=e.id;sound.event('cue',pts.length===1?(pts[0].x/innerWidth-.5)*2:0)

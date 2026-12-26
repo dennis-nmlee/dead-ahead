@@ -42,6 +42,16 @@ function tap(index) {
     clientX:x, clientY:y, bubbles:true, cancelable:true, pointerType:'touch', isPrimary:true
   }))
 }
+window.checkSlowClock = () => {
+  world.r.render = () => {}
+  advance(0)
+  // 1 FPS, then frames spaced further apart than complete tap windows.
+  for (const ms of [1000, 1000, 7000, 5000, 11000, 4900]) advance(ms)
+  if (mode !== 'play' || Math.abs(s.t - 29.9) > .00001) throw Error('early finish')
+  advance(101)
+  if (s.t !== 30 || mode !== 'debrief' || Object.keys(s.done).length !== 10 ||
+      s.record[0] !== 2 || s.routes[0] !== 0) throw Error('slow clock, missed fork or skipped choice')
+}
 window.playChapter = ([chapter, choice, collect, render]) => {
   const check = (ok, cause) => {
     if (!ok) throw Error('Chapter ' + (chapter+1) + ' at ' + s.t + 's: ' + cause)
@@ -150,6 +160,12 @@ def run(browser, url):
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
         print(f"{i+1}/6  {title}  |  120 encounters, 23 handovers, {taps} taps, summary and credits OK", flush=True)
+
+    click('list')
+    click('pick0')
+    click('go')
+    page.evaluate('checkSlowClock()')
+    print('30 seconds with stalled frames, no taps and 10 decisions OK', flush=True)
 
 
 if __name__ == "__main__":
