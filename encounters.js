@@ -111,6 +111,10 @@ export function active(s,assist=false){
  }
  const special=setAction(s,id,one,u,num)
  if(special)extra={...special,hand:null}
+ if(m===4&&id===8&&recover){
+  items=[one('case','Break the seal|拆开封条|拆封',.27)]
+  extra.prompt='Recover ticket inside · kit −5|取出箱内车票 · 设备 −5|攞返箱入面張飛 · 裝備 −5'
+ }
  if(id===5&&m===2)extra.items.forEach(item=>{item.x+=Math.sin(u*4)*.13;item.y=.04+.13*Math.cos(u*5+item.side*3)})
  if(id===5&&m===4)extra.items.forEach(item=>item.y=.16-u*u*.38)
  return {id,j,h,m,type,key,u,items,nav,swapped,...extra,good:u>=.46&&u<=.87,precise:Math.abs(u-.66)<.15}

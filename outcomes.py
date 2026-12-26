@@ -176,7 +176,7 @@ def run(browser, url):
         click("credits")
         assert page.locator("main.credits h2").inner_text() == "End of the line"
         assert not errors, errors
-        print(f"{i+1}/6  {title}  |  74 encounters, 233 drones, 4 handovers, {taps} taps, summary and credits OK", flush=True)
+        print(f"{i+1}/6  {title}  |  74 encounters, 233 targets, 4 handovers, {taps} taps, summary and credits OK", flush=True)
 
     click('list')
     click('pick0')

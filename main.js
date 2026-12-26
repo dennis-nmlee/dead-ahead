@@ -1,15 +1,15 @@
 import {incoming,settle,shoot,aim,plan} from './salvo.js?v=33'
-import {fire} from './barrage.js?v=33'
+import {fire} from './barrage.js?v=34'
 import {score,caption} from './rhythm.js?v=33'
 import {presentPaper} from './evidence.js?v=33'
 import {sprint,replies} from './sprint.js?v=33'
 import {story,endings} from './story.js?v=33'
 import {duration,stage,who,person,cities,city,clamp} from './routes.js?v=33'
 import {read,save,begin,next,ending} from './state.js?v=33'
-import {active,resolve,hitTest} from './encounters.js?v=33'
-import {ui,num,lang} from './ui.js?v=33'
+import {active,resolve,hitTest} from './encounters.js?v=34'
+import {ui,num,lang} from './ui.js?v=34'
 import {sound} from './audio.js?v=33'
-import {World} from './world.js?v=33'
+import {World} from './world.js?v=34'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 let debriefAt=0,wave=null,shownAt=0,shownId=null,untilFlash=0
@@ -122,6 +122,10 @@ function act(e,p){
    const correct=e.items.find(a=>a.side===1).label
    v=t('Answer|正确答案|答案')+' · '+t(correct)
  }
+ if(p&&s.m===4&&e.id===8){
+  const ticket='<b style="display:inline-block;background:#f0dab0;color:#172637;padding:8px 17px;transform:rotate(-3deg);border-right:4px dashed #aa8759;font:700 15px monospace;text-shadow:none">PM 48　／　36-048</b>'
+  v=ticket+'<br>'+t(e.key==='salvage'?'Seal broken · ticket saved · kit −5|已拆封 · 找回车票 · 设备 −5|拆咗封 · 搵返車飛 · 裝備 −5':'Seal broken · wet papers|已拆封 · 文件湿了|拆咗封 · 啲文件濕晒')
+ }
  if(p&&e.type==='board')world.react(e,p,fx)
  notice(v,fx,p?clamp((p.x/innerWidth-.5)*2,-1,1):0)
  if(s.done[e.id]){if(idx===0&&e.id===0)s.answered=!!p;if(p&&e.type!=='board')world.react(e,p,fx);if(e.paper)$('compare').replaceChildren();displayed=null;pts=[];$('targets').innerHTML='';$('cue').innerHTML=''}
@@ -144,12 +148,12 @@ hud.addEventListener('pointerdown',ev=>{
      save(data);return
    }
    const pan=clamp(x/innerWidth*2-1,-1,1)
-   sound.event('shot',pan)
+   sound.event(idx===3?'select':'shot',pan)
    fire(world,s,p,ok)
-   world.kick=ok?.36:.16
+   world.kick=idx===3?.055:ok?.36:.16
    if(ok){
      pts=pts.filter(o=>o!==victim)
-     sound.event('blast',pan)
+     sound.event(idx===3?'shutter':'blast',pan)
      if(s.combat.chain%6===0)notice('6× · Cover +1|连中6次 · 防护 +1|連中6次 · 保護 +1','perfect',pan)
      const el=$('impact')
      el.style.left=p.x+'px';el.style.top=p.y+'px'
@@ -175,7 +179,7 @@ function message(e){
  if(e.type==='match')return opt.captions||e.paper?e.challenge:t(e.challenge)+'　'+t(e.ref)
  if(e.key==='salvage')return 'Recover copy · costs 5% kit|补救副本 · 消耗5%设备|救返副本 · 用5%裝備'
  if(e.type==='fork'&&!e.nav.closed&&e.j===0)return 'Tap a route or go straight|点选路线，不点直行|撳一下揀路，唔撳直行'
- if(e.type==='fork')return e.nav.closed?'Closure · tap or go straight|道路封闭，绕行或直走|封路，改道或者直行':'Straight ahead if you wait|不点就直走|唔撳就直行'
+ if(e.type==='fork')return e.nav.closed?'One side closed · wait to go straight|一侧不通，不点就直走|一邊唔通，唔撳就直行':'Straight ahead if you wait|不点就直走|唔撳就直行'
  if(e.type==='choice'&&idx===11){
    const viable=s.hp>=30&&s.proof.length>=5&&s.proof.length+s.record.filter(v=>v===1).length>=10
    if(s.hp<30)return 'Kit too damaged · under 30%|设备损坏，低于30%|裝備損壞，唔夠30%'
@@ -226,7 +230,7 @@ function tick(dt){
  const tag=wave?'shoot'+wave.a:e?.id??null
  if(shownId!==tag){
   shownId=tag;shownAt=performance.now()
-  if(wave){sound.event('run');$('notice').innerHTML=''}
+  if(wave){sound.event(idx===3?'cue':'run');$('notice').innerHTML=''}
  }
  if(Math.floor(prev/2)!==Math.floor(s.t/2))save(data)
  const beat=caption(idx,s.t)
@@ -235,6 +239,7 @@ function tick(dt){
  if(idx===0&&beat===0&&!s.done[0])line='Dispatch is calling.|调度来电。|調度打嚟。'
  if(idx===0&&beat===0&&s.done[0]&&!s.answered)line='Voicemail: Yan, you signed six minutes ago.|留言：阿欣，你六分钟前签收了。|留言：阿欣，你六分鐘前簽收咗喇。'
  if(idx===2&&beat===5&&!s.done[10])line='Eno can’t reach the rail.|埃诺够不到栏杆。|埃諾掂唔到欄杆。'
+ if(idx===4&&beat===5&&s.done[8])line='Yan: The pages are wet. Every scan cuts off the top.|阿欣：纸湿了。每张扫描件都缺了上面一截。|阿欣：啲紙濕晒。張張掃描檔最頂都少咗一截。'
  if(beat===4&&idx!==11)line=replies[idx][s.record[idx]]||''
  if(beat===4&&idx===11&&s.done[7])line=s.record[11]===1?'Public hearing requested|已申请公开听证|申請咗公開聆訊':'Names sealed|姓名已封存|人名保密'
  put('sub',line&&(e?.type==='choice'||opt.captions)?'<div>'+t(line)+'</div>':'')
@@ -249,17 +254,17 @@ function tick(dt){
  if(hud.dataset.kind!==kind){root.replaceChildren();hud.dataset.kind=kind}
  if(wave){
    const c=s.combat
-   const hint=pts.some(p=>p.mail)?'Spare blue|别打蓝色|咪射藍色':idx===0&&wave.a<5?'Tap drones to fire|点击无人机射击|撳無人機射擊':'Fire|射击|射擊'
+   const hint=pts.some(p=>p.mail)?'Spare blue|别打蓝色|咪射藍色':idx===3?'Silent pulse|静音脉冲|靜音脈衝':idx===0&&wave.a<5?'Tap drones to fire|点击无人机射击|撳無人機射擊':'Fire|射击|射擊'
    put('lock','<i></i>'+t(hint)+'　'+c.hits+' / '+plan(idx,s.combat.assist).length+(c.chain>=2?'　<b>×'+c.chain+'</b>':''))
    $('cue').innerHTML=''
-   sound.tension(.62+pts.length*.08)
+   sound.tension(idx===3?.24:.62+pts.length*.08)
    const live=new Set(pts.map(p=>'shot'+p.serial))
    for(const child of [...root.children])if(!live.has(child.id))child.remove()
    for(const p of pts){
      let dot=$('shot'+p.serial)
      if(!dot){
        dot=document.createElement('div');dot.id='shot'+p.serial;dot.className=p.mail?'target escort':'target hostile'
-       dot.setAttribute('aria-label',p.mail?t('Let mail through|放行邮机|放行郵機'):t('Shoot drone|射击无人机|射擊無人機')+' '+(p.serial+1))
+       dot.setAttribute('aria-label',p.mail?t('Let mail through|放行邮机|放行郵機'):t(idx===3?'Pulse the lens|点按镜头|撳鏡頭':'Shoot drone|射击无人机|射擊無人機')+' '+(p.serial+1))
        dot.innerHTML='<i></i><i></i><i></i><i></i>';root.appendChild(dot)
      }
      dot.style.cssText='left:'+p.x+'px;top:'+p.y+'px;--d:'+Math.max(53,Math.min(innerWidth,innerHeight)*(p.mail?.143:.20+.046*p.u))+'px;--c:'+(p.u>.72?'#ff4420':'#ffcf7d')

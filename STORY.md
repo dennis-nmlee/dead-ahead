@@ -49,7 +49,7 @@ Each row covers guaranteed information. A collected clue preserves corroborating
 
 ## Writing and gameplay
 
-The missing consignment triggers a transport recall. The gold sights are automated interceptors. Blue mail drones are friendly. Their survival earns cover when the player defends them. These arcade encounters affect the kit and who can reach the next passage. They never involve firing at people.
+The missing consignment triggers a transport recall. The gold sights are automated interceptors and hotel scanning heads. Blue mail drones are friendly. Their survival earns cover when the player defends them. These arcade encounters affect the kit and who can reach the next passage. They never involve firing at people.
 
 The rescue boat is responding before the raft choice. A patrol boat can relieve the tug. A comparison photo reaches Irena before the yellow paper is at risk. An anonymous summary and a signed export have different evidentiary value. A signed export can still go into a confidential filing. Each chapter’s timed dilemma leads to a specific debrief line. Keep the same names in Hong Kong Cantonese, Simplified Chinese and the route display.
 

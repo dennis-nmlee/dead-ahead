@@ -1024,3 +1024,17 @@ test('the audit signature prompt follows the confidentiality decision',()=>{
   assert.equal(s.guard,1)
  }
 })
+
+test('both train paths offer the seal, but only replacement proof costs kit',()=>{
+ for(const valid of [true,false]){
+  const s=region(4),scan=encounter(s,5)
+  resolve(s,scan,scan.items.find(item=>!!item.side===valid))
+  const hp=s.hp,seal=encounter(s,8)
+  assert.equal(seal.items[0].name,'case')
+  assert.equal(seal.items[0].label,'Break the seal|拆开封条|拆封')
+  assert.equal(seal.key,valid?'unseal':'salvage')
+  resolve(s,seal,seal.items[0])
+  assert.deepEqual(s.proof,[4])
+  assert.equal(hp-s.hp,valid?0:5)
+ }
+})

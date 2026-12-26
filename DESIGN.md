@@ -27,9 +27,9 @@ Each stage lasts 30 active seconds. The 74 non-shooting encounters in rhythm.js 
 
 ## Shooting and camera timing
 
-A disputed shipment triggers an automated recall. Gold sights indicate unmanned interceptors. Mail carriers with blue envelopes must get through. These are fictional arcade encounters. A missed shot breaks the streak. An expired interceptor can consume cover or damage the kit. A missed inspection can become a later recovery costing five points. Timed decisions never share a window with live targets.
+A disputed shipment triggers an automated recall. Gold sights indicate unmanned interceptors or hotel scanning lenses. In the hotel, pulses quiet the scanners without a blast. Mail carriers with blue envelopes must get through. These are fictional arcade encounters. A missed shot breaks the streak. An expired interceptor can consume cover or damage the kit. A missed inspection can become a later recovery costing five points. Timed decisions never share a window with live targets.
 
-The gaps in the score give 180.45 out of 360 active seconds to shooting. The standard schedule sends 233 interceptors across those windows. The assist option gives longer lifetimes and fewer simultaneous arrivals. Record the setting when the leg starts to avoid moving a saved attack between serial numbers. A fresh chapter adopts the current preference.
+The gaps in the score give 180.45 out of 360 active seconds to shooting. The standard schedule sends 217 interceptors and 16 hotel scanning heads across those windows. The assist option gives longer lifetimes and fewer simultaneous arrivals. Record the setting when the leg starts to avoid moving a saved attack between serial numbers. A fresh chapter adopts the current preference.
 
 All cameras use the road spline and a moving look point. The FPV runs move at 39, 32 and 52 metres per second along the main axis. Actual speed includes lateral and vertical motion. Clearances are tested on three paths per venue at 180 samples per second against the generated gates, walls and nearby props. Reduced motion keeps the route and removes bank and variable lens exaggeration.
 

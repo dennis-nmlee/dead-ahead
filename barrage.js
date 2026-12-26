@@ -43,7 +43,33 @@ function makeFan(r,s){
  shell(b,0,0,[[0,.258*r],[.067,.177*r,edge],[.068,0,carbon]],8)
  return b.finish()
 }
+// Hotel scanning heads run along brass rails. A silent pulse closes the
+// iris. The mechanism never sprays debris into a room occupied by guests.
+function scanner(){
+ const group=new T.Group(),b=new Block()
+ b.box(0,.93,-.32,.074,1.21,.065,steel)
+ b.box(0,1.54,-.32,.46,.092,.22,carbon)
+ for(const x of [-.202,.202])b.box(x,1.53,-.31,.026,.106,.202,0xcf9c58)
+ for(const side of sides){
+  b.box(side*.61,.24,-.23,.081,.75,.162,0xc89552)
+  b.box(side*.592,0,.018,.171,.162,.372,steel)
+  b.box(side*.323,.598,-.26,.667,.097,.151,0xb88955)
+ }
+ shell(b,0,0,[[-.44,0],[-.35,.35,steel],[-.1,.56,0xd5af78],[.16,.535,carbon],[.21,.484,edge],[.24,.414,0x754824],[.23,.393,rubber],[.275,.31,steel],[.28,0,carbon]],20)
+ for(let j=0;j<12;j++){
+  const a=tau*j/12
+  b.box(Math.cos(a)*.36,Math.sin(a)*.36,.269,.053,.035,.027,0xfad48b,-2,0,a)
+ }
+ group.add(b.finish())
+ const iris=new Block()
+ shell(iris,0,0,[[0,.29],[.09,.238,0x283845],[.11,.184,0xff9745],[.12,.13,red],[.14,0,0xffdda2]],16,1,-2)
+ led(iris,.027,.048,.147,.201,.026,white,-.2)
+ const lens=iris.finish();lens.position.z=.31;group.add(lens)
+ group.userData.lens=lens;group.userData.rotors=[]
+ return group
+}
 function machine(kind,mission,cpu){
+ if(mission===3&&kind!==5)return scanner()
  const group=new T.Group(),b=new Block()
  const coat=kind===5?0x00bae4:paint[mission%paint.length],flash=kind===5?0x11faff:kind===2?0xff6310:red
  const rotors=[]
@@ -185,7 +211,11 @@ export function paintShots(world,s,items=[],dt=.016){
   const w=lens(c)*d*aspect*(.17+.046*u)
   o.position.copy(place(c,x,y,d))
   o.scale.setScalar(w*(kind===2||kind===4?1.1:1))
-  o.rotation.set((reduce?0:bank*.12)+.15, (reduce?0:Math.cos(t*4.9+seed)*.19)-x*.3,reduce?0:bank*.21,'YXZ')
+  if(o.userData.lens){
+   o.rotation.set(0,-x*.18,0)
+   o.userData.lens.rotation.y=reduce?0:.64*Math.sin(t*4.4+seed)
+   o.userData.lens.rotation.x=reduce?0:.21*Math.cos(t*3+seed)
+  }else o.rotation.set((reduce?0:bank*.12)+.15, (reduce?0:Math.cos(t*4.9+seed)*.19)-x*.3,reduce?0:bank*.21,'YXZ')
   for(const {fan,s:side} of o.userData.rotors)fan.rotation.z=t*side*(reduce?2.7:18+u*12)
   const eye=o.userData.eye
   if(eye)eye.scale.setScalar(1.05+u*.52+(reduce?0:.18*Math.sin(10*t+seed)))
@@ -263,11 +293,11 @@ export function fire(world,s,p,hit){
  if(target)target.visible=false
  f.age=0
  f.fresh=true
- f.hit=!!hit
+ f.hit=!!hit&&s.m!==3
  f.phase=(r.turn=(r.turn||0)+1)*2.4
  f.root.visible=true
  f.beam.visible=true
- f.impact.visible=!!hit
+ f.impact.visible=f.hit
  f.impact.position.copy(end)
  f.radius=d*lens(c)*Math.min(1,c.aspect)
  f.impact.scale.setScalar(f.radius)

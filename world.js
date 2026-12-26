@@ -1,5 +1,5 @@
 import {lens} from './cinema.js?v=33'
-import {paintShots} from './barrage.js?v=33'
+import {paintShots} from './barrage.js?v=34'
 import {setPiece,sway} from './chase.js?v=33'
 import {Software} from './software.js?v=33'
 import {railView} from './interiors.js?v=33'

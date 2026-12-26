@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play in your browser**](https://dennis-nmlee.github.io/dead-ahead/?v=33)　·　[Watch the three FPV runs](https://dennis-nmlee.github.io/dead-ahead/fpv.mp4)
+[**Play in your browser**](https://dennis-nmlee.github.io/dead-ahead/?v=34)　·　[Watch the three FPV runs](https://dennis-nmlee.github.io/dead-ahead/fpv.mp4)
 
 <img src="cover.webp" width="215" align="right" alt="Dead Ahead cover">
 
@@ -19,13 +19,13 @@ No installation, account, payment or API key. Play on a phone or desktop. Portra
 ## How to play
 
 1. Tap **Start journey**. Read the brief at your own pace. Tap **Follow Yan** to move. Answer the ringing phone.
-2. **Tap a gold sight to fire.** A red sight is about to expire. Leave the blue envelope drones alone. Shoot an interceptor during a blue delivery to earn cover. Six hits in a row earn two kit points and one charge of cover. A stray shot breaks your streak.
+2. **Tap a gold sight to fire.** A red sight is about to expire. Leave the blue envelope drones alone. Shoot an interceptor during a blue delivery to earn cover. Six hits in a row earn two kit points and one charge of cover. A stray shot breaks your streak. In the hotel, tap the gold scanner lenses to send a silent pulse. Hit every target without a stray shot to earn the perfect stage mark.
 3. Tap a ring before its coloured arc runs out. Watch for a second ring after the first tap. When the game says **No tap**, let the call pass.
 4. Check the fork labels. One path shields a hit, the other lengthens the next three windows. Their positions change between scenes. Wait to go straight. Earlier evidence, damage and trust can change which paths are open.
 5. Read the source. Tap the missing line, follow the money or trace who moved the signatures. Some stages offer a second chance at a cost of five kit points. Condition carries over. At a dilemma, the labels show whether you earn a pledge or another record. Read them before you tap.
 6. Tap **Ⅱ** to pause, review the captions, see your route or check what the port needs. The debrief includes the full conversation under **Dialogue**. It shows your path in gold and alternatives in dashes. Your condition, evidence, relationships and filing decision determine one of six endings.
 
-**12 stages × 30 seconds = six minutes of active play.** The schedule reserves 180.45 seconds for tap shooting. Standard play has 233 incoming interceptors, 11 protected mail drones and 74 other timed events. A fast shot can clear a target before the next one appears. Pick the yellow cases off the conveyor, dodge four icy bends, help passengers onto two buses and lift five barriers on the run to the port. Two-step actions can take two taps, while silence and waiting can be deliberate. The briefs, debriefs, dialogue archive and endings let you read at your own pace. Pauses and restarts are separate.
+**12 stages × 30 seconds = six minutes of active play.** The schedule reserves 180.45 seconds for tap shooting. Standard play has 233 shooting targets (217 interceptors and 16 hotel scanners), 11 protected mail drones and 74 other timed events. A fast shot can clear a target before the next one appears. Pick the yellow cases off the conveyor, dodge four icy bends, help passengers onto two buses and lift five barriers on the run to the port. Two-step actions can take two taps, while silence and waiting can be deliberate. The briefs, debriefs, dialogue archive and endings let you read at your own pace. Pauses and restarts are separate.
 
 Coming back from a previous release? Completed chapters, settings and unlocked endings carry over. An unfinished stage from an earlier version restarts at its briefing to avoid dropping you into a decision on the new clock.
 
