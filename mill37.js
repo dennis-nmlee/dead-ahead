@@ -1,9 +1,9 @@
-import {actor,perform} from './actors43.js?v=43'
+import {actor,perform} from './actors43.js?v=44'
 import {millShot} from './rhythm43.js?v=43'
 // Ostra. Coordinates in metres. An uninterrupted flight from the tank farm,
 // through one of two intake stacks, to the broken ridge of the rolling hall.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=36'
+import {Block,prop} from './graphics.js?v=44'
 import {rand,ease,clamp} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,TAU=pi*2,rad=pi/180
 const ink=0x101e28,slate=0x354753,steel=0x839399,rust=0xaf4929,gold=0xed9323,hot=0xff5c1a,cold=0xa4eeff
@@ -226,7 +226,7 @@ function yard(root,smoke,glow){
     box(side*46,h+.21,z,19,.45,23,ink)
     for(let j=0;j<5;j++)box(side*36.93,h-3,z+j*3-6,.22,1.3,2.65,j%3?0xffc76b:ink,-2)
    }
-   box(side*12,1,54,.5,3,108,slate,5)
+   box(side*12,1,54,.5,3,108,0x657988,17)
    for(let j=0;j<24;j++){
     const z=110-j*4.33
     box(side*11.78,3.43,z,.25,2.13,.24,steel)
@@ -253,14 +253,14 @@ function yard(root,smoke,glow){
    b.add('tug',side*4,0,-224+side*9,side*1.25,1.34)
    for(let j=0;j<10;j++){
     const x=side*47-2.7*j*side
-    box(x,2.13,-221+j*.96,2.91,5,18,slate,5)
+    box(x,2.13,-221+j*.96,2.91,5,18,0x657988,17)
     box(x,5,-217+j*.96,.25,.96,.2,hot,-2)
    }
   }
   // Two pipe bridges. The first crosses just over the dive to water level.
   for(const [z,h] of [[78,9],[34,17]]){
    for(const x of [-9,9]){
-    box(x,h*.5,z,.56,h,3,slate,8)
+    box(x,h*.5,z,.56,h,3,0x496171,20)
     box(x,h*.5,z+1.55,.21,h,.16,gold)
    }
    for(let j=0;j<3;j++)rod(0,h+.86,z+1.4-j*1.4,.65,53,j===0?rust:steel,'x')
@@ -283,7 +283,7 @@ function intake(root,glow){
   box(0,3.67,0,47,9.86,1,slate,9)
   box(0,20,0,47,13.2,1,0x688088,8)
   box(0,11,0,1.6,4.8,1,ink)
-  for(const x of [-14.55,14.55])box(x,11,0,17.9,4.8,1,slate,8)
+  for(const x of [-14.55,14.55])box(x,11,0,17.9,4.8,1,0x496171,20)
   box(0,17.4,.72,47,5,.4,ink,11)
   label(b,'OSTRA   /   06',0,17.32,1.01,15,3.4,'#f1e7cf')
   for(let j=-9;j<=9;j++){
@@ -312,7 +312,7 @@ function intake(root,glow){
     }
    }
    for(let i=0;i<4;i++){
-    box(side*(8+i*3.9),7.24,.72,3.42,12,.6,slate,8)
+    box(side*(8+i*3.9),7.24,.72,3.42,12,.6,0x496171,20)
     box(side*(8+i*3.9),8.1,1.12,2.93,2,.21,ink)
     box(side*(8+i*3.9),11.48,1.12,2.93,2,.21,0xec9f53,-2)
    }
@@ -323,10 +323,10 @@ function intake(root,glow){
 function hall(root,glow,smoke){
  const {rod,end}=pipework(root),fans=[]
  build(root,(box,b)=>{
-  box(0,26,-63,45,.72,126,slate,8)
-  box(-12.5,26,-139,20,.72,26,slate,8)
-  box(18,26,-139,9,.72,26,slate,8)
-  box(0,13,-152,45,26,.82,slate,8)
+  box(0,26,-63,45,.72,126,0x496171,20)
+  box(-12.5,26,-139,20,.72,26,0x496171,20)
+  box(18,26,-139,9,.72,26,0x496171,20)
+  box(0,13,-152,45,26,.82,0x496171,20)
   for(let j=-4;j<=4;j++){
    const x=j*4.6
    box(x,14,-151.51,4.19,16,.31,j%3===0?0x528696:ink,-2)
@@ -335,7 +335,7 @@ function hall(root,glow,smoke){
   }
   for(const side of sides){
    box(side*22.5,12.6,-76,.84,27,152,0x607684,8)
-   box(side*17,1.53,-76,10,3.7,152,slate,5)
+   box(side*17,1.53,-76,10,3.7,152,0x657988,17)
    for(const y of [3.5,14.5,20.5]){
     box(side*13.2,y,-76,5.6,.45,152,ink,10)
     for(let i=0;i<3;i++)rod(side*(15+i*1.73),y+1.35,-76,.68,149,i===0?rust:steel,'z')
@@ -417,33 +417,110 @@ function control(root,glow){
   }
   box(-5.61,6.36,-29.7,12.76,.069,.069,gold)
   for(let j=0;j<4;j++)b.add('generator',-1.94-j*1.95,5.46,-28.63)
-  box(0,6.48,-28.56,1.76,2.05,.91,slate,11)
-  box(0,6.5,-28.07,1.56,1.85,.12,0xd4a136,11)
-  box(0,6.4,-27.983,1.36,1.39,.068,ink)
+  box(0,6.48,-28.56,1.76,2.05,.91,slate,20)
+  box(0,6.47,-28.07,1.64,1.87,.12,0x161f27)
+  box(0,6.47,-28,1.59,1.82,.054,0xc28427,14)
+  box(0,6.45,-27.959,1.44,1.67,.036,0xa7b3be,20)
+  box(0,6.36,-27.928,1.37,1.29,.046,0x435865,14)
+  box(0,6.36,-27.893,1.26,1.21,.043,0x0b151e)
+  box(0,6.36,-27.86,1.21,1.15,.043,0x344853,14)
   for(const d of sides){
-   box(.788*d,6.46,-27.96,.067,1.86,.14,steel)
-   for(let j=0;j<6;j++)box(.548*d,5.885+j*.201,-27.938,.113,.066,.018,steel)
+   // Galvanised hinge, rubber gasket and the two slotted switch guides.
+   box(.76*d,6.45,-27.927,.042,1.85,.057,0x4a5661,14)
+   box(.337*d,6.32,-27.828,.143,1.04,.048,0x536775,14)
+   box(.337*d,6.32,-27.799,.103,.979,.018,0x08111b)
+   box(.559*d,6.31,-27.828,.059,.59,.029,0x212d36)
+   for(let j=0;j<8;j++){
+    box(.554*d,6.07+j*.068,-27.808,j%3===0?.052:.035,.008,.015,steel)
+   }
+   for(const y of [5.89,6.76]){
+    box(.752*d,y,-27.929,.118,.29,.094,slate,14)
+    box(.729*d,y,-27.867,.163,.073,.036,steel,14)
+   }
+   for(let j=0;j<5;j++){
+    box(.515*d,5.79+j*.041,-27.79,.097,.025,.048,ink)
+    box(.515*d,6.73+j*.041,-27.79,.097,.025,.048,ink)
+   }
+   box(.193*d,6.3,-27.831,.035,.46,.048,ink)
+   for(let j=0;j<3;j++)box(.05*d,6.395-j*.088,-27.81,.121,.026,.018,0xf1bd51,-1,0,d*.53)
   }
-  label(b,'BELT    03',0,7.23,-27.968,1.12,.259,'#fff9c4')
+  // A brushed tag retained with four fasteners. There is only one
+  // legible number and no instruction that competes with the HUD.
+  box(0,7.166,-27.9,1.39,.278,.108,0xaeb8bf,14)
+  label(b,'BELT   03',0,7.166,-27.835,1.21,.223,'#faf6d7')
+  box(0,5.658,-27.929,1.415,.088,.053,ink)
+  for(let j=0;j<14;j++)box(-.66+.101*j,5.658,-27.892,.051,.098,.012,0xffb237,-1,0,-.55)
   box(0,7.56,-28.47,1.93,.13,1.3,ink)
-  box(0,7.502,-27.84,1.75,.044,.063,cold,-2)
-  glow(0,7.47,-27.79,2,.34,cold,.44)
-  for(let j=0;j<4;j++)box(-.55+j*.32,7.89,-28.6,.15,.56,.15,steel)
+  box(0,7.513,-27.861,1.87,.097,.119,steel,14)
+  box(0,7.482,-27.791,1.74,.044,.043,cold,-2)
+  glow(0,7.47,-27.79,1.91,.24,cold,.38)
  })
- const lever=build(root,(box,b)=>{
-  for(const d of sides){
-   box(.257*d,.217,0,.09,.54,.086,steel)
-   box(.257*d,.045,0,.152,.17,.161,ink)
+ const fixed=pipework(root)
+ // Handle rotates around the real horizontal pivot between the sleeves.
+ fixed.rod(0,6.312,-27.694,.075,.741,0x85959d,'x')
+ for(const d of sides){
+  for(const y of [5.838,6.891,7.166])fixed.rod(.648*d,y,-27.817,.024,.071,0xccd3c4,'z')
+  for(const y of [6.31,5.73,7.302])fixed.rod(.755*d,y,-27.87,.025,.081,0xc0c9cc,'z')
+  for(const y of [5.89,6.76]){
+   fixed.rod(.815*d,y,-27.917,.034,.268,0xb6c4c7)
+   fixed.rod(.815*d,y,-27.917,.039,.038,ink)
   }
-  box(0,.427,0,.939,.339,.293,0xff3016,-2)
-  box(0,.291,.115,.92,.079,.087,0x9e1f16)
-  for(const d of sides)box(.385*d,.439,.006,.051,.351,.307,0x741619)
-  box(0,.44,.152,.033,.16,.015,0xfff2cb,-2)
+  fixed.rod(.337*d,6.312,-27.775,.086,.145,0x182633,'z')
+  for(let j=0;j<2;j++){
+   const x=(.149+j*.38)*d
+   fixed.rod(x,8.25,-28.61,.058,1.41,0x586976)
+   fixed.rod(x,7.72,-28.61,.103,.156,0x172631)
+   fixed.rod(x,7.81,-28.61,.106,.038,steel)
+  }
+ }
+ // The breaker's two state lamps are recessed in separate ferrules.
+ for(const y of [6.73,5.917]){
+  fixed.rod(0,y,-27.81,.106,.061,0x10191b,'z')
+  fixed.rod(0,y,-27.775,.09,.019,0x889492,'z')
+  fixed.rod(0,y,-27.762,.079,.016,0x192529,'z')
+ }
+ fixed.end()
+ const lever=build(root,box=>{
+  for(const d of sides){
+   box(.337*d,.205,0,.073,.432,.088,0xa3b1bc,14)
+   box(.337*d,.181,.046,.037,.237,.017,ink)
+   box(.337*d,.181,.061,.017,.17,.015,0xf59d27)
+  }
  })
- const indicator=build(root,box=>box(0,6.12,-27.924,.42,.081,.023,0x62ffac,-2))
- const mark=build(root,box=>box(0,6.47,-27.924,.42,.081,.023,0xff3422,-2))
- at(lever,0,6.274,-27.79)
- return {lever,indicator,mark}
+ // Lathe a single moulded grip with rolled ends and raised finger ribs.
+ // Its raised red enamel and nickel trim share the same pickable group.
+ const profile=[[-.486,0],[-.486,.079],[-.481,.109],[-.465,.123],[-.452,.127],[-.418,.127],[-.404,.116],[-.386,.106],[-.316,.106],[-.31,.117],[-.301,.121]]
+ for(let j=-8;j<=8;j++){
+  const x=j*.034
+  profile.push([x-.015,.118],[x-.009,.124],[x+.009,.124],[x+.014,.118])
+ }
+ profile.push([.301,.121],[.31,.117],[.316,.106],[.386,.106],[.404,.116],[.418,.127],[.452,.127],[.465,.123],[.481,.109],[.486,.079],[.486,0])
+ const shaft=new T.LatheGeometry(profile.map(([x,r])=>new T.Vector2(r,x)),24).rotateZ(-pi/2)
+ const grip=local(new T.Mesh(shaft,new T.MeshPhongMaterial({color:0xe62916,emissive:0x71100a,specular:0x785953,shininess:55})))
+ lever.add(at(grip,0,.426,0))
+ const pivot=pipework(lever)
+ for(const d of sides){
+  pivot.rod(d*.451,.426,0,.129,.026,0x492226,'x')
+  pivot.rod(d*.487,.426,0,.074,.018,0x4d5b65,'x')
+  pivot.rod(d*.499,.426,0,.046,.012,0xb9bfbc,'x')
+  pivot.rod(d*.337,0,0,.104,.105,0x384957,'x')
+  pivot.rod(d*.337,0,0,.078,.119,0xa2adb8,'x')
+  pivot.rod(d*.337,0,0,.045,.13,0x263338,'x')
+ }
+ pivot.end()
+ function bulb(y,color){
+  const o=local(new T.Mesh(new T.SphereGeometry(.071,16,8),new T.MeshBasicMaterial({color})))
+  root.add(o);o.scale.z=.45
+  return at(o,0,y,-27.755)
+ }
+ // The upper lamp is exposed as the handle drops, confirming the stop.
+ const indicator=bulb(6.73,0x3ef8a7),mark=bulb(5.917,0xff6a2a)
+ const tell=build(root,box=>{
+  box(0,6.504,-27.803,.315,.197,.023,0x142a2c)
+  for(let i=0;i<2;i++)box((i?.042:-.047),6.504,-27.781,i?.169:.096,.035,.021,0x66fcbd,-2,0,i?.73:-.77)
+ })
+ at(lever,0,6.312,-27.694)
+ return {lever,grip,indicator,mark,tell}
 }
 function conveyor(root){
  const y=.86,z=-52
@@ -465,18 +542,38 @@ function conveyor(root){
  function luggage(real){
   return build(root,(box,b)=>{
    const col=real?0xffb912:0x677e88
-   box(0,.28,0,1.14,.55,.58,col,real?-2:11)
-   box(0,.53,0,1.17,.103,.61,real?0xffda4f:0x839da6,real?-2:11)
+   box(0,.28,0,1.14,.55,.58,col,real?-1:11)
+   box(0,.53,0,1.17,.103,.61,real?0xffc132:0x839da6,real?-1:11)
+   box(0,.464,0,1.167,.034,.612,real?0xe19124:0x607480)
+   box(0,.105,0,1.16,.034,.6,real?0xffc43a:0x728892)
+   box(0,.251,.309,.873,.295,.023,real?0x845422:0x354b56)
+   box(0,.251,.323,.844,.279,.014,0xa1abb3,14)
+   for(const d of sides)for(const y of [.152,.352])box(.411*d,y,.332,.012,.013,.009,ink)
+   for(let i=0;i<9;i++)box((i-4)*.086,.585,.016,.018,.014,.548,real?0xfba528:0x495b69)
    box(0,.43,0,1.154,.029,.593,ink)
    box(0,.669,0,.34,.052,.057,ink)
+   box(0,.668,.027,.213,.019,.011,steel,14)
+   for(let i=0;i<5;i++)box(-.083+i*.041,.669,.037,.018,.021,.012,ink)
    for(const d of sides){
     box(.147*d,.61,0,.046,.12,.056,ink)
+    box(.147*d,.592,0,.086,.027,.116,steel,14)
+    for(const f of sides){
+     box(.548*d,.544,.256*f,.086,.061,.143,0x3d4851,14)
+     box(.546*d,.557,.33*f,.059,.021,.016,steel,14)
+    }
     box(.491*d,.29,0,.081,.615,.64,ink)
-    box(.491*d,.39,.329,.131,.138,.048,steel)
+    for(let f=0;f<5;f++){
+     box(d*(.097+.061*f),.088,.294,.025,.106,.015,real?0xdaa035:0x4a6373)
+     box(d*(.097+.061*f),.423,.293,.025,.082,.015,real?0xd79c33:0x455d6a)
+    }
+    box(.491*d,.39,.329,.131,.138,.048,steel,14)
+    box(.491*d,.267,.336,.071,.084,.018,0xc9cbbd,14)
+    box(.491*d,.26,.349,.038,.026,.009,ink)
+    for(const y of [.046,.554])for(const q of [-1,1])box(.546*d+.032*q,y,.328,.018,.017,.014,0xbbc3bf)
     box(.491*d,.398,.356,.069,.079,.016,ink)
     for(let i=0;i<2;i++)box(.549*d,.044+i*.49,0,.101,.105,.646,ink)
    }
-   label(b,real?'SCAN  16:20':'P  26',0,.251,.297,.79,.25,real?'#fff2d2':'#b3ccd6')
+   label(b,real?'SCAN  16:20':'P  26',0,.251,.336,.802,.247,real?'#fff2d2':'#b3ccd6')
   })
  }
  return {log:luggage(true),decoy:luggage(false)}
@@ -665,7 +762,8 @@ const outdoors=new T.Color(0x849dac),indoors=new T.Color(0x1d3543)
 function animate(r,s,k,quality){
  const {c,scene,fx,beam,fire,skyLight,sun,sky,rain,water,controlRoom,cases,workers}=r
  const {travel:t,age}=millShot(s),off=s.at?.[0],grab=s.at?.[5]
- const down=off!=null?ease((t-off)/.32):0
+ const handle=off==null?0:Math.max(0,t-off)
+ const down=ease(handle/.414)
  const lift=grab!=null?ease((t-grab)/.82):0
  const inside=ease((t-8.24)/.55)*ease((27.1-t)/1.28)
  const flash=k*(Math.exp(-(((t-1.11)/.13)**2))+.74*Math.exp(-(((t-5.33)/.21)**2))+Math.exp(-(((t-27.81)/.19)**2)))
@@ -700,7 +798,13 @@ function animate(r,s,k,quality){
   }
  }
  if(min===Infinity)fire.intensity=0
- controlRoom.lever.rotation.x=down*2.91+.16
+ // The insulated grip springs against a lower stop. Reduced motion
+ // preserves the state change and skips the brief mechanical rebound.
+ const after=Math.max(0,handle-.414)
+ const bounce=k*.119*Math.sin(after*37)*Math.exp(-after*13)
+ controlRoom.lever.rotation.x=.27+2.63*down-bounce
+ controlRoom.grip.material.emissiveIntensity=.84-.76*down
+ controlRoom.tell.visible=down>.74
  controlRoom.mark.visible=down<.45;controlRoom.indicator.visible=down>=.45
  const side=rand(s.seed,28)<.5?-1:1
  cases.decoy.position.set(1-side*.754,.86,-52)
@@ -742,7 +846,7 @@ export function mill(w,s,id){
  animate(r,s,k,w.opt.quality)
  r.scene.updateMatrixWorld();w.r?.render(r.scene,r.c)
  if(s.done?.[id])return []
- if(id===0)return [target(r.controlRoom.lever,0,.426,.148)]
- if(id===5)return [target(r.cases.log,0,.251,.299),target(r.cases.decoy,0,.251,.299,0)]
+ if(id===0)return [target(r.controlRoom.lever,0,.426,.119)]
+ if(id===5)return [target(r.cases.log,0,.251,.336),target(r.cases.decoy,0,.251,.336,0)]
  return []
 }

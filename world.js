@@ -1,18 +1,18 @@
-import {ensemble} from './actors43.js?v=43'
-import {road} from './road37.js?v=43'
-import {sea} from './skiff36.js?v=37'
-import {dock} from './dock37.js?v=43'
-import {mill} from './mill37.js?v=43'
-import {varda} from './varda37.js?v=43'
-import {walking} from './ground37.js?v=43'
-import {lens} from './cinema.js?v=43'
-import {pursuit} from './pursuit.js?v=43'
+import {ensemble} from './actors43.js?v=44'
+import {road} from './road37.js?v=44'
+import {sea} from './skiff36.js?v=44'
+import {dock} from './dock37.js?v=44'
+import {mill} from './mill37.js?v=44'
+import {varda} from './varda37.js?v=44'
+import {walking} from './ground37.js?v=44'
+import {lens} from './cinema.js?v=44'
+import {pursuit} from './pursuit.js?v=44'
 import {project} from './picking.js?v=36'
 import {Software} from './software.js?v=36'
 import {railView} from './interiors.js?v=36'
 import * as T from './three.js'
-import {block} from './blocks.js?v=41'
-import {prop,release} from './graphics.js?v=36'
+import {block} from './blocks.js?v=44'
+import {prop,release} from './graphics.js?v=44'
 import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3
 const fog=[0x5c8696,0x79929b,0x9dced5,0x694737,0xf0cab0,0xb0deee,0x22363b,0xb0b9bc,0xccc5af,0xe7a67c,0xa69c93,0x596f80]
@@ -38,7 +38,7 @@ export class World{
   const m=this.m=s.m,scene=this.scene=new T.Scene()
   this.flying=[2,6,9].includes(m);this.fast=speeds[m]>8;this.r.walk=m===0
   scene.background=new T.Color(fog[m])
-  scene.fog=new T.FogExp2(fog[m],1.89/distances[m])
+  scene.fog=new T.FogExp2(m===10?0x304454:m===8?0xa3bac4:fog[m],(m===10?1.54:m===8?1.43:1.89)/distances[m])
   scene.add(new T.HemisphereLight(0xfff8ef,0x8c9bab,m===0||m===11?1.26:1.94))
   const key=new T.DirectionalLight(0xffedd2,1.95);key.position.set(-5,9,4);scene.add(key)
   this.fill=new T.PointLight(0xffcf84,6,8);scene.add(this.fill)
@@ -123,7 +123,7 @@ export class World{
   if(m===1||m===7)pts=road(this,s,id)
   c.updateProjectionMatrix();c.updateMatrixWorld()
   this.fill.position.copy(c.position);this.fill.position.y+=1
-  if(this.rain){this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
+  if(this.rain){if(m===11)this.rain.material.opacity=.26*(1-ease((t-9.16)/3.2));this.rain.visible=!reduce;this.rain.position.copy(c.position);this.rain.position.y+=5-(t*9%6)}
   if(this.walker)for(const chunk of Object.values(this.pool))ensemble(chunk,c,t,m)
   r.render(scene,c)
   return project(pts,c)

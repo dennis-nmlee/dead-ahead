@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from './three.js'
 import {road} from './road37.js'
-import {release} from './graphics.js?v=36'
+import {release} from './graphics.js?v=44'
 import {rand} from './routes.js?v=36'
 const make=reduce=>({scene:new T.Scene(),c:new T.PerspectiveCamera(50,390/844),opt:{reduce}})
 

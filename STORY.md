@@ -73,3 +73,13 @@ Read in evaluation order. A strong case requires at least five records, ten comb
 | 2 | Remaining strong sealed filing | A wage guarantee. The wall stops during the inquiry into meal vouchers and Irena’s approvals. |
 | 1 | Remaining cases with support at least five | Mutual aid houses the families during arbitration. Ostra funds the wall. The extent of the fraud remains unknown. |
 | 3 | Otherwise | The wall gets its final payment. The crew get an unsecured promise for winter. The daughter can afford three lessons after rent. |
+
+## The account each person can give
+
+The expanded chapter text is in actOne44.js, actTwo44.js and actThree44.js. Each group has four parts. The briefing and an optional memory can be read before the shot. The handover and a longer recollection become available at the end. In the last chapter, Yan’s account is behind **My receipt** after the decision. The six postscripts are in epilogues44.js.
+
+- Yan’s returned badge matters twice. It let Eno redirect the papers, and its use under her name exposes her to a licence review. His motive becomes clear only after the harbour crossing.
+- Pilar’s daughter painted the ferry. The gold line on the ship and the yellow copy tie her work to a specific worker and a specific signature. The family’s copy and the wet originals travelled separately.
+- Safiya is checking last week’s paid fares while escorting this weekend’s relief coaches. Nobody was charged to leave the hillside. The school is a shelter. The bank’s security for the wall matters to her mother.
+- Irena saw the signatures in the preview. She did not open each underlying file. The scanner records identify the crop, the bank’s register connects the fares to the loan, and the payroll log identifies the approval. These discoveries happen in that order.
+- The hearing result comes from the saved play state. The last entry follows the same result, including the different consequences of a public or sealed filing. A sample hearing does not unlock the preceding eleven accounts.

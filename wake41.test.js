@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from './three.js'
-import {release} from './graphics.js?v=36'
+import {release} from './graphics.js?v=44'
 import {dock} from './dock37.js'
 
 function rig(software,reduce){

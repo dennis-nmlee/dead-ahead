@@ -1,7 +1,8 @@
+import {rims,rider,mechanics,shell,officer,faceDetail,sleeve,palm,booths,bankDetail,waterline,shopfront,parlour,crown,finishTrees,shadow,street} from './varda44.js?v=44'
 // Varda, the Willow quay. Metres, Y up. All moving pieces take their phase
 // from the same clock, including the short stretch of time at the crossing.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=36'
+import {Block,prop} from './graphics.js?v=44'
 import {ease,rand,clamp} from './routes.js?v=36'
 
 const V=T.Vector3,pi=Math.PI,sin=Math.sin,cos=Math.cos,sides=[-1,1]
@@ -151,14 +152,16 @@ function dome(b,x,z,r,y){
  b.ball(x,y+2.63*r,z,.84,.84,.84,cream,true)
 }
 function tree(b,x,z,s,k,base=.1){
- const r=rand(37,k),bark=0x715043
+ const r=rand(37,k),bark=0x5c392e
  b.box(x,base+1.81*s,z,.27*s,3.62*s,.26*s,bark)
  for(let i=0;i<5;i++){
   const dx=sin(i*2.4+r)*s,dz=cos(i*2.4+r)*s
   b.rod(x,base+(1.34+i*.27)*s,z,x+dx,base+(3.28+i*.46)*s,z+dz,.126*s,bark)
-  b.ball(x+dx,base+(3.55+i*.48)*s,z+dz,(2.9+r)*s,3.21*s,(3.14+r)*s,[0x436344,0x597937,0x658c43,0x87a844,0xb0b748][(i+Math.floor(r*2))%5])
+  crown(b.buds,x+dx,base+(3.55+i*.48)*s,z+dz,2.16*s,k*7+i)
+  if(!b.buds)b.ball(x+dx,base+(3.55+i*.48)*s,z+dz,(2.9+r)*s,3.21*s,(3.14+r)*s,[0x436344,0x597937,0x658c43,0x87a844,0xb0b748][(i+Math.floor(r*2))%5])
  }
- b.ball(x,base+5.88*s,z,3.66*s,3*s,3.1*s,r>.55?0xd7bc4b:0x93ad50)
+ crown(b.buds,x,base+5.88*s,z,2.23*s,k*7+6)
+ if(!b.buds)b.ball(x,base+5.88*s,z,3.66*s,3*s,3.1*s,r>.55?0xc5ac48:0x8a993f)
 }
 function lamp(b,x,z){
  b.box(x,2.29,z,.112,4.58,.112,iron)
@@ -238,9 +241,12 @@ function ironwork(parent){
 }
 function gardens(parent,low){
  const b=new Paint(parent.userData.span),decor=new Block()
+ if(!low)b.buds=new Paint()
  b.box(0,-.24,-24,540,.48,206,0x92a956)
- b.box(0,.012,-40,14,.025,170,0xead1a1)
- for(const z of [-33,-74,-102,-119])b.box(0,.03,z,122,.036,6,0xe6c997)
+ decor.box(0,.012,-40,14,.025,170,0xffdcab,15)
+ for(const z of [-33,-74,-102,-119])decor.box(0,.03,z,122,.036,6,0xffdfb3,15)
+ for(let k=-8;k<=8;k++)b.box(k*.91,.074,-118,.031,.026,12,0xaa8760)
+ for(let j=-5;j<=5;j++)b.box(0,.074,-118+j*.98,14,.023,.035,0xaa8760)
  for(const s of sides){
   b.box(s*21,.01,-67,4,.03,107,0xe9cf96)
   for(let i=0;i<14;i++){
@@ -253,7 +259,12 @@ function gardens(parent,low){
   }
   for(const z of [-48,-62,-90,-111]){
    b.box(s*8.12,.43,z,1.45,.79,9.91,0x49612f)
-   b.box(s*8.12,.875,z,1.3,.16,9.5,0xb85355)
+   b.box(s*8.12,.875,z,1.3,.16,9.5,0x793943)
+   if(!low)for(let i=0;i<22;i++){
+    const u=z-4.43+i*.42
+    b.ball(s*7.7,.983,u,.462,.348,.552,0xb44343)
+    b.ball(s*7.87,.978,u-.187,.38,.388,.455,rand(i,z)>.53?0xffad53:0xffe2b9)
+   }
   }
   decor.add('fountain',s*17,.04,-75,0,2)
   decor.add('statue',s*5.6,.08,-107,0,1.17)
@@ -267,7 +278,7 @@ function gardens(parent,low){
  b.post(0,.043,-52,6,.036,0xe3bf86)
  b.post(0,.074,-52,4.67,.036,cream)
  decor.add('fountain',0,.098,-52,0,1.35)
- b.finish(parent);parent.add(decor.finish())
+ b.finish(parent);parent.add(decor.finish());finishTrees(b.buds,parent)
  for(let j=0;j<10;j++){
   const strip=new T.Group();parent.add(strip);strip.userData.span=parent.userData.span
   row(strip,-81,0,11,1,92+j,false)
@@ -326,7 +337,8 @@ function flat(parent,low){
   for(let j=-14;j<=14;j++){
    const dx=x+j*.152,h=.15*rand(j,87)
    door.ball(dx,5.79+h,-125.62,.31,.29,.33,0x557e45)
-   door.ball(dx,5.942+h,-125.59,.164,.2,.19,empty?white:0xff734b)
+   for(let n=0;n<4;n++)door.ball(dx+.048*sin(n*1.57),5.945+h+.067*cos(n*1.57),-125.556,.099,.127,.111,empty?white:0xff734b)
+   door.ball(dx,5.949+h,-125.488,.058,.064,.072,gold)
   }
   // Canvas shop shade above the colonnade.
   for(let j=-7;j<=7;j++){
@@ -396,7 +408,12 @@ function flat(parent,low){
  b.ball(-3.87,8.31,-133.46,.41,.32,.41,white,true)
  for(const z of [-137.1,-130.45]){
   b.box(-4.35,9.28,z,8.51,.32,.31,cream)
-  for(let i=0;i<4;i++)b.box(1.19+i*1.69,3.28,z,1.5,.072,.063,cream)
+  for(let i=0;i<4;i++){
+   const x=1.19+i*1.69
+   for(const k of sides)b.box(x+k*.61,3.89,z,.033,1.125,.033,iron)
+   b.box(x,3.35,z,1.53,.09,.167,iron)
+   b.box(x,3.28,z,1.5,.072,.129,cream,true)
+  }
  }
  props.box(4.1,.041,-133.46,8.23,.08,11.96,0x91897c,9)
  props.add('bike',7.21,.08,-134.62,.29)
@@ -412,6 +429,11 @@ function flat(parent,low){
   b.box(j*3.24,21.13,-127.51,1.28,1.59,.15,iron)
  }
  row(parent,-16.64,-134,low?5:9,-1,846,!low)
+ if(!low){
+  parlour(b,props)
+  shadow(parent,-6.82,5.082,-133.52,3.81,4.23)
+  shadow(parent,-2.08,5.081,-135.86,3.12,3.242)
+ }
  b.finish(parent);parent.add(props.finish())
  return balconies
 }
@@ -456,11 +478,14 @@ function bridge(b,x,steel){
  }
 }
 function banks(parent,low){
- const b=new Paint(parent.userData.span),p=new Block()
- b.box(78,-3.69,-118,562,7.29,78,0xcbb18a)
- b.box(100,-.054,-148.6,440,.108,11.6,0x635963)
- b.box(100,.05,-155.71,440,.14,2.62,0xe1c79d)
- b.box(100,.05,-141.04,440,.14,3.52,0xdbc39b)
+ const b=new Paint(parent.userData.span||60),p=new Block()
+ if(!low)b.buds=new Paint()
+ p.box(78,-3.69,-118,562,7.29,78,0xdbb995,17)
+ const asphalt=new Block()
+ asphalt.box(100,-.054,-148.6,440,.108,11.6,0xcfbec2,18)
+ street(asphalt,parent)
+ p.box(100,.05,-155.71,440,.14,2.62,0xffdeae,15)
+ p.box(100,.05,-141.04,440,.14,3.52,0xffdeae,15)
  b.box(100,.41,-157,440,.7,.44,stone)
  b.box(100,.82,-157,440,.16,.56,cream)
  for(const z of [-153.9,-143.5])b.box(100,.014,z,440,.026,.087,white)
@@ -471,7 +496,7 @@ function banks(parent,low){
    const x=j*7
    if(x<31||x>45&&x<74||x>83&&x<113||x>132&&x<150||x>191){
     tree(b,x,-155.07,j===7||j===8?1.49:1.06+.29*rand(j,34),j)
-    b.post(x-.94,.024,-154.15,2.72,.017,0x544d56)
+    if(low)b.post(x-.94,.024,-154.15,2.72,.017,0x373341)
    }
   }
   if(j>2&&j<26){
@@ -483,7 +508,8 @@ function banks(parent,low){
  for(let i=0;i<5;i++){
   const x=47.1+i*1.26
   b.rod(49,2.5,-155.07,x,2.84,-154.33,.15,wood)
-  b.ball(x,2.84+.15*sin(i),-154.6+.46*cos(i),3.17,2.46,3.13,i%2?0x719139:0x507331)
+  if(b.buds)crown(b.buds,x,2.96+.15*sin(i),-154.6+.46*cos(i),1.66,47+i)
+  else b.ball(x,2.84+.15*sin(i),-154.6+.46*cos(i),3.17,2.46,3.13,i%2?0x719139:0x507331)
  }
  for(const z of [-157.05,-220.94]){
   for(const y of [-1.13,-4.56,-5.62])b.box(86,y,z,432,.23,.29,y<-4?0x845c44:stone)
@@ -493,6 +519,7 @@ function banks(parent,low){
  for(const x of [29,80,122,191])for(let k=0;k<10;k++)b.box(x,.022,-144.32-k*.96,2.74,.034,.42,0xd7d4c6)
  for(let j=0;j<10;j++){
   const x=16.64+j*16,z=-140.52,c=[0x70453f,0x16716c,0xb54c3c,0x294259][j%4]
+  if(!low)shopfront(b,x,z,c)
   b.box(x,2.13,z+.17,15.8,4.43,.36,c)
   for(let k=-2;k<=2;k++){
    b.box(x+k*3,1.76,z-.07,2.56,3.21,.17,0x274252)
@@ -503,7 +530,7 @@ function banks(parent,low){
   }
  }
  row(parent,16.64,-133.5,10,1,4,true)
- b.box(65,-3.72,-253,592,7.47,64,0xc49877)
+ p.box(65,-3.72,-253,592,7.47,64,0xe6b387,17)
  b.box(65,.26,-221,592,.61,1.1,cream)
  for(let i=-8;i<25;i++)tree(b,12*i,-224,1+rand(9,i)*.51,i)
  row(parent,-119,-236,13,1,6,!low)
@@ -528,8 +555,8 @@ function banks(parent,low){
  row(parent,176,-103,7,1,473,false)
  for(let i=0;i<9;i++)tree(b,178+i*4,-116-i*2,1.36,i)
  dome(b,221,-126,9,17)
- b.box(X+9,7.51,Z,9,15,25,stone)
- for(let j=0;j<6;j++)b.box(X-3+j*.44,.114+j*.201,Z,8.32-j*.46,.22,22.4-j*.24,cream)
+ p.box(X+9,7.51,Z,9,15,25,stone,17)
+ for(let j=0;j<6;j++)p.box(X-3+j*.44,.114+j*.201,Z,8.32-j*.46,.22,22.4-j*.24,cream,15)
  for(let j=-3;j<=3;j++){
   const z=Z+j*3.11
   b.post(X-.28,6.92,z,.51,11.21,white)
@@ -544,12 +571,16 @@ function banks(parent,low){
  b.box(X+1,21.46,Z+.42,.21,1.75,.82,gold)
  for(const side of sides){
   const z=-146.5+side*4.15
+  booths(b,p,side)
   b.box(184.6,1.56,z, .17,3.15,2.62,side<0?0x067969:0x214782)
   b.box(184.44,3.12,z,.48,.22,2.91,side<0?0xffd274:0xaad3fa)
   b.box(184.49,1.06,z,.1,.09,2.62,cream)
   if(typeof document!=='undefined')p.plane(side<0?'UNION':'BANK',184.45,2.33,z,2.54,-pi/2,side<0?'#ffef94':'#e5f6ff')
  }
  if(typeof document!=='undefined')p.plane('VARDA',X-2.71,13.86,Z,10.69,-pi/2)
+ bankDetail(b,p)
+ waterline(b,p,low)
+ finishTrees(b.buds,parent)
  b.finish(parent);parent.add(p.finish())
 }
 const heavens=new T.ShaderMaterial({
@@ -588,8 +619,9 @@ const river=new T.ShaderMaterial({
  void main(){
   vec3 v=normalize(p-cameraPosition);
   float x=p.x,z=p.z,t=time;
-  float chop=sin(2.8*x+.41*z+1.8*t)+.65*sin(1.4*z-3.3*x-t);
-  float peak=sin(26.*x+2.3*chop+sin(5.*z)+t)+.5*sin(31.*x-2.*z+2.7*chop);
+  float chop=sin(2.8*x+.41*z+1.8*t)+.65*sin(1.4*z-3.3*x-t)+.43*sin(4.29*z+6.12*x-1.72*t);
+  float peak=sin(21.*x+3.5*chop+sin(7.1*z)+t)+.5*sin(31.*x-3.*z+3.1*chop)+.26*sin(14.6*x+19.8*z+t);
+  peak*=.38+.62*(1.-smoothstep(.09,.63,fwidth(x)));
   vec3 n=normalize(vec3(.081*peak,1.,.058*chop));
   vec3 r=reflect(v,n);
   float gloss=pow(max(0.,dot(r,normalize(vec3(1.,.21,-.39)))),144.);
@@ -598,6 +630,10 @@ const river=new T.ShaderMaterial({
   float arch=min(abs(x-80.)-5.,abs(x-122.)-3.);
   float bank=min(abs(z+157.),abs(z+221.));
   float light=smoothstep(-.8,2.,arch+.42*peak)*smoothstep(.2,7.,bank+peak);
+  vec2 wall=p.xz+r.xz*min(78.,6./max(.065,r.y));
+  float reflected=max(1.-smoothstep(2.8,4.8,abs(wall.x-122.)),1.-smoothstep(4.5,6.5,abs(wall.x-80.)));
+  reflected=max(reflected,smoothstep(30.,33.,abs(wall.y+189.)));
+  shade=mix(shade,vec3(.09,.15,.18),.45*reflected);
   gl_FragColor=vec4(shade*(.37+.63*light),1.);
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -605,65 +641,18 @@ const river=new T.ShaderMaterial({
 })
 // Local X points towards the handlebars. Spoked wheels turn separately,
 // the rider and luggage rack lean about the line of tyre contact.
-function dispatch(){
- const body=new T.Group(),b=new Paint(),wheels=[],rubber=0x161923,chrome=0xc4c7bf
+function dispatch(lite){
+ const body=new T.Group(),b=new Paint(),wheels=[]
  for(const side of sides){
-  const w=new Paint(),x=side*.79
-  for(let j=0;j<20;j++){
-   const u=pi*j/10,v=u+pi/10
-   w.rod(.313*cos(u),.313*sin(u),0,.313*cos(v),.313*sin(v),0,.112,rubber,.17)
-   w.rod(.257*cos(u),.257*sin(u),0,.257*cos(v),.257*sin(v),0,.024,chrome,.14)
-   if(j%2===0)w.rod(0,0,0,.257*cos(u),.257*sin(u),0,.045,slate)
-  }
-  w.ball(0,0,0,.29,.29,.18,slate,true)
+  const w=new Paint()
+  rims(w,lite)
   const obj=w.finish(body)
-  obj.position.set(x,.372,0);wheels.push(obj)
-  const z=side*.13
-  b.rod(-.79,.38,z,.28,.44,z,.085,iron)
-  b.rod(.79,.38,z,.46,1.16,z,.066,chrome)
-  b.rod(.68,.67,z,.49,1.08,z,.09,orange)
-  b.rod(-.82,.38,z,-.46,.83,z,.051,gold)
-  b.rod(-.94,.39,side*.24,-.05,.29,side*.24,.093,chrome)
-  b.rod(-.69,.57,z,-.24,.89,z,.077,iron)
-  b.rod(.44,1.15,side*.29,.37,1.39,side*.4,.023,iron)
-  b.ball(.37,1.4,side*.4,.078,.136,.148,chrome)
-  // Bent knees and elbows. Each hand meets the grip.
-  b.rod(-.16,.92,z,.18,.68,side*.22,.203,iron)
-  b.rod(.18,.68,side*.22,-.12,.346,side*.215,.16,iron)
-  b.ball(-.08,.32,side*.223,.39,.164,.142,rubber,true)
-  b.rod(.038,1.39,side*.181,.13,1.13,side*.29,.154,orange)
-  b.rod(.13,1.13,side*.29,.425,1.17,side*.29,.129,iron)
-  b.ball(.426,1.17,side*.29,.16,.14,.11,rubber)
+  obj.position.set(.79*side,.372,0);wheels.push(obj)
  }
- b.ball(0,.546,0,.76,.51,.476,iron,true)
- b.ball(.235,.87,0,.686,.491,.434,orange,true)
- b.ball(.61,.951,0,.356,.47,.43,orange,true)
- b.ball(.727,.982,0,.179,.262,.292,white,true)
- b.box(.422,1.16,0,.07,.06,.757,rubber)
- b.box(-.41,.817,0,.95,.109,.367,rubber)
- b.box(-.89,.754,0,.15,.134,.38,0xf0220b,true)
- b.box(-.957,.64,0,.05,.136,.251,white)
- b.ball(-.07,1.184,0,.462,.747,.496,orange,true)
- b.ball(-.068,1.19,0,.481,.134,.504,cream,true)
- b.ball(.119,1.635,0,.442,.459,.416,white,true)
- b.ball(.212,1.665,0,.348,.257,.423,0x202b3a,true)
- b.ball(.117,1.801,0,.334,.156,.338,orange,true)
- b.box(-.706,.961,0,.706,.183,.739,iron)
+ mechanics(b,lite)
+ rider(b,lite)
  const load=new Paint()
- load.box(-.706,1.258,0,.66,.502,.718,orange,true)
- load.box(-.706,1.552,0,.714,.124,.782,orange,true)
- load.box(-.706,1.491,0,.725,.027,.764,rubber)
- for(let j=0;j<3;j++){
-  load.box(-1.043,1.353-.081*j,j*.031,.018,.062,.399-j*.102,white,true)
-  for(const s of sides)load.box(-.709+j*.035,1.353-.081*j,s*.361,.398-j*.09,.059,.021,white,true)
- }
- load.box(-.705,1.62,0,.49,.016,.45,cream)
- load.box(-.705,1.635,0,.046,.015,.461,0x99222c)
- load.post(-.705,1.649,0,.079,.025,0xbe3125)
- for(const k of sides){
-  load.box(-.554,1.293,k*.393,.374,.08,.077,iron)
-  load.box(-.554,1.291,k*.421,.293,.054,.035,gold)
- }
+ shell(load,lite)
  const parcel=load.finish(body)
  // A coloured receipt band closes over the flap when the transfer clears.
  const band=new Paint(),seal=new Paint()
@@ -675,9 +664,14 @@ function dispatch(){
  }
  const bands=[band.finish(parcel),seal.finish(parcel)]
  b.finish(body)
- const shadow=new Paint()
- shadow.post(0,.018,0,1.21,.01,0x3a3541)
- const shade=shadow.finish(body);shade.scale.z=.341
+ const shade=new T.Group();body.add(shade)
+ if(lite){
+  const disc=new Paint();disc.post(0,.018,0,1.21,.01,0x282630)
+  disc.finish(shade).scale.z=.341
+ }else{
+  shadow(shade,0,.052,0,2.87,1.34)
+  shadow(shade,-.893,.053,.243,3.982,1.326)
+ }
  return {body,wheels,shade,parcel,bands}
 }
 function patrol(){
@@ -793,39 +787,22 @@ const passage=[[0,0],[10.5,0],[11.23,1],[14.31,1],[15,.51],[15.69,0],[30,0]]
 function receiver(scene,side){
  const g=new T.Group(),b=new Paint(),suit=side<0?0x128676:0x224782
  const skin=side<0?0xca895f:0xe9b484,hair=side<0?0x392725:0x594741
- g.position.set(181.42,0,-146.5+side*3.83)
+ g.position.set(181.42,side>0?.12:0,-146.5+side*3.83)
  g.rotation.y=-pi/2-side*.66;scene.add(g)
- b.post(0,.025,0,.399,.021,0x44394a)
- for(const k of sides){
-  b.ball(k*.134,.072,.049,.167,.147,.336,iron,true)
-  b.rod(k*.13,.091,.012,k*.111,.869,0,.159,iron,.21)
- }
- b.ball(0,.89,0,.47,.36,.32,suit,true)
- b.box(0,1.146,0,.44,.528,.303,suit)
- b.ball(0,1.372,0,.55,.191,.325,suit,true)
- b.box(0,1.286,.161,.099,.322,.032,cream)
- b.box(-.121,1.277,.16,.095,.065,.022,gold)
- b.post(0,1.47,0,.071,.215,skin)
+ shadow(g,-.21,.045,.35,1.369,2.568)
+ officer(b,suit,skin)
  b.finish(g)
  const pivot=new T.Group()
  pivot.position.set(0,1.49,0);g.add(pivot)
  const face=new Paint()
- face.ball(0,1.658,.024,.289,.374,.303,skin,true)
- face.ball(0,1.75,-.014,.337,.253,.351,hair,true)
- face.ball(0,1.631,.175,.054,.057,.039,skin)
- face.box(0,1.574,.157,.076,.016,.019,wood)
- if(side<0)face.ball(0,1.75,-.189,.24,.251,.22,hair,true)
- for(const k of sides){
-  face.ball(k*.058,1.67,.156,.025,.024,.031,iron)
-  face.box(k*.057,1.704,.152,.051,.013,.019,hair)
- }
+ faceDetail(face,side,skin,hair)
  face.finish(pivot).position.y=-1.49
  const arms=sides.map(k=>{
   const part=(c,d)=>{
-   const p=new Paint();p.box(0,0,0,d,1,d,c)
+   const p=new Paint();sleeve(p,d,c)
    return p.finish(g)
   }
-  const h=new Paint();h.ball(0,0,0,.139,.143,.15,skin,true)
+  const h=new Paint();palm(h,skin,k)
   return {k,upper:part(suit,.145),lower:part(suit,.13),hand:h.finish(g)}
  })
  const point=(p,a,b)=>{
@@ -879,7 +856,7 @@ function create(w){
  })
  const water=mesh(scene,new T.PlaneGeometry(573,64),river,60,-6,-189)
  water.rotation.x=-pi/2
- const birds=flocks(scene),bike=dispatch(),car=patrol()
+ const birds=flocks(scene),bike=dispatch(low),car=patrol()
  scene.add(car,bike.body)
  const staff=sides.map(side=>receiver(scene,side))
  const traffic=['car','van','car','taxi'].map(name=>{
@@ -897,6 +874,9 @@ export function varda(w,s,id){
  const arcade=s.routes?.[0]===1
  const alt=arcade?rail(passage,t)[0]:0
  tower.visible=t<4.25;park.visible=t<12.35;home.visible=t<16.3
+ // The rider is hidden by the arcade, then by the stone embankment.
+ bike.body.visible=t>11.5&&(t<21.03||t>25.61)
+ car.visible=t>11.5&&t<21.04
  for(const cloth of balconies[0].object.children){
   const k=cloth.userData.pull
   if(k)cloth.position.x=-4.3+k*(1.24+2.56*ease((t-10.51)/.82))
@@ -961,7 +941,7 @@ export function varda(w,s,id){
  c.updateMatrixWorld();scene.updateMatrixWorld()
  if(bins.length){
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse))
-  const limit=165+Math.max(0,c.position.y)*.9
+  const limit=(rig.low?141:178)+Math.max(0,c.position.y)*.9
   for(const [o,box] of bins)o.visible=frustum.intersectsBox(box)&&box.distanceToPoint(c.position)<limit
  }
  w.r.render(scene,c)

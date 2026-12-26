@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from './three.js'
 import {approach,clearApproach} from './approaches39.js'
 import {mill} from './mill37.js'
-import {release} from './graphics.js?v=36'
+import {release} from './graphics.js?v=44'
 import {pick,project} from './picking.js?v=36'
 const make=()=>({c:new T.PerspectiveCamera(),opt:{},r:{render(){}}})
 test('Mill yard chimneys and crane line up across the descent cut',()=>{

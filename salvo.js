@@ -1,7 +1,7 @@
 // Each interlude belongs to one job. No target can overlap a story choice.
-import {schedule} from './observe35.js?v=36'
-import {schedule as convoy} from './convoy36.js?v=36'
-import {schedule as skiff} from './skiff36.js?v=36'
+import {schedule} from './observe35.js?v=44'
+import {schedule as convoy} from './convoy36.js?v=44'
+import {schedule as skiff} from './skiff36.js?v=44'
 export const relays=[2,6,9]
 import {score} from './rhythm.js?v=36'
 import {clamp,rand} from './routes.js?v=36'

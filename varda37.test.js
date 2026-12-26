@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3,Raycaster,Quaternion} from './three.js'
 import {varda} from './varda37.js'
 import {project,pick} from './picking.js?v=36'
-import {release} from './graphics.js?v=36'
+import {release} from './graphics.js?v=44'
 
 function world(){
  return {c:new PerspectiveCamera(60,16/9),opt:{},r:{render(){}}}

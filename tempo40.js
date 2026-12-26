@@ -1,10 +1,10 @@
 import {sceneRate} from './rhythm43.js?v=43'
 // Preserve the spline and checkpoint coordinates of existing saves. Time
 // compression only runs between resolved actions and the next spoken beat.
-import {clockTime} from './cable41.js?v=41'
+import {clockTime} from './cable41.js?v=44'
 import {clockRate,takes} from './take37.js?v=37'
 import {clips39} from './script39.js?v=39'
-import {cue39} from './extension39.js?v=43'
+import {cue39} from './extension39.js?v=44'
 const timed=(dt,left,rate)=>Math.max(dt,Math.min(left,dt*rate))
 const ramp=u=>u>=1?1:u<=0?0:u*u*(3-2*u)
 export function routeDelta(s,dt,opt,speaking=false){

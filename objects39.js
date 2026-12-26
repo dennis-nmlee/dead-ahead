@@ -1,9 +1,11 @@
-import {actor,perform,ensemble} from './actors43.js?v=43'
-import {underpass} from './dash40.js?v=41'
+import {timestamp} from './sets44.js?v=44'
+import {woodland} from './conifer44.js?v=44'
+import {actor,perform,ensemble} from './actors43.js?v=44'
+import {underpass} from './dash40.js?v=44'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=36'
+import {Block,prop,release} from './graphics.js?v=44'
 import {ease,rand} from './routes.js?v=36'
 import {project} from './picking.js?v=36'
 const V=T.Vector3,pi=Math.PI,sides=[-1,1],S=(t,a,b)=>ease((t-a)/(b-a))
@@ -92,7 +94,7 @@ function set(m){
  const stripe=wood?0xb07d52:0x3c5864
  const cut=m===0?.36:.49
  if(m!==0){
- b.box(0,-.042,0,3,.078,cut*2,wood?oak:m===4?0x698187:0x334553,wood?9:6)
+ b.box(0,-.042,0,3,.078,cut*2,wood?0xffe9de:m===4?0xbed2d9:0x829aaa,wood?13:m===4?14:17)
  for(const j of sides)b.box(0,-.012,j*cut,3,.024,.015,stripe)
  }
  if(m===1){
@@ -108,7 +110,7 @@ function set(m){
   for(let i=0;i<5;i++)back.add('train',i*17.9,-.86,-5.3,pi/2,.85)
   mov.push((t,r)=>set.position.x=-10+18*(1-S(t,0,9))-39*S(t,20,32))
  }else if(m===3||m===8){
-  b.box(0,-.9,-3,24,.1,19,0x855d43,9)
+  b.box(0,-.9,-3,24,.1,19,0xd2bfa4,15)
   b.box(0,2,-7,23,7,.3,0x836148,8)
   for(let i=-5;i<=5;i++){
    b.box(i*1.8,1.55,-6.8,.17,5,.15,0x462e24)
@@ -140,7 +142,7 @@ function set(m){
    })
    for(let i=0;i<4;i++)b.add('chandelier',-4+i*3,2.53,-3.4,0,.7)
   }else{
-   b.add('chair',-.62,-.84,-1.22,pi,1.06)
+   b.add('chair',-1.07,-.84,-1.88,pi+.48,1.06)
    const welder=actor('witness')
    scene.add(welder);welder.position.set(.03,-.843,-1.61);welder.rotation.y=-.12
    mov.push((t,r,u,pressed)=>{
@@ -185,6 +187,7 @@ function set(m){
    mov.push((t,r)=>set.position.x=-t*4*r)
   }
  }
+ if(m===7)woodland(b)
  scene.add(b.finish());set.add(back.finish())
  const cube=new T.BoxGeometry(),sheet=new T.PlaneGeometry(),can=new T.CylinderGeometry(1,1,1,28)
  dispose.push(cube,sheet,can)
@@ -275,7 +278,13 @@ function set(m){
   })
  }else{
   const n=m===10?1:2
-  const stamp=m===7?model(table,'stamp',.27,0,-.04,.63):null
+  let stamp
+  if(m===7){
+   const press=new Block()
+   timestamp(press,'MIREN')
+   stamp=press.finish();stamp.scale.setScalar(.48);stamp.position.set(.27,0,-.04)
+   table.add(stamp)
+  }
   for(let j=0;j<n;j++){
    const safe=[1,4].includes(m)?j===1:j===0
    const x=n===1?0:j?.102:-.102

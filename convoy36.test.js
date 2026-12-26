@@ -4,7 +4,7 @@ import {Scene,PerspectiveCamera} from './three.js'
 import {instruction,convoy,react,schedule} from './convoy36.js?v=36'
 import {waves,plan,incoming,shoot} from './salvo.js?v=36'
 import {pick,project} from './picking.js?v=36'
-import {release} from './graphics.js?v=36'
+import {release} from './graphics.js?v=44'
 
 test('Pilar and Safiya actions fit the gaps and leave the main camera for plot choices',()=>{
  for(const m of [1,7])for(const assist of [false,true]){

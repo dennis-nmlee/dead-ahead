@@ -2,7 +2,9 @@
 // floors. Service finishes keep the same scale across unequal wall sections.
 export const footprint=[
  [20,19],[17,18],[22,19],[16,16],[4.8,4.8],[3,3],[2.4,3.2],[2.8,3.9],
- [3.2,4.8],[4.8,3.2],[2,2],[2.4,2.4],[1.28,1.28]
+ [3.2,4.8],[4.8,3.2],[2,2],[2.4,2.4],[1.28,1.28],
+ [1.4,1.4],[.85,.85],[1.6,1.6],[.48,.48],
+ [2,2],[3,3],[6,6],[2,2]
 ]
 const books=new Map()
 function sheet(name){
@@ -17,23 +19,24 @@ function sheet(name){
 // atlas offsets let distant windows bleed into masonry and timber.
 export function texture(T,i){
  if(typeof document==='undefined')return null
- const pad=document.createElement('canvas'),N=pad.width=pad.height=i<8?512:256
+ const pad=document.createElement('canvas'),N=pad.width=pad.height=i>=13||i<8?512:256
  const ctx=pad.getContext('2d')
  const map=new T.CanvasTexture(pad)
  map.wrapS=map.wrapT=T.RepeatWrapping
  map.anisotropy=4
  map.colorSpace=T.SRGBColorSpace
- if(i>=8){
+ if(i>=8&&i<13){
   finish(i,ctx,N)
   return map
  }
- ctx.fillStyle=['#355265','#6c737a','#504741','#8d735c','#565752','#aaa9a6','#875634','#828381'][i]
+ const j=i>=13?(i-13)%4:i
+ ctx.fillStyle=i>=13?['#775036','#bcbfc3','#b8afa5','#293945','#a89e93','#57575a','#756c5f','#c4c0bb'][i-13]:['#355265','#6c737a','#504741','#8d735c','#565752','#aaa9a6','#875634','#828381'][i]
  ctx.fillRect(0,0,N,N)
- sheet(i<4?'build.webp':'materials.webp').then(img=>{
-  const w=img.width/2,h=img.height/2,tx=i%2,ty=(i>>1)&1
+ sheet(i>=17?'quarry44.webp':i>=13?'workshop44.webp':i<4?'build.webp':'materials.webp').then(img=>{
+  const w=img.width/2,h=img.height/2,tx=j%2,ty=(j>>1)&1
   ctx.drawImage(img,tx*w+4,ty*h+4,w-8,h-8,0,0,N,N)
   // Align opposite borders of natural materials using a feathered mirror.
-  if(i===4||i===6||i===7){
+  if(i>=13||i===4||i===6||i===7){
    const patch=ctx.getImageData(0,0,N,N),p=patch.data
    for(let d=0;d<13;d++)for(let j=0;j<N;j++){
     const k=.5*(1-d/13)**2

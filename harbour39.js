@@ -1,8 +1,9 @@
-import {ensemble} from './actors43.js?v=43'
+import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=44'
+import {ensemble} from './actors43.js?v=44'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=36'
+import {Block,prop,release} from './graphics.js?v=44'
 import {ease,clamp,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,{cos,sin,abs}=Math
 const sides=[-1,1], steel=0x536879, oil=0x142836, brass=0xffbb45, ice=0xe8ebdb, rust=0xeb5b38
@@ -96,129 +97,35 @@ function ocean(h){
    float m=noise(vec2(p.x*1.77-t*.63,p.y*9.-1.7*t+4.*n));
    float j=.6*n+.4*m-.5;
    float d=abs(eye.x+sin(sun)*eye.z+j*.43);
-   float glow=exp(-d*6.4)*(1.-eye.y*.87);
+   float glow=exp(-d*8.4)*(1.-eye.y*.87);
    vec3 c=mix(deep,sky,.54*pow(max(.0,1.-eye.y),4.)+.28*j+.045*swell);
    c=mix(c,fire,.47*glow);
    c+=.11*j+.07*m;
-   c+=vec3(1.,.85,.56)*smoothstep(.14,.37,j+.11*glow)*glow*2.3;
+   c+=vec3(1.,.85,.56)*smoothstep(.15,.39,j+.085*glow)*glow*1.68;
    // A broken virtual silhouette below the ferry rather than a second render pass.
    float mirror=(1.-smoothstep(19.,24.,abs(h.x-5.*eye.x+3.*j)))*(1.-smoothstep(5.,16.,abs(h.y)+j*13.));
    c=mix(c,vec3(.04,.15,.18)+vec3(.4,.46,.44)*smoothstep(7.,10.,h.y+j*5.),mirror*.72);
-   float edge=abs(h.y)-max(0.,min(5.65,(23.-h.x)*.67))-max(0.,-h.x-12.)*.19;
+   float edge=abs(h.y)-max(0.,min(5.3,(22.6-h.x)*.66))-max(0.,-h.x-13.)*.19;
    float wake=(1.-smoothstep(.05,2.2,abs(edge+.41*swell+2.*j)))*smoothstep(-60.,-18.,h.x)*(1.-smoothstep(21.,25.,h.x));
    float froth=1.-smoothstep(0.,1.,length((h+vec2(23.,0.))/vec2(10.,5.)));
-   c=mix(c,vec3(.85,.96,.98),clamp((wake*.8+froth)*(m+n)*power,0.,1.));
+   // The shadow, cabin lights and portholes stretch toward the eye
+   // along uneven ripples. No offscreen colour or depth pass is needed.
+   float side=smoothstep(4.8,6.3,h.y)*(1.-smoothstep(16.,23.,abs(h.x-eye.x*6.)));
+   float smear=noise(p*vec2(1.4,8.1)+vec2(t,-t*1.34));
+   float cabin=abs(fract((h.x-.9-eye.x*6.+j*1.2)/5.)-.5);
+   c+=vec3(1.,.58,.23)*side*(1.-smoothstep(.01,.16,cabin))*smoothstep(.44,.89,smear)*.49;
+   float roll=noise(vec2(h.x*.44+t,h.y*1.8+swell-t));
+   float churn=noise(p*vec2(2.5,6.4)+vec2(t*2.1,t*.66)+roll*2.);
+   float frothTrail=(1.-smoothstep(3.,10.,abs(h.y+1.9*j)))*smoothstep(-58.,-17.,h.x)*(1.-smoothstep(-22.,-18.,h.x));
+   float crest=clamp((wake*.84+froth*.93+frothTrail*.62)*power,0.,1.);
+   float foam=crest*(.24+.68*churn+.31*roll)+smoothstep(.41,.89,crest*churn)*.41;
+   c=mix(c,vec3(.69,.87,.9),min(foam,.97));
+   c+=vec3(.21,.25,.27)*smoothstep(.32,.64,churn*roll*crest);
+   c=mix(c,sky,.29*smoothstep(35.,145.,length(cameraPosition-v)));
    gl_FragColor=vec4(c,1.);
   }`})
  const sea=mesh(h,h.scene,new T.PlaneGeometry(510,395),mat,15,0,-84);sea.rotation.x=-pi/2
  h.sea=mat.uniforms
-}
-// Four lofts keep the bow flare and boot stripe continuous round the stem.
-function skin(h,parent,lower,upper,c){
- const stations=[[-21,4.5],[-18,5.2],[-12,5.48],[10,5.48],[15,4.92],[19,3.15],[22,1.18],[23,0]]
- const p=[],indices=[]
- for(const [x,w] of stations)for(const [y,f] of [lower,upper])for(const k of sides)p.push(x*(.83+f*.17),y,k*w*f)
- for(let i=4;i<p.length/3;i+=4){
-  for(const k of [0,1])indices.push(i+k-4,i+k-2,i+k,i+k-2,i+k+2,i+k)
-  indices.push(i-2,i-1,i+2,i+2,i-1,i+3)
- }
- indices.push(0,1,2,1,3,2)
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(indices)
- const hull=g.toNonIndexed();g.dispose();hull.computeVertexNormals()
- mesh(h,parent,hull,new T.MeshLambertMaterial({color:c,side:T.DoubleSide}))
-}
-function passenger(h){
- const boat=h.boat=put(h.scene,new T.Group()),b=new Block()
- skin(h,boat,[-.85,.81],[.45,.89],rust)
- skin(h,boat,[.45,.89],[2.35,.985],cobalt)
- skin(h,boat,[2.35,.985],[2.57,.995],brass)
- skin(h,boat,[2.57,.995],[3.3,1],ice)
- for(const [y,x,width,length] of [[3.3,-2,9.33,33],[6.05,1,8.23,25],[8.8,8,7.42,10.6]]){
-  const w=width/2,lo=x-length/2,hi=x+length/2,windows=Math.floor(length/1.68)
-  b.box(x,y+.58,0,length,1.17,width,ice)
-  b.box(x,y+1.8,0,length,1.44,width-.09,ink)
-  b.box(x,y+2.55,0,length+.54,.35,width+.6,ice)
-  b.box(x,y+2.735,0,length+.61,.09,width+.67,cobalt)
-  for(const side of sides){
-   for(let j=0;j<windows;j++){
-    const cx=lo+(j+.5)*length/windows
-    b.box(cx,y+1.77,side*(w-.028),length/windows-.14,1.19,.06,j%6===0?cream:j%7===1?0xe8b363:0x2c4e60,j%6===0?-2:-1)
-    if(j%3===1)b.box(cx+.36,y+1.77,side*(w+.012),.064,1.23,.042,trim)
-    b.box(cx-length/windows*.5,y+1.8,side*w,.08,1.36,.11,trim)
-   }
-   for(let j=-3;j<=3;j++)b.box(x+side*length*.5,y+1.76,j*width/7,.08,1.33,.105,trim)
-  }
-  for(let j=0;j<6;j++)b.box(hi+.046,y+1.83,(j-2.5)*width/6,.102,1.21,.097,ice)
- }
- for(const side of sides){
-  for(let j=-18;j<15;j++)b.box(j,3.79,side*5.02,.042,1,.046,steel)
-  for(let y of [3.94,4.28])b.box(-2,y,side*5.02,32.1,.048,.053,steel)
-  for(let j=0;j<3;j++){
-   const x=-12+j*6,z=side*4.36
-   b.box(x,7.09,z,4.7,.79,1.12,rust)
-   b.box(x,7.62,z,4.39,.36,.99,cream)
-   for(let k of sides)b.box(x+1.6*k,7.31,z,.106,1.32,1.21,steel)
-  }
-  for(let x=-18;x<=13;x+=2)b.box(x,1.82,side*5.31,.58,.37,.18,ink)
-  for(const x of [-15,11])b.box(x,5.74,side*4.86,1.8,.1,.14,cream,-2)
-  for(const x of [-14,-10,-8,-4,-2,2]){
-   b.box(x,6.61,side*4.35,.12,1.07,.13,steel)
-   b.box(x,6.51,side*4.39,.19,.8,.13,trim)
-  }
-  for(let j=0;j<7;j++){
-   const ax=14+j*1.25,z=side*[4.82,4.67,4.25,3.76,3,2.15,1.35,0][j]
-   const dz=side*[.15,.42,.49,.76,.85,.8,1.35][j]
-   b.box(ax,3.83,z,.065,1.07,.065,steel)
-   for(const y of [3.97,4.33])b.box(ax+.625,y,z-dz/2,Math.hypot(1.25,dz),.05,.05,steel,-1,Math.atan2(dz,1.25))
-  }
-  if(side===1)for(let j=0;j<6;j++){
-   const x=-16.4+j*5.5
-   b.box(x,4.55,4.76,.1,2.45,.13,ice)
-   b.box(x,5.73,4.83,.32,.16,.28,steel)
-   b.box(x,5.67,4.86,.15,.085,.25,cream,-2)
-  }
-  b.box(-7,10,side*1.6,3.6,4.14,1.75,cobalt,-1,0,.19)
-  b.box(-7.28,11.47,side*1.6,3.69,.58,1.84,brass,-1,0,.19)
-  b.box(-7.42,12.15,side*1.6,3.69,.65,1.81,ink,-1,0,.19)
-  b.box(10.9,11.66,side*3.56,.2,.22,.29,side>0?0x38ffad:0xff4037,-2)
- }
- b.add('winch',17.73,3.3,0,pi/2,.95)
- for(const k of sides){
-  b.add('mooring',19.65,3.3,1.12*k,pi/2,.72)
-  b.box(-20,3.86,k*2.25,1.02,1.09,1.31,trim)
-  for(let j=0;j<=3;j++)b.box(-20,4.06-j*.16,k*2.25,1.08,.08,1.04,ink)
-  b.box(19.72,2.34,k*2.77,1.04,.34,.062,ink,-1,k*.534)
- }
- b.box(20.78,5.07,0,.075,3.59,.075,steel)
- b.box(20.78,6.79,0,.14,.14,.14,cream,-2)
- b.box(-20.1,4.03,0,.1,1.42,.1,steel)
- b.box(-20.1,4.81,0,.13,.15,.13,cream,-2)
- b.box(6,13.62,0,.152,5,.164,trim)
- for(const y of [12.8,14.3,15.2])b.box(6,y,0,.15,.14,3.8-(y-12.7)*.7,steel)
- b.box(6,16.16,0,.2,.3,.2,cream,-2)
- for(let j=0;j<3;j++)b.box(1-j*2,9.3,0,1.73,.86,4,trim)
- for(const x of [-13,10])if(!h.soft)b.add('lifeRing',x,4.02,5.09,0,.82)
- put(boat,b.finish())
- const pennant=new T.PlaneGeometry(1.6,.78,6,2)
- h.flag=mesh(h,boat,pennant,new T.MeshBasicMaterial({color:0xf35130,side:T.DoubleSide}),19.98,6.26,0)
- const stripes=new Block()
- for(let n=0;n<3;n++){
-  stripes.box(-20.87,1.1+n*.27,0,.09,.092,6.8-n*.92,ice)
- }
- put(boat,stripes.finish())
-
- const sweep=new Block()
- sweep.box(0,0,0,2.78,.23,.35,ice)
- h.radar=put(boat,sweep.finish(),9,12.37,0)
- if(typeof document!=='undefined'){
-  const canvas=document.createElement('canvas')
-  canvas.width=512;canvas.height=128
-  const ctx=canvas.getContext('2d')
-  ctx.fillStyle='#14516b';ctx.fillRect(0,0,512,128);ctx.fillStyle='#f8e9ca';ctx.font='bold 90px Arial';ctx.textAlign='center';ctx.fillText('S E N D A',256,96)
-  const m=new T.CanvasTexture(canvas);m.colorSpace=T.SRGBColorSpace
-  mesh(h,boat,new T.PlaneGeometry(4.5,1.18),new T.MeshBasicMaterial({map:m}),5,1.51,5.49)
- }
 }
 function shade(h,x,z,w,l,parent=h.scene,angle=0){
  const g=new T.CircleGeometry(1,18)
@@ -239,7 +146,8 @@ function shore(h){
  // Old city, breakwater, harbour entrance, two cargo berths and viaduct.
  b.box(-58,.3,-109,300,2,38,steel)
  b.box(145,.5,-117,93,2.4,38,steel)
- for(let i=0;i<53;i++){
+ if(!h.soft)shoreline(h,rand)
+ else for(let i=0;i<53;i++){
   const x=i*7-176,height=5+rand(i,10)**2*32,z=-105-rand(i,11)*26
   if(x>58&&x<94)continue
   b.box(x,height*.38,z+5,6.32,height*.75,3.8,0x364a60)
@@ -267,10 +175,10 @@ function shore(h){
   }
  }
  // Lamps and horizontal rubbers give near-field depth cues during the pullback.
- b.box(0,.75,19.4,135,1.79,22.7,0x39424a)
- b.box(0,1.81,19.4,135,.38,22.74,0x526474,4)
+ b.box(0,.75,19.4,135,1.79,22.7,0x5f7884,17)
+ b.box(0,1.81,19.4,135,.38,22.74,0x9aacb9,18)
  // The service road connects to the mainland. Fence the turning head.
- b.box(0,.77,75.765,135,2.46,90,0x404d5d)
+ b.box(0,.77,75.765,135,2.46,90,0x9aacb9,18)
  b.box(67.21,2.15,19.4,.54,.3,22.74,steel)
  b.box(67.18,2.75,19.4,.146,.082,22.72,trim)
  for(let i=0;i<12;i++)b.box(67.18,2.48,8.44+i*2,.095,.64,.098,steel)
@@ -326,21 +234,6 @@ function shore(h){
  h.buoys=[-21,15,51,82].map(x=>put(h.scene,prop('buoy'),x,0,-17.45,0,.79))
  put(h.scene,b.finish())
 }
-function signal(h){
- const b=new Block(),p=h.pole=put(h.scene,new T.Group(),-8,2,9.05)
- b.box(0,.29,0,.54,.58,.52,brass)
- b.box(0,1.67,0,.17,3.32,.17,steel)
- b.box(0,3.39,0,.97,2.41,.32,ink)
- b.box(0,3.39,-.09,1.045,2.5,.34,trim)
- b.box(0,1.47,0,.285,.175,.26,brass)
- for(let j=0;j<3;j++){
-  const y=4.12-j*.73
-  b.box(0,y+.326,.21,.71,.07,.34,steel)
-  const disc=mesh(h,p,new T.CircleGeometry(.274,22),new T.MeshBasicMaterial(),0,y,.177)
-  h.lamps.push(disc)
- }
- put(p,b.finish())
-}
 function activity(h){
  const lamp=new T.MeshBasicMaterial({color:0xfff4bc})
  h.flash=mesh(h,h.scene,new T.SphereGeometry(1,10,6),lamp,28,19.6,-73.66)
@@ -361,7 +254,7 @@ function activity(h){
   return {g,wings}
  })
  // Glints and bow spray are actual camera-independent fragments.
- const g=new T.PlaneGeometry(1,1)
+ const g=new T.CircleGeometry(.5,7)
  g.rotateX(-pi/2)
  for(const [n,key,c] of [[h.soft?58:155,'foam',0xd7edef],[h.soft?40:146,'glints',0xffd18c]]){
   const mat=new T.MeshBasicMaterial({color:c,side:T.DoubleSide})
@@ -386,12 +279,14 @@ function createHarbour(world,id){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.115,420)
  const h=world.harbour39={scene,c:camera,id,materials:new Set(),palette:palettes[id+1],soft:!!world.r.software,sun:[.12,-.31,.14,.83,-.56,1.35,-.94][id+1],alt:id===5?.205:id===3?.09:.143,lamps:[]}
  scene.background=new T.Color(h.palette[1])
- scene.fog=new T.FogExp2(h.palette[1],id===-1?.0059:.0036)
+ scene.fog=new T.FogExp2(h.palette[1],id===-1?.0068:.0054)
  scene.add(new T.HemisphereLight(id<0?0xd5deee:0xfff5e2,0x577890,id<0?1.13:1.46))
  const key=new T.DirectionalLight(id<0?0xfdf4ee:0xffd6aa,id<0?1.37:2.24)
  key.position.set(21,22,-9);scene.add(key)
   // Near objects lead the CPU z-buffer; reserve sky fill for uncovered pixels.
- passenger(h);signal(h);shore(h);activity(h);ocean(h)
+ buildFerry(h);buildSignal(h)
+ if(!h.soft)halos(h)
+ shore(h);activity(h);ocean(h)
  if(typeof document!=='undefined')h.sky=sky(h)
  return h
 }
@@ -462,7 +357,7 @@ function handleLines(h,t,releaseAt,reduce){
  boat.position.set(52*gain,(reduce?.03:.12)*sin(t*1.46),-4.75*gate(0,13,ran)-4*gain)
  boat.rotation.z=reduce?0:.003*sin(t*1.15)
  boat.rotation.x=reduce?0:.009*cos(t*1.24)
- const power=id===-1?.24+.39*gate(14,29,t):id===0?.38*(1-gate(0,5,t)):.37+.63*gate(0,5,delta)
+ const power=id===-1?.07+.09*gate(14,29,t):id===0?.14*(1-gate(0,5,t)):.12+.88*gate(1.8,9,delta)
  h.sea.power.value=power
  h.sea.boat.value.set(boat.position.x,boat.position.z)
  h.sea.clock.value=t
@@ -508,7 +403,7 @@ function life(h,t,reduce){
   const x=rand(i,15),z=rand(i,26),p=.18+.82*abs(sin(t*1.7+i*.85))
   const depth=4-83*z
   const width=(x-.5)*(19+14*z)
-  m.makeScale((.15+.88*x)*p,1,.02+p*.16).setPosition(width+h.c.position.x+sin(h.sun)*(h.c.position.z-depth)+.39*sin(t+i),.03,depth)
+  m.makeScale((.12+.67*x)*p,1,.012+p*.09).setPosition(width+h.c.position.x+sin(h.sun)*(h.c.position.z-depth)+.39*sin(t+i),.03,depth)
   h.glints.setMatrixAt(i,m)
  }
  h.glints.instanceMatrix.needsUpdate=true
@@ -519,7 +414,7 @@ function life(h,t,reduce){
   const x=wake?-19-phase*12:21.8-f*42-phase*2
   const z=wake?(f-.5)*(7+3*phase):k*(Math.min(5.45,(23-x)*.69)+phase*1.6)
   const scale=power*sin(pi*phase)
-  m.makeScale(scale*(.8+f),1,scale*.37).setPosition(x+bx,.055+scale*.11,z+bz)
+  m.makeScale(scale*(.28+.42*f),1,scale*.16).setPosition(x+bx,.055+scale*.11,z+bz)
   h.foam.setMatrixAt(j,m)
  }
  h.foam.instanceMatrix.needsUpdate=true
@@ -531,6 +426,7 @@ export function harbour(world,endingId,seconds,reduce=false){
  handleLines(h,t,casts[endingId]??Infinity,reduce)
  view(h,t,world.c.aspect||1,reduce)
  life(h,t,reduce)
+ illuminate(h)
  h.c.updateMatrixWorld()
  ensemble(h.scene,h.c,t,'quay')
  world.r.render(h.scene,h.c)

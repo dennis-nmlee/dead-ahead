@@ -1,7 +1,8 @@
+import {fareCopy} from './sets44.js?v=44'
 // Senda. Camera positions are measured from the launch's stern. The free
 // end of the towline is the same piece of gear from first catch to handover.
 import * as T from './three.js'
-import {prop,Block} from './graphics.js?v=36'
+import {prop,Block} from './graphics.js?v=44'
 import {clamp,ease,rand} from './routes.js?v=36'
 import {model} from './models.js?v=36'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)
@@ -113,7 +114,7 @@ function stern(scene){
  // Use the same receipt, including its ink blot, on both sides of the cut.
  const note=new Block()
  note.add('carbon',0,-.19,0,0,2.35)
- if(typeof document!=='undefined')note.plane('36-048',-.095,.109,.012,.234,0,'#ffd767')
+ fareCopy(note.group)
  const copy=mount(papers,note.finish(),-.32,1.449,.27)
  const phone=mount(scene,prop('phone'),.023,1.029,.724,2.15)
  const scan=new Block()

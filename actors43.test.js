@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from './three.js'
 import {actor,perform,stride,ensemble} from './actors43.js'
-import {Block} from './graphics.js?v=36'
+import {Block} from './graphics.js?v=44'
 import {pose} from './opening41.js'
 
 test('A grounded foot stays still for the planting half of each step',()=>{
@@ -52,4 +52,31 @@ test('Porter signals to the driver on approach then resets for the original slip
  assert.ok(hands(1.7).y-hands(0).y>.34)
  assert.ok(hands(17).y>1.6)
  assert.ok(hands(19.75).y<1)
+})
+
+test('The mail guard, driver and claims officer have different uniforms and one draw per actor',()=>{
+ const uniforms=[4,8,11].map(m=>actor('guard',true,m))
+ const counts=new Set()
+ for(const o of uniforms){
+  const g=o.geometry,a=g.attributes
+  assert.equal(o.children.length,0)
+  assert.equal(a.position.count,a.garment.count)
+  assert.equal(a.position.count,a.normal.count)
+  assert.ok(g.index.count/3<10000)
+  counts.add(g.index.count)
+  const before=a.garment.array.slice()
+  perform(o,14,{lean:.27,reach:{'-1':[-.24,1.38,.59,1]}})
+  assert.deepEqual(a.garment.array,before)
+ }
+ assert.equal(counts.size,3)
+})
+test('Distant costumes use a smaller mesh and every triangle stays within its vertex buffer',()=>{
+ for(const role of ['worker','courier','commuter','guard','witness','umbrella']){
+  const g=actor(role).geometry,far=actor(role,false).geometry
+  assert.ok(far.index.count<g.index.count*.6)
+  for(const mesh of [g,far]){
+   assert.ok(mesh.index.array.every(i=>i<mesh.attributes.position.count))
+   assert.ok(mesh.attributes.normal.array.every(Number.isFinite))
+  }
+ }
 })

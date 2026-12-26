@@ -1,9 +1,10 @@
+import {headland,rockSurface} from './ridge44.js?v=44'
 // Both cars travel over the same measured roads as their passengers. Route
 // changes happen beyond the action windows, so a late vote cannot move a van.
 import {mirror} from './city.js?v=40'
 import {postalVan} from './van40.js?v=40'
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=36'
+import {Block,prop} from './graphics.js?v=44'
 import {rand,ease,clamp,point,speeds} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,ink=0x142128,steel=0x617378,signal=0xff4326,amber=0xffae28
 const sides=[-1,1]
@@ -344,7 +345,7 @@ function drive(w,s,id,k){
  return []
 }
 // A shattered lip on each outcrop breaks up the regular polyhedron silhouette.
-const crag=new T.DodecahedronGeometry(1,0)
+const crag=new T.DodecahedronGeometry(1,2)
 const vertices=crag.attributes.position
 for(let i=0;i<vertices.count;i++){
  const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
@@ -375,6 +376,7 @@ function stones(root,geometry,material,count){
 // Separate spur above the near bend. The first rock skips across the bonnet,
 // throwing gravel towards the car. The second fall blocks the distant fork.
 function rockfall(scene,blocked){
+ if(!largeRock.map){rockSurface(largeRock,4.65);rockSurface(stone,4.19)}
  const spur=mount(scene,new T.Group())
  const p=roadPos(7,4.91)
  spur.position.copy(p)
@@ -696,7 +698,8 @@ export function road(w,s,id){
    w.road.dash.wiper.rotation.z=.035+(w.road.dash.wiper.rotation.z-.035)*(1-tunnel)
    // Clouds blow across the exposed bend as the driver loses sight of it.
    const mist=ease((s.t-18.36)/3.58)*ease((27.38-s.t)/3.62)
-   if(w.scene.fog)w.scene.fog.density=.0105+.026*mist*(1-tunnel)
+   if(w.scene.fog)w.scene.fog.density=.0089+.026*mist*(1-tunnel)
+   headland(w,mist)
   }
  }
  if(w.fill){w.fill.position.copy(w.c.position);w.fill.position.y+=.83}

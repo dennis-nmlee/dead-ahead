@@ -1,0 +1,33 @@
+/* Keep the action in sight. Longer accounts open only on a still screen. */
+#page .account44{color:#e4ebeb;border-top:1px solid #94b6bf39;border-bottom:1px solid #94b6bf25;line-height:1.48}
+#page .account44 summary{cursor:pointer;display:flex;align-items:center;text-align:left;color:#8ed6cf;gap:12px;min-height:44px;font-size:.93rem;list-style:none}
+#page .account44 summary::-webkit-details-marker{display:none}
+#page .account44 summary:after{content:'+';margin-left:auto;font-size:1.32rem;font-weight:300}
+#page .account44[open] summary:after{content:'−'}
+#page .prose44{padding:1px 2px 12px;color:#dae5ea;line-height:1.53;font-size:1rem}
+#page .prose44 p+p{margin-top:.64em}
+#page .prose44 .eyebrow{margin:14px 0 5px}
+#page .prose44 .eyebrow:first-child{margin-top:0}
+#page .caption44{line-height:1.43}
+#page .account44 .prose44 p,#page .prose44 p{font-size:1rem;line-height:1.5;color:inherit}
+#page .memo44{border-left:2px solid #b28e57;padding:0 0 0 14px}
+#page .memo44 p{color:#d8e1e3}
+#page .memo44 .eyebrow{margin:0 0 5px}
+#page.intro .stack{gap:10px;min-width:0}
+#page.intro .photo{width:100%;aspect-ratio:16/9;max-height:clamp(118px,27dvh,288px);box-shadow:0 10px 35px #0004}
+#page.intro .shell,#page.debrief .shell{gap:12px}
+#page.intro .story44{color:#eaf2f1}
+#page.intro .hero h2{font-size:clamp(1.33rem,4vw,1.65rem)}
+#page.intro .account44 summary{font-size:.91rem}
+#page .library44>summary{letter-spacing:.01em;font-weight:600}
+#page .library44 .account44 summary{font-size:.93rem;color:#e9bd7a}
+@media(min-aspect-ratio:6/5) and (min-width:701px){
+ #page.intro .photo{max-height:none}
+ #page.intro .shell{gap:4vw}
+}
+@media(max-height:700px) and (orientation:portrait){
+ #page.intro .photo{max-height:20dvh}
+ #page.intro .stack{gap:7px}
+ #page .caption44{font-size:.96rem;line-height:1.37}
+}
+@media(max-width:390px){#page.intro .shell{padding-left:15px;padding-right:15px}}

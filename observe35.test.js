@@ -6,7 +6,7 @@ import {lens} from './cinema.js?v=36'
 import {waves,plan,couriers} from './salvo.js?v=36'
 import {pick,project} from './picking.js?v=36'
 import {block} from './blocks.js?v=36'
-import {Block,release} from './graphics.js?v=36'
+import {Block,release} from './graphics.js?v=44'
 const scenes=[3,4,8,10,11]
 
 test('civilian actions fit between story beats and never create escort drones',()=>{

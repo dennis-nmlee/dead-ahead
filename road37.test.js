@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera} from './three.js'
 import {block} from './blocks.js?v=36'
-import {Block,release} from './graphics.js?v=36'
+import {Block,release} from './graphics.js?v=44'
 import {project,pick} from './picking.js?v=36'
 import {road} from './road37.js'
 test('Real road geometry exposes both plates, the radio van and both avalanche lanes',t=>{

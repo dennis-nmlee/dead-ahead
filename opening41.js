@@ -2,8 +2,8 @@
 // are in this fixed street frame, independent of the moving van and lens.
 import * as T from './three.js'
 import {ease,clamp} from './routes.js?v=36'
-import {model} from './models.js?v=36'
-import {Block} from './graphics.js?v=36'
+import {tailor,wardrobe} from './cast44.js?v=44'
+import {Block} from './graphics.js?v=44'
 const V=T.Vector3,up=new V(0,1,0),dirs=[-1,1],pi=Math.PI
 const gate=(t,a,b)=>ease((t-a)/(b-a))
 const ink=0x14202c,silver=0xc0d1d5,navy=0x334450,orange=0xeb5622,glove=0x382e26
@@ -34,65 +34,33 @@ function part(parent,key,make){
  const mesh=new T.Mesh(patterns.get(key),cloth)
  parent.add(mesh);return mesh
 }
+// The slip solver animates rigid meshes rather than updating vertex buffers.
+// Extract its panels from the same pattern as the port and mill crew.
+const porterPanels=new Map(),uniformMaterial=wardrobe()
 function uniform(actor){
- // Use the district worker's head and vest. Isolate the face above the
- // collar and the jacket inside the shoulder seams, leaving limbs free.
- const worker=model('worker')
- const chest=part(actor,'coat',(oval,box,_,stamp)=>{
-  for(const m of worker.children){
-   const {x,y}=m.position
-   if((y===0||y>=.88&&y<1.46)&&Math.abs(x)<.2){
-    m.updateMatrix()
-    stamp(m.geometry,m.material.color,new T.Matrix4().makeTranslation(0,-.89,0).multiply(m.matrix))
-   }
+ if(!porterPanels.size){
+  const {g,spans}=tailor('worker')
+  for(const [key,[a,b]] of Object.entries(spans)){
+   const panel=new T.BufferGeometry()
+   for(const [name,attrib] of Object.entries(g.attributes))
+    panel.setAttribute(name,new T.BufferAttribute(attrib.array.slice(a/3*attrib.itemSize,b/3*attrib.itemSize),attrib.itemSize))
+   const index=[]
+   for(const i of g.index.array)if(i>=a/3&&i<b/3)index.push(i-a/3)
+   panel.setIndex(index)
+   porterPanels.set(key,panel)
   }
-  oval(navy,0,-.046,0,.199,.119,.155)
-  box(ink,0,.02,0,.386,.045,.27)
- })
- const head=part(chest,'helmet',(oval,box,_,stamp)=>{
-  for(const m of worker.children)if(m.position.y>=1.46){
-   m.updateMatrix()
-   stamp(m.geometry,m.material.color,new T.Matrix4().makeTranslation(0,-1.477,0).multiply(m.matrix))
-  }
-  oval(0x573329,0,.046,.069,.086,.063,.053)
-  for(const d of dirs){
-   oval(0xecdac0,d*.04,.128,.131,.018,.008,.006)
-   oval(ink,d*.04,.128,.136,.007,.008,.004)
-   box(0xffd658,d*.059,.298,0,.013,.021,.165)
-  }
- })
- head.position.y=.587
+ }
+ function build(key,parent=actor,y=0){
+  const o=new T.Mesh(porterPanels.get(key),uniformMaterial)
+  parent.add(o);o.position.y=y;return o
+ }
+ const chest=build('body'),head=build('head',chest,.578),eyes=build('eyes',head,.141)
+ build('lip',head,.076)
  const limbs=dirs.map(d=>({
-  thigh:part(actor,'trouser',(ball,b,tube)=>{
-   tube(navy,-.025,.43,.114,.084);ball(navy,0,.43,0,.089,.093,.089)
-   tube(0x263442,.38,.44,.09,.089)
-  }),
-  leg:part(actor,'calf',(o,b,tube)=>{
-   tube(navy,0,.43,.087,.066);tube(silver,.258,.301,.081,.078)
-   tube(ink,.337,.442,.078,.08)
-  }),
-  shoe:part(actor,'boot',(ball,b,tube)=>{
-   ball(0x242530,0,-.015,.056,.084,.075,.154)
-   b(ink,0,-.074,.044,.145,.037,.273)
-   ball(ink,0,-.038,.149,.078,.049,.069)
-   tube(0x382e28,-.035,.082,.075,.084)
-   for(let j=0;j<3;j++)b(0x998979,0,.053-j*.009,.078+j*.027,.079,.009,.009)
-  }),
-  sleeve:part(actor,'sleeve',(ball,b,tube)=>{
-   ball(orange,0,0,0,.094,.092,.099);tube(orange,0,.311,.093,.073)
-   tube(silver,.179,.221,.086,.083)
-   ball(0xcf431c,0,.31,0,.075,.073,.076)
-  }),
-  cuff:part(actor,'cuff',(ball,b,tube)=>{
-   tube(orange,0,.257,.074,.059);tube(ink,.246,.291,.062,.054)
-  }),
-  hand:part(actor,'mitten'+d,(oval,b)=>{
-   oval(glove,0,.046,0,.054,.078,.039)
-   oval(glove,-d*.041,.029,.012,.028,.053,.026)
-   for(let i=-1;i<3;i++)oval(0x554335,i*.021-.01,.103,.009,.014,.042-.004*Math.abs(i),.023)
-  })
+  thigh:build('thigh'+d),leg:build('shin'+d),shoe:build('shoe'+d),
+  sleeve:build('arm'+d),cuff:build('wrist'+d),hand:build('hand'+d)
  }))
- return {chest,head,limbs}
+ return {chest,head,eyes,limbs}
 }
 // A bend plane fixes which way the elbow or knee folds. Both segments
 // meet at the circle of intersection of the two joint spheres.
@@ -188,7 +156,7 @@ function drain(root){
  })
 }
 export function makePorter(world){
- const root=new T.Group(),actor=new T.Group(),{chest,head,limbs}=uniform(actor)
+ const root=new T.Group(),actor=new T.Group(),{chest,head,eyes,limbs}=uniform(actor)
  const spray=drain(root)
  world.actor.visible=false
  root.add(actor);world.scene.add(root)
@@ -208,6 +176,7 @@ export function makePorter(world){
   chest.position.copy(hips);chest.rotation.copy(attitude)
   const nod=assist?.22*gate(age,1.93,2.19)*(1-gate(age,2.19,2.54)):0
   const glance=gate(t,25.11,25.78)*rise-.63*gate(t,.35,1.44)*(1-gate(t,3.4,4.38))
+  eyes.scale.y=Math.min(1,Math.abs(Math.sin((t+.9)*1.02))*13)
   head.rotation.set(.08+.10*skid-.12*rise+.22*low+.08*Math.sin(t*2.4)+nod,-.29+.145*Math.sin(t*1.68)+.41*rise+glance,-.15*low)
   limbs.forEach(({thigh,leg,shoe,sleeve,cuff,hand},i)=>{
    const d=dirs[i],hip=new V(.102*d,0,0).applyEuler(attitude).add(hips)
@@ -216,7 +185,7 @@ export function makePorter(world){
    span(thigh,hip,knee,.43);span(leg,knee,ankle,.43)
    shoe.position.copy(ankle);shoe.rotation.set(i?-.30*low:0,.92*(1-skid)+d*.29,0)
    const elbow=bend(shoulder,palm,new V(d*.52,-.82,-.82),.313,.299)
-   span(sleeve,shoulder,elbow,.31);span(cuff,elbow,palm,.29)
+   span(sleeve,shoulder,elbow,.292);span(cuff,elbow,palm,.262)
    span(hand,palm,palm.clone().add(palm.clone().sub(elbow).normalize()),1)
    if(!i)hand.quaternion.slerp(new T.Quaternion().setFromUnitVectors(up,new V(-.72,0,.694).normalize()),brace)
   })

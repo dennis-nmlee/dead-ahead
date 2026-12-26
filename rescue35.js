@@ -1,8 +1,8 @@
 // Ostra harbour. The rescue launch shares its forward camera with Safiya.
 // Its own coordinate frame is in metres. The FPV feed resumes after the throw.
 import * as T from './three.js'
-import {basin} from './fpv.js?v=36'
-import {Block,prop,release} from './graphics.js?v=36'
+import {basin} from './fpv.js?v=44'
+import {Block,prop,release} from './graphics.js?v=44'
 import {ease,clamp} from './routes.js?v=36'
 import {project} from './picking.js?v=36'
 const V=T.Vector3,pi=Math.PI

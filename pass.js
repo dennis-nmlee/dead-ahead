@@ -1,10 +1,12 @@
+import {woodland} from './conifer44.js?v=44'
+import {rockSurface} from './ridge44.js?v=44'
 // The Miren pass follows a cut through fractured slate. Rock faces are sampled
 // at the same intervals as the tarmac, including on both sides of every fork.
 import * as T from './three.js'
 import {point,split,amp,rand} from './routes.js?v=36'
 const sides=[-1,1], asphalt=0xb0bec9, orange=0xfe832d, yellow=0xf9c657, offwhite=0xfbeed3, steel=0x546271
 const alpine=new T.MeshStandardMaterial({flatShading:true,roughness:1,color:0x878d8a})
-const crag=new T.DodecahedronGeometry(1), rock=new T.MeshStandardMaterial({flatShading:true,roughness:1})
+const crag=new T.DodecahedronGeometry(1,1), rock=new T.MeshStandardMaterial({flatShading:true,roughness:1})
 const bank=new T.MeshPhongMaterial({flatShading:true,vertexColors:true,side:T.DoubleSide})
 const bend=t=>Math.sin(t*.211)+.47*Math.cos(t*.079)
 const marks=['MIREN  08','PASS  06','HOSTEL  04','MIREN  02','DEPOT  01']
@@ -12,6 +14,7 @@ const post=['01   ·   A','02   ·   B','03   ·   C','04   ·   D','05   ·   E
 function ridge({m,n,b,seed,r}){
  const v=[],c=[],ind=[],hill=m===7
  const tint=new T.Color(),stone=0x46504f
+ if(!alpine.map){rockSurface(alpine,3.68);rockSurface(rock,3.35);rockSurface(bank,2.85)}
  const faces=new T.InstancedMesh(crag,hill?alpine:rock,hill?48:14)
  const transform=new T.Matrix4(),scale=new T.Vector3()
  for(const sign of sides){
@@ -31,6 +34,9 @@ function ridge({m,n,b,seed,r}){
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ind);g.computeVertexNormals()
+ const uv=[]
+ for(let i=0;i<v.length;i+=3)uv.push(v[i+2]*.154,(v[i+1]+v[i]*.26)*.154)
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const mesh=new T.Mesh(g,bank);mesh.userData.local=true;b.group.add(mesh)
  for(let h=0;h<faces.count;h++){
   const t=n+r(h)*6,q=h%3===0?1:-1,[x,y,z]=point(m,t,q)
@@ -45,7 +51,7 @@ function terrain(ctx){
  const {m,n,j,road,add,box,r}=ctx,camp=m===8,w=camp?3.5:4.5
  for(const d of [-1,0,1]){
   road(d,0,-.09+.006*d,w*2+3,camp?0x8d856b:0x646864,5)
-  road(d,0,d*.009,w*2,camp?0xc8bba5:asphalt,camp?5:4)
+  road(d,0,d*.009,w*2,camp?0xb7b6ad:0xe0ebf4,camp?17:18)
   // Only paint independent lanes. Three overlapping road ribbons otherwise
   // draw a crosshatch of contradictory lines through the merge and fork.
   if(!camp)for(let k=0;k<12;k++){
@@ -80,7 +86,7 @@ function terrain(ctx){
   }
  }
 }
-export function pass(ctx){ridge(ctx);terrain(ctx);if(ctx.m===7)mountain(ctx);else shelter(ctx)}
+export function pass(ctx){ridge(ctx);terrain(ctx);if(ctx.m===7)mountain(ctx);else shelter(ctx);woodland(ctx.b)}
 function mountain(ctx){
  const {n,i,j,r,b,add,box,t}=ctx
  // The high road has an open gorge. The low road ducks through a gallery.

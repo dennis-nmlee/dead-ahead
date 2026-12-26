@@ -1,11 +1,11 @@
 import {airReply} from './rhythm43.js?v=43'
 import {witness} from './witness41.js?v=41'
 import {printFrame} from './focus40.js?v=40'
-import {routeDelta,extraDelta} from './tempo40.js?v=43'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=43'
-import {harbour,clearHarbour} from './harbour39.js?v=43'
-import {approach,clearApproach} from './approaches39.js?v=43'
-import {objects,clearObjects} from './objects39.js?v=43'
+import {routeDelta,extraDelta} from './tempo40.js?v=44'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=44'
+import {harbour,clearHarbour} from './harbour39.js?v=44'
+import {approach,clearApproach} from './approaches39.js?v=44'
+import {objects,clearObjects} from './objects39.js?v=44'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=39'
@@ -16,9 +16,9 @@ import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
 import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=43'
-import {ui,num,lang} from './ui.js?v=43'
+import {ui,num,lang} from './ui.js?v=44'
 import {sound} from './audio.js?v=43'
-import {World} from './world.js?v=43'
+import {World} from './world.js?v=44'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -46,8 +46,18 @@ const insert=document.createElement('div')
 insert.id='insert39';hud.append(insert)
 let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
 const preload=new Image(),portraits=new Image()
+const surfaceCache=new Map()
 function prefetch(m){
  if(!Number.isInteger(m)||m>11)return
+ // Only fetch detailed surfaces as their first chapter comes into view.
+ const textures=m===7?['quarry44.webp','miren44.webp','workshop44.webp']:
+  [6,8,9,10,11].includes(m)?['quarry44.webp','workshop44.webp']:
+  [3,4,5].includes(m)?['workshop44.webp']:[]
+ for(const name of textures)if(!surfaceCache.has(name)){
+  const image=new Image();surfaceCache.set(name,image)
+  image.onerror=()=>surfaceCache.delete(name)
+  image.src=new URL(name,import.meta.url).href
+ }
  proof.warm(m)
  still.preload(m)
  if(atlas[m]>0)preload.src=atlas[m]<4?'details39a.webp':'details39b.webp'

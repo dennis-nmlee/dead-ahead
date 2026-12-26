@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera} from './three.js'
 import {mill} from './mill37.js'
 import {project,pick} from './picking.js?v=36'
-import {release} from './graphics.js?v=36'
+import {release} from './graphics.js?v=44'
 test('Ostra breaker, case and decoy remain visible and ray-pickable on both duct routes',()=>{
  const w={scene:new Scene(),c:new PerspectiveCamera(),opt:{}}
  const s={t:0,seed:19,routes:[],done:{},at:{}}

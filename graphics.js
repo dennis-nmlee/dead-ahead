@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {footprint,texture,finishShader} from './surfaces.js?v=36'
+import {footprint,texture,finishShader} from './surfaces.js?v=44'
 import {model} from './models.js?v=36'
 const V=T.Vector3,M=T.Matrix4,cache={},tiles={},cube=new T.BoxGeometry()
 const mat=i=>{
@@ -7,7 +7,12 @@ const mat=i=>{
  const p={vertexColors:true,side:T.DoubleSide}
  if(i>=0)p.map=texture(T,i)
  if(i===-2||i>=0&&i<4)return tiles[i]=new T.MeshBasicMaterial(p)
- const tile=new T.MeshPhongMaterial({...p,shininess:i===12?5:i===4?56:i===5?46:32,specular:i===12?0x040404:i===4?0x75899d:i===5?0x56585b:0x2a2f35})
+ const tile=new T.MeshPhongMaterial({...p,shininess:i===19||i===17?6:i===13?62:i===14?76:i===12?5:i===4?56:i===5?46:32,specular:i===12?0x040404:i===4?0x75899d:i===5?0x56585b:0x2a2f35})
+ if(i>=13){
+  // Reuse the mipmapped colour texture for grazing-light relief.
+  tile.bumpMap=p.map
+  tile.bumpScale=([.002,.0006,.0007,.0004,.003,.003,.019,.002][i-13])
+ }
  tile.onBeforeCompile=finishShader
  tile.customProgramCacheKey=()=>'surface-v1'
  return tiles[i]=tile
@@ -48,7 +53,7 @@ function geometry(b){
  for(const [k,v] of Object.entries({position:b.p,normal:b.n,color:b.c,uv:b.u,finish:b.f}))g.setAttribute(k,new T.Float32BufferAttribute(v,k==='uv'?2:k==='finish'?4:3))
  g.setIndex(b.i);g.computeBoundingBox();return g
 }
-const batch=(k=-1)=>({p:[],n:[],u:[],i:[],c:[],f:[],k,shine:k===12?0:k===9?.03:k>=7?.77:k===5?.42:.24})
+const batch=(k=-1)=>({p:[],n:[],u:[],i:[],c:[],f:[],k,shine:k>=13?[.28,.9,.12,.23,.05,.08,.025,.45][k-13]:k===12?0:k===9?.03:k>=7?.77:k===5?.42:.24})
 export function proto(name){
  if(cache[name])return cache[name]
  const obj=model(name),b=batch()
@@ -73,6 +78,11 @@ export class Block {
  constructor(){this.group=new T.Group();this.bins={};this.objs={}}
  bin(k){return this.bins[k]??=batch(k)}
  box(x,y,z,w,h,d,c,k=-1,yaw=0,roll=0){write(this.bin(k),cube,transform(x,y,z,w,h,d,yaw,roll),new T.Color(c),1,null,[w,h,d,x,y,z,yaw||roll])}
+ // Bake turned parts and rounded housings into the existing material batch.
+ form(g,x,y,z,w,h,d,c,rx=0,ry=0,rz=0,k=-1){
+  const matrix=new M().makeRotationFromEuler(new T.Euler(rx,ry,rz)).scale(new V(w,h,d)).setPosition(x,y,z)
+  write(this.bin(k),g,matrix,new T.Color(c))
+ }
  plane(text,x,y,z,w,yaw=0,color){
   const m=new T.Mesh(face,sign(text,color));m.position.set(x,y,z);m.rotation.y=yaw;m.scale.set(w,w*.195,1);this.group.add(m)
  }

@@ -1,8 +1,9 @@
-import {actor,perform} from './actors43.js?v=43'
+import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp} from './sets44.js?v=44'
+import {actor,perform} from './actors43.js?v=44'
 // Physical staging for the five walking interiors and the quay.
 // All measurements are in metres. Furniture stays fixed as the lens travels.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=36'
+import {Block,prop} from './graphics.js?v=44'
 import {point,ease,speeds} from './routes.js?v=36'
 const V=T.Vector3
 const gold=0xfebb38,ink=0x172637,trim=0x829599,ivory=0xeae2c8
@@ -42,15 +43,18 @@ function stage(w){
  const ahead=new V(...point(m,h-.4));r.lookAt(ahead)
  const kit={r}
  const human=(name,x,z,k=1,yaw=0)=>{
-  const o=place(r,actor(name),x,.008,z,yaw,k)
+  const o=place(r,actor(name,true,m),x,.008,z,yaw,k)
   shadow(r,o)
   return o
  }
  const leg=(b,x,z)=>b.box(x,.48,z,.036,.91,.05,trim,7)
  function desk(width,wood){
   build(r,0,0,0,b=>{
-   b.box(0,.92,0,width,.085,.74,wood?0x815340:trim,wood?5:7)
+   b.box(0,.92,0,width,.085,.74,wood?0xffedda:0xa5bcc8,wood?13:14)
    b.box(0,.83,0,width-.02,.12,.69,ink)
+   b.box(0,.954,.371,width-.03,.012,.007,0xb5bdb6,14)
+   b.box(0,.804,.347,width-.08,.006,.019,wood?0x5fa791:gold,-2)
+   if(m!==8)b.box(0,.964,0,1.59,.003,.712,0xcce0e9,16)
    for(const x of [-1,1])for(const z of [-1,1])leg(b,x*(width/2-.09),z*.27)
    b.box(0,.4,-.26,width-.17,.55,.052,ink)
    b.plane('U48    /    36-048',0,.51,-.224,.59)
@@ -115,6 +119,7 @@ function stage(w){
   })
  }else if(m===8){
   kit.bus=place(r,prop('bus'),-1.95,.01,-5.75,Math.PI)
+  coachDetails(kit.bus,r)
   kit.family=[human('courier',.37,3.65,1,-.23),human('worker',-.28,3.35,.96,.12)]
   kit.family.push(place(r,prop('suitcase'),.87,.016,3.68,0,.85))
   desk(1.68,false)
@@ -131,29 +136,16 @@ function stage(w){
  }else if(m===10){
   desk(2.65,true)
   kit.rows=[]
-  build(r,0,.97,0,b=>{
-   b.box(0,.55,0,1.56,1.03,.07,ink,7)
-   b.box(0,.064,-.04,.15,.128,.18,trim)
-   b.box(0,.006,0,.68,.015,.46,ink)
-   for(let j=0;j<5;j++)b.box(1,.039+j*.026,.01,.34,.025,.46,j%2===0?ivory:0x977243)
-   b.add('radio',-.94,0,0,.17,1)
-   b.plane('U48   /   AUDIT',0,.975,.046,.64,0,'#b6ceda')
-  })
-  for(let i=0;i<3;i++){
-   const row=build(r,0,1.726-i*.265,.043,b=>{
-    b.box(0,0,0,1.42,.242,.019,0x27404a)
-    b.plane(['17:00    ENO','18:00    VALE','09:00    • • •'][i],0,0,.013,1.062,0,i===2?'#ffcd75':'#faebd0')
-    b.box(-.638,0,.012,.012,.137,.011,[0x84b3aa,0xed8d5c,0xe1be77][i],-2)
-   })
-   kit.rows.push(row)
-  }
-  kit.signature=build(r,0,1.196,.067,b=>b.plane('09:00   IRENA',0,0,.005,1.062,0,'#ffcd75'))
+  build(r,0,.97,0,terminal)
+  for(let i=0;i<3;i++)kit.rows.push(build(r,0,1.795-i*.265,.043,b=>ledgerRow(b,i)))
+  kit.signature=build(r,0,1.265,.045,b=>ledgerRow(b,2,true))
  }else if(m===11){
   const gate=speeds[m]*(h-7.8)
   const pos=new V(...point(11,7.8))
   r.updateWorldMatrix(true,false);r.worldToLocal(pos)
   const base=place(r,new T.Group(),pos.x,0,gate)
   kit.gateX=pos.x
+  gateDetail(base)
   build(base,0,0,0,b=>{
    b.box(-.77,.71,0,.43,1.42,.54,ink,7)
    b.box(-.77,1.04,.26,.37,.57,.08,0xfeb539)
@@ -173,21 +165,9 @@ function stage(w){
   })
   desk(2.48,false)
   kit.officer=human('guard',.48,-.73,1,-.32)
-  build(r,0,.972,0,b=>{
-   b.box(-.025,.041,0,.93,.08,.62,0xd8c194)
-   b.plane('U48',-.03,.044,.319,.32)
-   b.box(-.72,.051,0,.28,.103,.32,ink)
-   b.box(-.72,.106,0,.23,.014,.26,0x89251b)
-   b.add('radio',.84,0,0,0,1.28)
-  })
-  kit.stamp=build(r,0,1.071,.05,b=>{
-   b.box(0,.07,0,.48,.135,.313,0xb52e1e)
-   b.box(0,.008,0,.485,.02,.32,ink)
-   b.box(0,.21,0,.092,.18,.091,trim,7)
-   b.box(0,.3,0,.28,.082,.149,0xd83a20)
-   b.plane('U48',0,.075,.163,.377)
-  })
-  kit.seal=build(r,0,1.067,.09,b=>{b.plane('17:42   U48',0,0,0,.49,0,'#ffc6a6')})
+  portDesk(r)
+  kit.stamp=build(r,0,1.039,.05,timestamp)
+  kit.seal=build(r,0,1.040,.09,b=>{b.plane('17:42   U48',0,0,0,.49,0,'#ffc6a6')})
   kit.seal.rotation.x=-Math.PI/2
  }
  return kit
@@ -276,24 +256,24 @@ export function walking(w,s,id,rig){
   if(id===5)offer(k.log,1,0,.09,0)
  }else if(m===10){
   const first=ease((t-5.05)/3)*ease((26-t)/3.7),sig=at(0,.5,21.01)
-  k.signature.visible=sig>.04;k.signature.position.y=1.188+.008*sig
-  k.rows[1].position.z=.043+.046*at(5)
-  push(-.49+.39*first,1.55,2.51-.94*first,0,1.5-.19*sig-(a>1?.34:.135)*ease((t-22)/2.5),0,46-6*first,57-4*first,3.7,3)
+  k.rows[2].visible=sig<=.04;k.signature.visible=sig>.04;k.signature.position.y=1.265
+  k.rows[1].position.z=.043+.009*at(5)
+  push(-.49+.39*first,1.55,2.51-.94*first,0,1.57-.19*sig-(a>1?.34:.135)*ease((t-22)/2.5),0,46-6*first,57-4*first,3.7,3)
   if(id===5||id===0)k.rows.forEach((o,i)=>{if(id===5&&i<2||id===0&&i===2)offer(o,+(i===1),0,0,.016)})
  }else{
   const gate=at(1,1.15,8.68),pull=ease((t-18)/3.6)
   k.arm.rotation.z=gate*1.53
   k.button.position.z=.33-.065*gate
   const stamped=at(5,.62)
-  k.stamp.position.set(-.65*stamped,1.071+.38*Math.sin(Math.PI*stamped)+.076*stamped,.05)
+  k.stamp.position.set(-.65*stamped,1.039+.301*Math.sin(Math.PI*stamped)-.004*stamped,.05)
   k.seal.visible=stamped>.25
   const reach=window(12.3,19.38,.71)*(1-stamped)
   play(k.officer,t,{seed:1.69,nod:.24*reach+.15*Math.sin(Math.PI*stamped),lean:.29*reach+.12*window(19.3,21.5),
     look:-.34*reach+.27*window(19.71,24.2),twist:-.21*reach,reach:{'-1':[-.24,1.38,.59,reach],1:[.34,1.24,.48,window(20.14,23.7)]}})
   push(k.gateX-.38,1.44,speeds[m]*(arrival[m]-7.8)+2.24,k.gateX-.52,1.1,speeds[m]*(arrival[m]-7.8),44,39,1.5,2.68)
-  push(.3+.4*pull,1.59,1.61+1.4*pull,.175*pull,1.24+.14*pull,0,37+16*pull,42+14*pull,8.65,4.26)
+  push(.224+.476*pull,1.592,1.127+1.883*pull,.175*pull,1.238+.142*pull,0,39+14*pull,42+14*pull,8.65,4.26)
   if(id===1)offer(k.button,1,0,0,.08)
-  if(id===5)offer(k.stamp,1,0,.08,.16)
+  if(id===5)offer(k.stamp,1,0,.157,.052)
  }
  return pts
 }

@@ -1,7 +1,7 @@
 // Ostra, from the cargo apron to the outer buoy. All distances in metres.
 // The flight, the chase and the rescue share one lens and one world clock.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=36'
+import {Block,prop} from './graphics.js?v=44'
 import {model} from './models.js?v=36'
 import {clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)
