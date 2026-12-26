@@ -25,128 +25,204 @@ function gain(dest, level = 1) {
 function blend(param, target, seconds = .015) {
   param.setTargetAtTime(target, time(), seconds)
 }
+// One path for recorded voices, environmental beds, score and one-shot effects.
+// The compressor handles sustained level. The oversampled curve catches only
+// the remaining transients, leaving ordinary samples and quiet passages linear.
+function output(){
+  master = gain(ctx.destination, 0)
+  const shaper = ctx.createWaveShaper()
+  const transfer = new Float32Array(8193), knee=.71, top=.887
+  for(let i=0;i<transfer.length;i++){
+    const v=i/1024-4,a=Math.abs(v)
+    transfer[i]=Math.sign(v)*(a<=knee?a:knee+(top-knee)*Math.tanh((a-knee)/(top-knee)))
+  }
+  shaper.curve=transfer
+  shaper.oversample='2x'
+  shaper.connect(master)
+  const safety=ctx.createDynamicsCompressor()
+  safety.threshold.value=-9
+  safety.knee.value=6
+  safety.ratio.value=5
+  safety.attack.value=.003
+  safety.release.value=.14
+  // WaveShaper inputs span [-1, 1]. Scale down by four before the
+  // transfer function so its input retains 12 dB of extra headroom.
+  safety.connect(gain(shaper,1.37/4))
+  backing=gain(safety)
+  spoken=gain(safety,1.06)
+  fx=gain(backing,0)
+  score=gain(backing,0)
+  duck=gain(score)
+  lowpass=filter(duck,'lowpass',12600,.45)
+}
 function mix(m, f, off) {
-  music = bound(m)
-  effects = bound(f)
-  mute = !!off
-  if (!ctx) return
-  blend(score.gain, music * .73)
-  blend(fx.gain, effects)
-  blend(master.gain, mute ? 0 : .98)
+  music=bound(m)
+  effects=bound(f)
+  mute=!!off
+  if(!ctx)return
+  blend(score.gain,music*1.02)
+  blend(fx.gain,effects)
+  // An extra 0.63 dB after reconstruction protects inter-sample peaks.
+  blend(master.gain,mute?0:.93)
 }
 function unlock() {
-  const AC = window.AudioContext || window.webkitAudioContext
-  if (!AC) return
-  if (!ctx) {
-    try { ctx = new AC({latencyHint:'interactive'}) } catch { return }
-    master = gain(ctx.destination, 0)
-    const safety = ctx.createDynamicsCompressor()
-    safety.threshold.value = -8
-    safety.knee.value = 6
-    safety.ratio.value = 12
-    safety.attack.value = .003
-    safety.release.value = .17
-    safety.connect(master)
-    backing = gain(safety)
-    spoken = gain(safety)
-    fx = gain(backing)
-    score = gain(backing)
-    duck = gain(score)
-    lowpass = filter(duck, 'lowpass', 12600, .45)
-    delay = ctx.createDelay(.5)
-    delay.delayTime.value = .13
-    delay.connect(gain(fx, .18))
-    noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate)
-    let values = noise.getChannelData(0)
-    for (let i = 0; i < values.length; i++) values[i] = Math.random() * 2 - 1
-    // Prime WebKit on the same stack as the gesture.
-    const first = ctx.createBufferSource()
-    first.buffer = ctx.createBuffer(1, 16, ctx.sampleRate)
+  const AC=window.AudioContext||window.webkitAudioContext
+  if(!AC)return
+  if(!ctx){
+    try{ctx=new AC({latencyHint:'interactive'})}catch{return}
+    output()
+    delay=ctx.createDelay(.5)
+    delay.delayTime.value=.13
+    delay.connect(gain(fx,.18))
+    noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+    const values=noise.getChannelData(0)
+    for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1
+    const first=ctx.createBufferSource()
+    first.buffer=ctx.createBuffer(1,16,ctx.sampleRate)
     first.connect(master)
     first.start()
-    mix(music, effects, mute)
-    setInterval(tick, 108)
-    if (schedule) { world(); tick() }
+    mix(music,effects,mute)
+    setInterval(tick,108)
+    if(schedule){world();tick()}
   }
-  if (!paused && ctx.state !== 'running') ctx.resume().catch(() => {})
+  if(!paused&&ctx.state!=='running')ctx.resume().catch(()=>{})
 }
 function pause(value) {
-  paused = !!value
-  if (!ctx) return
-  if (paused) ctx.suspend().catch(() => {})
-  else ctx.resume().catch(() => {})
-}
-function scene(index) {
-  moving=false;sheltered=false
-  mission = index
-  change(sequences[index] || '0')
-}
-function ending(index) {
-  mission = -1
-  change(conclusions[index] || '4')
-}
-function change(seq) {
-  revision++
-  incoming?.cancel.abort()
-  incoming = null
-  schedule = seq
-  stage = loadAfter = 0
-  tension = 0
-  if (!ctx) return
-  world()
-  if (seq[0]!=='6' && running?.key === tracks[seq[0]]) stage++
-  tick()
+  paused=!!value
+  if(!ctx)return
+  if(paused)ctx.suspend().catch(()=>{})
+  else{
+    if(ctx.state!=='running')ctx.resume().catch(()=>{})
+    tick()
+  }
 }
 
-// Crossfade into the next cue. If download takes longer than a cue, the
-// previous track wraps cleanly and plays until its successor is ready.
-let verdictBuffer
-function prepareVerdict(){
- if(!ctx||verdictBuffer)return
- verdictBuffer=fetch(new URL('./verdict39.mp3',import.meta.url)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).catch(()=>null)
+// Prefetch compressed music during a briefing. Keep four small responses
+// and at most two decoded standby tracks. Sharing promises avoids restarting
+// a slow download when an intro is dismissed before its first beat.
+const bytes=new Map(), decoded=new Map()
+function bounded(map,key,value,limit){
+  if(map.size>=limit)map.delete(map.keys().next().value)
+  map.set(key,value)
+  return value
 }
-let offset39=0
-function verdict(cursor=0){
- mission=-1
- offset39=cursor
- change('640')
+function fetchCue(key){
+  if(bytes.has(key))return bytes.get(key)
+  const request=new AbortController()
+  const timeout=setTimeout(()=>request.abort(),15000)
+  const pending=fetch(new URL('./'+key+'.mp3',import.meta.url),{signal:request.signal})
+    .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).then(value=>{
+      clearTimeout(timeout)
+      if(!value&&bytes.get(key)===pending)bytes.delete(key)
+      return value
+    })
+  return bounded(bytes,key,pending,4)
 }
-async function load() {
-  const key = tracks[schedule[stage % schedule.length]]
-  const job = incoming = { cancel:new AbortController(), id:revision }
-  try {
-    const film=key==='verdict39', offset=film?offset39:0
-    const cached=film&&verdictBuffer?await verdictBuffer:null
-    const response = cached?null:await fetch(new URL('./' + key + '.mp3', import.meta.url), {signal:job.cancel.signal})
-    if (!cached&&!response.ok) throw new Error('Missing cue ' + key)
-    const buffer = cached||await ctx.decodeAudioData(await response.arrayBuffer())
-    if (job.id !== revision) return
-    const src = ctx.createBufferSource()
-    src.buffer = buffer
-    src.loop = true
-    const volume = gain(lowpass, 0)
-    src.connect(volume)
-    const now = time()
-    const duration = film?.52:running ? 2.8 : .7
-    src.onended = () => { src.disconnect(); volume.disconnect() }
-    src.start(0,offset)
-    volume.gain.linearRampToValueAtTime(1, now + duration)
-    if (running) {
-      const old = running.volume.gain
-      const level = old.value
-      old.cancelScheduledValues(now)
-      old.setValueAtTime(level, now)
-      old.linearRampToValueAtTime(0, now + duration)
-      running.src.stop(now + duration + .05)
+function warm(key){
+  if(mute||!music)return
+  if(!ctx){fetchCue(key);return}
+  if(decoded.has(key))return decoded.get(key)
+  const pending=fetchCue(key).then(b=>b?ctx.decodeAudioData(b.slice(0)):null)
+    .catch(()=>null).then(value=>{
+      if(!value&&decoded.get(key)===pending){decoded.delete(key);bytes.delete(key)}
+      return value
+    })
+  return bounded(decoded,key,pending,2)
+}
+function prepareVerdict(){warm('verdict39')}
+function prepareChapter(index){
+  if(index===0||index===9)warm('drive')
+  if(index===6)warm('storm')
+  if(index===11)prepareVerdict()
+}
+let section='',failures=0,position=0,atChange=0
+function title(){change('cover',-1,'10')}
+function scene(index,phase='lead'){
+  if(!index&&phase==='tail'){change('luma-car',1,sequences[1]);return}
+  const route=phase==='route'||phase==='done'
+  const seq=route&&index===9?'235':route&&index===6?'512':sequences[index]||'0'
+  change('chapter'+index+'-'+seq,index,seq)
+}
+function ending(index){
+  change('ending'+index,-1,conclusions[index]||'4')
+}
+function verdict(cursor=0,index=0,replay=false){
+  // The first cut accompanies the hearing. The second begins on the
+  // harbour signal. Its quiet tail gives way to the chosen ending music.
+  if(cursor<30)change('hearing',-1,'645',cursor)
+  else change('film'+index,-1,'6'+(conclusions[index]||'4'),cursor,replay)
+}
+function change(id,index,seq,offset=0,force=false){
+  if(section===id&&!force)return
+  section=id
+  revision++
+  incoming=null
+  schedule=seq
+  stage=failures=loadAfter=0
+  mission=index
+  position=offset
+  atChange=ctx?time():0
+  tension=0;moving=false;sheltered=false
+  if(!ctx){warm(tracks[seq[0]]);return}
+  world()
+  if(!force&&seq[0]!=='6'&&running?.key===tracks[seq[0]]){
+    stage=1
+    loadAfter=running.next
+  }
+  tick()
+}
+// Start inside the audible part of the cue. Move to the next track before
+// a recorded fade reaches silence. Never put the hearing back on after credits.
+const pickups={glass:11.3,witness:6.12}
+async function load(){
+  const slot=stage%schedule.length
+  const key=tracks[schedule[slot]]
+  const job=incoming={id:revision}
+  try{
+    const buffer=await warm(key)
+    if(job.id!==revision)return
+    if(!buffer)throw Error('Missing cue '+key)
+    const now=time(),film=key==='verdict39'
+    const seek=position+Math.max(0,now-atChange)
+    // The recording has a silent break between 29 and 31 seconds.
+    const offset=film?(position>=30?30.98+seek-30:seek):pickups[key]||0
+    const end=film?(position>=30?55.9:27.15):buffer.duration-(key==='witness'?1.8:0)
+    if(film&&offset>end-.55){stage++;loadAfter=now;return}
+    const src=ctx.createBufferSource()
+    const volume=gain(lowpass,0)
+    src.buffer=buffer
+    src.loop=true
+    if(film){
+      src.loopStart=position>=30?32:14
+      src.loopEnd=end
     }
-    running = {key, src, volume}
-    loadAfter = now + buffer.duration - offset - 3.2
-    stage++
-  } catch {
-    // Independent foley stays available with music temporarily unreachable.
-    if (job.id === revision) { loadAfter = time() + 12; stage++ }
-  } finally {
-    if (incoming === job) incoming = null
+    src.connect(volume)
+    const duration=(!running||film) ? .24 : stage===0 ? .60 : 2.8
+    src.onended=()=>{src.disconnect();volume.disconnect()}
+    src.start(0,offset)
+    volume.gain.setValueAtTime(0,now)
+    volume.gain.linearRampToValueAtTime(1,now+duration)
+    if(running){
+      const old=running.volume.gain, level=old.value
+      old.cancelScheduledValues(now)
+      old.setValueAtTime(level,now)
+      old.linearRampToValueAtTime(0,now+duration)
+      running.src.stop(now+duration+.03)
+    }
+    loadAfter=now+Math.max(.25,end-offset-3)
+    running={key,src,volume,next:loadAfter}
+    stage++;failures=0
+    if(schedule[0]==='6'&&stage===schedule.length)stage=1
+  }catch{
+    if(job.id===revision){
+      // Retry the right cue before advancing. A failed download never
+      // tears down the previous loop or leaves a rejected promise cached.
+      failures++
+      loadAfter=time()+(failures===1?.38:1.25)
+      if(failures>=2){failures=0;stage++}
+    }
+  }finally{
+    if(incoming===job)incoming=null
   }
 }
 function filter(dest, type, hz, q) {
@@ -232,7 +308,7 @@ function event(name, pan=0) {
   if (name !== 'select') {
     const now = time()
     duck.gain.cancelScheduledValues(now)
-    duck.gain.setTargetAtTime(name === 'cue' ? .6 : .72, now, .016)
+    duck.gain.setTargetAtTime(name === 'cue' ? .75 : .84, now, .016)
     duck.gain.setTargetAtTime(1, now + .14, .19)
   }
   switch (name) {
@@ -666,7 +742,7 @@ function travel(s,previous){
 // Keep voice on the master mute and limiter. The backing bus preserves the
 // chosen balance of effects and score while leaving space for the narrator.
 function speaking(active){
-  if(ctx)blend(backing.gain,active ? .31 : 1,active ? .028 : .125)
+  if(ctx)blend(backing.gain,active ? .47 : 1,active ? .032 : .16)
 }
 const voiceBus=()=>ctx?{ctx,out:spoken}:null
-export const sound = {prepareVerdict,verdict,voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}
+export const sound = {title,prepareChapter,prepareVerdict,verdict,voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}

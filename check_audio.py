@@ -71,8 +71,10 @@ with server() as base, sync_playwright() as playwright:
       }
       window.durations = []
       window.films = []
+      window.played = []
       const original = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function(...args){
+        if (this.loop && this.buffer?.duration>40) played.push(this.buffer.duration)
         if (this.buffer?.duration>61.9 && this.buffer.duration<62.2) films.push(args[1])
         return original.apply(this,args)
       }
@@ -105,13 +107,15 @@ with server() as base, sync_playwright() as playwright:
     page.evaluate('clearInterval(checkPan)')
     page.wait_for_timeout(650)
     page.evaluate('s.mix(.75, 0, false);s.scene(0)')
-    page.wait_for_function('durations.length >= 1 && peak() > .005')
+    page.wait_for_function('played.length >= 1 && peak() > .005')
     if os.environ.get('FULL_AUDIO'):
-        page.wait_for_function('durations.length >= 2', timeout=90000)
+        page.wait_for_function('played.length >= 2', timeout=90000)
         page.wait_for_timeout(3800)
         assert page.evaluate('peak()') > .0001
-        page.evaluate('durations.length = 0;s.scene(0)')
-        page.wait_for_function('durations.length')
+        page.evaluate('s.scene(0)')
+        page.wait_for_timeout(350)
+        assert page.evaluate('played.length') == 2, 'resume skipped the current cue'
+        page.evaluate('played.splice(0,1)')
     page.evaluate('s.mix(.75, 1, true)')
     page.wait_for_function('peak() < .00001')
     page.evaluate('s.mix(0, .85, false)')
@@ -132,13 +136,13 @@ with server() as base, sync_playwright() as playwright:
     # Order forces a new first cue on each transition, covering all 6 tracks.
     for i, mission in enumerate([1, 3, 5, 8, 11, 2, 4, 6, 7, 9, 10]):
         page.evaluate('(n) => {s.scene(n); s.tension(n/11)}', mission)
-        page.wait_for_function(f'durations.length >= {i+2}')
+        page.wait_for_function(f'played.length >= {i+2}')
         page.evaluate('''m=>{
           for(const t of ({1:[12.91],2:[3.25,15.9],6:[7.9,21.8],9:[.63,11,12.49,14.8,22,23.7]}[m]||[]))
             s.motion({t,m,at:{},routes:[1]},t-.4)
         }''',mission)
         page.wait_for_timeout(450)
-    lengths = [round(d, 2) for d in page.evaluate('durations')]
+    lengths = [round(d, 2) for d in page.evaluate('played')]
     print('Decoded cue durations in seconds', lengths)
     assert len(set(lengths)) == 6 and min(lengths) >= 40
     for i in range(6):
@@ -151,7 +155,10 @@ with server() as base, sync_playwright() as playwright:
     assert page.evaluate('peak()')>.0001
     page.evaluate('s.verdict(30)')
     page.wait_for_function('films.length===2')
-    assert page.evaluate('films') == [0,30]
+    # Browser decoding takes a few milliseconds. Start the second region
+    # just beyond the recorded silence, adjusted for any decode delay.
+    hearing, film = page.evaluate('films')
+    assert 0 <= hearing < 1 and 30.98 <= film < 31.98, (hearing, film)
     print('Hearing score and replay offset OK')
     browser.close()
     assert not errors, errors

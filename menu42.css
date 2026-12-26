@@ -1,0 +1,25 @@
+.home .tools42{display:flex;gap:9px}
+.tools42 button{flex:1;padding:0 4px}
+.ghost.new42{color:#ffda9a;border-color:#eab46972}
+.reset42{display:grid;gap:16px;width:min(100%,455px);margin:auto}
+.reset42 p{color:#d2e0e5;line-height:1.55}
+.reset42 .primary{margin-top:9px}
+.sound42{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#ffe7bf;background:#08141f9c;padding:0 10px;border:1px solid #dff3ff37;border-radius:4px;font-size:.82rem}
+.sound42 i{height:14px;width:15px;background:currentColor;clip-path:polygon(0 32%,18% 32%,18% 68%,0 68%,0 32%,40% 32%,40% 0,60% 0,60% 100%,40% 100%,40% 32%,81% 32%,81% 12%,100% 12%,100% 85%,81% 85%,81% 32%)}
+.sound42[aria-pressed=true] i{animation:playing42 1s ease-in-out infinite alternate}
+@keyframes playing42{0%,45%{transform:scaleY(.46)}25%,80%{transform:scaleY(1)}100%{transform:scaleY(.6)}}
+@media(max-width:420px){
+ .home .shell>.row{gap:6px}
+ .home .mark{gap:6px}
+ .home .lang button{padding:0 7px}
+ .sound42{padding:0 7px;font-size:.77rem}
+}
+@media(max-width:360px){
+ .home .logo{display:none}
+ .home .tools42{gap:6px}
+ .tools42 button{font-size:.78rem}
+}
+@media(max-height:390px){
+ .reset42{gap:8px}
+ .reset42 p{font-size:.93rem;line-height:1.35}
+}

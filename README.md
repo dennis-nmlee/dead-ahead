@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=41) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=41&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=42) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=42&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -20,7 +20,7 @@ Follow a courier, a union driver, a surveyor and an auditor through six fictiona
 <img src="pass41.jpg" width="30%" alt="Choosing a lane on the mountain pass with the coach visible in the mirror">
 </p>
 
-[Try the river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=varda) · [See the latest playtest notes](REVIEW41.md)
+[Try the river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=varda) · [See the latest playtest notes](REVIEW41.md)
 
 **Follow LU 407** · Find the yellow case inside the van. Watch the doors swing shut and catch the number as it leaves. Once Pilar picks you up, the radio comes into view on her dashboard. Keep an eye on the road. Two vans in the same livery are on their way to the airport.
 
@@ -38,6 +38,10 @@ These are mobile-sized WebGL captures. The case, cargo doors, plates and other v
 
 [Watch 15 seconds of the harbour with the original score](https://dennis-nmlee.github.io/dead-ahead/senda39.mp4). Two camera excerpts recorded directly from the game renderer without the interface. Mild spoilers.
 
+**Starting over** · If you have a save, choose **New game** on the cover, in the pause menu or on the final journey summary. Confirm **Start from chapter 1** to replace the active journey. Your unlocked chapters, discovered endings, language and settings stay available. **Cancel** brings you back without changing the run.
+
+**Opening music** · Tap **Play sound** to listen on the cover. Starting the journey also unlocks audio. If you muted an earlier session, choose **Unmute**. Music follows each scene through the hearing, the animated ending and the credits. Pause suspends the soundtrack.
+
 The narrator follows the yellow case from the first delivery to your ending. Start the journey to hear the opening. Use the speaker on a briefing or report to stop or replay its summary. On a solo flight, tap the speaker to hear the briefing or go straight into the action.
 
 Free, browser-based and tap-only. No account, installation, analytics, API keys or external asset hosts. Portrait and landscape work. Use portrait for larger dialogue.
@@ -50,12 +54,12 @@ Each link opens a single chapter in memory. Replays, setting changes and exits h
 
 | Chapter | Journey |
 | --- | --- |
-| [Luma in the rain](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=rain) | Photograph the disputed delivery. Decide whether to help the porter, then use the radio in Pilar’s car. |
-| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
-| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
-| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
-| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
-| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=41&flight=varda) | Synchronise with the bank clock, thread the cable cars, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
+| [Luma in the rain](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=rain) | Photograph the disputed delivery. Decide whether to help the porter, then use the radio in Pilar’s car. |
+| [Luma airport](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=luma) | Find the right number plate and brake when the van ahead lights up. Pick a connection that beats the case to Bellac. |
+| [Miren mountain road](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=miren) | Read the rockfall and get the coach through the open lane. Check the depot’s figures before the hillside gives way. |
+| [Ostra harbour](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=ostra) | Follow the yellow van from the airfield. Drop below a crane or bank over the stacks. Stay with the yellow case until a wave hits the mail launch. |
+| [The flooded mill](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=mill) | Cut off a spray line or climb above the machinery. Cross floodwater, enter a ventilation duct, cut the conveyor power and lift an archive case before the surge. |
+| [Varda river pursuit](https://dennis-nmlee.github.io/dead-ahead/?v=42&flight=varda) | Synchronise with the bank clock, thread the cable cars, dive through the lattice tower, cross the park and take cover before the company car passes. Follow the orange bike along the river, then watch where the register ends up. |
 
 <p>
 <img src="harbour37.jpg" width="31%" alt="Eno overboard at the harbour">
@@ -109,7 +113,7 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 
 ## Verification
 
-Use Node.js 22 or later. Browser tests require Python, Playwright and Chromium. Set CHROMIUM to a local executable if needed. FFmpeg is used for the video capture and optional voice packing.
+Use Node.js 22 or later. Browser tests require Python, Playwright and Chromium. Set CHROMIUM to a local executable if needed. FFmpeg is used for the audio level check, video capture and optional voice packing.
 
 ```sh
 node --test *.test.js
@@ -123,6 +127,9 @@ python3 chase40.py
 python3 witness41.py
 python3 check_audio.py
 python3 check_voice38.py
+python3 reset42.py
+python3 sound42.py
+FULL_LEVELS=1 python3 levels42.py
 python3 capture39.py
 ```
 

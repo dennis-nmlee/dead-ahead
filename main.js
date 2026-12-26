@@ -15,8 +15,8 @@ import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
 import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
 import {hitTest} from './encounters.js?v=36'
-import {ui,num,lang} from './ui.js?v=41'
-import {sound} from './audio.js?v=41'
+import {ui,num,lang} from './ui.js?v=42'
+import {sound} from './audio.js?v=42'
 import {World} from './world.js?v=41'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
@@ -37,6 +37,7 @@ if(flight!=null){
  const base={...fresh(),m:flight}
  data.base[flight]=base;data.current=begin(base)
 }
+let pausedBranch=false
 let debriefAt=0,shownAt=0,shownId=null
 let s=data.current,idx=s?.m||0,mode='home',world,last,serial=0,displayed=null,pts=[],part=0
 restoreShot(s,data.screen)
@@ -70,20 +71,44 @@ const narrator=createNarration(sound,opt,busy=>{
 function readCard(){
  if(mode==='intro')narrator.say(idx,0)
  if(mode==='debrief')narrator.say(idx,words[idx].length-1)
- if(mode==='final'&&!part)narrator.say(12,ending(s))
+ if(mode==='final'&&!part){
+  // A replay or an interrupted line gets a full first card.
+  rollTo=Math.max(rollTo,movieTime+7)
+  narrator.say(12,ending(s))
+ }
 }
 const still=printFrame(hud),proof=witness(hud,view)
-const parents={settings:'home',list:'home',review:'pause',credits:'settings'}
+const parents={newgame:'home',settings:'home',list:'home',review:'pause',credits:'settings'}
+// An untouched cover can load music but must wait for a user gesture to play.
+function titleControl(){
+ const b=page.querySelector('[data-action=titleaudio]')
+ if(!b)return
+ const playing=!!sound.voiceBus()&&!opt.mute
+ b.setAttribute('aria-pressed',String(playing))
+ b.querySelector('span').textContent=t(playing?'Mute|静音|靜音':opt.mute?'Unmute|取消静音|開聲':'Play sound|播放声音|播放聲音')
+}
+function scoreForPage(){
+ if(mode==='home')sound.title()
+ else if(mode==='intro')sound.scene(idx)
+ else if(mode==='debrief')sound.scene(idx,!idx?'tail':'done')
+ else if(mode==='summary')sound.ending(ending(s))
+ else return
+ if(!document.hidden)sound.pause(false)
+}
 function menu(name,redraw=false){
  narrator.stop()
  if(!redraw&&name in parents&&name!==mode&&parents[mode]!==name)parents[name]=mode
  mode=name;serial++
+ if(mode==='pause')pausedBranch=true
+ if(['home','intro','debrief','summary','final'].includes(mode))pausedBranch=false
+ scoreForPage()
  document.documentElement.lang=['en','zh-Hans','zh-HK'][opt.lang]
  document.documentElement.classList.toggle('still',opt.reduce)
  hud.hidden=true;page.hidden=false;page.className=mode+' menu'
  if(['home','intro','debrief','final','summary'].includes(mode))page.className=mode
  const top=redraw?page.scrollTop:0
  page.innerHTML=ui(mode,data,s,idx,parents[mode]||'home',part)
+ if(mode==='home')titleControl()
  if(mode==='debrief')proof.mount(page,s)
  page.scrollTop=top
  if(mode==='home'||mode==='intro')narrator.warm(idx)
@@ -97,7 +122,7 @@ function menu(name,redraw=false){
 function intro(n){
  proof.reset()
  clearSets();idx=n;s=data.current=newRun(begin(data.base[n]));data.screen='intro'
- sound.pause(false);sound.scene(n);menu('intro')
+ menu('intro')
 }
 function beginPlay(){
  skipLine=null
@@ -111,13 +136,15 @@ function beginPlay(){
  }
  catch(err){console.error(err);page.innerHTML='<div class="shell">'+t('3D could not start. Enable WebGL 2 and reload.|请启用 WebGL 2 并重新加载。|請開啟 WebGL 2 再重新載入。')+'</div>';return}
  s.combat.assist??=opt.assist
+ pausedBranch=false
  mode=data.screen='play';page.hidden=true;hud.hidden=false
  $('pause').ariaLabel=t('Pause|暂停|暫停')
  $('notice').innerHTML='';$('cue').innerHTML='';$('targets').innerHTML='';$('compare').replaceChildren()
  sound.pause(false)
  prefetch(s.m)
  if(s.phase==='tail'&&s.m===11)sound.verdict(s.extra)
- else sound.scene(s.phase==='tail'&&!s.m?1:s.m)
+ else sound.scene(s.m,s.phase)
+ sound.prepareChapter(s.m)
  save(data)
  insert.replaceChildren()
  hud.dataset.shot=s.phase
@@ -149,7 +176,7 @@ function pause(){
 }
 function finish(){
  s.t=duration
- if(s.m===11)return end(true)
+ if(s.m===11)return end()
  if(s.m<11){
   const nxt=data.base[s.m+1]=next(s)
   nxt.logs.at(-1).annex=!!s.followed
@@ -158,10 +185,14 @@ function finish(){
  data.screen='debrief';sound.tension(0);sound.event('finish');menu('debrief')
  debriefAt=performance.now()
 }
+let replayLine=false
 function freeze(value){
+ if(value===frozen)return
  frozen=value;filmLast=0
- if(value)narrator.stop()
+ if(value){replayLine=narrator.busy();narrator.stop()}
  sound.pause(value)
+ if(!value&&replayLine&&!part)readCard()
+ if(!value)replayLine=false
  const b=page.querySelector('.freeze')
  if(b){b.textContent=value?'▶':'Ⅱ';b.ariaLabel=t(value?'Continue film|继续播放|繼續播放':'Pause film|暂停动画|暫停動畫')}
 }
@@ -192,13 +223,13 @@ function filmLoop(){
  }
  requestAnimationFrame(run)
 }
-function end(fromPlay=false){
+function end(){
  const id=ending(s)
  if(!data.seen.includes(id))data.seen.push(id)
  movieTime=0;rollTo=opt.reading?11:7;frozen=false
  filmStarted=performance.now()
  part=0;data.screen='final';sound.pause(false)
- if(!fromPlay)sound.verdict(30)
+ sound.verdict(30,id,true)
  sound.tension(0)
  menu('final')
 }
@@ -209,7 +240,22 @@ function click(k){
   location.assign(url.href)
   return
  }
+ if(k==='titleaudio'&&mode==='home'){
+  opt.mute=!!sound.voiceBus()&&!opt.mute
+  mix();sound.unlock();sound.pause(false)
+  titleControl();save(data);return
+ }
  sound.unlock();mix()
+ if(k==='newgame'&&s&&!data.preview)return menu('newgame')
+ if(k==='cancelnew'&&mode==='newgame')return menu(parents.newgame)
+ if(k==='confirmnew'&&mode==='newgame'&&!data.preview){
+  // Keep replay checkpoints and the ending archive separate from the new run.
+  const seed=Date.now()>>>0
+  data.base[0]=fresh(seed===s.seed?(seed+1)>>>0:seed)
+  parents.newgame='home'
+  frozen=false;part=0
+  return intro(0)
+ }
  if(k==='freeze')return freeze(!frozen)
  if(k==='rewind'||k==='replayfilm')return end()
  if(mode==='final'&&frozen)freeze(false)
@@ -228,7 +274,7 @@ function click(k){
   if(!s)return intro(0)
   if(data.screen==='play')return beginPlay()
   if(data.screen==='final')return end()
-  sound.pause(false);sound.scene(idx);return menu(data.screen)
+  return menu(data.screen)
  }
  if(k==='go'||k==='resume')return beginPlay()
  if(k==='restart')return intro(idx)
@@ -238,7 +284,6 @@ function click(k){
   if(++part>=endings[ending(s)].beats.length){data.screen='summary';return menu('summary')}
   return menu('final')
  }
- if(k==='home')sound.pause(true)
  menu(k)
 }
 // The finger leaving the last subtitle can generate a compatibility click
@@ -259,15 +304,39 @@ page.addEventListener('click',e=>{
   const contact=e.timeStamp-pressedAt<1500?pressedAt:e.timeStamp
   if(contact-debriefAt<680)return
  }
- const b=e.target.closest('button');if(b&&!b.disabled)click(b.dataset.action)})
-page.addEventListener('input',e=>{opt[e.target.id]=+e.target.value;mix();save(data)})
+ const b=e.target.closest('button')
+ if(b&&!b.disabled)click(b.dataset.action)
+ else if(!b&&['home','intro'].includes(mode)){
+  sound.unlock();titleControl()
+ }
+})
+page.addEventListener('input',e=>{opt[e.target.id]=+e.target.value;mix();sound.unlock();save(data)})
 $('pause').onclick=pause
-document.addEventListener('visibilitychange',()=>{if(document.hidden){narrator.stop();pause();sound.pause(true)}})
-window.addEventListener('pagehide',()=>{narrator.stop();pause();save(data)})
-window.addEventListener('blur',()=>{narrator.stop();pause()})
+// Mobile WebKit can interrupt audio independently of the animation clock.
+// Preserve deliberate pauses, including their settings and transcript pages.
+function leave(){
+ pause()
+ narrator.stop()
+ sound.pause(true)
+}
+function returnToPage(){
+ if(document.hidden||mode==='final'&&frozen)return
+ if(pausedBranch)return
+ if(sound.voiceBus())sound.pause(false)
+}
+document.addEventListener('visibilitychange',()=>document.hidden?leave():returnToPage())
+window.addEventListener('pagehide',()=>{leave();save(data)})
+window.addEventListener('pageshow',returnToPage)
+window.addEventListener('focus',returnToPage)
+window.addEventListener('blur',()=>{pause();narrator.stop()})
+// The next trusted tap is also a fallback for Safari interruptions that
+// reject resume() outside a gesture.
+window.addEventListener('pointerup',()=>{
+ if(sound.voiceBus()?.ctx.state!=='running')returnToPage()
+},true)
 window.addEventListener('resize',()=>{if(world&&world.scene){world.resize();if(frozen&&mode==="final")harbour(world,ending(s),movieTime,opt.reduce)}})
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();pause()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='final'?freeze(!frozen):mode==='play'?pause():mode==='pause'&&beginPlay()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mode==='newgame'?click('cancelnew'):mode==='final'?freeze(!frozen):mode==='play'?pause():mode==='pause'&&beginPlay()})
 let until=0,advanceAt=0,skipLine=null
 function notice(v,fx,pan=0){
  $('notice').innerHTML='<span>'+t(v)+'</span>';until=1.16
@@ -368,8 +437,8 @@ function matchCut(){
  if(transition(s))return finish()
  if(s.phase==='tail')world.leaveStreet()
  if(s.phase==='tail'&&s.m===11){sound.verdict();narrator.warm(12)}
- else if(s.phase==='tail'&&!idx)sound.scene(1)
- else if(s.phase==='route'){clearApproach(world);narrator.warm(idx)}
+ else if(s.phase==='tail'&&!idx)sound.scene(0,'tail')
+ else if(s.phase==='route'){sound.scene(idx,'route');clearApproach(world);narrator.warm(idx)}
  hud.dataset.shot=s.phase
  hud.dataset.kind=''
  if(!opt.reduce&&idx!==9)hud.animate([{background:'#040e16'},{background:'transparent'}],{duration:450})
