@@ -1,4 +1,5 @@
-import {fareCopy} from './sets44.js?v=45'
+import {postalCase} from './continuity46.js?v=46'
+import {fareCopy,croppedCopy} from './sets44.js?v=46'
 // Senda. Camera positions are measured from the launch's stern. The free
 // end of the towline is the same piece of gear from first catch to handover.
 import * as T from './three.js'
@@ -232,18 +233,21 @@ function stern(scene){
  bar.form(bolt,0,.248,.034,.014,.009,.014,silver,pi/2)
  for(const x of [-.144,.144])bar.box(x,.294,0,.025,.118,.126,0x901f16)
  const lever=mount(scene,bar.finish(),.441,1.241,.245)
- const box=new Block()
- for(const s of [-1,1]){
-  box.box(0,.179,s*.122,.599,.358,.018,0xc68857,13)
-  box.box(0,.336,s*.13,.599,.046,.012,0xe1ad6f)
-  box.box(s*.291,.179,0,.017,.358,.24,0x956038)
-  box.box(s*.177,.34,.145,.022,.15,.02,0x825737)
- }
- seam(box)
- box.box(0,.165,.135,.349,.128,.005,0x21333d)
- if(typeof document!=='undefined')box.plane('U48',0,.165,.139,.329)
  const papers=new T.Group();scene.add(papers)
- const bag=mount(papers,box.finish(),-.32,1,.231)
+ // Yan retains the hard case. The tow line can only take the smaller
+ // document pouch carrying the carbon, never the trunk of wet originals.
+ mount(scene,postalCase(),-.91,1,.295,1.62,.285)
+ const wallet=new Block()
+ wallet.box(0,.163,0,.558,.326,.183,0x284753,11)
+ wallet.box(0,.25,.094,.551,.131,.015,0x486974,11)
+ for(const x of [-.191,.191]){
+  wallet.box(x,.161,.106,.027,.317,.018,0x152935)
+  wallet.box(x,.179,.117,.046,.045,.009,0xdec38d,7)
+ }
+ wallet.box(0,.346,0,.583,.047,.211,0x132c37)
+ wallet.box(0,.132,.112,.29,.108,.008,0xf3ca66)
+ if(typeof document!=='undefined')wallet.plane('36-048',0,.132,.12,.263)
+ const bag=mount(papers,wallet.finish(),-.32,1,.231)
  const shade=new T.Mesh(new T.PlaneGeometry(.622,.313),new T.MeshBasicMaterial({color:0x1b120b,transparent:true,opacity:.59,depthWrite:false}))
  shade.rotation.x=-pi/2;shade.position.set(-.32,1.003,.23)
  shade.userData.local=true;shade.geometry.addEventListener('dispose',()=>shade.material.dispose())
@@ -258,7 +262,7 @@ function stern(scene){
  scan.box(0,.08,.011,.072,.136,.003,0x112a38)
  scan.box(0,.08,.013,.069,.071,.002,0xfff5e3)
  if(typeof document!=='undefined')scan.plane('36-048',0,.102,.015,.062)
- for(let j=0;j<5;j++)scan.box(-.017+j*.008,.058,.015,.014,.002,.001,0x204474,-1,0,Math.cos(j*2.97))
+ croppedCopy(scan.group)
  scan.box(.002,.08,.015,.054,.004,.001,0x556578)
  const photo=scan.finish();phone.add(photo)
  return {papers,bag,copy,phone,photo,lever,shade}

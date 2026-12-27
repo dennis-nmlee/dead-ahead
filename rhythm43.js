@@ -15,6 +15,8 @@ export function millShot(s){
 }
 export function sceneRate(s){
  const {t,m,at}=s
+ // Show the guard lose his footing before giving control to the player.
+ if(m===0&&t>=20.04&&t<20.86&&s.helpAt==null)return .58
  if(m===0&&s.helpAt!=null&&t<s.helpAt+1.58)return .94
  if(m===1){
   if(at?.[1]!=null&&t<at[1]+1.16)return .9

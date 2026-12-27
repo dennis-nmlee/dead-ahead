@@ -31,3 +31,5 @@
  #page .caption44{font-size:.96rem;line-height:1.37}
 }
 @media(max-width:390px){#page.intro .shell{padding-left:15px;padding-right:15px}}
+/* Reserve punctuation space for narrow CJK journal lines. */
+#page .prose44 p{overflow-wrap:anywhere;line-break:strict;padding-inline-end:6px}

@@ -22,7 +22,7 @@ export const followups = {
   3: {
     title: 'Return to reception|退回前台|退返去大堂',
     setup: 'The clerk brings down the sealed case. “Vale told me to bin it.”|前台拿来封条完好的箱子。“韦尔叫我扔掉。”|職員拎咗個箱落嚟，封條仲喺度。「韋爾叫我掉咗佢。」',
-    action: 'The case is addressed to Irena. Which card proves who she is?|箱子收件人是伊雷娜。哪张证件能证明身份？|個箱寫明畀伊蓮娜。邊張證件證明到佢嘅身份？',
+    action: 'The clerk kept U48. Prove you’re Irena.|前台留下了 U48。哪张证件能证明身份？|個箱寫明畀伊蓮娜。邊張證件證明到佢嘅身份？',
     options: ['Photo ID|带照片的证件|有相嘅證件', 'Company pass|公司门卡|公司門卡'],
     success: 'The clerk checks her face. “Would you mind signing twice? Once for me.”|职员核对了照片。“能签两份吗？我想自己留一份。”|職員對過張相。「可唔可以簽兩份？我想自己留返一份。」',
     miss: 'The night manager checks Irena’s guest record and releases the case.|夜班经理核对了伊雷娜的入住登记，把箱子交给她。|夜更經理對過伊蓮娜嘅入住紀錄，將個箱交畀佢。',
@@ -38,9 +38,9 @@ export const followups = {
     exit: 'Irena’s scans all stop at the same fold. What did someone cut off?|伊雷娜发来的扫描件都只到同一条折痕。上面裁掉了什么？|伊蓮娜傳嚟嘅掃描檔張張都去到條摺痕。上面剪走咗乜？'
   },
   5: {
-    title: 'A message from Miren|米伦的留言|米倫傳嚟嘅留言',
+    title: 'Her daughter’s message|女儿的留言|個女嘅留言',
     setup: 'Pilar’s daughter left a message the day she signed that yellow slip.|皮拉尔的女儿签下黄色存根那天，给妈妈留过一条信息。|皮拉爾個女簽張黃底單嗰日，留過個訊息畀阿媽。',
-    action: 'What did she sign for? Open the message.|打开信息，看看她签收了什么。|開個訊息睇吓佢簽收咗乜。',
+    action: 'Open her message. What did she want to buy?|打开信息，看看她签收了什么。|開個訊息睇吓佢簽收咗乜。',
     options: ['Read message|查看信息|睇訊息'],
     success: '“Mum, they gave me bus fare. Driving lessons will have to wait.”|“妈，他们就给了车费。学车的事还得等等。”|「媽，佢哋淨係畀咗車錢。學車要遲啲先喇。」',
     miss: 'Pilar remembers that day. Her daughter had just enough for the bus.|皮拉尔还记得那天。女儿拿到的钱只够坐大巴。|皮拉爾仲記得嗰日。個女收到嘅錢啱啱夠搭旅巴。',
@@ -48,9 +48,9 @@ export const followups = {
   },
   7: {
     title: 'The depot stamp|车场的印章|車廠個印',
-    action: 'Same welders. Stamp the list showing what they paid.|同一批焊工。给有实付车费的那张表盖章。|同一班焊工。邊張表有佢哋畀嘅車費？喺嗰張蓋印。',
-    options: ['Stamp 1,728|盖章 1,728|蓋印 1,728', 'Stamp 0|盖章 0|蓋印 0'],
-    success: 'The stamp lands beside Pilar’s name. She drove the workers up here.|印章落在皮拉尔名字旁。上周就是她开车送工人上山的。|個印蓋咗喺皮拉爾個名隔籬。上星期係佢車啲工友上山㗎。',
+    action: 'Find Pilar’s name. Stamp her trip.|找到皮拉尔的名字，给她那趟车的名单盖章。|搵出皮拉爾個名，幫佢嗰班車蓋印。',
+    options: ['Left list|左边名单|左邊名單', 'Right list|右边名单|右邊名單'],
+    success: 'Pilar drove the coach last week. The stamp makes the list official.|上周的司机是皮拉尔。名单盖了章，可以作证了。|上星期架車係皮拉爾揸嘅。名單有印，可以做證喇。',
     miss: '“Evacuation buses are free.” The driver finds last week’s list for Safiya.|“疏散车免费。”司机替萨菲娅找到了上周的名单。|「疏散車唔收錢。」司機幫莎菲雅搵返上星期份名單。',
     exit: 'A call from the hostel. The hillside is slipping. They need another bus.|宿舍打来电话。山坡在滑动，还得再派一辆车。|宿舍打嚟。山泥開始瀉，要多架車上嚟。'
   },

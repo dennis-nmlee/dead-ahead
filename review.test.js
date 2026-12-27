@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {begin,next,fresh,read} from './state.js?v=36'
-import {plan,relays,shoot,settle} from './salvo.js?v=45'
-import {active,resolve} from './encounters.js?v=36'
+import {plan,relays,shoot,settle} from './salvo.js?v=46'
+import {active,resolve} from './encounters.js?v=46'
 import {subtitle} from './sprint.js?v=36'
 import {onboard} from './rescue35.js?v=45'
 const stage=m=>begin({...fresh(9),m})

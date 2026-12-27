@@ -1,26 +1,26 @@
 import {secondShot,startStream} from './stream45.js?v=45'
 import {compact,selectQuality} from './quality45.js?v=45'
-import {airReply} from './rhythm43.js?v=43'
+import {airReply} from './rhythm43.js?v=46'
 import {witness} from './witness41.js?v=41'
-import {printFrame} from './focus40.js?v=40'
-import {routeDelta,extraDelta} from './tempo40.js?v=45'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=45'
-import {harbour,clearHarbour} from './harbour39.js?v=45'
-import {approach,clearApproach} from './approaches39.js?v=45'
-import {objects,clearObjects} from './objects39.js?v=45'
+import {printFrame} from './focus40.js?v=46'
+import {routeDelta,extraDelta} from './tempo40.js?v=46'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=46'
+import {harbour,clearHarbour} from './harbour39.js?v=46'
+import {approach,clearApproach} from './approaches39.js?v=46'
+import {objects,clearObjects} from './objects39.js?v=46'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
-import {display,radio} from './direction36.js?v=39'
+import {display,radio} from './direction36.js?v=46'
 import {pick} from './picking.js?v=36'
-import {evidence,presentPaper} from './evidence.js?v=36'
-import {story,endings,choices,clues} from './story.js?v=43'
+import {evidence,presentPaper} from './evidence.js?v=46'
+import {story,endings,choices,clues} from './story.js?v=46'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
-import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=37'
-import {hitTest} from './encounters.js?v=43'
-import {ui,num,lang} from './ui.js?v=45'
-import {sound} from './audio.js?v=43'
-import {World} from './world.js?v=45'
+import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=46'
+import {hitTest} from './encounters.js?v=46'
+import {ui,num,lang} from './ui.js?v=46'
+import {sound} from './audio.js?v=46'
+import {World} from './world.js?v=46'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -406,7 +406,18 @@ const verdict=[
  'U48 in sight|已找到 U48|見到 U48','Braking|已刹车|收掣喇',
  '', 'Vale heard you|韦尔听见了|韋爾聽到喇', 'Witness ready|见证人在场|有人見證',
  'Original found|找到原件|搵到正本','','Lane clear|道路畅通|條路通咗',
- 'Family aboard|家属已上车|屋企人上咗車','Out of sight|已避开视线|避開咗','','Gate opening|闸门开启|開閘'
+ 'Boarding now|正在上车|上緊車','Out of sight|已避开视线|避開咗','','Gate opening|闸门开启|開閘'
+]
+const response46=[
+ ['He’s up. Pilar has your location.|他站稳了。皮拉尔收到定位。|企穩喇，皮拉爾收到位置。','LU 407 on film|已拍到 LU 407|影到 LU 407'],
+ ['Crew warned. They’ll find the slips.|已通知工友找存根。|通知咗工友搵底單。','Flight logged|航班已记录|記低咗航班'],
+ ['Raft marked for rescue|已标出救生筏|標好救生筏','Seal filmed. Eno still needs help.|拍到封条，埃诺还在水里。|影到封條，埃諾仲喺水度。'],
+ ['Clerk warned|已提醒前台|提咗前台','Vale’s entry saved|已保存韦尔的登记|影低咗韋爾嘅紀錄'],
+ ['Guard safe. He’ll witness it.|扶住了，他愿意见证。|扶穩咗，佢肯做證。','Stamp secured|印章保住了|保住個印'],
+ ['Tow attached|已接上拖绳|扣好拖纜','The papers are dry|存根没湿|啲底單冇濕'],
+ null,['Coach clear|大巴通过了|旅巴過咗彎','Trip log saved|行车记录已存|留低咗行車紀錄'],
+ ['Family together|一家人同车|一家人一架車','Statement saved. He wants privacy.|口供已存。他想私下谈。|錄低咗，佢想私下講。'],
+ null,['Eno’s name withheld|已隐去埃诺姓名|收起咗埃諾個名','Eno named in the report|报告已署埃诺的名|報告寫咗埃諾個名']
 ]
 function result(e,p,ok){
  if(!ok){
@@ -418,9 +429,10 @@ function result(e,p,ok){
   return 'Unverified|未核实|未核實'
  }
  if(e.id===7&&idx===11)return p.side?'Open hearing|公开听证|公開聆訊':'Names sealed|姓名保密|姓名保密'
- if(e.id===7)return choices[idx][p.side]
+ if(e.id===7)return response46[idx]?.[p.side]||choices[idx][p.side]
+ if(e.id===5&&idx===10)return 'Vale moved the signatures|韦尔转存了签名|韋爾搬咗啲簽名'
  if(e.id===5)return idx===1?'LU 407 · Connected|LU 407 · 已接通|LU 407 · 駁通咗':clues[idx]
- if(e.id===10)return 'Line away|救生圈已抛出|掟咗救生圈'
+ if(e.id===10)return 'Crew sent the line|船员已抛绳|船員掟咗繩'
  if(e.id===0)return idx===6?'Belt stopped|传送带已停|輸送帶停咗':''
  if(e.type==='fork')return routeNames[idx][p.side===1?1:0]
  return verdict[idx]
@@ -469,7 +481,7 @@ hud.addEventListener('pointerdown',ev=>{
   s.answer40=s.extra
   const good=act39(s,p)
   if(good)still.show(idx,20,p,opt.reduce)
-  sound.event(!good?'miss':idx===2||idx===9?'shutter':idx===8?'select':idx===6?'strap':'clue')
+  sound.event(!good?'miss':['linked','punch','shutter','deskBell','folio','select','strap','imprint','recorder','shutter','ink','stamp'][idx])
   displayed=null;pts=[];$('targets').replaceChildren();$('cue').replaceChildren()
   save(data);return
  }
@@ -481,7 +493,7 @@ hud.addEventListener('pointerdown',ev=>{
  if(ok&&idx===9&&e.id===5)proof.lock()
  const msg=result(e,p,ok)
  const fx=!ok?'miss':shot?'shutter':idx===1&&e.id===1?'bend':e.fx
- if(msg)notice(msg,fx,clamp((x/innerWidth-.5)*2,-1,1))
+ if(msg){notice(msg,fx,clamp((x/innerWidth-.5)*2,-1,1));if(e.id===7)until=3.25}
  else sound.event(fx)
  displayed=null;pts=[]
  for(const name of ['cue','targets','compare'])$(name).replaceChildren()
@@ -541,12 +553,12 @@ function extraFrame(dt){
  const beat=q.text&&(q.vo==null||opt.captions)
  // Quiet inserts are optional once read. Keep the car moving until
  // its exit line and never advance over speech or an unanswered cue.
- const canPass=s.phase==='tail'&&s.done[20]&&idx!==11&&q.vo==null&&q.text&&(idx!==0||q.b===30)
+ const canPass=s.phase==='tail'&&s.done[20]&&idx!==11&&q.vo==null&&q.text&&q.b===30
  const skip=canPass?q.b:null
  if(skipLine!==skip){skipLine=skip;advanceAt=performance.now()+750}
- const tip=skip&&performance.now()>=advanceAt?'<span class="turn40"> '+t('Next|继续|繼續')+' ›</span>':''
+ const tip=skip&&performance.now()>=advanceAt?'<span class="turn40"> '+t('Report|小结|小結')+' ›</span>':''
  put('sub',beat?radio(t(q.text)).replace('</div>',tip+'</div>'):'')
- const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09:'+Math.floor(30+t0):idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(t0*.68))):t(q.title)
+ const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09:'+Math.floor(30+t0):idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(Math.max(0,t0-6)*.88))):t(q.title)
  put('stats','<b>'+num(idx)+'　'+title+'</b>')
  const marking=idx===11&&t0>=6&&t0<12
  put('cue',marking?'<span>'+t(s.mark43==null?'Tap what the painter received|点选油漆工实收的款项|撳髹油師傅實收嗰筆錢':'Marked · Tap to change|已选中 · 可点按更改|揀咗 · 可以再撳改')+'</span>':live?'<span>'+t(q.note)+'</span>':'')
@@ -555,6 +567,7 @@ function extraFrame(dt){
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  const root=$('targets')
  pts=drawExtra(live?20:null)
+ still.frame(view)
  const early=idx===4
  const show=atlas[idx]>0&&(![3,8].includes(idx)||s.at[20]!=null)&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
  const comparison=idx===11&&t0>=6&&t0<18&&!s.done[20]
@@ -614,11 +627,11 @@ function tick(dt){
  const reply=world.flying&&!beat?airReply(s):''
  put('sub',talking?radio(t(line)):reply?radio(t(reply)):'')
  const missed=s.lastMiss&&s.t-s.lastMiss.at<2.35
- const flag=missed?'<span class="late"> × '+t(s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
+ const flag=missed?'<span class="late"> × '+t(s.lastMiss.covered?(s.lastMiss.id===5?'No photo · Kit protected|漏拍 · 设备无损|漏影 · 裝備冇事':'Cover used|已用防护|用咗保護'):s.lastMiss.id===5?'Evidence missed|漏了证物|漏咗證物':'Missed|错过|錯過')+'</span>':''
  put('stats','<b>'+num(idx)+'　'+t(person[who[idx]])+' · '+t(cities[city[idx]])+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' <meter min="0" max="100" value="'+s.hp+'"></meter>'+s.hp+'% '+(s.shield||s.guard?' ◇':'')+flag+'</div>')
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  until-=dt
- if(until<=0||e||reply||talking&&until<.32)$('notice').replaceChildren()
+ if(until<=0||e||reply||talking)$('notice').replaceChildren()
  if(idx===11&&until<=0){
   const fallback=s.t>8.68&&s.t<12.55&&s.at[1]==null?'The guard lets you through.|门卫帮你开了闸。|護衛幫你開咗閘。':
    s.t>18.1&&s.t<22.12&&s.at[5]==null?'No timestamp. The officer will count the other records.|没有时间戳，申诉员将核对其余记录。|冇時間印，主任會核對其餘紀錄。':''
@@ -628,13 +641,14 @@ function tick(dt){
  if(idx===6&&s.t<3.4)put('stats','<b>07　'+t('Above the intake  /  Mill roof|进水口上方  /  工厂屋顶|入水口上面  /  廠房天台')+'</b>')
  const root=$('targets'),sheet=$('compare')
  pts=world.draw(s,e?.id??null,Math.min(dt,.4))
+ still.frame(view)
  proof.frame(s)
  const kind=e?.type||'',u=e?(s.t-e.a)/(e.b-e.a):0
  if(hud.dataset.kind!==kind){root.replaceChildren();sheet.replaceChildren();hud.dataset.kind=kind}
  if(kind==='paper')pts=presentPaper(sheet,{m:idx,...e,...evidence(idx,false),u},opt.lang,opt.reduce)
  if(['choice','fork','hold'].includes(kind)){
   const names=kind==='choice'?choices[idx]:kind==='fork'?routeNames[idx]:['Vale']
-  const items=names.map((label,i)=>({label:idx===6&&kind==='fork'?t(label)+' · '+t(i?'Repair 7%|修复7%|補7%':'Cover a miss|抵消失误|擋一次失誤'):label,side:kind==='fork'&&!i?-1:i}))
+  const items=names.map((label,i)=>({label:idx===6&&kind==='fork'?t(label)+' · '+t(i&&s.hp===100?'Kit full|设备完好|裝備完好':i?'Repair 7%|修复7%|補7%':'Cover a miss|抵消失误|擋一次失誤'):label,side:kind==='fork'&&!i?-1:i}))
   pts=display(root,{m:idx,...e,items,u},s,t)
  }
  hud.style.setProperty('--left',String(1-u))

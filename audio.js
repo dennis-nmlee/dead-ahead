@@ -1,4 +1,4 @@
-import {playbackSession,appleMobile,mediaPlayer,testSpeaker,stopTest} from './playback43.js?v=43'
+import {playbackSession,appleMobile,mediaPlayer,testSpeaker,stopTest} from './playback43.js?v=46'
 // DEAD AHEAD  |  Audio graph.
 // One AudioContext for the life of the page. Playback starts after unlock.
 // Music assets are local. All movement, machinery and interface sounds are
@@ -59,7 +59,7 @@ function output(){
 let unlocked=false, manual=false, backup=false, speakingNow=false
 let watchdog=0, monitorStarted=false
 const announce=()=>window.dispatchEvent(new Event('soundstate'))
-const media=mediaPlayer(announce,fetchCue)
+const media=mediaPlayer(announce,fetchCue,key=>bytes.get(key)?.data)
 const direct=()=>manual||backup
 function syncMedia(){
  if(direct())media.mix(unlocked&&!mute&&!paused,music,speakingNow)
@@ -166,16 +166,18 @@ function bounded(map,key,value,limit){
   return value
 }
 function fetchCue(key){
-  if(bytes.has(key))return bytes.get(key)
+  if(bytes.has(key))return bytes.get(key).pending
   const request=new AbortController()
   const timeout=setTimeout(()=>request.abort(),15000)
-  const pending=fetch(new URL('./'+key+'.mp3',import.meta.url),{signal:request.signal})
+  const entry={data:null}
+  entry.pending=fetch(new URL('./'+key+'.mp3'+(key==='salt'?'?v=46':''),import.meta.url),{signal:request.signal})
     .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).then(value=>{
       clearTimeout(timeout)
-      if(!value&&bytes.get(key)===pending)bytes.delete(key)
+      entry.data=value
+      if(!value&&bytes.get(key)===entry)bytes.delete(key)
       return value
     })
-  return bounded(bytes,key,pending,4)
+  return bounded(bytes,key,entry,4).pending
 }
 function warm(key){
   if(mute||!music)return
@@ -374,6 +376,32 @@ function event(name, pan=0) {
     duck.gain.setTargetAtTime(1, now + .14, .19)
   }
   switch (name) {
+    // Near-field Foley follows contact on the miniature sets. Keep the
+    // reveal clear of the next spoken line, including on slower iPhones.
+    case 'punch':
+    case 'imprint':
+      grain('noise',1410,280,.24,.084,p,0,.002)
+      grain('sine',name==='imprint'?191:390,102,.26,.16,p,.018,.003)
+      grain('noise',1900,4120,.14,.067,p,.157,.004)
+      if(name==='punch')grain('sine',2938,2690,.048,.22,p,.176,.001)
+      return
+    case 'folio':
+      for(const [i,hz] of [870,1590,2870,1610].entries())
+        grain('noise',hz,hz*1.76,.105,.18,p-.1+i*.05,i*.07,.04)
+      return
+    case 'deskBell':
+      grain('noise',2800,680,.16,.066,p,0,.002)
+      for(const hz of [1296,1310,2640])grain('sine',hz,hz*.999,.038,.84,p,.04,.003,.1)
+      return
+    case 'ink':
+      for(const [i,d] of [.25,.58,.27,.52,.28,.4].entries())
+        grain('noise',1810+i*149,890,.082,d,p-.26+.075*i,.13+i*.39,.033)
+      return
+    case 'recorder':
+      grain('noise',3400,1090,.15,.047,p,0,.002)
+      grain('sine',440,183,.12,.07,p,.01,.001)
+      grain('noise',820,1210,.19,.085,p,.1,.002)
+      return
     case 'sail': {
       for(const hz of [138,207,276])grain('sine',hz*.98,hz,.039,2.15,p,.08,.23,.1)
       motion('noise',p,.18,[[0,380,.001],[.45,580,.042],[1.95,390,.001]])

@@ -11,3 +11,7 @@
 /* Keep results below the camera subject, out of the photographic inset. */
 #hud[data-shot=route] #notice{top:auto;bottom:calc(11% + env(safe-area-inset-bottom))}
 .turn40{white-space:nowrap;color:#ffce85;font-size:.8em;letter-spacing:.03em;font-weight:650}
+#focus40{width:min(32vw,22vh,180px);overflow:hidden;border-radius:3px}
+#focus40.left46{left:max(4vw,env(safe-area-inset-left));right:auto}
+#focus40::before{content:"";position:absolute;inset:6px;border:1px solid #ffefce60}
+@media(orientation:landscape){#focus40{width:min(20vw,34vh,165px);top:27%}}

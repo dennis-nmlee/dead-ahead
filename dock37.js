@@ -1,3 +1,4 @@
+import {postalCase} from './continuity46.js?v=46'
 // Ostra, from the cargo apron to the outer buoy. All distances in metres.
 // The flight, the chase and the rescue share one lens and one world clock.
 import * as T from './three.js'
@@ -13,25 +14,6 @@ function put(g,o,x=0,y=0,z=0,k=1,ry=0){
  return o
 }
 function plaque(b,...args){if(typeof document!=='undefined')b.plane(...args)}
-function crate(){
- const o=prop('case')
- o.geometry=o.geometry.clone();o.userData.local=true
- const c=o.geometry.attributes.color
- for(let j=0;j<c.count;j++)if(c.getX(j)>1.65*c.getZ(j))c.setXYZ(j,1,.65,.008)
- if(typeof document!=='undefined'){
-  const sign=document.createElement('canvas')
-  sign.width=256;sign.height=96
-  const ctx=sign.getContext('2d')
-  ctx.fillStyle='#121d29';ctx.fillRect(0,0,256,96)
-  ctx.fillStyle='#ffe89c';ctx.font='900 90px Arial';ctx.textAlign='center'
-  ctx.fillText('U48',128,79)
-  const map=new T.CanvasTexture(sign)
-  map.colorSpace=T.SRGBColorSpace
-  const face=put(o,new T.Mesh(new T.PlaneGeometry(.285,.106),new T.MeshBasicMaterial({map})),0,.182,.112)
-  face.userData.local=true
- }
- return o
-}
 // Hermite tangents are in metres per second, including at the fork.
 function rail(rows,t){
  let i=0
@@ -91,7 +73,7 @@ function port(scene,seed){
  scene.add(b.finish())
  const tug=new T.Group()
  put(tug,prop('apronTractor'),0,0,0,1,pi)
- put(tug,crate(),0,.95,1.23,2.69)
+ put(tug,postalCase(),0,.95,1.23,2.24)
  scene.add(tug)
  const yard=new Block()
  // Two banks of individual container bays follow the corkscrew. Place the
@@ -413,7 +395,7 @@ function build(w,seed){
  const dome=ocean(scene,w.r.software),flock=birds(scene)
  const mail=put(scene,new T.Group()),raft=put(scene,new T.Group()),ring=put(scene,new T.Group())
  put(mail,prop('boat'),0,0,0,1,pi)
- const cargo=put(mail,crate(),.22,1.33,3.4,2.86)
+ const cargo=put(mail,postalCase(),.22,1.33,3.4,2.24)
  const labels=new Block()
  labels.box(.22,1.137,3.4,1.62,.379,.76,0x17324b)
  plaque(labels,'MAIL   /   S 04',.22,1.14,3.79,1.55,0,'#fde07d')
@@ -519,7 +501,10 @@ function action(r,s,k){
  flag.visible=tag
  flag.scale.setScalar(1.15+.32*Math.sin(9*t)*k)
  const help=frame(23.18,29.14,t)*(1-.24*win)
- backup.position.set(-10+2.44*help,-.093+phase,-31+23*help)
+ // Come alongside on the swimmer's left so the line stays clear of
+ // the canopy even when a player calls for the earliest possible cast.
+ const alongside=frame(18.2,24.08,t)
+ backup.position.set(-12.9+3.09*alongside,-.093+phase,-27+22.91*alongside+2.15*help)
  backup.rotation.set(roll*.41,.137+.48*help,.66*phase)
  // Eno plants a hand on the case. His stance is relative to the deck
  // until his grip breaks, then his centre of mass falls towards the raft.
@@ -527,18 +512,21 @@ function action(r,s,k){
  const fall=clamp((t-16.02)/.93),tip=frame(16,16.56,t)*(1-frame(16.66,17.32,t))
  const dunk=pulse(16.64,16.98,17.41),haul=4*safe*(1-safe)
  const deck=mail.localToWorld(new V(-1.02-.27*slip,.95,3.19+.33*slip))
- const water=raft.localToWorld(new V(.055+1.32*apart,-.99-.45*dunk+1.08*safe+.89*haul,1.96+1.55*apart-1.34*safe*safe))
+ const water=raft.localToWorld(new V(.055+1.32*apart,-1.12-.38*dunk+1.21*safe+.86*haul,1.96+1.55*apart-1.34*safe*safe))
  const feet=deck.lerp(water,fall)
  feet.y+=3.47*fall*(1-fall)
  eno.position.copy(raft.worldToLocal(feet))
  const stand=raft.quaternion.clone().invert().multiply(mail.quaternion)
  const lean=new T.Quaternion().setFromEuler(new T.Euler(0,0,.089*brace+.31*slip))
- const swim=new T.Quaternion().setFromEuler(new T.Euler(-.075-.66*haul,.16*Math.sin(2.17*t),tip*1.08-roll))
+ const swim=new T.Quaternion().setFromEuler(new T.Euler(-.34+.265*safe-.58*haul,.16*Math.sin(2.17*t),tip*1.08-roll))
  eno.quaternion.copy(stand.multiply(lean)).slerp(swim,frame(16.01,16.54,t))
  const grip=cast?frame(tap+.4,tap+.7,t):frame(28.51,28.81,t)
  eno.wave(slip*(1-grip),t*k,brace*(1-slip),grip,haul)
  if(t<16.48)splash(drops,mail.localToWorld(new V(1.18,.51,2.72)),(t-15.67)/.81)
- else splash(drops,raft.localToWorld(new V(.67*apart,0,1.93+1.45*apart)),(t-16.66)/.79)
+ else if(t>21&&haul>.02){
+  const edge=raft.localToWorld(new V(.055,.02,1.93-1.24*safe*safe))
+  splash(drops,edge,.08+.81*safe)
+ }else splash(drops,raft.localToWorld(new V(.67*apart,0,1.93+1.45*apart)),(t-16.66)/.79)
  const sea=tide.uniforms
  sea.time.value=t
  for(const [name,o] of Object.entries({mail,raft,backup}))sea[name].value.set(o.position.x,o.rotation.y,o.position.z)
@@ -549,7 +537,7 @@ function throwLine({ring,line,c,eno,backup},{cast,safe,tap},t){
  line.visible=ring.visible
  if(!ring.visible)return
  const v=cast?clamp((t-tap)/.53):clamp((t-28.22)/.42)
- const origin=cast?c.localToWorld(new V(.38,-.58,-.61)):backup.localToWorld(new V(0,1.9,2.56))
+ const origin=backup.localToWorld(new V(0,1.9,2.56))
  const end=eno.localToWorld(new V(0,.94+.19*(1-safe),.075))
  ring.position.lerpVectors(origin,end,v)
  ring.position.y+=3.5*v*(1-v)

@@ -33,7 +33,7 @@ function translated(text){
 test('Every chapter has one translated intervention and a complete 30-second script',()=>{
  assert.deepEqual(flights,[2,6,9])
  assert.deepEqual(Object.keys(followups).map(Number),[0,1,3,4,5,7,8,10])
- assert.deepEqual(atlas,[0,1,-1,2,3,4,-1,5,6,-1,7,-1])
+ assert.deepEqual(atlas,[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1])
  const voices=[]
  for(const m of chapters){
   const s=shot(m)
@@ -101,7 +101,7 @@ test('Every chapter has one translated intervention and a complete 30-second scr
 
 test('The same answer is correct in all three languages, and the follow-up leaves time for the exit',()=>{
  const answers={1:[/Train/,/火车/,/火車/],3:[/Photo/,/照片/,/相/],
-  4:[/whole stack/,/整叠/,/成疊/],7:[/Stamp 1,728/,/盖章 1,728/,/蓋印 1,728/],11:[/36/,/36/,/36/]}
+  4:[/whole stack/,/整叠/,/成疊/],7:[/Left list/,/左边名单/,/左邊名單/],11:[/36/,/36/,/36/]}
  for(const [key,patterns] of Object.entries(answers)){
   const q=cue39({...shot(+key),extra:13})
   for(const [i,pattern] of patterns.entries()){

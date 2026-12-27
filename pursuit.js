@@ -63,8 +63,18 @@ function build(world){
  badge.rotation.z=-.056
  const spot=new T.PointLight(0xffdaa7,.9,2.2,1.6)
  spot.position.set(.23,1.964,-.26);rack.add(spot)
- const pool=new T.Mesh(new T.CircleGeometry(.5,24),new T.MeshBasicMaterial({color:0x0b151c,transparent:true,opacity:.57,depthWrite:false}))
- pool.rotation.x=-Math.PI/2;pool.scale.set(2.4,5.98,1);pool.position.set(0,.039,-2.66);rack.add(pool)
+ // Taper the shadow at the chassis edges, with denser contact at each tyre.
+ const pool=new T.Mesh(new T.PlaneGeometry(3.18,7.15),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 p;void main(){
+   vec2 d=abs(p);float body=(1.-smoothstep(.78,1.52,d.x))*(1.-smoothstep(2.23,3.19,d.y));
+   float wheel=length((d-vec2(.886,1.706))*vec2(1.3,.91));
+   float rim=1.-smoothstep(.056,.374,wheel);
+   gl_FragColor=vec4(.015,.034,.048,.53*body+.42*rim);
+  }`
+ }))
+ pool.rotation.x=-Math.PI/2;pool.position.set(0,.039,-2.58);rack.add(pool)
  world.scene.add(rack)
  return {porter:makePorter(world),seat:cabin(world.scene),scene:world.scene,rack,van,crate,mark,badge,dest,reg:van.userData.plate,spot}
 }

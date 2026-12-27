@@ -20,11 +20,11 @@ const captions={
  1:['Tell the workers|通知工友|通知工友','Keep a flight log|留存航班记录|留低航班紀錄'],
  3:['Protect his job|保住他的工作|保住佢份工','Save Vale’s entry|保留韦尔的记录|留低韋爾嘅紀錄'],
  6:['Get welders out|疏散焊工|帶焊工走','Keep Vale’s order|保留韦尔的指令|留低韋爾嘅指令'],
- 7:['Lead them out|带路撤离|帶佢哋走','Keep signed list|保留签名册|留低簽名冊'],
+ 7:['Lead them out|带路撤离|帶佢哋走','Save trip time|保存发车时间|留低開車時間'],
  8:['Keep families together|让家属同车|畀屋企人同車','Record the welder|录下焊工证词|錄低焊工口供'],
  9:['Keep names private|姓名保密|姓名保密','Certify the copy|认证副本|核實副本'],
- 10:['Protect his job|保住他的工作|保住佢份工','Get signed proof|取得签名证据|攞到簽名證明'],
- 11:['Keep Eno private|保护埃诺|保護埃諾','Immediate hearing · names public|即时听证 · 姓名公开|即時聆訊 · 公開人名']
+ 10:['Protect his job|保住他的工作|保住佢份工','Identify uploader|注明上传人|寫明邊個上載'],
+ 11:['Officer only|仅限承办人查看|淨係主任睇到','Immediate hearing · names public|即时听证 · 姓名公开|即時聆訊 · 公開人名']
 }
 export function display(root,e,s,t){
  const {m,id,items,type}=e

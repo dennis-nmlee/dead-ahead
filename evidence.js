@@ -1,3 +1,4 @@
+import {inkPath} from './continuity46.js?v=46'
 // Each record is both the clue and the touch surface. No reference answer is
 // appended to the prompt. Keep rows in document order even on mirrored layouts.
 const tasks={
@@ -6,7 +7,7 @@ const tasks={
  5:['Tap the line cut from the original|点出原件里被裁掉的那一行|喺正本度撳畀人剪走嗰行',
     ['Travel advance · 36|预支车费 · 36|預支車費 · 36','Received in full|全额收讫|全數收妥'], 0],
  7:['Which slip matches the stamped list?|哪张车票与盖章名单相符？|邊張車飛同蓋咗印嘅名單一樣？',
-    ['36 × 48','36 × 46'], 0],
+    ['1728','1656'], 0],
  9:['Tap what the wage certificate funded|点出工资证明换来了哪笔钱|憑出糧證明攞到邊筆錢？',
     ['Flood wall loan|防洪墙贷款|防洪牆貸款','Fare refund|车费报销|發還車費'], 0],
  10:['Who filed the signatures as wages?|谁把签名归入工资文件夹？|邊個將簽名放入出糧檔案夾？',
@@ -29,11 +30,11 @@ export function evidence(m,flip=false){
 }
 
 const keyhole='<svg aria-hidden="true" viewBox="0 0 18 20" width="15" height="18"><path fill="currentColor" d="M9 1a6 6 0 0 0-3 11L4 19h10l-2-7A6 6 0 0 0 9 1"/></svg>'
-const sign='<svg aria-hidden="true" viewBox="0 0 110 25"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M5 18Q41-11 26 16T45 9L42 19Q62-5 47 17T70 12Q67 20 77 15L99 12M17 22L92 17"/></svg>'
+const sign='<svg aria-hidden="true" viewBox="72 518 605 155"><path fill="none" stroke="currentColor" stroke-width="10" d="'+inkPath+'"/><ellipse cx="640" cy="626" rx="33" ry="20" fill="currentColor"/></svg>'
 function markup(e,lang){
  const t=s=>s.split('|')[lang]??s
  const line=(i,body)=>'<div class="target" role="button" aria-label="'+t(e.items[i].label)+'">'+body+'</div>'
- const tag=i=>t(e.items[i].label)
+ const tag=i=>e.m===7?t(e.items[i].label).replace(/^1/,'1,'):t(e.items[i].label)
  if(e.m===0){
   const title=e.id===0?'LUMA　 /　Dispatch|卢马　 /　调度来电|盧馬　 /　調度來電':e.id===5?'Badge returns　/　Winter|冬季工牌归还记录|冬季職員證交還紀錄':e.id===8?'U48　 /　Archive|U48　 /　存档|U48　 /　存檔':'19　 /　“I saw them sign.”|19　 /　“我亲眼看着他们签了字。”|19　 /　「我睇住佢哋簽名。」'
   return '<div class="mobileNote beat'+e.id+'">'+(e.id===1?'':'<header>'+t(title)+'</header>')+'<div>'+e.items.map((p,i)=>line(i,(e.id===1?(i?'↗ ':'↖ '):'')+tag(i).replace('  ·  ','<small>')+'</small>')).join('')+'</div></div>'

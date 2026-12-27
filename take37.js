@@ -40,7 +40,7 @@ export const takes=[
   text(8.25,12.1,'Yan: That’s my old badge. I returned it last winter.|阿欣：那是我的旧工牌，去年冬天就交回去了。|阿欣：嗰張係我舊證，上年冬天交咗喇。'),
   action(12.35,17.1,5,'Photograph badge 19|拍下工牌号 19|影低職員證號碼 19','mesh','shutter'),
   text(17.35,20.7,'Yan: Bellac? Those receipts belong in Senda.|阿欣：贝拉克？收据应该送去森达。|阿欣：貝拉克？啲收據要送去森達㗎。'),
-  vote(20.85,25.15,'Tap the porter to help or the van to film|点搬运工扶他，或点货车拍照|撳搬運工扶佢，或者撳架車影相','mesh'),
+  vote(20.85,25.15,'He slipped! Catch him or film the van|他滑倒了！扶住他或拍下货车|佢跣親！扶佢定影架車','mesh'),
   text(26.25,30,'Pilar: Get in, Yan. We’ll catch that van.|皮拉尔：阿欣，上车。我们追上去。|皮拉爾：阿欣，上車。追得切。')
  ],[
   text(0,3.8,'Yan: Call LU 407. Ask where they’re taking U48.|阿欣：打给 LU 407，问问箱子送去哪儿。|阿欣：打畀 LU 407，問吓個箱送去邊。'),
@@ -57,7 +57,7 @@ export const takes=[
   action(10,14.5,5,'Photograph the boat carrying U48|拍下载有 U48 的船|影低載住 U48 嗰隻船','mesh','shutter'),
   text(14.8,17.9,'Control: A wave! Eno’s overboard!|调度：浪把埃诺卷下去了！|控制室：個浪捲咗埃諾落水！'),
   vote(18,23,'Tap the raft to mark it or the boat to film|点筏子标记位置，或点邮船拍照|撳筏仔標位置，或者撳郵船影相','mesh'),
-  action(23.8,28.2,10,'Tap Eno’s raft to throw the ring|点救生筏抛救生圈|撳救生筏掟救生圈','mesh','save')
+  action(23.8,28.2,10,'Signal the crew to throw Eno a line|点救生筏，示意船员抛绳|撳救生筏，叫船員掟繩','mesh','save')
  ],[
   text(0,3.8,'Clerk: Company mail goes to Vale. Finance director.|前台：公司邮件都送给财务总监韦尔。|前台：公司啲信都交畀財務總監韋爾。'),
   action(4,8.3,1,'Stay quiet. Let Vale’s call ring out.|韦尔来电，保持安静，别接。|韋爾打嚟，唔好聽。','hold','hit'),
@@ -94,7 +94,7 @@ export const takes=[
   text(0,4,'Safiya: The coach is right behind me.|萨菲娅：大巴跟在我后面。|莎菲雅：旅巴跟喺我後面。'),
   action(4.2,8.5,1,'Choose the clear lane past the slide|点没有落石的车道|揀冇落石嗰邊','mesh','bend'),
   text(8.7,13,'Pilar: The depot sent the list. Forty-eight paid 36 each.|皮拉尔：车场发来了名单。48人，每人36元。|皮拉爾：車場傳嚟張單。48個人，每人36蚊。'),
-  action(13.25,18.3,5,'Which total matches the list?|哪一项符合名单？|邊項對得上張單？','paper','stamp'),
+  action(13.25,18.3,5,'Check the depot’s total|核对车场的总额|核對車場總數','paper','stamp'),
   text(18.6,21.95,'Driver: I can’t see the next bend.|司机：我看不清下个弯。|司機：我睇唔清前面個彎。'),
   vote(22.2,27.6,'Use your last signal|最后一次信号，帮谁？|最後一次訊號，幫邊個？')
  ],[
@@ -114,9 +114,9 @@ export const takes=[
  ],[
   text(.1,4.1,'Irena: Eno uploaded cropped signatures at five.|伊雷娜：埃诺五点上传了裁剪过的签名。|伊蓮娜：埃諾五點上載咗裁好嘅簽名。'),
   text(4.35,8.1,'Irena: At six, someone moved them into wages.|伊雷娜：六点，有人把签名转进工资栏。|伊蓮娜：六點，有人搬咗啲簽名入糧單。'),
-  action(8.35,13.2,5,'Who moved them at 18:00?|谁在18:00转存了签名？|邊個喺18:00搬檔案？','mesh','shutter'),
+  action(8.35,13.2,5,'Find the transfer to payroll|找出转入工资表的那一笔|搵出轉入糧單嗰筆','mesh','shutter'),
   text(13.45,16.9,'Irena: Thursday, nine. Who approved it?|伊雷娜：周四九点。谁批准的？|伊蓮娜：星期四九點。邊個批嘅？'),
-  action(17,21,0,'Open the 09:00 approval|打开09:00的审批|睇09:00嘅批核','mesh','clue'),
+  action(17,21,0,'Reveal who approved it next morning|查出次日早上的审批人|查邊個第二朝批核','mesh','clue'),
   text(21.2,24.4,'Irena: My signature. My rule attached them.|伊雷娜：是我签的。系统用了我的规则。|伊蓮娜：我簽嘅。系統跟咗我條規則。'),
   vote(24.6,29.6,'Does Eno’s name go on the report?|报告要公开埃诺的姓名吗？|份報告寫唔寫埃諾個名？')
  ],[
@@ -185,7 +185,7 @@ export function apply(s,e,p){
   if(m===11&&id===1)s.doors++
   if(id!==7&&type!=='fork')s.hp=Math.min(100,s.hp+1)
  }else if(!decision&&type!=='fork'){
-  s.lastMiss={at:s.t,id};s.miss++;s.streak=0
+  s.lastMiss={at:s.t,id,covered:!!(s.shield||s.guard)};s.miss++;s.streak=0
   if(s.shield)s.shield=false
   else if(s.guard)s.guard--
   else s.hp=Math.max(1,s.hp-6)

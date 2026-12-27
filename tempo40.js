@@ -1,10 +1,10 @@
-import {sceneRate} from './rhythm43.js?v=43'
+import {sceneRate} from './rhythm43.js?v=46'
 // Preserve the spline and checkpoint coordinates of existing saves. Time
 // compression only runs between resolved actions and the next spoken beat.
-import {clockTime} from './cable41.js?v=45'
-import {clockRate,takes} from './take37.js?v=37'
+import {clockTime} from './cable41.js?v=46'
+import {clockRate,takes} from './take37.js?v=46'
 import {clips39} from './script39.js?v=39'
-import {cue39} from './extension39.js?v=45'
+import {cue39} from './extension39.js?v=46'
 const timed=(dt,left,rate)=>Math.max(dt,Math.min(left,dt*rate))
 const ramp=u=>u>=1?1:u<=0?0:u*u*(3-2*u)
 export function routeDelta(s,dt,opt,speaking=false){
@@ -38,6 +38,12 @@ export function extraDelta(s,dt,opt,speaking=false){
   const span=19.8-answer
   return dt*Math.max(.5,Math.min(1.94,span/4.35))
  }
+ // Preserve the reading, reduced-motion and hearing windows. Keep
+ // simple single-object gestures from hanging on an idle prop.
+ if(q.id!=null&&s.phase==='tail'&&!opt.reduce&&q.options?.length===1){
+  const hold=({0:4.8,5:4.2,8:5.6,10:4.65})[s.m]??5
+  return timed(dt,q.b-s.extra,1+.95*ramp((s.extra-q.a-hold)/1.2))
+ }
  if(q.id!=null||!q.text)return dt
  if(s.phase==='lead'&&s.done[20]){
   // Start the radio line during the flight. The three different lengths
@@ -57,6 +63,9 @@ export function extraDelta(s,dt,opt,speaking=false){
  const from=exit||setup?q.a:(s.at[20]??s.answer40??(lead?17:18.5))
  const span=q.b-from
  const max=opt.reduce?1.48:lead?2.65:s.m===0?2.82:3.6
- const rate=Math.min(max,span/(s.m===8&&!exit?5.65:captionTime(q.text)))
+ const words=q.text.split('|')[0].trim().split(/\s+/).length
+ const dwell=opt.reduce?captionTime(q.text):Math.min(5.3,Math.max(2.64,words*.286+.48))
+ const beat=({0:3.45,1:3.02,3:3.38,4:3.51,5:4.24,7:3.28,8:5.2,10:4.6})[s.m]
+ const rate=Math.min(max,span/(exit||setup?dwell:Math.max(beat||0,dwell)))
  return timed(dt,q.b-s.extra,rate)
 }

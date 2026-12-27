@@ -1,4 +1,4 @@
-import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=45'
+import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=46'
 import {compact} from './quality45.js?v=45'
 import {actor,perform} from './actors43.js?v=45'
 // Physical staging for the five walking interiors and the quay.
@@ -68,7 +68,7 @@ function stage(w){
    if(m!==8)b.box(0,.964,0,1.59,.003,.712,0xcce0e9,16)
    for(const x of [-1,1])for(const z of [-1,1])leg(b,x*(width/2-.09),z*.27)
    b.box(0,.4,-.26,width-.17,.55,.052,ink)
-   b.plane('U48    /    36-048',0,.51,-.224,.59)
+   b.plane(m===8?'DISPATCH':m===10?'VARDA   /   01':'SENDA   /   06',0,.51,-.224,.59)
   })
  }
  if(m===3){
@@ -82,6 +82,12 @@ function stage(w){
    b.add('suitcase',0,.21,0,0,.48)
    b.add('bag',.34,.2,0,0,.64);b.add('case',-.33,.2,0,0,.68)
    for(const x of [-.34,0,.34])b.box(x,.9,0,.32,.21,.43,0xb99b75)
+  })
+  kit.register=build(r,-.62,.91,.14,b=>{
+   b.box(0,.04,0,.391,.53,.044,0x5b3023)
+   b.box(0,.04,.026,.354,.494,.012,0xead7ab)
+   b.plane('806  /  VALE',0,.137,.036,.32,0,'#ffe7ac')
+   for(let i=0;i<7;i++)b.box(0,.072-i*.034,.034,.307,.005,.002,0x7f6852)
   })
   kit.mail=[0,1].map(i=>build(r,(i-.5)*.512,1.16,0,b=>{
    b.box(0,.166,0,.48,.33,.37,0xc09d6a)
@@ -110,6 +116,28 @@ function stage(w){
   for(let i=0;i<4;i++)contact(.011,1.09+i*.019,.014,.068,.018,.043,0xde9d72)
   contact(-.031,1.083,-.039,.037,.068,.028,0xc18860)
   kit.guard=human('guard',-.19,3.55)
+  // Narrow the open observation coach in the part actually seen behind
+  // the guard. A gangway, lit door jambs and glazing replace the long vista.
+  build(r,0,0,-2.15,b=>{
+   for(const d of [-1,1]){
+    b.box(d*2.92,1.44,0,4.25,2.88,.16,0x334854,7)
+    b.box(d*.804,1.46,.103,.079,2.83,.091,0xc1935e,7)
+    b.box(d*.749,1.31,.15,.034,2.39,.032,0xffdc9f,-2)
+    b.box(d*.385,1.18,0,.74,2.36,.09,0x6c5749,5)
+    b.box(d*.375,1.52,.053,.559,.89,.046,0x243845)
+    b.box(d*.375,1.061,.068,.592,.041,.074,0xb99a6b,7)
+    b.box(d*1.53,1.37,.104,.83,.92,.057,0x1c313d)
+    for(let l=0;l<2;l++){
+     b.add('seat',d*1.45,0,.65+l*1.34,0,.95)
+     b.box(d*1.4,2.26,.86+l*1.32,.89,.054,1.39,0xb9996c,7)
+    }
+    b.add('bag',d*1.34,2.3,.94,0,.71)
+   }
+   b.box(0,2.56,0,1.66,.401,.2,0x142a35)
+   b.plane('04   /   MAIL',0,2.532,.12,1.25,0,'#ffdc9f')
+  })
+  kit.rider=human('commuter',1.182,-.64,.98,-1.05)
+
   kit.bag=build(r,.31,.1,.04,b=>{
    b.add('bag',0,0,0,0,1.38)
    b.box(0,.25,.255,.48,.17,.023,0xaf7437)
@@ -148,9 +176,16 @@ function stage(w){
   kit.log=place(r,prop('radio'),.1,1.024,0,0,1.79)
  }else if(m===10){
   desk(2.65,true)
+  for(const d of [-1,1])build(r,1.81*d,0,-1.38,b=>{
+   b.add('cabinet',0,.01,0,-d*.22)
+   b.add('planter',d*.69,0,.15)
+   b.box(-d*.41,1.43,-.42,.062,2.86,.063,0x405158,7)
+   b.box(-d*.33,2.17,-.42,.12,.621,.125,0xffcb80,-2)
+  })
   kit.rows=[]
   build(r,0,.97,0,terminal)
   for(let i=0;i<3;i++)kit.rows.push(build(r,0,1.795-i*.265,.043,b=>ledgerRow(b,i)))
+  kit.payroll=build(r,0,1.53,.053,b=>ledgerRow(b,1,true))
   kit.signature=build(r,0,1.265,.045,b=>ledgerRow(b,2,true))
  }else if(m===11){
   const gate=speeds[m]*(h-7.8)
@@ -212,19 +247,25 @@ export function walking(w,s,id,rig){
  if(m===3){
   const view=ease((t-9.8)/2.28)*ease((21-t)/2.6)
   const grab=at(5)
-  k.mail[1].position.y=1.16+.13*grab;k.mail[1].position.z=.19*grab
+  k.mail[1].position.y=1.155;k.mail[1].position.z=.065*grab;k.mail[1].rotation.y=-.085*grab
   const choice=at(7),worried=window(17.5,22.74),warn=s.record[3]===0?choice:0
+  const register=s.record[3]===1?choice:0
+  k.register.visible=register>.002
+  k.register.position.set(-.732+.015*register,.83+.405*register,.097+.182*register)
+  k.register.rotation.set(-.45+.26*register,.37,.09)
   const point=window(8.43,15.2)*(1-grab)
   // Step behind the trolley and actually indicate 806 on the right.
   const near=window(7.16,17.6,1.22)
-  k.clerk.position.set(-.72+.325*near,.008,-.72+.245*near)
+  k.clerk.position.set(-.89+.42*near-.17*choice,.008,-.72+.245*near+.22*choice)
   k.clerk.rotation.y=.41+.29*point-.31*worried+.32*choice
   play(k.clerk,t,{look:-.36*worried+.25*point-.34*warn,nod:.26*point+.29*grab*(1-worried)+.17*warn*Math.sin(t*5.8),
    lean:.1*worried+.07*point,talk:window(0,3.43)+window(17.57,21.2),weight:point-.8*worried,
-   reach:{1:[.31,1.553,.544,point],'-1':[-.12,1.34,.22,worried]},hands:{1:[1.74,-.36,-.06,point]}})
-  push(.43-.36*view,1.58,2.67-1.22*view,-.21+.21*view,1.22+.084*view,0,53-19*view,46-.1*view,6,4)
+   reach:{1:[.31-.08*register,1.553-.315*register,.544-.018*register,point+register],'-1':[-.12,1.34,.22,worried]},hands:{1:[1.74,-.36,-.06,point]}})
+  push(.43-.36*view,1.58,2.67-1.22*view,-.21+.21*view,1.22+.084*view+.126*choice,0,53-19*view-11*register,46-.1*view,6,4)
   if(id===5)k.mail.forEach((o,i)=>offer(o,i,0,.164,.2))
  }else if(m===4){
+  const alarm=window(18.72,22,.46)
+  play(k.rider,t,{weight:.46*alarm,twist:-.29*alarm,lean:.09+.14*alarm,nod:.06*Math.sin(t*1.74),look:.47*alarm-.32,brace:alarm})
   const move=ease((t-5)/5.7),search=ease((t-9.35)/3.45)*ease((20.7-t)/2.6)
   const slide=ease((t-18.7)/1.7),grab=at(7),saved=s.record[4]===0?grab:0
   const caught=s.record[4]===0,age=caught?t-(s.at[7]??99):-3
@@ -234,13 +275,13 @@ export function walking(w,s,id,rig){
   // Turn into the aisle, take six steps away from Yan and plant both
   // shoes before the carriage jolts. Bracing moves joints, never cloth.
   const turn=ease((t-4.88)/1.03)*(1-ease((t-9.77)/1.14))
-  const walk=ease(move*13)*ease((1-move)*13)
+  const walk=ease(move*13)*ease((1-move)*13),steady=saved*ease((age-1.13)/.55)
   k.guard.rotation.y=3.19*turn+.56*search+.23*slide
-  play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.34*stumble+.13*brake,
-   duck:.17*stumble+.057*brake,roll:.16*stumble-.08*brake,twist:.23*brake,brace:stumble,weight:-.53*stumble+.46*search,
+  play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.34*stumble+.13*brake+.146*steady,
+   duck:.17*stumble+.057*brake,roll:.16*stumble-.08*brake,twist:.23*brake,brace:stumble,weight:-.53*stumble+.46*search+.58*steady,
    nod:.18*search+.12*answer*(1-move)+.19*saved,look:.19*search-.36*stumble+.097*Math.sin(4.88*t)*stumble,
    talk:window(9.5,12.8)+window(18.3,20.6),
-   hands:{1:[1.91,.27,.02,search*(1-slide)]},reach:{1:[.5,.9,.27,search*(1-slide)],'-1':[-.29,1.19+brake*.22+.044*Math.sin(4.8*t)*stumble,.66,stumble+grip*(1-stumble)]}})
+   hands:{1:[1.91,.27,.02,search*(1-slide)]},reach:{1:[.5-.45*steady,.9+.23*steady,.27,search*(1-slide)+steady],'-1':[-.29,1.19+brake*.22+.044*Math.sin(4.8*t)*stumble,.66,stumble+grip*(1-stumble)]}})
   kitArm(k,grip)
   const out=s.record[4]===1?grab:0
   k.bag.position.set(.31+.08*slide-.18*out,.15+.14*at(5)-.238*slide+.69*out,.04+.63*slide+.32*out)
@@ -288,15 +329,20 @@ export function walking(w,s,id,rig){
    weight:-.73*point+.32*attend,twist:-.14*point,brace:point,
    hands:{'-1':[1.86,-.055,.06,handoff],1:[1.9,-.1,-.05,point]},
    reach:{'-1':[-.15,1.235,.571,handoff],1:[.18,1.064,.35,point*.98]}})
-  k.log.rotation.y=-.68*at(5);k.log.position.y=1.024+at(5)*.16
-  push(.19+.28*step,1.57,7.31-5.06*step-.88*log,.02+.13*step,1.17+.115*step,2.94-2.94*step,50-16*log,40+13*step-5*log,1.25,3.01)
+  k.log.rotation.y=-.36*at(5);k.log.position.y=1.024
+  const hear=s.record[8]===1?at(7,1.24):0
+  k.driver.rotation.y=-.48+.27*hear
+  push(.19+.28*step-.46*hear,1.57-.147*hear,7.31-5.06*step-.88*log-.66*hear,.02+.13*step+.44*hear,1.17+.115*step+.169*hear,2.94-2.94*step,50-16*log,40+13*step-5*log,1.25,3.01)
   if(id===1)for(const o of k.family.slice(0,2))offer(o,0,0,1.09,0)
   if(id===5)offer(k.log,1,0,.09,0)
  }else if(m===10){
   const first=ease((t-5.05)/3)*ease((26-t)/3.7),sig=at(0,.5,21.01)
   k.rows[2].visible=sig<=.04;k.signature.visible=sig>.04;k.signature.position.y=1.265
-  k.rows[1].position.z=.043+.009*at(5)
-  push(-.49+.39*first,1.55,2.51-.94*first,0,1.57-.19*sig-(a>1?.34:.135)*ease((t-22)/2.5),0,46-6*first,57-4*first,3.7,3)
+  const transfer=at(5,.29,13.25)
+  k.rows[1].visible=transfer<=.04;k.payroll.visible=transfer>.04
+  k.payroll.position.z=.043+.009*transfer
+  const pullback=ease((t-21.2)/3.3)
+  push(-.49+.39*first+.79*pullback,1.55+.33*pullback,2.51-.94*first+.62*pullback,0,1.57-.09*sig+(a>1?.12:0)*first-(a>1?.11:.052)*ease((t-22)/2.5),0,46-6*first,57-4*first,3.7,3)
   if(id===5||id===0)k.rows.forEach((o,i)=>{if(id===5&&i<2||id===0&&i===2)offer(o,+(i===1),0,0,.016)})
  }else{
   const gate=at(1,1.15,8.68),pull=ease((t-18)/3.6)

@@ -1,3 +1,4 @@
+import {painterInk} from './continuity46.js?v=46'
 import {compact} from './quality45.js?v=45'
 import {depot,coachSkin,consoleDetail,gateFinish,claimsCounter} from './sets45.js?v=45'
 // Close-up props for the evacuation, audit and port filing.
@@ -51,14 +52,14 @@ export function ledgerRow(b,i,revealed=false){
   glass.addColorStop(0,'#163440');glass.addColorStop(.51,'#122734');glass.addColorStop(1,'#091622')
   g.fillStyle=glass;g.fillRect(0,0,w,h)
   g.fillStyle=tint;g.fillRect(0,0,7,h)
-  g.font='600 24px monospace';g.fillText('0'+(i+1),41,49)
+  g.font='600 25px monospace';g.fillText(i===2?'THU':'WED',30,49)
   g.strokeStyle=tint;g.lineWidth=3;g.beginPath();g.arc(57,105,11,0,Math.PI*2);g.stroke()
   g.fillStyle='#54717a';g.fillRect(108,25,2,h-50)
   g.fillStyle='#c1d5dc';g.font='500 63px monospace'
   g.fillText(['17:00','18:00','09:00'][i],152,118)
   g.fillStyle=tint;g.fillRect(408,88,51,3)
   g.font='bold 72px sans-serif';g.fillStyle=i===2?tint:'#f9f0da'
-  g.fillText(i===2?revealed?'IRENA':'• • •':i?'VALE':'ENO',507,118)
+  g.fillText(i===2?revealed?'IRENA':'• • •':i?revealed?'VALE':'• • •':'ENO',507,118)
   g.fillStyle='#6c8a95'
   for(let j=0;j<32;j++)g.fillRect(863+j*4,48,1+(j*7%3),j%3?30:38)
   g.font='24px monospace';g.fillText(['UP / 48','PAY / 48','ID / 01'][i],868,120)
@@ -296,13 +297,7 @@ export function fareCopy(parent){
   }
   g.fillStyle='#342c27';g.font='bold 38px monospace';g.fillText('×  1',351,363)
   g.fillRect(52,460,w-104,4);g.fillRect(52,661,710,3)
-  g.strokeStyle='#202b4c';g.lineWidth=8;g.lineJoin='round'
-  g.beginPath();g.moveTo(105,636)
-  g.bezierCurveTo(421,380,169,722,190,642);g.bezierCurveTo(274,542,172,700,324,605)
-  g.bezierCurveTo(329,667,376,524,373,611);g.bezierCurveTo(378,683,495,538,509,627)
-  g.bezierCurveTo(592,617,683,624,293,649);g.stroke()
-  g.fillStyle='#202b4c';g.beginPath();g.ellipse(640,626,33,20,-.43,0,2*Math.PI);g.fill()
-  for(let j=0;j<7;j++)g.fillRect(634+53*Math.sin(j*4),627+34*Math.cos(j*2),4+j,5)
+  painterInk(g,72,518,605,155)
   g.font='bold 30px monospace';g.fillText('048 / 048',52,722)
   for(let x=800;x<972;x+=7)g.fillRect(x,563,2+Math.sin(x)*2,147)
  })
@@ -338,4 +333,11 @@ export function depotBag(b){
  const arc=new T.TorusGeometry(.091,.012,6,16,pi)
  b.form(arc,x,.275,z,1,.61,1,trim)
  shade(b.group,x,.002,z,.516,.367)
+}
+
+export function croppedCopy(parent){
+ label(parent,0,.06,.016,.063,.022,(g,w,h)=>{
+  g.fillStyle='#fff5e3';g.fillRect(0,0,w,h)
+  painterInk(g,41,42,928,260)
+ })
 }

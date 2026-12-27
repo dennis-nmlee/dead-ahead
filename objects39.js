@@ -1,4 +1,6 @@
-import {timestamp} from './sets44.js?v=45'
+import {documentFace,stampFace} from './paper46.js?v=46'
+import {postalCase,painterInk} from './continuity46.js?v=46'
+import {timestamp} from './sets44.js?v=46'
 import {woodland} from './conifer44.js?v=44'
 import {actor,perform,ensemble} from './actors43.js?v=45'
 import {underpass} from './dash40.js?v=45'
@@ -36,13 +38,16 @@ function receipt(g,w,h,stack){
   g.fillRect(310,190+i*25,60,5)
  }
  g.fillStyle='#75664d';g.fillRect(26,429,338,3)
- g.strokeStyle=stack?'#183d59':'#435c70';g.lineWidth=6
- g.beginPath();g.moveTo(59,411)
- for(let i=0;i<8;i++){
-  const x=60+i*30
-  g.bezierCurveTo(x+41,310+rand(i,stack?3:8)*82,x-47,479,x+30,398)
+ if(stack)painterInk(g,29,333,323,91)
+ else{
+  g.lineWidth=5;g.strokeStyle='#3d5970';g.beginPath();g.moveTo(55,401)
+  g.bezierCurveTo(224,217,80,509,135,379);g.lineTo(161,326);g.lineTo(146,402)
+  g.bezierCurveTo(211,322,120,454,250,375);g.lineTo(288,385);g.stroke()
  }
- g.lineTo(346,370);g.stroke()
+ const crease=stack?161:229
+ const shade=g.createLinearGradient(0,crease-33,0,crease+26)
+ for(const [u,c] of [[0,'#64412500'],[.45,'#49230b77'],[.5,'#fff9dfed'],[1,'#ffedc900']])shade.addColorStop(u,c)
+ g.save();g.transform(1,stack?-.027:.043,0,1,0,0);g.fillStyle=shade;g.fillRect(0,crease-33,w,61);g.restore()
  // Brine blooms and running blue ink collect along the lower edge.
  for(let j=0;j<3;j++){
   g.beginPath();g.moveTo(0,h)
@@ -80,7 +85,7 @@ function credential(g,w,h,personal){
  g.fillStyle='#354753'
  for(let i=0;i<67;i++)g.fillRect(31+i*5,426,1+Math.floor(rand(i,8)*4),56)
 }
-function set(m){
+function set(m,language){
  const scene=new T.Scene(),c=new T.PerspectiveCamera(50,1,.009,145),dispose=[],mov=[],targets=[]
  const night=m===3||m===0||m===7,wood=m===8||m===10||m===3,sea=m===5
  const fog=[0x85a3af,0xb3c7c8,0,0x875844,0xc9d9db,0x8cbbcc,0,0x9dabb3,0xb78b65,0,0x8f9fa6][m]
@@ -105,10 +110,17 @@ function set(m){
    b.box(i*3+.9,.75,-2,.13,3.12,.13,ink)
    b.box(i*3+.9,2.27,-2,3.02,.11,3,0x415663,5)
    b.box(i*3+.9,2.2,-1.5,2.1,.07,.15,0xffecb1,-2)
-   b.add('luggage',i*2,-.75,-1.52,0,.78)
+   if(i%5===0)b.add('luggage',i*2,-.75,-1.52,0,.78)
+   if(i%3===1)b.add('commuter',i*2-.51,-.75,-2.38,2.7,.98)
   }
-  for(let i=0;i<5;i++)back.add('train',i*17.9,-.86,-5.3,pi/2,.85)
-  mov.push((t,r)=>set.position.x=-10+18*(1-S(t,0,9))-39*S(t,20,32))
+  for(let j=-5;j<=5;j++){
+   b.box(j*3,.19,-9,2.9,2.2,.6,0x324655,6)
+   b.box(j*3,1.13,-8.6,2.84,.14,.22,0xfce4a4,-2)
+   b.box(j*3,.022,-8.53,1.3,.75,.08,j%2?0xb2784b:0x416063,5)
+  }
+  b.plane('02   /   BELLAC',0,1.67,-1.99,1.7,0,'#ffca76')
+  back.add('train',0,-.86,-5.3,pi/2,.85)
+  mov.push((t,r)=>set.position.x=-2+21*(1-S(t,0,9))-39*S(t,20,30))
  }else if(m===3||m===8){
   b.box(0,-.9,-3,24,.1,19,0xd2bfa4,15)
   b.box(0,2,-7,23,7,.3,0x836148,8)
@@ -117,7 +129,7 @@ function set(m){
    b.box(.88+i*1.8,2.15,-6.8,1.22,1.48,.16,0xffd193,-2)
    b.box(.88+i*1.8,2.15,-6.7,.05,1.48,.08,ink)
    b.add(m===3?'planter':'bench',i*1.8,-.84,-4.8,0,.9)
-   if(m===8&&i%2){
+   if(m===8&&Math.abs(i)>1&&i%2){
     const x=i*1.8+.63
     b.add('worker',x,-.84,-5.55,1.15,.96)
     b.add('commuter',x+.84,-.84,-5.43,-1.27,1)
@@ -125,15 +137,19 @@ function set(m){
   }
   if(m===3){
    b.add('lamp',-.4,0,-.13,0,.75)
-   const parcel=model(table,'case',.05,.001,-.31,.52)
-   // U48 uses the same postal yellow as the open van and the mail launch.
-   parcel.geometry=parcel.geometry.clone()
-   dispose.push(parcel.geometry)
-   const col=parcel.geometry.attributes.color
-   for(let i=0;i<col.count;i++){
-    const r=col.getX(i),g=col.getY(i),b=col.getZ(i)
-    if(r>.3&&g<.35*r&&b<.14)col.setXYZ(i,Math.min(1,r*1.24),r*.57,.018)
-   }
+   const agent=actor('commuter')
+   scene.add(agent);agent.position.set(-.21,-.86,-.94)
+   mov.push((t,r,u,pressed)=>{
+    const check=S(u,1.5,3.2)*(1-S(u,5.2,7.8))
+    agent.rotation.y=.18+.15*check
+    perform(agent,t,{lean:.12+.17*check,look:.22-.51*check,nod:.13+.17*check+.09*Math.sin(t*2.7),talk:S(u,2,3)*(1-S(u,7,9)),reach:{1:[.27,1.02,.45,check]}})
+   })
+   const parcel=postalCase()
+   table.add(parcel);parcel.position.set(.05,0,-.31);parcel.scale.setScalar(.94)
+   const docket=new Block()
+   docket.box(0,.23,.15,.238,.051,.004,cream)
+   docket.plane('IRENA',0,.23,.153,.166,0,'#f7ecbf')
+   parcel.add(docket.finish())
    mov.push((t,r,u)=>{
     const offer=S(u,5.8,12.8)
     parcel.position.x=.05-.047*offer
@@ -144,19 +160,20 @@ function set(m){
   }else{
    b.add('chair',-1.07,-.84,-1.88,pi+.48,1.06)
    const welder=actor('witness')
-   scene.add(welder);welder.position.set(.03,-.843,-1.61);welder.rotation.y=-.12
+   scene.add(welder);welder.position.set(.03,-.843,-1.61);welder.rotation.y=-.23
    mov.push((t,r,u,pressed)=>{
     const concern=S(t,2.3,4.8)*(1-S(u,0,1.6)),relief=pressed?S(u,.36,1.67):0
     const nod=relief*(1-S(u,1.9,3.6))
     const voice=S(u,1.7,2.2)*(1-S(u,7.75,9.2))
     const gesture=voice*(.53+.41*Math.sin(2.72*u))
-    perform(welder,t,{lean:.11*concern+.07*voice,nod:.32*concern+.18*nod*Math.sin(6.4*u),talk:voice,
-     look:.17*relief-.48*(1-relief)*S(u,0,1.8),
+    welder.rotation.y=-.23+.28*relief-.16*gesture
+    perform(welder,t,{weight:.69*relief,twist:.12*Math.sin(u)*voice,lean:.11*concern+.16*voice,nod:.32*concern+.18*nod*Math.sin(6.4*u),talk:voice,
+     look:.32*relief-.48*(1-relief)*S(u,0,1.8)-.67*gesture,
      reach:{'-1':[-.31,1.28,.47,concern+gesture*(1-concern)],1:[.087,1.022+.058*relief,.291,1]}})
    })
    b.add('suitcase',.44,-.84,-.88,.14,.89)
   }
-  const passer=actor('commuter');scene.add(passer);passer.position.set(-5,-.85,-3.3);passer.rotation.y=pi/2
+  const passer=actor('commuter');if(m===3)scene.add(passer);passer.position.set(-5,-.85,-3.3);passer.rotation.y=pi/2
   mov.push((t,r)=>{passer.position.x=-5+.52*t;perform(passer,t,{walk:1,distance:.52*t,look:.28*Math.sin(t)})})
  }else if(sea){
   b.box(0,-1.05,-18,110,.04,95,0x438ca0,4)
@@ -260,9 +277,13 @@ function set(m){
    const src=new Image()
    src.onload=()=>{
     tex.image.getContext('2d').setTransform(1,0,0,1,0,0)
-    tex.image.getContext('2d').drawImage(src,172,66,287,361,0,0,tex.image.width,tex.image.height);tex.needsUpdate=true
+    tex.image.getContext('2d').drawImage(src,250,100,218,256,0,0,tex.image.width,tex.image.height);tex.needsUpdate=true
    }
    src.src='details39b.webp'
+  }
+  if(phone){
+   // Set the handset on a ridged nonslip pad. Move the camera, not the phone.
+   for(let j=0;j<6;j++)for(const d of [-1,1])part(table,d*(.087+j*.009),.001,.003,.005,.003,.24,0x2a3d45)
   }
   if(rec){
    part(table,.149,.05,-.063,.041,.1,.041,cream,can)
@@ -272,7 +293,7 @@ function set(m){
   mov.push((t,r,u)=>{
    button.position.y=h+.012-.006*Math.sin(pi*S(u,0,.4))
    light.visible=u<0&&(!r||Math.sin(8*t)>-.23)
-   const lift=phone?S(u,.06,1)*(1-S(u,5.3,7.7)):0
+   const lift=0
    unit.position.y=.003+.048*lift
    unit.rotation.x=-.34*lift
   })
@@ -282,7 +303,7 @@ function set(m){
   if(m===7){
    const press=new Block()
    timestamp(press,'MIREN')
-   stamp=press.finish();stamp.scale.setScalar(.48);stamp.position.set(.27,0,-.04)
+   stamp=press.finish();stamp.scale.setScalar(.26);stamp.position.set(.27,0,-.04)
    table.add(stamp)
   }
   for(let j=0;j<n;j++){
@@ -303,13 +324,7 @@ function set(m){
    const face=print(f,0,thick+.0008,0,.174,.225,(g,w,h)=>{
     if(m===4)return receipt(g,w,h,safe)
     if(m===3)return credential(g,w,h,safe)
-    g.fillStyle='#f1e5c9';g.fillRect(0,0,w,h)
-    g.fillStyle=m===7?'#2c5666':'#73322d';g.fillRect(0,0,w,76)
-    g.fillStyle='#fff8e8';g.font='bold 38px monospace';g.fillText(({1:safe?'LUMA → BELLAC':'LUMA → OSTRA',7:safe?'48  ×  36':'48  ×  0',10:'09:00    /   01'})[m],18,50)
-    g.fillStyle='#40505b';g.font='bold 39px monospace';g.fillText(({1:safe?'RAIL   02':'AIR     07',7:safe?'1,728':'0',10:'IRENA'})[m],28,139)
-    g.fillStyle='#748183'
-    for(let i=0;i<10;i++)g.fillRect(30,179+20*i,230+100*rand(i,4),4)
-    for(let i=0;i<67;i++)g.fillRect(29+i*5,433,1+Math.floor(rand(i,8)*4),47)
+    documentFace(g,w,h,m,safe,language)
    })
    if(m===3&&safe){
     const src=new Image(),tex=face.material.map
@@ -321,13 +336,30 @@ function set(m){
     src.src='faces.webp'
    }
    if(safe){
-    const seal=part(f,.036,thick+.001,.042,.025,.001,.025,0x2d6b8d,can)
+    const seal=m===7?print(f,.04,thick+.0011,.04,.078,.052,stampFace):{}
     const pen=group(f)
     if(m===10){
      part(pen,0,0,0,.006,.153,.006,ink,can)
      part(pen,0,-.066,0,.0065,.019,.0065,gold,can)
      part(pen,0,.05,0,.0067,.006,.0067,gold,can)
      part(pen,.003,.052,.002,.002,.043,.001,gold)
+     // Keep the fingertips and cuff on a wrist frame, independent of
+     // the nib's small pivot during a stroke. The hand lifts out to camera right.
+     const hand=group(f),finger=new T.SphereGeometry(1,14,10)
+     dispose.push(finger)
+     const limb=(x,y,z,a,b,d,color,tilt=0,turn=0)=>{
+      const joint=part(hand,x,y,z,a,b,d,color,finger)
+      joint.rotation.z=tilt;joint.rotation.y=turn
+     }
+     limb(.061,.006,.014,.053,.024,.039,0xc68966,-.17,-.22)
+     limb(.011,-.004,-.012,.026,.009,.01,0xcd906d,.32,-.26)
+     limb(.029,.011,-.011,.032,.011,.011,0xd69f80,.21,-.19)
+     limb(.008,-.007,.013,.026,.011,.012,0xe0a582,.32,-.22)
+     limb(-.005,-.004,.021,.008,.005,.004,0xe6b49c,.12)
+     for(let i=0;i<3;i++)limb(.037+i*.01,-.015,.007+i*.012,.029,.008,.009,0xb97656,.26,-.28)
+     limb(.12,.006,.029,.048,.03,.035,0xba7958,-.05,-.28)
+     limb(.143,.007,.037,.026,.034,.04,0xe5dec9,0,-.29)
+     limb(.247,.007,.069,.126,.052,.055,0x203447,.03,-.29)
      // A full looping initial and a return flourish. The nib and the
      // printed line sample the same path in local paper coordinates.
      const path=[[-61,48],[-53,40],[-30,38],[-39,46],[-52,69],[-64,67],[-48,60],[-36,57],[-30,49],[-33,58],[-24,48],[-20,54],[-12,50],[-17,48],[-22,55],[-18,59],[-9,58],[-1,47],[-6,58],[6,47],[6,56],[11,58],[20,47],[26,48],[18,58],[14,54],[25,48],[23,57],[37,56],[52,53],[23,62],[-28,68],[-39,65],[14,65],[60,69]]
@@ -350,6 +382,10 @@ function set(m){
       pen.position.copy(where).sub(nib.clone().applyQuaternion(pen.quaternion))
       pen.position.y+=.026*(1-S(u,0,.26))+.019*Math.sin(lift*pi)
       pen.position.z+=.043*lift
+      pen.position.x+=.26*(1-S(u,-.01,.28)+lift)
+      hand.position.set(0,-.036,0).applyQuaternion(pen.quaternion).add(pen.position)
+      hand.rotation.y=.06*Math.sin(q*7)
+      pen.visible=hand.visible=u>-.01&&lift<1
      })
     }
     mov.push((t,r,u)=>{
@@ -358,7 +394,10 @@ function set(m){
      f.position.z=m===10?0:.032*pull
      f.rotation.x=(m===7||m===10?0:-.26*pull)
      seal.visible=m===7&&u>.8
-     if(m===7){const v=S(u,0,.72);stamp.position.set(.28+v*(x+.036-.28),.12*Math.sin(pi*v)+.01+.11*S(u,.75,1.2),.053)}
+     if(m===7){
+      const v=S(u,0,.68)*(1-S(u,.91,1.73))
+      stamp.position.set(.313+v*(x+.04-.313),.008+.083*Math.sin(pi*v),.04-.12*(1-v))
+     }
      if(m===3||m===4){
       const leave=S(u,5.3,12)
       f.position.x=x+(m===3?-.15:-.087)*leave
@@ -380,7 +419,7 @@ export function clearObjects(w){
  w.objects39=null
 }
 export function objects(w,s,t,id){
- if(w.objects39?.m!==s.m){clearObjects(w);w.objects39=set(s.m)}
+ if(w.objects39?.m!==s.m||w.objects39.language!==w.opt.lang){clearObjects(w);w.objects39=set(s.m,w.opt.lang);w.objects39.language=w.opt.lang}
  const state=w.cut=w.objects39,{c,scene,targets,mov}=state,m=s.m
  const k=w.opt.reduce?0:1,u=t-(s.at[20]??(s.done[20]?20:99))
  mov.forEach(f=>f(t,k,u,s.at[20]!=null))
@@ -390,16 +429,31 @@ export function objects(w,s,t,id){
  const pocket=m===0||m===1||m===5||m===8
  const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
  const r=S(t,.25,m===0?9:5.98)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
- const w0=single?.34:.536
+ const w0=m===10?.402:single?.34:.536
  const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
  const elevation=.11+.97*r-.25*l
  c.aspect=a;c.fov=360/pi*Math.atan(Math.max(.414,.5/a))
  c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+.078*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
  c.lookAt(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+ if(m===5&&s.done[20]){
+  const listen=S(u,.06,1.16)*(1-S(u,5.4,8.9))
+  c.position.lerp(new V(.052,.203,.132),listen)
+  c.lookAt(.04*(1-r)*(1-listen),.39*(1-r)+.025*r,-3.7*(1-r)**3-.018*listen)
+ }
+ if(m===10&&s.done[20]){
+  const stroke=S(u,.25,1.57)*(1-S(u,4.37,6.8))
+  c.position.lerp(new V(-.063,.219,.142),stroke)
+  c.lookAt(-.012*stroke+.024*stroke*S(u,1,4),.025,.034*stroke)
+ }
+ if(m===7&&s.done[20]){
+  const ink=S(u,0,1.33)*(1-S(u,5.5,9.5))
+  c.position.lerp(new V(-.152,.286,.129),ink)
+  c.lookAt(-.063*ink,.025,.035*ink)
+ }
  if(m===3&&s.done[20]){
   const hand=S(u,4.65,12)
-  c.position.lerp(new V(.077,.19,.318),hand)
-  c.lookAt(.025,.025+hand*.072,-.24*hand)
+  c.position.lerp(new V(.096,.44,.312),hand)
+  c.lookAt(.025-.21*hand,.025+hand*.664,-.93*hand)
  }
  if(m===4&&s.done[20]){
   const read=S(u,2.5,10.5)
@@ -408,7 +462,7 @@ export function objects(w,s,t,id){
  }
  if(m===8&&s.done[20]){
   const rise=S(u,1.12,4.3),hear=S(u,4.3,9.5)
-  c.position.lerp(new V(.17-.16*hear,.62,.56-.33*hear),rise)
+  c.position.lerp(new V(.17-.16*hear,.59,.54-.49*hear),rise)
   const gaze=new V(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
   c.lookAt(gaze.lerp(new V(.03,.51,-1.61),rise))
   c.fov-=rise*(a<.82?24:5)
@@ -417,6 +471,9 @@ export function objects(w,s,t,id){
  c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
  if(m===3||m===8)ensemble(scene,c,t,m)
  w.r.render(scene,c)
+ // The sleeve is out of frame until the pen moves. Raycast the actual
+ // document and keep its anchor on the signature line in every orientation.
+ if(id===20&&m===10)targets[0].focus=targets[0].object.localToWorld(new V(0,.009,.039))
  if(id===20&&!m)targets[0].focus=targets[0].switchMesh.getWorldPosition(new V())
  return id===20?project(targets,c):[]
 }

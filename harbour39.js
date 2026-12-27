@@ -2,7 +2,7 @@ import {finalProbe} from './stream45.js?v=45'
 import {compact} from './quality45.js?v=45'
 import {reflectionUniforms,reflectable,lookingGlass,ripple45} from './water45.js?v=45'
 import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=45'
-import {ensemble} from './actors43.js?v=45'
+import {actor,perform,ensemble} from './actors43.js?v=45'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'
@@ -148,12 +148,19 @@ function shade(h,x,z,w,l,parent=h.scene,angle=0){
 }
 function shore(h){
  const b=new Block(),{id}=h
+ const sole=new T.CircleGeometry(1,10)
  const append=b.add.bind(b)
  b.add=(name,x,y,z,ry=0,sc=1)=>{
   append(name,x,y,z,ry,sc)
   if(y===2){
    const radius=['worker','commuter','courier','guard','umbrella'].includes(name)?.32:.47
    shade(h,x-.25,z+.49,radius,.88,h.scene,-.39)
+   // The long cast shadow fades behind the heels. Plant each sole
+   // separately in the existing opaque quay batch, including oblique views.
+   if(radius===.32)for(const side of sides){
+    const dx=.122*side,dz=.075+.046*side
+    b.form(sole,x+dx*cos(ry)+dz*sin(ry),2.006,z+dz*cos(ry)-dx*sin(ry),.103,.196,1,0x263744,-pi/2,0,ry)
+   }
   }
  }
  // Old city, breakwater, harbour entrance, two cargo berths and viaduct.
@@ -219,7 +226,16 @@ function shore(h){
  }
  b.add('mooring',-21,2,8.77);b.add('mooring',17,2,8.77)
  b.add('worker',-19.1,2,9.65,-2.5);b.add('worker',18.7,2,9.48,2.67)
- b.add('guard',-9.6,2,10.8,2.75)
+ // Three steel treads bring the signaller to the switch pedestal.
+ // One live close-up replaces the original static guard instance.
+ for(let i=0;i<3;i++){
+  const y=2.18+.18*i,z=10.05+.14*i,d=1.97-.28*i
+  b.box(-9.07,y-.09,z,1.62,.18,d,steel)
+  b.box(-9.07,y-.018,z-d*.5,1.63,.035,.036,brass)
+ }
+ h.officer=put(h.scene,actor('guard',!h.soft&&!h.coarse),-9.05,2.54,10.57,.22)
+ b.form(sole,-9.05,2.546,10.62,.32,.26,1,0x172630,-pi/2)
+ sole.dispose()
  if(id===0){
   b.add('courier',-6,2,10.17,3.35)
   b.add('commuter',-4.96,2,10.49,-2.39)
@@ -299,6 +315,15 @@ function createHarbour(world,id){
  key.position.set(21,22,-9);scene.add(key)
   // Near objects lead the CPU z-buffer; reserve sky fill for uncovered pixels.
  buildFerry(h);buildSignal(h)
+ // The watch stands on the outer walkways. Parent to the hull so each
+ // foot shares its rise, drift and roll, including after clearance.
+ h.watch=[]
+ const crew=h.soft?[[-2.1,3.32,4.72]]:[[-2.1,3.32,4.72],[-.95,3.32,4.76],[4.24,6.06,3.89],[-6.4,3.32,4.76]]
+ for(const [i,[x,y,z]] of crew.entries()){
+  const hand=put(h.boat,actor(i===1?'guard':'worker',false),x,y,z,-.26+i*.25)
+  h.watch.push(hand)
+ }
+
  if(!h.soft)halos(h)
  shore(h);activity(h);ocean(h,world)
  if(typeof document!=='undefined')h.sky=sky(h)
@@ -346,9 +371,12 @@ function view(h,t,aspect,reduce){
  // the order for a beat before pulling out along each ending's own arc.
  const until=(casts[h.id]===Infinity?1.5:casts[h.id]||0)
  const hold=h.id<0?gate(25.1,30,t):1-gate(until+.7,until+7.7,t)
- c.position.lerp(new V(-8.8,5.46,14.15),hold)
- anchor.lerp(new V(-8,5.04,9.05),hold)
- c.fov=c.fov*(1-hold)+hold*(aspect<1?59:40)
+ // Keep the officer and all three lenses above the portrait caption,
+ // or together on the left of the landscape verdict panel.
+ const portrait=aspect<1
+ c.position.lerp(new V(-8.8,portrait?4.25:3.38,portrait?14.15:14.9),hold)
+ anchor.lerp(new V(portrait?-8.62:-6.38,portrait?4.13:4.52,9.05),hold)
+ c.fov=c.fov*(1-hold)+hold*(portrait?64:51)
  c.lookAt(anchor)
  c.updateProjectionMatrix();c.updateMatrixWorld()
  if(h.sky)h.sky.position.copy(c.position)
@@ -361,6 +389,26 @@ const up=new V(0,1,0),mooring=new V(),toward=new V(),m=new T.Matrix4()
 function handleLines(h,t,releaseAt,reduce){
  const {boat,id}=h
  const delta=t-releaseAt
+ h.watch.forEach((person,i)=>{
+  const f=reduce?0:t+i*2.52
+  const gaze=.32*sin(f*.76)
+  const react=id===-1?gate(22,26,t):gate(.2,1.6,t)
+  perform(person,f,{look:gaze-.24*react,nod:.041*sin(f*2.09),weight:.4*sin(f*.72),lean:.09,twist:gaze*.43,
+   reach:{1:[.21,1.08,.39,.81],'-1':[-.23,1.09+.18*react,.34,.78]}})
+ })
+ // The officer looks up at the lamp, raises a stop hand on a hold,
+ // or sweeps the opposite arm down-channel only after clearance.
+ const stop=id===0||id===2&&delta<0
+ const bar=stop?gate(.06,.82,t)*(1-gate(3,5,t)):0
+ const go=gate(0,.88,delta)*(1-gate(2.1,4,delta))
+ const point=reduce?go*.7:go
+ const signal=reduce?bar*.7:bar
+ perform(h.officer,reduce?0:t,{
+  look:.45+.32*point-.57*signal,nod:-.28+.29*(signal+point),
+  twist:.22*point-.12*signal,brace:.3,signal,
+  reach:{'-1':[-.39,1.74,.25,signal],1:[.71,1.43,.17,point]},
+  hands:{'-1':[0,0,.07,signal],1:[.04,0,-1.4,point]}
+ })
  h.lamps.forEach((o,i)=>{
   const k=id===-1?1:id===0?0:delta<0&&id===2?0:delta<0?1:2
   const light=i===k&&(i!==1||reduce||sin(t*4)>-.3||t>24)

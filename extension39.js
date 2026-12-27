@@ -1,11 +1,11 @@
 // One new authored shot per chapter. Keep its clock independent of the
 // existing motion splines and from the mail case's chain of custody.
-import {revealAt} from './cable41.js?v=45'
-import {followups} from './lines39.js?v=43'
+import {revealAt} from './cable41.js?v=46'
+import {followups} from './lines39.js?v=46'
 import {extraWords} from './script39.js?v=39'
 export const flights=[2,6,9]
 const opening=[0,1,2,4,5,6,7,9,10,11,13,14]
-export const atlas=[0,1,-1,2,3,4,-1,5,6,-1,7,-1]
+export const atlas=[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]
 export const newRun=s=>{
  s.phase=flights.includes(s.m)?'lead':'route'
  s.extra=0
@@ -64,6 +64,7 @@ export function cue39(s){
 export function act39(s,p){
  if(s.done[20])return false
  s.done[20]=true
+ s.kitBefore46=s.hp
  const ok=p?.safe===true
  if(ok){
   s.at[20]=s.extra

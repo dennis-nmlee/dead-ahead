@@ -14,7 +14,7 @@ export const aims = [
  'Courier · File the claim before six|快递员 · 六点前提交申诉|速遞員 · 六點前交申訴書',
 ]
 export const clues = [
- 'Old badge|旧工牌|舊職員證','Van log|行车记录|行車紀錄','Pier photo|泊位照片|泊位相','Delivery slip|送件单|送件單','Witness stamp|见证印章|見證印章','Carbon copy|复写联|黃色底單','Scan times|扫描时间|掃描時間','Coach list|乘车名单|乘車名單','Bus radio log|车队通话记录|車隊通話紀錄','Bank register|银行登记簿|銀行登記冊','Audit trail|操作记录|操作紀錄','Port timestamp|港口时间戳|收件時間',
+ 'Old badge|旧工牌|舊職員證','Van log|行车记录|行車紀錄','Pier photo|泊位照片|泊位相','Delivery slip|送件单|送件單','PM 48 bag tag|PM 48 邮袋标签|PM 48 郵袋牌','Carbon photo|复写联照片|黃色底單相片','Scan times|扫描时间|掃描時間','Coach list|乘车名单|乘車名單','Bus radio log|车队通话记录|車隊通話紀錄','Bank register|银行登记簿|銀行登記冊','Audit trail|操作记录|操作紀錄','Port timestamp|港口时间戳|收件時間',
 ]
 export const choices = [
  ['Help porter|扶搬运工|扶搬運工','Track van|追踪货车|追蹤貨車'],
@@ -26,7 +26,7 @@ export const choices = [
  ['Alert crew|提醒工人|提工友','Copy order|拍下指令|影低指示'],
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],
  ['Seat together|安排同车|安排同車','Take statement|录口供|錄口供'],
- ['Union rep|工会代表|工會代表','Bank stamp|银行盖章|銀行蓋印'],
+ ['Union rep|工会代表|工會代表','Bank clerk|银行盖章|銀行蓋印'],
  ['Keep Eno private|为埃诺保密|幫埃諾保密','Name Eno|写出埃诺的名字|寫低埃諾個名'],
  ['Seal names|封存姓名|保密姓名','File in public|公开提交|公開提交'],
 ]
@@ -234,7 +234,7 @@ Safiya: Mum would say a painter shouldn’t have to buy her a wall.|萨菲娅：
 Courier: The union rep’s on the bank steps. Shall I give her the sealed register?|信使：工会代表就在银行台阶上。密封的登记簿交给她吗？|信差：工會代表喺銀行門口等緊。本登記冊封好咗，交畀佢？
 Irena: She can check the names privately. The bank desk can stamp a copy for the port.|伊雷娜：她能私下核对姓名。去银行柜台能给副本盖章，交给港口。|伊蓮娜：佢可以私下對名。去銀行櫃位就可以幫份副本蓋印，交去碼頭。
 Courier: They close at half past. Which one first?|信使：柜台十二点半关门。先去哪边？|信差：櫃位十二點半就閂。去邊度先？
-The yard used all 48 signatures to secure a loan. It built the section of flood wall protecting Mum’s house. I send Irena the reference so she can trace the approval.|船厂用48个签名贷了款。保护妈妈家的那一段防洪墙就是用这笔钱建的。我把编号发给伊雷娜查审批记录。|船廠用48個簽名借咗筆錢，起咗保護阿媽屋企嗰段防洪牆。我將編號傳畀伊蓮娜查批核紀錄。
+The yard used all 48 signatures to collect the final loan payment for the flood wall. That wall protects Mum’s house. I send Irena the reference so she can trace the approval.|船厂靠48个签名拿到了最后一笔防洪墙贷款。那段墙保护着妈妈的家。我把编号发给伊雷娜查审批记录。|船廠靠48個簽名攞到防洪牆最後一筆貸款。嗰段牆保護住阿媽屋企。我將編號傳畀伊蓮娜查批核紀錄。
 `),
 chapter(`
 The nine o’clock entry|九点的记录|九點嗰項紀錄
@@ -358,7 +358,7 @@ export const consequences = [
  ],
  [
   'You guide the coach round the bend. The driver takes the lead near the hostel.|你引导大巴驶过弯道。快到宿舍时，司机开到了前面。|你帶架旅巴過咗彎，差唔多到宿舍，司機就駛咗去前面帶路。',
-  'The last page comes through with Pilar’s departure time in her handwriting.|最后一页传来了，上面有皮拉尔亲笔记下的发车时间。|尾頁傳到喇，上面有皮拉爾親手寫嘅開車時間。',
+  'The driver pulls over until the fog lifts. The log comes through with Pilar’s handwritten departure time.|司机靠边停车等雾散。收到的行车记录上有皮拉尔亲笔写下的发车时间。|司機泊埋一邊等霧散。收到份行車紀錄，上面有皮拉爾親手寫嘅開車時間。',
  ],
  [
   'Two families reach the school together, still carrying their breakfast in paper bags.|两家人一起抵达学校，手里还拎着装早餐的纸袋。|兩家人一齊到學校，仲拎住裝早餐嘅紙袋。',

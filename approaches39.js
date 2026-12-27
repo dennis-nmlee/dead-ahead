@@ -1,5 +1,6 @@
+import {postalCase} from './continuity46.js?v=46'
 import {vardaStage} from './varda37.js?v=45'
-import {bankRun,crossing,linkPhase,clockTime} from './cable41.js?v=45'
+import {bankRun,crossing,linkPhase,clockTime} from './cable41.js?v=46'
 // Three launch runs. Coordinates and lens keys use metres and seconds. A key
 // has time, position, aim point, vertical field of view and optional bank.
 // The outgoing shots inherit the bearing and altitude of the original dives.
@@ -191,11 +192,7 @@ function runway(scene){
   b.box(0,.007,0,1.88,.012,4.73,dark)
  })
  const tractor=put(scene,prop('apronTractor'),0,1.17,-109,1,pi)
- const load=put(scene,prop('case'),0,0,0,2.69)
- batch(load,b=>label(b,'U48',0,.182,.123,.28))
- load.geometry=load.geometry.clone();load.userData.local=true
- const coating=load.geometry.attributes.color
- for(let i=0;i<coating.count;i++)if(coating.getX(i)>1.65*coating.getZ(i))coating.setXYZ(i,1,.65,.008)
+ const load=put(scene,postalCase(),0,0,0,2.24)
  // A closed transfer bay with a lateral parcel conveyor. The airside van
  // enters from the front. The post tug collects its sealed case to the right.
  batch(scene,b=>{

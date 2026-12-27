@@ -68,6 +68,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
  }
  if(office&&i>=0&&i<=2)machineRoom({b,x,z,L,h,i,edge})
  if(!office)for(const d of [-1,0,1]){
+  if(rail&&d!==0)continue
   // The approached forks stay readable even when a route is hidden by a column.
   if(!plant){
    const base=d===-1&&lodge?0x21453d:d===1&&lodge?0x28374a:tint
@@ -396,6 +397,16 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
     panel(q*2.65,Z+.25,1.27,.097,2.42,tint)
     box(q*2.65,1.63,Z+.318,1.1,.843,.041,0x486875)
     box(q*2.65,1.1,Z+.36,.84,.056,.035,white)
+   }
+   // Side lockers and vestibule ribs frame the original walkable lanes.
+   // Never put a passenger or partition in the swept path.
+   const limit=Math.max(...[-.38,0,.38].map(f=>q*edge(q,z+f*L,1.35)))
+   if(!full&&!join&&limit<2.42){
+    const edgeX=q*Math.max(2.64,limit+1.34)
+    box(edgeX,2.57,z,.23,.72,L+ .02,tint)
+    box(edgeX,2.17,z,.096,.091,L+.02,brass)
+    for(const u of [-1,1])post(edgeX,z+u*L*.38,.106,bronze)
+    if(j!==4)add(i%2?'commuter':'worker',edgeX+.36*q,0,z+.41,-q*1.15,.97)
    }
    const design=(i+(q<0?0:1))%4
    if(full){

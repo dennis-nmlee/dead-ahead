@@ -42,10 +42,12 @@ export function stopTest(){testNode?.pause()}
 
 // Reuse the same media element between chapters. The browser owns decoding
 // and output here, completely separate from the game's Web Audio music bus.
-export function mediaPlayer(changed,download){
+export function mediaPlayer(changed,download,cached=()=>null){
  let el,sequence=[],index=0,start=0,enabled=false,level=0,talking=false,denied=false
  let selected='',generation=0,seek=0,localURL=null,recovering=false
  const release=()=>{if(localURL)URL.revokeObjectURL(localURL);localURL=null}
+ const localSource=bytes=>URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+ const pickup=()=>selected==='verdict39'?(start>=30?start+.98:start):({glass:11.3,witness:6.12}[selected]||0)
  // Some embedded web views reject a complete HTTP 200 response to a
  // byte-range request. Let the native player seek in a local copy instead.
  async function recover(){
@@ -57,7 +59,12 @@ export function mediaPlayer(changed,download){
   if(id!==generation)return
   recovering=false
   if(!bytes){denied=true;changed();return}
-  localURL=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+  useLocal(bytes)
+ }
+ function useLocal(bytes){
+  generation++
+  localURL=localSource(bytes)
+  seek=pickup()
   el.src=localURL
   denied=false
   play(true)
@@ -94,11 +101,23 @@ export function mediaPlayer(changed,download){
   generation++;release();recovering=false
   selected=sequence[index]
   denied=false
-  seek=selected==='verdict39'?(start>=30?start+.98:start):({glass:11.3,witness:6.12}[selected]||0)
+  seek=pickup()
   el.pause()
-  el.src=new URL('./'+selected+'.mp3',import.meta.url).href
+  // The hearing, harbour film and replays use separate cuts of the same
+  // prefetched file. A second native transfer can hang without an error.
+  const ready=selected==='verdict39'&&cached(selected)
+  if(ready)localURL=localSource(ready)
+  el.src=localURL||new URL('./'+selected+'.mp3'+(selected==='salt'?'?v=46':''),import.meta.url).href
   adjust()
   play(true)
+  // A restored hearing can begin on the same tap as its prefetch. Keep
+  // that gesture for play(), then use the download if the stream stalled.
+  if(selected==='verdict39'&&!ready){
+   const id=generation
+   download(selected).then(bytes=>{
+    if(bytes&&id===generation&&enabled&&!denied&&!recovering&&el.readyState<2)useLocal(bytes)
+   })
+  }
  }
  function advance(){
   if(!enabled||!sequence.length)return

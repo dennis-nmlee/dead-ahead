@@ -1,12 +1,12 @@
-import {accounts,titles,epilogues} from './journal44.js?v=44'
+import {accounts,titles,epilogues} from './journal44.js?v=46'
 import {filmed} from './witness41.js?v=41'
-import {review39} from './extension39.js?v=45'
+import {review39} from './extension39.js?v=46'
 import {words} from './words38.js?v=38'
 import {enabled} from './narration38.js?v=39'
-import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=37'
-import {paths} from './encounters.js?v=43'
-import * as book from './story.js?v=43'
-import {story,clues,choices,consequences,endings} from './story.js?v=43'
+import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=46'
+import {paths} from './encounters.js?v=46'
+import * as book from './story.js?v=46'
+import {story,clues,choices,consequences,endings} from './story.js?v=46'
 import {cities,city,person,who,times} from './routes.js?v=36'
 import {merits,ending} from './state.js?v=36'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
@@ -76,12 +76,14 @@ export function ui(mode,data,s,m,back,part=0){
  const entry44=(i,after=false)=>'<div class="memo44"><div class="eyebrow">'+t(titles[i][+after])+'</div>'+prose([accounts[i][after?3:2]])+'</div>'
  const more44=(title,content,extra='')=>'<details class="account44 '+extra+'"><summary>'+title+'</summary>'+content+'</details>'
  const arrival44=i=>chapterCopy(i)+more44(t(titles[i][0]),prose([accounts[i][2]]))
- const release44=i=>chapterCopy(i,true)
+ const release44=i=>chapterCopy(i,true)+(i===9&&!s.proof.includes(9)?small('The bank described the register. Without a photo of the handover, the port can’t verify it.|银行解释了登记簿的内容。没有交接照片，港务处无法核实。|銀行講咗登記冊嘅內容。冇交收相，碼頭核實唔到。'):'')
  const rec=s?.record.slice(0,11)||[],extra=rec.filter(n=>n===1).length,pledges=rec.filter(n=>n===0).length
  const exhibits=s?.proof.length||0,total=exhibits+extra
  const caseStatus=()=>{
   const mark=(name,value,min,suffix='')=>'<div class="'+(value>=min?'yes':'no')+'"><span>'+t(name)+'</span><b>'+value+suffix+'</b><small>'+t('min |至少 |最少 ')+min+suffix+'</small></div>'
-  return '<div class="file-counts">'+mark('Exhibits|核实证物|核實證物',exhibits,5)+mark('All records|记录总数|紀錄總數',total,10)+mark('Hearing pledges|听证支持|聆訊支持',pledges,3)+mark('Kit|设备|裝備',s.hp,30,'%')+'</div>'
+  const context=exhibits>=5&&total>=10&&pledges>=3&&s.hp>=30&&s.m<11?
+   small('Enough to request a hearing. A public filing still exposes witnesses.|已够申请听证。公开提交仍会暴露证人身份。|夠申請聆訊喇。公開交表仍然會曝光證人嘅身份。'):''
+  return context+'<div class="file-counts">'+mark('Exhibits|核实证物|核實證物',exhibits,5)+mark('All records|记录总数|紀錄總數',total,10)+mark('Hearing pledges|听证支持|聆訊支持',pledges,3)+mark('Kit|设备|裝備',s.hp,30,'%')+'</div>'
  }
  const rules='To hold the ferry, keep 5 exhibits, 10 records in all and 30% kit. A public hearing also needs 3 pledges. If the ferry sails, 5 pledges can still secure shelter.|扣船需要5份核实证物、共10份记录，设备完好度至少30%。公开听证还需3人支持。若船已开，5人支持仍能安排住宿。|扣船要有5份核實證物、合共10份紀錄，裝備要有三成。公開聆訊仲要3個人撐。船開咗，有5個人撐都可以安排住宿。'
  const eno='Eno will consider signing a sealed claim if you shielded him, earned six pledges and kept all 12 exhibits plus three extra records.|如果你保护了埃诺，得到六人支持，并集齐12份证物和3份补充记录，他会考虑在保密申诉书上签名。|你保護咗埃諾，有六個人撐，集齊12份證物加3份額外紀錄，佢就會考慮喺保密申訴書度簽名。'
@@ -142,15 +144,18 @@ export function ui(mode,data,s,m,back,part=0){
    'Press the red desk stamp.|按下桌上的红色印章。|撳低枱面個紅色印。',
  ][m]
  const retry=verified?'':small(advice)+B('restart','Retry this chapter|重试本章|再試呢章')
-  const detail=filmed(s)?small('12:10:29 · Handover recorded|12:10:29 · 已录下交接|12:10:29 · 影低咗交收'):s.phase==='done'&&s.followed?small((['Dispatch blocked badge 19. Payroll can’t use it again.|调度已停用19号工牌，工资组无法再用。|調度已經停用19號證，出糧嗰組用唔到喇。','Express booked · Kit +4%|已订快车 · 设备恢复4%|訂咗快車 · 裝備補4%','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','ID checked · Irena trusts you|核对证件 · 伊雷娜更信任你|核對證件 · 伊蓮娜更加信你','Stack protected · Kit +4%|保护原件 · 设备恢复4%|保住正本 · 裝備補4%','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped · Kit +4%|车费表盖章 · 设备恢复4%|車費表蓋咗印 · 裝備補4%','Recording paused · Pilar trusts you|暂停录音 · 皮拉尔更信任你|停咗錄音 · 皮拉爾更加信你','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Correction signed · Irena trusts you|签了更正书 · 伊雷娜更信任你|簽咗更正書 · 伊蓮娜更加信你'])[m]||''):''
+  const repaired=s.kitBefore46==null?0:Math.max(0,s.hp-s.kitBefore46)
+ const gain46=repaired?' · '+t('Kit|设备|裝備')+' +'+repaired+'%':''
+ const detail=filmed(s)?small('12:10:29 · Handover recorded|12:10:29 · 已录下交接|12:10:29 · 影低咗交收'):s.phase==='done'&&s.followed?small((['Dispatch blocked badge 19. Payroll can’t use it again.|调度已停用19号工牌，工资组无法再用。|調度已經停用19號證，出糧嗰組用唔到喇。','Express booked|已订快车|訂咗快車','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','The clerk released U48 to Irena.|前台将 U48 交给伊雷娜。|前台將 U48 交咗畀伊蓮娜。','Stack protected|保护原件|保住正本','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped|车费表盖章|車費表蓋咗印','His private words stay off the record.|私下谈话没有录音。|私底下講嘅嘢冇錄低。','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Irena withdrew her own approval.|伊雷娜撤回了自己的审批。|伊蓮娜撤回咗自己嘅批核。'])[m]||'')+([1,4,7].includes(m)&&gain46?small(gain46.slice(3)):''):''
  const special=m===2?small(s.ringAt?'Eno caught your line. You have cover for one mistake.|埃诺抓住了绳子，可抵消一次失误。|埃諾捉到條繩，可以抵銷一次失誤。':'The backup crew reached Eno.|接应船救起了埃诺。|接應船救咗埃諾。'):m===8&&s.passengers?small('Pilar trusts you with her family.|皮拉尔放心把家人交给你。|皮拉爾放心將屋企人交畀你。'):''
+  const status46=m>=2&&m<11?stats('Workers backing a public hearing|支持公开听证的工友承诺|支持公開聆訊嘅工友承諾',pledges+' / '+t('3 needed|至少 3 份|至少 3 份')):''
   const nextTitle=m===11?'Hear the decision|听取裁定|聽裁決':t('Next|下一章|下一章')+'　'+num(m+1)+' · '+t(person[who[m+1]])
   const route=s.routes.map(r=>routeName(r,m)).join(' · ')
   const earned=badges.map((v,k)=>a[k]?'<span class="pin">'+t(v)+'</span>':'').join('')
   const personal=graph(s.routes)+stats('Your route|所走路线|你行嘅路',route||'—')+stats('Actions / precise|行动 / 精准|行動 / 精準',s.hit+' / '+s.precise)+(earned?'<div class="lineup">'+earned+'</div>':'')
   const filed=m===11&&s.received?'<div class="signed">'+t('PORT RECEIPT|港口回执|碼頭收據')+'　U48 <svg viewBox="0 0 115 36"><path pathLength="1" d="M2 28Q50 -21 26 22T45 11Q36 34 65 9C33 41 60 30 76 19S97 14 81 25Q89 12 112 12"/></svg></div>':''
   if(data.preview&&!data.sample)return '<div class="shell">'+hero+choice+release44(m)+progress+special+detail+B('restart',replay,'primary')+entry44(m,true)+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
-  html=hero+filed+choice+release44(m)+'<div class="tally">'+progress+special+detail+'</div>'+B('next',nextTitle,'primary')+entry44(m,true)+caseStatus()+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
+  html=hero+filed+choice+release44(m)+'<div class="tally">'+progress+special+detail+status46+'</div>'+B('next',nextTitle,'primary')+entry44(m,true)+caseStatus()+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
  }
  if(data.preview&&!data.sample&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart',replay),B('home',fullGame))+small(brief)+languages
  if(mode==='final'){

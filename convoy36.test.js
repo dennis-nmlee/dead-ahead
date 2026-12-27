@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera} from './three.js'
 import {instruction,convoy,react,schedule} from './convoy36.js?v=45'
-import {waves,plan,incoming,shoot} from './salvo.js?v=45'
+import {waves,plan,incoming,shoot} from './salvo.js?v=46'
 import {pick,project} from './picking.js?v=36'
 import {release} from './graphics.js?v=45'
 

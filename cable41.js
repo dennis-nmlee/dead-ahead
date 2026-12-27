@@ -38,7 +38,7 @@ function gondola(hue){
 export function crossing(group){
  const b=new Block(),box=b.box.bind(b)
  for(const z of [43,49]){
-  for(const y of [44.72,45.08])box(0,y,z,123,.075,.075,black)
+  for(const y of [44.72,45.08])box(0,y,z,123,.129,.129,black)
   for(const d of [-1,1]){
    const x=d*59
    box(x,22,z,1.31,44,1.31,black)

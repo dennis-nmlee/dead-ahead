@@ -1,6 +1,6 @@
 import {actOne} from './actOne44.js?v=44'
 import {actTwo} from './actTwo44.js?v=44'
-import {actThree} from './actThree44.js?v=44'
+import {actThree} from './actThree44.js?v=46'
 export {epilogues} from './epilogues44.js?v=44'
 export const accounts=[...actOne,...actTwo,...actThree]
 // The first label is safe before play, the second after the chapter.
