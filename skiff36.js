@@ -1,11 +1,11 @@
 import {postalCase} from './continuity46.js?v=46'
-import {fareCopy,croppedCopy} from './sets44.js?v=46'
+import {fareCopy,croppedCopy} from './sets44.js?v=47'
 // Senda. Camera positions are measured from the launch's stern. The free
 // end of the towline is the same piece of gear from first catch to handover.
 import * as T from './three.js'
 import {prop,Block} from './graphics.js?v=45'
 import {clamp,ease,rand} from './routes.js?v=36'
-import {actor,perform} from './actors43.js?v=45'
+import {actor,perform} from './actors43.js?v=47'
 import {compact} from './quality45.js?v=45'
 import {reflectable,reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=45'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)

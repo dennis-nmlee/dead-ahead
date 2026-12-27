@@ -1,4 +1,4 @@
-import {machineRoom} from './sets45.js?v=45'
+import {machineRoom} from './sets45.js?v=47'
 import {point,amp} from './routes.js?v=36'
 
 // Metres. The train body stays in the camera's reference frame. A periodic
@@ -174,7 +174,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   }else{
    for(let u=-2;u<=2;u++)down(x+u*.9,z,h-.226,.17,.17)
   }
-  if(k===0||k===4||k===8){
+  if(k===0||k===8){
    const Z=z+L*(k===0?-.299:.314),X=at(0,Z)
    box(X,3.13,Z,4.92,.18,.45,mahogany)
    title(hotel[j],X,2.74,Z,3.05)
@@ -481,7 +481,7 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
    box(0,2.632,Z,2.3,.646,.48,iron)
    title(coach[j],0,2.614,Z+.255,2.12)
    box(0,.042,Z,2.34,.026,.79,steel,7)
-  }else if(k===4||k===1){
+  }else if(k===4){
    box(0,2.76,z,W*2,.35,.21,tint)
    title(coach[j],0,2.577,z+.152,2.25)
   }

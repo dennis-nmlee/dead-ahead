@@ -1,10 +1,10 @@
-import {sceneRate} from './rhythm43.js?v=46'
+import {sceneRate} from './rhythm43.js?v=47'
 // Preserve the spline and checkpoint coordinates of existing saves. Time
 // compression only runs between resolved actions and the next spoken beat.
 import {clockTime} from './cable41.js?v=46'
-import {clockRate,takes} from './take37.js?v=46'
+import {clockRate,takes} from './take37.js?v=47'
 import {clips39} from './script39.js?v=39'
-import {cue39} from './extension39.js?v=46'
+import {cue39} from './extension39.js?v=47'
 const timed=(dt,left,rate)=>Math.max(dt,Math.min(left,dt*rate))
 const ramp=u=>u>=1?1:u<=0?0:u*u*(3-2*u)
 export function routeDelta(s,dt,opt,speaking=false){
@@ -29,7 +29,9 @@ export function captionTime(text){
  return Math.max(3.65,Math.min(5.3,text.split('|')[0].trim().split(/\s+/).length*.31+.58))
 }
 export function extraDelta(s,dt,opt,speaking=false){
- if(dt>.5||opt.reading)return dt
+ if(dt>.5)return dt
+ if(s.phase==='tail'&&[3,4,8,10].includes(s.m)&&!s.done[20]&&s.extra>=6&&opt.reading)return dt*.74
+ if(opt.reading)return dt
  const q=cue39(s)
  if(s.m===11){
   // Keep all four lines intact. Only shorten the hold after a filing.

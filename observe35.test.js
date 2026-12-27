@@ -2,10 +2,10 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera,Vector3} from './three.js'
 import {instruction,observe,react,schedule} from './observe35.js?v=45'
-import {lens} from './cinema.js?v=46'
-import {waves,plan,couriers} from './salvo.js?v=46'
+import {lens} from './cinema.js?v=47'
+import {waves,plan,couriers} from './salvo.js?v=47'
 import {pick,project} from './picking.js?v=36'
-import {block} from './blocks.js?v=46'
+import {block} from './blocks.js?v=47'
 import {Block,release} from './graphics.js?v=45'
 const scenes=[3,4,8,10,11]
 

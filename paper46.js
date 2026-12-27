@@ -18,20 +18,35 @@ export function documentFace(g,w,h,m,safe,language=0){
   rule(43,196,5,38,c)
   text(safe?'BELLAC':'OSTRA',22,290,65,c)
   for(let j=0;j<20;j++)rule(j*21,329,13,4,fine)
-  text(safe?'02  /  12A':'07  /  08C',28,394,44,c)
+  text(safe?'09:10':'15:20',28,402,67,c)
   for(let i=0;i<67;i++)rule(29+i*5,427,1+(i*13%4),49,ink)
  }else if(m===7){
-  rule(0,0,w,70,'#1c4a55')
-  text('MIREN   /   48',23,50,36,cream)
-  text(safe?'48 × 36':'48 × 0',25,118,36)
-  text(safe?'PILAR':'RELIEF|救援|救援',21,206,74,wine)
-  for(let i=0;i<5;i++){
-   rule(18,232+i*44,360,2,fine)
-   text(('0'+(i+1)).slice(-2),22,264+i*44,22)
-   text(['R 055','R 078','R 103','R 167','R 196'][i],73,264+i*44,24,ink,128)
-  }
-  text(safe?'1,728':'0',74,500,33,ink,170)
-  rule(58,232,2,220,fine);rule(18,452,360,2,fine)
+  // Both runs carried a full load. Put direction above the tap labels,
+  // with the driver's name, fare and seal in the same place on each copy.
+  const yard='OSTRA|奥斯特拉|奧斯特拉',hill='MIREN|米伦|米倫'
+  const dark='#112936',blue='#133f4c'
+  rule(0,0,w,81,blue)
+  text('PILAR|皮拉尔|皮拉爾',17,59,54,cream,174)
+  text('LAST FRI|上周五|上星期五',217,29,29,cream,166)
+  text(safe?'14:10':'06:10',217,69,44,cream)
+  // Trace the two stops in departure order, even on a small screen.
+  rule(29,126,7,90,blue)
+  g.fillStyle=blue;g.beginPath();g.arc(32,126,12,0,Math.PI*2);g.fill()
+  g.beginPath();g.moveTo(14,205);g.lineTo(51,205);g.lineTo(32,232);g.fill()
+  text('FROM|出发|由',63,135,36,dark,82)
+  text('TO|到达|到',63,229,36,dark,82)
+  text(safe?yard:hill,156,146,71,dark,228)
+  text(safe?hill:yard,156,241,71,wine,228)
+  rule(65,163,319,2,fine)
+  rule(16,267,368,4,blue)
+  text('48 × 36',16,326,45,dark,178)
+  text('1,728',16,391,54,dark,178)
+  // The stamp lands between x=202 and 382, y=291 and 410.
+  rule(16,414,368,3,blue)
+  text('SEAT|座号|座號',17,452,30,ink,94)
+  text('RECEIPT|收据号|收據號',145,452,30,ink,176)
+  text('48',18,501,42,dark)
+  text(safe?'36-048':'35-048',145,501,45,dark)
  }else{
   rule(0,0,18,h,wine)
   text('VARDA  /  THU 09:00|瓦尔达  /  周四 09:00|華達  /  星期四 09:00',38,52,30)

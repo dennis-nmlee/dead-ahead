@@ -1,6 +1,6 @@
 import {painterInk} from './continuity46.js?v=46'
 import {compact} from './quality45.js?v=45'
-import {depot,coachSkin,consoleDetail,gateFinish,claimsCounter} from './sets45.js?v=45'
+import {depot,coachSkin,consoleDetail,gateFinish,claimsCounter} from './sets45.js?v=47'
 // Close-up props for the evacuation, audit and port filing.
 // Work at desk height in metres. Batch mechanical parts by finish.
 import * as T from './three.js'

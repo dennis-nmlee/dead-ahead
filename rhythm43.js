@@ -23,7 +23,7 @@ export function sceneRate(s){
   if(t>=26.8)return .5
  }
  if(m===2){
-  if(t>=29.82)return .11
+  if(t>=29.82)return .068
   if(t>=28.2)return .86
   if(at?.[10]!=null&&t<at[10]+1.38)return .86
  }
@@ -39,6 +39,8 @@ export function sceneRate(s){
 }
 export function airReply(s){
  const d=s.record?.[s.m],t=s.t
+ if(s.m===2&&s.ringAt!=null&&t>=Math.min(29.79,s.ringAt+1.58))
+  return 'Eno: I used Yan’s badge. They were shredding the receipts.|埃诺：我用了阿欣的工牌。他们要销毁收据。|埃諾：我用咗阿欣張證。佢哋要碎晒啲單。'
  if(s.m===2&&t>=29.67)
   return s.ringAt!=null?'Eno has the line. He’s safe.|埃诺抓住了绳子，安全了。|埃諾捉實條繩，冇事喇。':'The launch has him. He’s safe.|船员救起了埃诺。|船員救返埃諾喇。'
  if(s.m===6){

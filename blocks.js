@@ -3,7 +3,7 @@ import {flightBlock} from './fpv.js?v=45'
 import {city,mirror} from './city.js?v=40'
 import {pass} from './pass.js?v=45'
 import {coast} from './coast.js?v=36'
-import {interior} from './interiors.js?v=46'
+import {interior} from './interiors.js?v=47'
 import {point,trunk,split,width,speeds,rand,clamp} from './routes.js?v=36'
 import {Block} from './graphics.js?v=45'
 export function block(m,i,seed){

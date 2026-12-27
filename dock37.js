@@ -3,7 +3,7 @@ import {postalCase} from './continuity46.js?v=46'
 // The flight, the chase and the rescue share one lens and one world clock.
 import * as T from './three.js'
 import {Block,prop} from './graphics.js?v=45'
-import {model} from './models.js?v=36'
+import {actor,perform} from './actors43.js?v=47'
 import {clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)
 const rust=0xc95026,steel=0x435362,coal=0x182938,cream=0xfff1c2,yellow=0xffc02d,seafoam=0x66f6ec
@@ -344,46 +344,22 @@ function updatePort(r,t,k){
   for(const [i,s] of sides.entries())o.children[i].rotation.z=s*k*.39*Math.sin(5*t+j*.96)
  }
 }
-// The same passenger boards, loses his footing and signals for help. Each
-// sleeve turns around the shoulder, without stretching the original mesh.
+// Eno's wrists converge on the float. His leading knee clears the tube
+// first, his trailing foot stays in the sea until his hips are over the lip.
 function passenger(){
- const o=prop('commuter'),g=o.geometry=o.geometry.clone(),p=g.attributes.position
- o.userData.local=true
- const arms=[[],[]],legs=[],paint=g.attributes.color
- let first=0
- for(const m of model('commuter').children){
-  const n=m.geometry.attributes.position.count
-  for(let j=first;j<first+n;j++){
-   const s=Math.sign(m.position.x)
-   if(p.getY(j)<.805&&Math.abs(m.position.x)<.19)legs.push([j,p.getY(j),p.getZ(j)])
-   if(Math.abs(m.position.x)>.19)arms[+(s>0)].push([j,p.getX(j)-s*.209,p.getY(j)-1.33,p.getZ(j)])
-   if(m.material.color.getHex()===0x455263)paint.setXYZ(j,.79,.105,.019)
+ const o=actor('eno')
+ o.wave=(level,t,brace,grip,haul,safe)=>{
+  const aboard=frame(.57,1,safe),w=Math.sin(7*t)
+  const low=.21*haul+.32*aboard
+  const reach={}
+  for(const d of sides){
+   const wave=d>0?1.71+.094*w:1.36+.084*w
+   const h=(1-grip)*(1.05+(wave-1.05)*level)+grip*(1.18-.14*safe-low)
+   reach[d]=[d*(.51-.247*grip),h,.17+.18*grip+.04*w*level,Math.max(level,grip,brace)]
   }
-  first+=n
- }
- o.wave=(level,f,brace,grip,haul)=>{
-  // Draw one knee up as the line tightens, trailing the other foot in
-  // the water. Tuck both calves as the hips slide over the inflatable.
-  for(const [j,y,z] of legs){
-   const front=p.getX(j)>0
-   const flex=haul*frame(.805,.41,y)*(front?.95:.45)
-   const knee=haul*frame(.52,.24,y)*(front?1.8:1.14)
-   const Y=.47+(y-.47)*Math.cos(knee)-z*Math.sin(knee)
-   const Z=z*Math.cos(knee)+Math.min(0,y-.47)*Math.sin(knee)
-   p.setY(j,.84+(Y-.84)*Math.cos(flex)+Z*Math.sin(flex))
-   p.setZ(j,Z*Math.cos(flex)-(Y-.84)*Math.sin(flex))
-  }
-  for(const [i,arm] of arms.entries()){
-   const s=i?1:-1,a=s*(level*(i?2.47+.44*Math.sin(f*8):1.28+.25*Math.cos(f*5))+brace*(i?1.48:.68))
-   const c=Math.cos(a),d=Math.sin(a)
-   // Bring both hands forward to catch and hold the ring at chest height.
-   const pitch=grip*(i?.99:.32),u=Math.cos(pitch),v=Math.sin(pitch)
-   for(const [j,x,y,z] of arm){
-    const h=x*d+y*c
-    p.setXYZ(j,s*.209+x*c-y*d,1.33+h*u+z*v,z*u-h*v)
-   }
-  }
-  p.needsUpdate=true
+  perform(o,t,{look:-.42*level+.18*w*level-.37*safe,lean:.18*aboard,duck:low,
+    nod:-.13*level+.08*aboard,brace:Math.max(brace,grip),roll:.04*w*level,twist:.08*w,
+    feet:{1:[.18,.09+.13*haul,-.21*haul-.15*aboard],'-1':[-.18,.09,.21*haul+.15*aboard]},reach})
  }
  return o
 }
@@ -404,7 +380,8 @@ function build(w,seed){
  const eno=put(raft,passenger()),flag=put(raft,prop('beacon'),.72,.35,.8)
  const backup=put(scene,new T.Group())
  put(backup,prop('boat'),0,0,0,.85)
- put(backup,prop('worker'),0,.81,2.38)
+ const rescuer=put(backup,actor('worker',false),0,.81,2.38)
+ perform(rescuer,0,{brace:1,lean:.1,reach:{1:[.12,1.08,.45]}})
  put(backup,prop('beacon'),0,2.23,.92,1.44)
  put(backup,prop('lifeRing'),0,.8,1.52)
  put(ring,prop('lifeRing'),0,-.422,0,1.1)
@@ -466,10 +443,10 @@ function splash(drops,where,f){
  const m=new T.Matrix4(),scale=new V(),fade=Math.sin(pi*f)**.35
  for(let i=0;i<drops.count;i++){
   const a=i*2.399,q=(.16+i%9*.056)*(1+f*1.66)
-  const size=(.37+.09*(i%5))*fade
+  const size=(.22+.06*(i%5))*fade
   m.makeRotationZ(.58*Math.cos(a)*(2*f-1))
   m.scale(scale.set(size,size*(1.5+i%3),size))
-  m.setPosition(where.x+q*Math.cos(a),where.y+(.39+i%7*.19)*4*f*(1-f),where.z+q*Math.sin(a))
+  m.setPosition(where.x+q*Math.cos(a),where.y+(.21+i%7*.11)*4*f*(1-f),where.z+q*Math.sin(a))
   drops.setMatrixAt(i,m)
  }
  drops.instanceMatrix.needsUpdate=true
@@ -512,20 +489,21 @@ function action(r,s,k){
  const fall=clamp((t-16.02)/.93),tip=frame(16,16.56,t)*(1-frame(16.66,17.32,t))
  const dunk=pulse(16.64,16.98,17.41),haul=4*safe*(1-safe)
  const deck=mail.localToWorld(new V(-1.02-.27*slip,.95,3.19+.33*slip))
- const water=raft.localToWorld(new V(.055+1.32*apart,-1.12-.38*dunk+1.21*safe+.86*haul,1.96+1.55*apart-1.34*safe*safe))
+ const water=raft.localToWorld(new V(.055+1.32*apart,-1.15-.38*dunk+1.30*safe+(.42+.46*frame(.26,.56,safe))*haul,1.96+1.55*apart-1.34*safe*safe))
  const feet=deck.lerp(water,fall)
  feet.y+=3.47*fall*(1-fall)
  eno.position.copy(raft.worldToLocal(feet))
  const stand=raft.quaternion.clone().invert().multiply(mail.quaternion)
  const lean=new T.Quaternion().setFromEuler(new T.Euler(0,0,.089*brace+.31*slip))
- const swim=new T.Quaternion().setFromEuler(new T.Euler(-.34+.265*safe-.58*haul,.16*Math.sin(2.17*t),tip*1.08-roll))
+ const swim=new T.Quaternion().setFromEuler(new T.Euler(-.21+.23*safe-.35*haul,.16*Math.sin(2.17*t),tip*1.08-roll))
  eno.quaternion.copy(stand.multiply(lean)).slerp(swim,frame(16.01,16.54,t))
  const grip=cast?frame(tap+.4,tap+.7,t):frame(28.51,28.81,t)
- eno.wave(slip*(1-grip),t*k,brace*(1-slip),grip,haul)
+ eno.wave(slip*(1-grip),t*k,brace*(1-slip),grip,haul,safe)
  if(t<16.48)splash(drops,mail.localToWorld(new V(1.18,.51,2.72)),(t-15.67)/.81)
  else if(t>21&&haul>.02){
   const edge=raft.localToWorld(new V(.055,.02,1.93-1.24*safe*safe))
-  splash(drops,edge,.08+.81*safe)
+  edge.x+=.39;edge.y-=.21
+  splash(drops,edge,safe*1.48)
  }else splash(drops,raft.localToWorld(new V(.67*apart,0,1.93+1.45*apart)),(t-16.66)/.79)
  const sea=tide.uniforms
  sea.time.value=t

@@ -2,7 +2,7 @@ import {finalProbe} from './stream45.js?v=45'
 import {compact} from './quality45.js?v=45'
 import {reflectionUniforms,reflectable,lookingGlass,ripple45} from './water45.js?v=45'
 import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=45'
-import {actor,perform,ensemble} from './actors43.js?v=45'
+import {actor,perform,ensemble} from './actors43.js?v=47'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'

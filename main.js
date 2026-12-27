@@ -1,26 +1,27 @@
+import {investigation,cast,markPair,signature} from './inquiry47.js?v=47'
 import {secondShot,startStream} from './stream45.js?v=45'
 import {compact,selectQuality} from './quality45.js?v=45'
-import {airReply} from './rhythm43.js?v=46'
+import {airReply} from './rhythm43.js?v=47'
 import {witness} from './witness41.js?v=41'
 import {printFrame} from './focus40.js?v=46'
-import {routeDelta,extraDelta} from './tempo40.js?v=46'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=46'
-import {harbour,clearHarbour} from './harbour39.js?v=46'
+import {routeDelta,extraDelta} from './tempo40.js?v=47'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=47'
+import {harbour,clearHarbour} from './harbour39.js?v=47'
 import {approach,clearApproach} from './approaches39.js?v=46'
-import {objects,clearObjects} from './objects39.js?v=46'
+import {objects,clearObjects} from './objects39.js?v=47'
 import {createNarration,enabled} from './narration38.js?v=39'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=46'
 import {pick} from './picking.js?v=36'
-import {evidence,presentPaper} from './evidence.js?v=46'
+import {evidence,presentPaper} from './evidence.js?v=47'
 import {story,endings,choices,clues} from './story.js?v=46'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
-import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=46'
-import {hitTest} from './encounters.js?v=46'
-import {ui,num,lang} from './ui.js?v=46'
+import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=47'
+import {hitTest} from './encounters.js?v=47'
+import {ui,num,lang} from './ui.js?v=47'
 import {sound} from './audio.js?v=46'
-import {World} from './world.js?v=46'
+import {World} from './world.js?v=47'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -49,7 +50,9 @@ insert.id='insert39';hud.append(insert)
 let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
 const preload=new Image(),portraits=new Image()
 
+const lens=investigation(hud)
 function prefetch(m){
+ lens.preload(m)
  if(!Number.isInteger(m)||m>11)return
  // Defer detail requests to the renderer until a surface is in view.
  if(m===7||m===8){
@@ -157,6 +160,7 @@ function intro(n){
  menu('intro')
 }
 function beginPlay(){
+ lens.clear()
  skipLine=null
  narrator.stop()
  lastLine=null
@@ -215,6 +219,7 @@ function finish(){
  if(s.m<11){
   const nxt=data.base[s.m+1]=next(s)
   nxt.logs.at(-1).annex=!!s.followed
+  if(cast.includes(idx)&&s.followed)nxt.logs.at(-1).finding47=true
  }
  clearSets()
  data.screen='debrief';sound.tension(0);sound.event('finish');menu('debrief')
@@ -478,9 +483,20 @@ hud.addEventListener('pointerdown',ev=>{
   (pts[0].object?pick(world.cut||world,pts,x,y,opt.assist):hitTest(pts,x,y))
  if(!p)return
  if(e.id===20){
+  if(idx===10){
+   const match=markPair(s,p.side)
+   if(match==='ignore')return
+   if(match==='select'){
+    sound.event('select');save(data)
+    extraFrame(0);return
+   }
+   p.safe=match==='pair'
+  }
+  if(idx===8)s.redact47=p.side
   s.answer40=s.extra
   const good=act39(s,p)
-  if(good)still.show(idx,20,p,opt.reduce)
+  if(cast.includes(idx)){s.inquiry47=true;if(good)s.guard=Math.min(2,s.guard+1)}
+  if(good&&!cast.includes(idx))still.show(idx,20,p,opt.reduce)
   sound.event(!good?'miss':['linked','punch','shutter','deskBell','folio','select','strap','imprint','recorder','shutter','ink','stamp'][idx])
   displayed=null;pts=[];$('targets').replaceChildren();$('cue').replaceChildren()
   save(data);return
@@ -511,6 +527,7 @@ function drawExtra(id){
  return objects(world,s,t,id)
 }
 function matchCut(){
+ lens.clear()
  skipLine=null
  narrator.stop();lastLine=null;shownId=null;last=0;displayed=null;pts=[]
  for(const el of ['targets','sub','cue','notice','compare','lock'])$(el).replaceChildren()
@@ -560,43 +577,58 @@ function extraFrame(dt){
  put('sub',beat?radio(t(q.text)).replace('</div>',tip+'</div>'):'')
  const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09:'+Math.floor(30+t0):idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(Math.max(0,t0-6)*.88))):t(q.title)
  put('stats','<b>'+num(idx)+'　'+title+'</b>')
- const marking=idx===11&&t0>=6&&t0<12
- put('cue',marking?'<span>'+t(s.mark43==null?'Tap what the painter received|点选油漆工实收的款项|撳髹油師傅實收嗰筆錢':'Marked · Tap to change|已选中 · 可点按更改|揀咗 · 可以再撳改')+'</span>':live?'<span>'+t(q.note)+'</span>':'')
+ const marking=idx===11&&t0>=6&&t0<18&&!s.done[20]
+ put('cue',marking?'<span>'+t(s.mark43==null?'Pilar’s daughter painted the ferry. Tap what she received.|皮拉尔的女儿给船刷漆。点她实收的款项。|皮拉爾個女幫架船髹油。撳佢實收嗰筆錢。':'Marked · Tap to change|已选中 · 可点按更改|揀咗 · 可以再撳改')+'</span>':live?'<span>'+t(q.note)+'</span>':'')
  hud.dataset.kind=q.type||''
- hud.style.setProperty('--left',String(1-(t0-q.a)/(q.b-q.a)))
+ hud.style.setProperty('--left',String(marking?(18-t0)/12:1-(t0-q.a)/(q.b-q.a)))
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  const root=$('targets')
- pts=drawExtra(live?20:null)
+ pts=lens.frame(s,live,t,opt.lang,drawExtra(live?20:null))
  still.frame(view)
  const early=idx===4
  const show=atlas[idx]>0&&(![3,8].includes(idx)||s.at[20]!=null)&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
  const comparison=idx===11&&t0>=6&&t0<18&&!s.done[20]
  if(comparison&&!insert.firstChild){
   insert.className=''
-  const docket=(label,item,amount)=>'<section><small>'+t(label)+'  /  36-048</small>'+t(item)+'<strong>'+amount+'</strong><em>U48　·　'+t('Painter|油漆工|髹油師傅')+'</em></section>'
-  insert.innerHTML='<div class="proof39">'+docket('Receipt|收据|收據','Received for bus fare|实收车费|實收車費','36')+docket('Payroll|工资表|糧單','Wages claimed paid|申报已付工资|報稱已出糧','4,000')+'</div>'
+  const docket=(label,item,amount)=>'<section><small>'+t(label)+'  /  36-048</small>'+t(item)+'<strong>'+amount+'</strong>'+signature+'</section>'
+  const annex=!s.proof.includes(5)&&s.logs[5]?.annex?'Copy from her phone|手机里的存根|手機入面張底單':s.logs[8]?.finding47?'Welder’s statement enclosed|附焊工证词|夾咗焊工份供詞':s.logs[10]?.finding47?'Irena’s correction enclosed|附伊雷娜的更正书|夾咗伊蓮娜份更正書':s.logs[4]?.finding47?'Original ink match enclosed|附笔迹比对|夾咗筆跡比對':''
+  insert.innerHTML='<div class="proof39">'+docket('Carbon|存根|底單','Bus fare|大巴车费|旅巴車費','36')+docket('Ledger|账簿|數簿','Yard wages|船厂工资|船廠人工','4,000')+(annex?'<aside>'+t(annex)+'</aside>':'')+'</div>'
   if(s.mark43!=null)insert.querySelectorAll('section')[s.mark43]?.classList.add('marked43')
  }else if(show&&!insert.firstChild){
   const i=atlas[idx]
   insert.className=early?'early':idx===0||idx===5?'memory':''
   insert.innerHTML='<div class="still39" style="background-image:url(details39'+(i<4?'a':'b')+'.webp);background-position:'+(i%2?100:0)+'% '+(i%4>=2?100:0)+'%"></div>'
  }else if(!show&&!comparison&&insert.firstChild)insert.replaceChildren()
- if(live&&q.options){
-  if(idx===11)pts=[{side:0,safe:true},{side:1,safe:false}]
+ if(live&&idx===11){
+  pts=Array.from(insert.querySelectorAll('.proof39 section'),(el,side)=>{
+   const box=el.getBoundingClientRect()
+   return {side,box,safe:side===0,x:box.left+box.width/2,y:box.top+box.height/2}
+  })
+ }else if(live&&q.options&&!cast.includes(idx)){
   if(!root.firstChild)root.innerHTML=pts.map(p=>!idx?'<div class="radio41"></div>':'<div class="chip39">'+t(q.options[p.side])+'</div>').join('')
   pts.forEach((p,i)=>{
    const el=root.children[i]
    if(!el)return
-   let x=idx===11?innerWidth/2+(i?1:-1)*Math.min(innerWidth*.23,139):p.x
-   if(idx!==11&&pts.length===2){
+   let x=p.x
+   if(pts.length===2){
     const left=p.x<pts[1-i].x,margin=el.offsetWidth/2+5
     x=left?Math.min(x,innerWidth/2-margin):Math.max(x,innerWidth/2+margin)
    }
-   let y=!idx?p.y:idx===11?innerHeight*(innerHeight<545?.69:.64):p.y+Math.min(84,innerHeight*.155)
+   let y=!idx?p.y:p.y+(idx===7||idx===1?Math.min(150,innerHeight*.23):Math.min(84,innerHeight*.155))
    el.style.left=clamp(x,el.offsetWidth/2+6,innerWidth-el.offsetWidth/2-6)+'px'
    el.style.top=(!idx?y:clamp(y,innerHeight*.44,innerHeight*.82))+'px'
-   const bounds=p.box=el.getBoundingClientRect()
-   if(idx===11){p.x=bounds.left+bounds.width/2;p.y=bounds.top+bounds.height/2}
+   if((idx===7||idx===1)&&innerWidth>innerHeight){
+    el.style.left=(p.x<innerWidth/2?Math.max(el.offsetWidth/2+5,innerWidth*.139):Math.min(innerWidth-el.offsetWidth/2-5,innerWidth*.861))+'px'
+    el.style.top=innerHeight*.74+'px'
+   }
+   if(idx===5){
+    // Keep the attachment label clear of the phone’s sound control.
+    if(innerWidth>innerHeight){
+     el.style.left=Math.max(el.offsetWidth/2+6,innerWidth*.16)+'px'
+     el.style.top=innerHeight*.62+'px'
+    }else el.style.top=Math.min(innerHeight*.817,p.y+innerWidth*.43)+'px'
+   }
+   p.box=el.getBoundingClientRect()
   })
  }else if(root.firstChild)root.replaceChildren()
  sound.tension(idx===11?.86:live?.53:!idx?.43:.06)

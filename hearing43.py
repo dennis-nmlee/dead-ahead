@@ -1,7 +1,7 @@
 """Mobile regression for the hearing. Run python hearing43.py with Playwright and CHROMIUM.
 
 Only the in-memory main module gets a manual frame clock. Use the public
-finale preview, real touch input, the game's own timeouts and all four cards.
+finale preview, real touch input, the game's own timeouts and both documents and all four epilogue cards.
 """
 from functools import partial
 from http.server import ThreadingHTTPServer
@@ -85,9 +85,9 @@ def run(browser, url, locale, size, method):
     before = state()
     assert before['time'] == 6 and before['line'] == 15 and cards.count() == 2, before
     page.evaluate('checkLayout()')
-    receipt, caption = {'en-US': ('Received for bus fare', 'yellow copy'),
-                        'zh-CN': ('实收车费', '黄色存根'),
-                        'zh-HK': ('實收車費', '黃底單')}[locale]
+    receipt, caption = {'en-US': ('Bus fare', 'yellow copy'),
+                        'zh-CN': ('大巴车费', '黄色存根'),
+                        'zh-HK': ('旅巴車費', '黃底單')}[locale]
     assert receipt in cards.first.inner_text()
     assert caption in page.locator('#sub').inner_text()
     for i, expected in [(1, 1), (1, None), (0, 0)]:
@@ -112,10 +112,10 @@ def run(browser, url, locale, size, method):
     assert not state()['done'] and cards.count() == 2
     page.evaluate('step(6500)' if method == 'stall' else 'step(150)')
     if method in ('late', 'timeout'):
-        assert not state()['done'] and page.locator('.chip39').count() == 2
+        assert not state()['done'] and cards.count() == 2 and page.locator('.chip39').count() == 0
         page.evaluate('checkLayout()')
         if method == 'late':
-            touch(page.locator('.chip39').first)
+            touch(cards.first)
             page.evaluate('step(0)')
         else:
             page.evaluate('step(6000)')

@@ -84,6 +84,7 @@ window.playChapter=([chapter,choice,collect,detail=true])=>{
    target.dispatchEvent(new PointerEvent('pointerdown',{
      clientX:x,clientY:y,bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true
    }))
+   if(extra&&chapter===10&&!s.done[20]){check(s.first47===p.side,'first linked slip');taps++;continue}
    check(s.at[e.id]!=null,'tap '+e.id+' '+x+' '+y+' '+(world.cut||world).c.position.toArray())
    taps++
   }

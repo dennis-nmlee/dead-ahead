@@ -3,6 +3,7 @@
 // entire contact and illumination pass is one blended draw with baked RGBA.
 import * as T from './three.js'
 import {compact} from './quality45.js?v=45'
+import {Block} from './graphics.js?v=45'
 const sides=[-1,1],pi=Math.PI,ink=0x11212b,coal=0x0d171f,aluminium=0xa5b2b5,bronze=0xb88f51,pearl=0xdbe1dc,fire=0xffb449,ice=0xc3e9ff
 const steel=new T.CylinderGeometry(1,1,1,10)
 const pools=new T.ShaderMaterial({
@@ -367,3 +368,398 @@ export function claimsCounter(b){
  ])
 }
 const creamPaper=0xf2dfb9
+
+// Bellac's walnut letter rack is seen twice, once from the hotel corridor
+// and again over the clerk's shoulder. Both use the same counter datum.
+function bellac(b,y,z){
+ const box=(x,h,depth,...args)=>b.box(x,h+y,z+depth,...args)
+ const umber=0x583020,oak=0xf2c492,trim=0xd19c52,cream=0xffedbc
+ const light=[]
+ box(0,2.08,-.31,8.44,4.46,.24,oak,13)
+ box(0,2.13,-.168,2.13,3.24,.09,0x19383a)
+ box(0,3.72,.01,8.52,.34,.67,umber)
+ box(0,3.546,.287,8.42,.037,.051,trim)
+ box(0,3.505,.156,8.22,.021,.035,cream,-2)
+ for(const d of sides){
+  // Twin banks of pigeonholes with folded envelopes and numbered brass pulls.
+  const a=d*2.59
+  box(a,2.035,-.101,2.57,2.065,.137,0x191616)
+  for(let j=0;j<7;j++){
+   const h=1.086+.28*j
+   box(a,h,.085,2.61,.038,.236,oak,13)
+   box(a,h,.206,2.61,.024,.016,trim)
+   for(let k=0;k<5;k++){
+    const x=a+(k-2)*.517
+    const n=(k*83+17*j+13*d+27)%13
+    if(n>3){
+     const count=compact()?1:1+n%3
+     for(let l=0;l<count;l++)box(x+.024*Math.sin(n*l),h+.045+l*.036,.069,.354+n*.005,.032,.189+l*.029,
+      (n+l)%3?0xebdbb7:0xbd7e47,-1,.032*Math.sin(n))
+    }
+   }
+  }
+  for(let k=0;k<6;k++)box(a+(k-2.5)*.517,2.05,.073,.043,1.993,.252,umber)
+  box(a,3.1,.071,2.77,.144,.486,umber)
+  box(a,3.018,.142,2.48,.027,.058,cream,-2)
+  box(a,.494,.18,2.976,.998,.469,oak,13)
+  box(a,.998,.2,3,.089,.57,0xb78044)
+  box(a,1.046,.2,3,.023,.59,0xffda9e,5)
+  const x=1.164*d
+  box(x,1.883,.046,.283,3.34,.49,umber)
+  for(const q of sides){
+   box(x+.105*q,1.87,.306,.025,3.375,.064,trim)
+   box(q*.939,2.12,-.11,.014,2.614,.015,trim)
+  }
+  for(const h of [1.75,2.48])box(x,h,.364,.192,.074,.19,bronze)
+  box(x,2.112,.377,.121,.67,.107,cream,-2)
+  for(const h of [1.85,2.365])box(x,h,.44,.136,.018,.027,trim)
+  light.push([x,y+2.12,z+.462,.55,1.08,0xffb35d,.32,true],[a,2.96+y,z+.22,1.66,.91,0xffc76c,.18,true],
+   [x,y+.027,z+1.1,.71,2.05,0xfec475,.14])
+ }
+ // Fan of narrow brass rays on green lacquer, milled medallion and serif B.
+ for(let j=-6;j<=6;j++){
+  const a=.16*j
+  box(.645*Math.sin(a),2.19+.645*Math.cos(a),-.092,.022,.642,.028,trim,-1,0,-a)
+ }
+ for(const [r,c,d] of [[.407,trim,-.073],[.382,umber,-.052],[.33,trim,-.03],[.302,0x19383a,-.008]]){
+  b.form(dial,0,y+2.242,z+d,r,.028,r,c,pi/2)
+ }
+ for(const q of sides){
+  box(q*.04,2.242+q*.092,.024,.15,.022,.021,trim)
+  b.form(arc,.052,2.242+y+q*.091,z+.029,.091,.091,.091,trim,0,0,-pi/2)
+ }
+ box(-.079,2.242,.029,.032,.372,.022,trim)
+ for(const h of [2.059,2.425])box(-.016,h,.029,.191,.019,.021,trim)
+ b.plane('B E L L A C',0,y+1.584,z-.064,1.374,0,'#f9d693')
+ light.push([0,y+2.964,z-.074,1.3,.95,0xffc785,.14,true])
+ bake(b.group,light)
+}
+const dial=new T.CylinderGeometry(1,1,1,36)
+const arc=new T.TorusGeometry(1,.15,6,14,pi)
+function trolley(b){
+ const box=b.box.bind(b)
+ for(const d of sides){
+  const x=d*.55
+  // Lower bump rail, leather push grips, plated wheel hubs and brass collars.
+  for(const z of [-.23,.23]){
+   b.form(steel,x,.647,z,.021,1.031,.021,bronze)
+   for(const y of [.208,.72,1.085])b.form(steel,x,y,z,.031,.066,.031,0xecc17c)
+   b.form(dial,x,.087,z,.059,.095,.059,ink,0,0,pi/2)
+   b.form(steel,x,.087,z,.034,.096,.034,bronze,0,0,pi/2)
+  }
+  for(const h of [.188,.773,1.142]){
+   box(0,h,.267*d,1.17,.022,.012,bronze)
+   box(0,h-.024,.267*d,1.146,.016,.012,0x351e16)
+  }
+  b.form(arc,x,1.139,0,.226,.127,.226,bronze,0,pi/2)
+  b.form(steel,x,1.263,0,.025,.19,.025,0x472716,pi/2)
+ }
+ for(const x of [-.34,0,.34]){
+  box(x,.912,.218,.048,.203,.005,0xcda573)
+  box(x,.986,.001,.049,.041,.44,0xcda573)
+  box(x-.064,.917,.223,.141,.07,.007,0xf0e2bd,-1,0,x*.11)
+  for(let j=0;j<4;j++)box(x-.08,.9+j*.01,.228,.078+.022*Math.sin(j*9+x*3),.003,.001,0x635446)
+  box(x-.012,.929,.228,.019,.022,.003,0x94452c)
+ }
+ bake(b.group,[
+  [0,.048,.039,.986,.59,0x090d13,.85,false,true],
+  [0,.79,.018,.67,.332,0x221718,.9,false,true],
+  [0,.99,.236,.75,.136,0x2a1209,.59,true],
+  [0,.208,.011,.651,.378,0x130e11,.8,false,true]
+ ])
+}
+
+// The sunrise is reflected by the gangway glass. Perspective from the
+// camera and the two different speeds keep the rail and the ridge separate.
+function dawn(b,x,y,z,width,height){
+ const time={value:0}
+ const pane=new T.PlaneGeometry(width,height)
+ const glass=new T.ShaderMaterial({uniforms:{time},
+  vertexShader:`varying vec2 st;
+  void main(){
+   vec3 eye=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+   st=uv+vec2(.14,.11)*eye.xy/max(.2,abs(eye.z));
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`,
+  fragmentShader:`uniform float time;varying vec2 st;
+  void main(){
+   float a=st.x+.13*time;
+   float h=st.y-.05*st.x;
+   vec3 sky=mix(vec3(.96,.69,.48),vec3(.17,.34,.47),smoothstep(.30,.94,h));
+   float ridge=.33+.05*sin(a*9.)+.022*sin(a*17.)+.019*sin(a*31.);
+   sky=mix(vec3(.26,.34,.39),sky,smoothstep(ridge,ridge+.014,h));
+   float f=st.x+.67*time;
+   sky=mix(vec3(.078,.18,.24),sky,smoothstep(.18,.21,h+.03*sin(f*9.)+.032*sin(f*32.)));
+   float post=abs(fract(.4*st.x-1.07*time)-.5);
+   sky*=.61+.39*smoothstep(.004,.026,post);
+   sky*=.8+.2*smoothstep(.002,.007,abs(h-.71+.018*sin(f*4.)));
+   sky+=vec3(.14,.16,.17)*smoothstep(.25,.27,st.x-.31*h)*(1.-smoothstep(.28,.54,st.x-.31*h));
+   gl_FragColor=vec4(sky,1.);
+  }`
+ })
+ const o=new T.Mesh(pane,glass)
+ o.userData.local=true;o.position.set(x,y,z);o.raycast=()=>{}
+ pane.addEventListener('dispose',()=>glass.dispose())
+ b.group.add(o)
+ return time
+}
+function mailCoach(b){
+ const box=b.box.bind(b),door=-2.15,light=[]
+ const clock=dawn(b,0,1.516,door+.078,1.33,.885)
+ box(0,1.524,door+.09,.158,.965,.02,0x394651)
+ for(const q of sides){
+  const x=.375*q
+  // Recessed glazing, rubber seals, hasp and kick plate.
+  box(x,.528,door+.052,.714,1.027,.054,0x6d8687,22)
+  for(const dx of sides){
+   box(x+.284*dx,1.52,door+.086,.029,.944,.038,coal)
+   box(x+.305*dx,1.52,door+.082,.015,.975,.035,bronze)
+   box(x,1.52+.45*dx,door+.09,.576,.025,.033,coal)
+   box(x,1.52+.47*dx,door+.085,.615,.014,.041,bronze)
+   box(x+.304*dx,.539,door+.088,.01,.84,.025,aluminium)
+  }
+  box(q*.024,1.15,door+.115,.04,2.283,.046,ink)
+  box(x,.155,door+.096,.68,.262,.045,0x859396,14)
+  for(let j=0;j<5;j++)box(x,.107+j*.026,door+.12,.496,.009,.008,0x233742)
+  b.form(steel,q*.139,.922,door+.152,.019,.243,.019,bronze)
+  for(const h of [.813,1.03])box(q*.139,h,door+.116,.047,.036,.088,aluminium)
+  // Berth rails and sprung luggage nets frame the aisle.
+  const X=q*1.046
+  box(X,2.28,-.624,.053,.125,2.86,0xd0be99,14)
+  box(X,2.224,-.624,.059,.024,2.86,0xffdea3,-2)
+  for(let j=0;j<6;j++){
+   const z=-1.917+j*.522
+   box(q*1.45,2.202,z,.858,.037,.037,bronze)
+   box(X,2.378,z,.035,.303,.042,bronze)
+  }
+  box(X,2.534,-.62,.043,.046,2.88,bronze)
+  for(const h of [1.045,1.893])box(q*1.521,h,door+.168,.931,.045,.055,bronze)
+  for(let j=-2;j<=2;j++){
+   box(q*1.519,1.465+j*.16,door+.185,.867,.048,.046,0x42565e)
+   box(q*1.445,1.508+j*.16,door+.177,.468,.039,.023,j%2?0xd8c499:0xb49162)
+  }
+  box(q*.939,1.446,door+.172,.125,.321,.082,q<0?0xa53528:ink)
+  for(const h of [1.37,1.524])box(q*.94,h,door+.218,.089,.021,.02,q<0?pearl:fire)
+  box(q*.989,.449,-.384,.038,.814,.035,bronze)
+  light.push([q*1.36,.044,-.74,.711,2.318,0x0c141b,.75,false,true],
+   [q*.74,1.39,door+.225,.245,1.395,0xffbf70,.265,true],
+   [q*.73,.049,-.94,.168,1.392,0xffce85,.21])
+ }
+ box(0,2.31,door+.106,1.48,.033,.071,0xffdd94,-2)
+ box(0,.051,door+.02,1.52,.023,.24,ink)
+ for(let j=0;j<4;j++)box(0,.067,door-.037+.042*j,1.473,.011,.017,aluminium)
+ // Travel scale under the structural mailbag. Don't add anything over
+ // its display face, which must stay clear when the bag slides forward.
+ const x=.31
+ for(const q of sides){
+  box(x+q*.36,.103,.318,.041,.062,.037,ink)
+  box(x+q*.286,.527,-.293,.022,.712,.069,0x6e848c,14)
+ }
+ box(x,.096,.319,.473,.069,.024,ink)
+ box(x,.101,.335,.348,.012,.012,0x7dd1be,-2)
+ box(x,.587,-.289,.432,.068,.042,0x303d47)
+ for(let j=0;j<11;j++)box(x-.181+.0362*j,.587,-.264,.008,j%5?.019:.044,.008,pearl)
+ light.push([x,.041,.093,.693,.591,0x030e17,.9,false,true],
+  [0,1.14,door+.239,.811,.911,0x94c6ec,.14,true])
+ bake(b.group,light)
+ return clock
+}
+function records(b){
+ const box=b.box.bind(b),light=[]
+ // A proper rear partition ends the rack room. Through the partly open
+ // blinds, another office block across Varda's narrow street catches the sun.
+ box(0,1.858,-4.43,14.93,4.28,.095,0xa4bed1,28)
+ box(0,.54,-3.365,12,1.08,.198,0x253946,21)
+ box(0,1.083,-3.21,12,.052,.442,0x9b8f7b,22)
+ for(let j=-5;j<=5;j++){
+  box(1.024*j,2.004,-3.361,.058,3.993,.117,ink)
+  box(1.024*j+.022,2.238,-3.309,.019,2.403,.033,aluminium)
+ }
+ for(let j=0;j<11;j++){
+  const h=2.011+j*.116
+  box(0,h,-3.221,11.4,.043,.144,j%3?0x496373:0x637883)
+  box(0,h+.021,-3.141,11.4,.014,.014,0xacb8bc)
+ }
+ for(const q of sides){
+  box(q*.805,2.589,-3.112,.014,1.319,.018,ink)
+  box(2.679*q,1.217,-2.496,.91,2.435,.71,0x283d4b,21)
+  for(let i=0;i<4;i++){
+   const h=.44+.525*i
+   box(2.679*q,h,-2.122,.861,.501,.068,0x77909b,22)
+   box(2.679*q,h+.107,-2.079,.282,.114,.033,ink)
+   box(2.679*q,h+.107,-2.058,.238,.068,.013,pearl)
+   box(2.679*q,h-.042,-2.045,.337,.038,.105,aluminium)
+  }
+  const X=1.81*q
+  for(let j=0;j<5;j++){
+   const x=X-.224+j*.114
+   const h=.306+.077*Math.cos(j*5)
+   box(x,1.542+h/2,-1.412,.102,h,.322,[0x80402b,0x525f57,0xa2774b,0x28404a,0x2b535d][j])
+   box(x,1.702,-1.244,.077,.106,.018,pearl)
+   box(x,1.74,-1.232,.044,.008,.011,ink)
+  }
+  light.push([q*1.48,2.13,-1.641,.44,.774,0xf9b066,.295,true],
+   [q*1.71,.027,-.75,1.1,1.63,0x091721,.8,false,true],
+   [q*1.65,.028,.34,.286,2.617,0xffc779,.156])
+ }
+ box(0,2.782,-1.823,2.938,.12,.12,ink)
+ box(0,2.723,-1.847,2.64,.047,.053,0xffdfa7,-2)
+ // Phone, notes and ceramic mug make this workstation somebody's desk.
+ mug(b,-.797,.969,.184,.059)
+ for(let j=0;j<3;j++){
+  box(-.548+j*.094,.973,.19,.079,.004,.08,j?0xdbc883:0x62b2ad,-1,-.08*j)
+  for(let k=0;k<3;k++)box(-.557+j*.094,.976,.171+.013*k,.038+.012*Math.sin(k),.002,.003,0x65523d)
+ }
+ light.push([0,2.558,-1.592,1.624,.52,0xffc38e,.148,true],
+  [-.782,.974,.2,.149,.104,0x08151d,.85],[.27,.975,.251,.71,.196,0x6ec9f9,.16])
+ bake(b.group,light)
+}
+function mug(b,x,y,z,r){
+ b.form(dial,x,y+r,z,r,2*r,r,0xd6c6a2)
+ b.form(dial,x,y+1.969*r,z,1.018*r,.14*r,1.018*r,0x284954)
+ b.form(dial,x,y+2.048*r,z,.892*r,.032*r,.892*r,0x35201c)
+ b.form(arc,x-.964*r,y+1.016*r,z,.655*r,.636*r,.636*r,0xcfc7a5,0,0,pi/2)
+}
+export function dressRoute(kit,m,t,quiet){
+ if(![3,4,10].includes(m))return
+ if(!kit.setDressed){
+  const b=new Block()
+  if(m===3){bellac(b,0,-3.96);trolley(b)}
+  if(m===4)kit.reflection=mailCoach(b)
+  if(m===10)records(b)
+  kit.r.add(b.finish())
+  kit.setDressed=true
+ }
+ if(m===4)kit.reflection.value=quiet?0:t
+}
+
+// The writing pad, ticket tray and desk bell stay on the table as the
+// camera leans over it. Leave the centre clear for both moving documents.
+export function dressInsert(b,m,mov,scene){
+ if(m!==3&&m!==4&&m!==10)return
+ const box=b.box.bind(b),light=[]
+ // Cabinet face and ceiling close off the low angles of the opening move.
+ box(0,-.458,.263,2.92,.776,.122,m===4?0x385463:0x965332,m===4?14:13)
+ box(0,-.118,.334,2.95,.027,.044,m===4?aluminium:bronze)
+ for(const q of sides)box(.464*q,-.484,.337,.018,.715,.018,m===4?aluminium:bronze)
+ if(m!==3){
+  const trim=m===4?0x234355:0x182d3a
+  box(0,1.922,-.588,8,.957,.154,trim)
+  box(0,1.523,-.457,8,.044,.065,aluminium)
+  box(0,1.568,-.456,7.79,.017,.042,m===4?0xffdd9c:ice,-2)
+  box(0,1.961,.451,8,.148,3.03,trim)
+  for(let i=-3;i<=3;i++)box(i*.63,-.393,.347,.005,.586,.01,ink)
+ }
+ if(m===3){
+  box(0,3.942,-2.87,21,.116,12,0x3e2a24)
+  box(0,3.071,-4.09,8.51,.482,.41,0x59382b)
+  box(0,3.33,-4.045,8.58,.048,.463,bronze)
+  box(0,3.658,-4.098,8.4,.624,.28,0x372827)
+  bellac(b,-.85,-4.17)
+  // A turned brass desk bell, sprung button and black lacquered foot.
+  const x=.367,z=-.192
+  for(const [h,r,d,c] of [[.01,.078,.022,ink],[.024,.073,.008,bronze],[.035,.067,.017,ink],[.103,.006,.047,bronze],[.128,.02,.008,bronze]]){
+   b.form(dial,x,h,z,r,d,r,c)
+  }
+  b.form(new T.SphereGeometry(1,24,9,0,pi*2,0,pi*.5),x,.042,z,.071,.063,.071,bronze)
+  box(0,-.002,.344,2,.003,.005,bronze)
+  box(0,-.002,.359,2,.003,.002,bronze)
+  light.push([.381,.0001,z,.146,.114,0x0c1115,.78],[-.34,.0001,.04,.4,.41,0xffae51,.18],
+   [.057,.0001,-.258,.323,.243,0x140e13,.72,false,true])
+  const warm=new T.PointLight(0xffcb8e,1.19,2.84)
+  warm.position.set(-.62,1.17,-.38);scene.add(warm)
+ }else if(m===4){
+  // Reflected dawn sweeps over wet steel. A few pooled drops outline
+  // the raised edge of the drip tray and the removed red mail seal.
+  const time=dawn(b,0,.752,-.604,7.49,1.268)
+  for(const q of sides){
+   box(1.524*q,.714,-.532,.245,1.384,.14,ink)
+   box(.722*q,.714,-.526,.053,1.384,.158,bronze)
+   box(.748*q,.714,-.397,.018,1.162,.028,aluminium)
+  }
+  for(const q of sides){
+   box(.307*q,.009,0,.017,.026,.446,0x798e92,14)
+   box(0,.009,.22*q,.626,.026,.017,0x798e92,14)
+   box(0,.003,.183*q,.576,.007,.007,0x627e87)
+   light.push([q*.101,.0001,0,.138,.167,0x03090e,.61,false,true])
+  }
+  for(let i=0;i<27;i++){
+   const x=.275*Math.sin(i*1.7),z=.152*Math.cos(i*2.6)
+   if(Math.abs(x)<.202&&Math.abs(z)<.126)continue
+   const r=.005+.0037*Math.sin(i*18)
+   b.form(steel,x,.0003,z,r,.002,r*.74,0x59717c)
+   b.form(steel,x+r*.183,.0017,z-r*.39,r*.37,.0007,r*.148,0xbce0ed,0,0,0,-2)
+  }
+  mug(b,-.44,0,-.231,.06)
+  box(.222,.006,-.153,.072,.011,.016,0xb62b16,-1,.315)
+  box(.196,.01,-.145,.023,.014,.026,0xc64221,-1,.315)
+  light.push([-.444,.0001,-.224,.146,.108,ink,.83],[.22,.0001,-.152,.08,.031,ink,.53])
+  const spill=new T.PointLight(0xffba78,.28,1.56)
+  spill.position.set(-.3,.49,-.28);scene.add(spill)
+  mov.push((t,r)=>{
+   time.value=t*r
+   spill.position.x=.39*Math.sin(1.68*t*r)
+   spill.intensity=.21+.105*Math.sin(2.26*t*r)
+  })
+ }else{
+  box(0,-.0017,.004,.526,.0024,.389,0x315858,16)
+  for(const q of sides){
+   box(q*.248,-.00036,.004,.0014,.0006,.365,bronze)
+   box(0,-.00036,.004+q*.18,.498,.0006,.0014,bronze)
+  }
+  // Rings on the blotter, account books, binder tabs, a clip and the
+  // same coffee mug that sits beside the audit keyboard.
+  mug(b,-.337,0,-.214,.056)
+  b.form(new T.TorusGeometry(.042,.0015,5,28),-.185,-.0003,-.083,1,1,1,0x162529,pi/2)
+  for(let j=0;j<4;j++){
+   const x=.213+.021*Math.sin(j),z=-.322+.011*Math.cos(j),h=.016+j*.033
+   box(x,h,z,.329,.029,.212,0xebe0c1)
+   box(x,h+.016,z,.342,.004,.221,j%2?0xb17b39:0x255061)
+   box(x-.02,h,z+.109,.156,.015,.005,pearl)
+   for(let k=0;k<5;k++)box(x-.063+.014*k,h,z+.112,.004,.006,.003,ink)
+  }
+  box(-.123,.009,-.113,.031,.019,.018,ink,-1,.243)
+  for(const q of sides)b.form(arc,-.123,.009,-.127,.009,.019,.009,aluminium,pi/2+q*.27)
+  box(0,.618,-6.447,16,12,.08,0xa8bcd0,28)
+  for(let j=0;j<6;j++)box(0,1.316-j*.069,-.491,6.1,.022,.081,0x324c59)
+  for(let j=-3;j<=3;j++)box(j*.557,.972,-.446,.009,.79,.014,ink)
+  light.push([0,.0002,0,.122,.155,0x03080e,.86,false,true],
+   [-.338,.0001,-.193,.114,.098,ink,.8],[.214,.0001,-.276,.295,.14,ink,.73,false,true])
+  const task=new T.PointLight(0xffdfb3,.43,1.42)
+  task.position.set(-.279,.45,-.146);scene.add(task)
+ }
+ bake(b.group,light)
+}
+
+// A pair of arms cradles the canvas from below. Their wrist positions
+// follow the bag throughout the lift, well clear of the postmark.
+export function catchBag(kit,amount){
+ if(!kit.cradle&&amount>0){
+  const b=new Block(),glove=0x1c2b34,sleeve=0x183448
+  const ball=new T.SphereGeometry(1,12,7)
+  const cuff=new T.CylinderGeometry(.054,.102,1,16)
+  for(const q of sides){
+   const x=q*.251
+   b.form(ball,x,-.028,.146,.079,.069,.128,glove)
+   for(let j=0;j<4;j++)b.form(ball,x+q*(.041-j*.027),-.013,.046,.019,.034,.081,glove,.22,-.2*q)
+   b.form(ball,x+.048*q,.046,.193,.028,.079,.039,glove,-.37,0,-.16*q)
+   b.form(ball,x+.06*q,.116,.174,.026,.051,.028,glove,-.42)
+   const start=new T.Vector3(q*.809,-.439,.99)
+   const end=new T.Vector3(x,-.031,.223)
+   const axis=end.clone().sub(start)
+   const middle=start.clone().lerp(end,.5)
+   const rotation=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.clone().normalize()))
+   const angles=[rotation.x,rotation.y,rotation.z]
+   b.form(cuff,...middle.toArray(),1,axis.length(),1,sleeve,...angles)
+   for(const u of [.01,.04,.075]){
+    const pos=end.clone().lerp(start,u)
+    b.form(steel,...pos.toArray(),.06,.026,.06,u===.04?bronze:glove,...angles)
+   }
+  }
+  kit.cradle=b.finish();kit.bag.add(kit.cradle)
+ }
+ if(kit.cradle){
+  kit.cradle.visible=amount>0
+  kit.cradle.position.set(0,-.132*(1-amount),.285*(1-amount))
+ }
+}

@@ -1,10 +1,11 @@
+import {fileLine,cast} from './inquiry47.js?v=47'
 import {accounts,titles,epilogues} from './journal44.js?v=46'
 import {filmed} from './witness41.js?v=41'
-import {review39} from './extension39.js?v=46'
+import {review39} from './extension39.js?v=47'
 import {words} from './words38.js?v=38'
 import {enabled} from './narration38.js?v=39'
-import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=46'
-import {paths} from './encounters.js?v=46'
+import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=47'
+import {paths} from './encounters.js?v=47'
 import * as book from './story.js?v=46'
 import {story,clues,choices,consequences,endings} from './story.js?v=46'
 import {cities,city,person,who,times} from './routes.js?v=36'
@@ -146,7 +147,7 @@ export function ui(mode,data,s,m,back,part=0){
  const retry=verified?'':small(advice)+B('restart','Retry this chapter|重试本章|再試呢章')
   const repaired=s.kitBefore46==null?0:Math.max(0,s.hp-s.kitBefore46)
  const gain46=repaired?' · '+t('Kit|设备|裝備')+' +'+repaired+'%':''
- const detail=filmed(s)?small('12:10:29 · Handover recorded|12:10:29 · 已录下交接|12:10:29 · 影低咗交收'):s.phase==='done'&&s.followed?small((['Dispatch blocked badge 19. Payroll can’t use it again.|调度已停用19号工牌，工资组无法再用。|調度已經停用19號證，出糧嗰組用唔到喇。','Express booked|已订快车|訂咗快車','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','The clerk released U48 to Irena.|前台将 U48 交给伊雷娜。|前台將 U48 交咗畀伊蓮娜。','Stack protected|保护原件|保住正本','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped|车费表盖章|車費表蓋咗印','His private words stay off the record.|私下谈话没有录音。|私底下講嘅嘢冇錄低。','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Irena withdrew her own approval.|伊雷娜撤回了自己的审批。|伊蓮娜撤回咗自己嘅批核。'])[m]||'')+([1,4,7].includes(m)&&gain46?small(gain46.slice(3)):''):''
+ const detail=s.inquiry47&&s.followed?small(fileLine(m))+small('Cover earned for the next missed action|下次失误可获保护|下次失手有保障'):filmed(s)?small('12:10:29 · Handover recorded|12:10:29 · 已录下交接|12:10:29 · 影低咗交收'):s.phase==='done'&&s.followed?small((['Dispatch blocked badge 19. Payroll can’t use it again.|调度已停用19号工牌，工资组无法再用。|調度已經停用19號證，出糧嗰組用唔到喇。','Express booked|已订快车|訂咗快車','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','The clerk released U48 to Irena.|前台将 U48 交给伊雷娜。|前台將 U48 交咗畀伊蓮娜。','Stack protected|保护原件|保住正本','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped|车费表盖章|車費表蓋咗印','His private words stay off the record.|私下谈话没有录音。|私底下講嘅嘢冇錄低。','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Irena withdrew her own approval.|伊雷娜撤回了自己的审批。|伊蓮娜撤回咗自己嘅批核。'])[m]||'')+([1,4,7].includes(m)&&gain46?small(gain46.slice(3)):''):''
  const special=m===2?small(s.ringAt?'Eno caught your line. You have cover for one mistake.|埃诺抓住了绳子，可抵消一次失误。|埃諾捉到條繩，可以抵銷一次失誤。':'The backup crew reached Eno.|接应船救起了埃诺。|接應船救咗埃諾。'):m===8&&s.passengers?small('Pilar trusts you with her family.|皮拉尔放心把家人交给你。|皮拉爾放心將屋企人交畀你。'):''
   const status46=m>=2&&m<11?stats('Workers backing a public hearing|支持公开听证的工友承诺|支持公開聆訊嘅工友承諾',pledges+' / '+t('3 needed|至少 3 份|至少 3 份')):''
   const nextTitle=m===11?'Hear the decision|听取裁定|聽裁決':t('Next|下一章|下一章')+'　'+num(m+1)+' · '+t(person[who[m+1]])
@@ -183,6 +184,8 @@ export function ui(mode,data,s,m,back,part=0){
   const missing=clues.map((v,k)=>s.proof.includes(k)?'':num(k)+' '+t(v)).filter(Boolean)
   const notes=missing.length?small(t('Unverified exhibits|未核实证物|未核實證物')+'　'+missing.join(' / ')):''
   const history=map(rows)+small('A bend marks a side route. A tick marks a verified exhibit.|弯线表示支路，勾号表示证物已核实。|彎位係支路，有剔嘅證物就核實咗。')+details
+  const filed47=cast.filter(i=>s.logs[i]?.finding47).map(i=>line(fileLine(i))).join('')
+  const appendix47=filed47?more44(t('Witness exhibits|证人材料|證人附件'),filed47):''
   const archive=data.seen.map(i=>'<div class="entry"><div class="ending-still" style="'+tile(i,2,3)+'"></div><b>'+t(endings[i].title)+'</b></div>').join('')
   const totals=stats('Exhibits verified|核实证物|核實證物',exhibits+' / 12')+stats('Extra records|补充记录|額外紀錄',extra)+stats('Side routes|支路|支路',rows.flatMap(r=>r.routes).filter(Boolean).length+' / '+rows.flatMap(r=>r.routes).length)+stats('Best streak|最高连击|最高連擊','×'+Math.max(...rows.map(r=>r.best||r.combat?.best||0)))
   // A finale rehearsal never exposes the rest of the campaign.
@@ -191,7 +194,7 @@ export function ui(mode,data,s,m,back,part=0){
     chapterCopy(i)+line(accounts[i][2])+(i<11?resultFor(i,s.record[i]):'')+
     chapterCopy(i,true)+line(accounts[i][3])+'</div>')).join('')+more44(t(endings[id].title),prose([...endings[id].beats,...epilogues[id]])),'library44')
   const coda='<section class="memo44"><div class="eyebrow">'+t('Epilogue|尾声|尾聲')+'</div>'+prose(epilogues[id])+'</section>'
-  html=(data.sample?preview:'')+'<div class="eyebrow">'+t(decision(s,11))+'　/　'+t(cities[city[11]])+'</div><h2>'+t(endings[id].title)+'</h2>'+line(why[id])+whyHere+coda+more44(t(titles[11][1]),release44(11)+prose([accounts[11][3]]))+readingRoom+fold(t('The decision|裁定|裁決'),endings[id].beats.map(line).join(''))+(s.restored?small('The painter’s message and your fare comparison restored the lost carbon copy.|油漆工的消息和车费核对补上了缺失的存根。|髹油師傅個訊息同車費核對補返張底單。'):'')+caseStatus()+pair(B('replayfilm','Replay ending|重看结局|重睇結局'),B('restart','Replay finale|重玩终章|重玩尾章'))+notes+B('credits','Closing credits|片尾|片尾','primary')+newGame+pair(B('list',chapters),B('home',home))+fold(t('Choices and routes|抉择与路线|抉擇同路線'),history)+fold(t('Case file|申诉档案|申訴檔案'),totals+small(rules))+fold(t('Endings seen|已看结局|睇過嘅結局')+'　'+data.seen.length+' / 6',archive)
+  html=(data.sample?preview:'')+'<div class="eyebrow">'+t(decision(s,11))+'　/　'+t(cities[city[11]])+'</div><h2>'+t(endings[id].title)+'</h2>'+line(why[id])+whyHere+appendix47+coda+more44(t(titles[11][1]),release44(11)+prose([accounts[11][3]]))+readingRoom+fold(t('The decision|裁定|裁決'),endings[id].beats.map(line).join(''))+(s.restored?small('The painter’s message and your fare comparison restored the lost carbon copy.|油漆工的消息和车费核对补上了缺失的存根。|髹油師傅個訊息同車費核對補返張底單。'):'')+caseStatus()+pair(B('replayfilm','Replay ending|重看结局|重睇結局'),B('restart','Replay finale|重玩终章|重玩尾章'))+notes+B('credits','Closing credits|片尾|片尾','primary')+newGame+pair(B('list',chapters),B('home',home))+fold(t('Choices and routes|抉择与路线|抉擇同路線'),history)+fold(t('Case file|申诉档案|申訴檔案'),totals+small(rules))+fold(t('Endings seen|已看结局|睇過嘅結局')+'　'+data.seen.length+' / 6',archive)
  }
  if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('AI narration in English. Mandarin and Cantonese use installed device voices.|英文旁白由 AI 生成。普通话和粤语旁白使用设备内置语音。|英文旁白由 AI 生成。普通話同廣東話旁白用裝置內置語音。')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
  return '<div class="shell">'+html+'</div>'

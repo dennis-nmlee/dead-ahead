@@ -49,8 +49,8 @@ function markup(e,lang){
   return '<div class="carbon'+(e.flip?' reverse':'')+'">'+slip(false)+slip(true)+'</div>'
  }
  if(e.m===7){
-  return '<div class="fares"><header>'+t('MIREN　 /　 48 riders · 36 each|米伦　 /　 48人 · 每位36元|米倫　 /　 48位 · 每位36蚊')+'</header><div>'+
-   e.items.map((_,i)=>line(i,tag(i))).join('')+'</div></div>'
+  return '<div class="fares"><header>'+t('MIREN　 /　 Depot radio|米伦　 /　 车场电台|米倫　 /　 車場電台')+'</header><div>'+
+   e.items.map((item,i)=>line(i,'<small>'+t(item.side?'48 seats|48座|48位':'46 seats|46座|46位')+'</small>'+tag(i))).join('')+'</div></div>'
  }
  if(e.m===9){
   const wire=!e.flip?'M0 25H100':'M0 25C48 25 52 75 100 75'

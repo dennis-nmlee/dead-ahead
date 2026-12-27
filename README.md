@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=46) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=46&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=46&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=46&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=47) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=47&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=47&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=47&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -11,6 +11,14 @@ Yan recognises the yellow mail case on the van ahead. It contains the original r
 Follow a courier, a union driver, a surveyor and an auditor through six fictional cities. Photograph a badge in the rain, catch a falling mail guard and decide whose names to put on the record.
 
 **English · 简体中文 · 香港粵語**
+
+**The missing inch · v47**
+
+Two people signed for the same parcel. One was still on the train. Compare the timestamps, follow the ink across a stack of wet receipts and decide how much of a witness statement is safe to publish. What you save can turn up again at the hearing.
+
+<img src="bellac47.jpg" width="29%" alt="Comparing parcel and room key slips"> <img src="train47.jpg" width="29%" alt="Matching an ink stain on the train"> <img src="school47.jpg" width="29%" alt="Witness interview in the shelter">
+
+[Mission scores, test methods, known limitations and art credits](REVIEW47.md) · [All 25 scorecards](scores47.json)
 
 **Evidence and witnesses · v46**
 
@@ -134,6 +142,7 @@ Open [localhost](http://localhost:8000/). GitHub Pages serves the root of the ma
 | tempo40.js, focus40.js, witness41.js | Pacing after a response, protected listening time and contextual photographs |
 | cable41.js, opening41.js | Moving gondolas, the bank climb and the porter’s recovery |
 | van40.js, dash40.js, pursuit.js, road37.js | Postal vehicle, opening shot, passenger view and road pursuits |
+| inquiry47.js, inquiry47.css, witness47.webp | Witness inserts, redaction, two-tap audit and hearing evidence |
 | extension39.js, lines39.js, script39.js | Second shot, new interactions, transcripts and voice cues |
 | approaches39.js, objects39.js, harbour39.js | Three flight approaches, eight close-up sets, hearing and six animated outcomes |
 | take37.js, state.js, story.js | Original shot clock, spoken lines, decisions, saves, briefings, outcomes and endings |
@@ -155,6 +164,7 @@ node --test *.test.js
 python3 -m pip install playwright
 python3 -m playwright install chromium webkit
 python3 browser.py
+python3 panels46.py /tmp/chapter_review
 python3 journal44.py
 python3 cues45.py
 python3 interrupt45.py

@@ -1,8 +1,10 @@
-import {documentFace,stampFace} from './paper46.js?v=46'
+import {claim} from './inquiry47.js?v=47'
+import {dressInsert} from './sets45.js?v=47'
+import {documentFace,stampFace} from './paper46.js?v=47'
 import {postalCase,painterInk} from './continuity46.js?v=46'
-import {timestamp} from './sets44.js?v=46'
+import {timestamp} from './sets44.js?v=47'
 import {woodland} from './conifer44.js?v=44'
-import {actor,perform,ensemble} from './actors43.js?v=45'
+import {actor,perform,ensemble} from './actors43.js?v=47'
 import {underpass} from './dash40.js?v=45'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
@@ -65,25 +67,6 @@ function receipt(g,w,h,stack){
   ink.addColorStop(0,'#20446173');ink.addColorStop(1,'#27446000')
   g.fillStyle=ink;g.fillRect(x,y,3+rand(i,2)*7,35+rand(i,11)*81)
  }
-}
-function credential(g,w,h,personal){
- g.fillStyle=personal?'#f4ecdb':'#c8dcd9';g.fillRect(0,0,w,h)
- g.fillStyle=personal?'#254862':'#1a524d';g.fillRect(0,0,w,80)
- g.fillStyle='#fffbec';g.font='bold 46px sans-serif'
- g.fillText(personal?'PHOTO ID':'STAFF',24,58)
- if(personal){
-  g.fillStyle='#273a48';g.font='bold 49px sans-serif';g.fillText('IRENA',23,144)
-  g.fillStyle='#748b91';g.fillRect(24,164,207,216)
-  for(let i=0;i<6;i++)g.fillRect(254,180+26*i,116-26*(i%3),7)
- }else{
-  g.fillStyle='#1a524d';g.font='bold 45px sans-serif';g.fillText('FERRY CO.',24,146)
-  g.fillRect(142,213,114,74);g.fillRect(168,182,61,50)
-  g.beginPath();g.moveTo(66,268);g.lineTo(200,238);g.lineTo(334,268);g.lineTo(279,342);g.lineTo(120,342);g.fill()
-  g.strokeStyle='#c8dcd9';g.lineWidth=10;g.beginPath();g.moveTo(76,261);g.lineTo(200,235);g.lineTo(324,261);g.stroke()
-  g.fillRect(75,357,250,11)
- }
- g.fillStyle='#354753'
- for(let i=0;i<67;i++)g.fillRect(31+i*5,426,1+Math.floor(rand(i,8)*4),56)
 }
 function set(m,language){
  const scene=new T.Scene(),c=new T.PerspectiveCamera(50,1,.009,145),dispose=[],mov=[],targets=[]
@@ -173,7 +156,7 @@ function set(m,language){
    })
    b.add('suitcase',.44,-.84,-.88,.14,.89)
   }
-  const passer=actor('commuter');if(m===3)scene.add(passer);passer.position.set(-5,-.85,-3.3);passer.rotation.y=pi/2
+  const passer=actor('commuter',false,4);if(m===3)scene.add(passer);passer.position.set(-5,-.85,-3.3);passer.rotation.y=pi/2
   mov.push((t,r)=>{passer.position.x=-5+.52*t;perform(passer,t,{walk:1,distance:.52*t,look:.28*Math.sin(t)})})
  }else if(sea){
   b.box(0,-1.05,-18,110,.04,95,0x438ca0,4)
@@ -205,6 +188,7 @@ function set(m,language){
   }
  }
  if(m===7)woodland(b)
+ dressInsert(b,m,mov,scene)
  scene.add(b.finish());set.add(back.finish())
  const cube=new T.BoxGeometry(),sheet=new T.PlaneGeometry(),can=new T.CylinderGeometry(1,1,1,28)
  dispose.push(cube,sheet,can)
@@ -254,6 +238,17 @@ function set(m,language){
     g.font='bold 31px monospace';g.fillText('07:42    ●',58,394)
    }else{g.fillStyle='#f1ba54';g.font='bold 38px monospace';g.fillText(rec?'00:12:03':'CH 04',23,266)}
   })
+  if(m===0){
+   const locked=print(unit,0,h+.0096,-.019,.099,.079,(g,w,a)=>{
+    g.fillStyle='#153837';g.fillRect(0,0,w,a);g.fillStyle='#a1ffcf'
+    g.font='bold 117px monospace';g.fillText('19',34,148)
+    g.lineWidth=19;g.strokeStyle=g.fillStyle
+    g.beginPath();g.arc(287,81,42,Math.PI,0);g.stroke()
+    g.fillRect(225,77,124,85);g.font='bold 64px monospace'
+    g.fillText(['BLOCKED','已停用','已停用'][language],32,274)
+   })
+   mov.push((t,r,u,ok)=>{locked.visible=ok&&u>=0;panel.visible=!locked.visible})
+  }
   if(rec){
    const paused=print(unit,0,h+.009,-.019,.099,.079,(g,w,a)=>{
     g.fillStyle='#092f30';g.fillRect(0,0,w,a)
@@ -280,6 +275,28 @@ function set(m,language){
     tex.image.getContext('2d').drawImage(src,250,100,218,256,0,0,tex.image.width,tex.image.height);tex.needsUpdate=true
    }
    src.src='details39b.webp'
+   // The attachment is the alternate source for the hearing if the skiff
+   // cost Pilar her photograph. Keep it on the glass, in the same hand.
+   const attachment=print(unit,0,h+.010,-.021,.089,.095,(g,w,a)=>{
+    g.fillStyle='#0d2332';g.fillRect(0,0,w,a)
+    g.translate(191,211);g.rotate(-.064)
+    g.fillStyle='#ffdc86';g.fillRect(-169,-182,342,369)
+    g.fillStyle='#382813';g.font='bold 64px monospace';g.fillText('36-048',-129,-109)
+    g.fillRect(-149,-83,299,5)
+    g.font='bold 48px sans-serif';g.fillText(['FARE','车费','車費'][language],-142,-8)
+    g.font='bold 68px monospace';g.fillText('36',54,2)
+    g.fillRect(-149,39,299,3);g.fillRect(-149,43,299,2)
+    painterInk(g,-147,72,289,81)
+   })
+   const strip=part(unit,-.041,h+.0102,.032,.082,.0007,.0022,0x73f2c2)
+   mov.push((t,r,u,ok)=>{
+    const message=ok&&u>.28
+    attachment.visible=message;display.visible=!message
+    strip.visible=message
+    const progress=S(u,.28,7.8)
+    strip.scale.x=.082*Math.max(.001,progress)
+    strip.position.x=-.041+.041*progress
+   })
   }
   if(phone){
    // Set the handset on a ridged nonslip pad. Move the camera, not the phone.
@@ -323,17 +340,17 @@ function set(m,language){
    }else part(f,0,thick/2,0,.174,thick,.225,m===4?0x988462:0xbcac91)
    const face=print(f,0,thick+.0008,0,.174,.225,(g,w,h)=>{
     if(m===4)return receipt(g,w,h,safe)
-    if(m===3)return credential(g,w,h,safe)
+    if(m===3)return claim(g,w,h,safe,language)
     documentFace(g,w,h,m,safe,language)
    })
-   if(m===3&&safe){
-    const src=new Image(),tex=face.material.map
-    src.onload=()=>{
-     const w=src.width/2,h=src.height/2
-     tex.image.getContext('2d').drawImage(src,w,h,w,h,24,164,207,216)
-     tex.needsUpdate=true
-    }
-    src.src='faces.webp'
+   if(m===4&&safe){
+    const cut=print(f,0,thick+.0019,-.024,.174,.112,(g,w,h)=>{
+     g.fillStyle='#f8be6599';g.fillRect(0,0,w,h)
+     g.fillStyle='#a53820'
+     for(let i=0;i<12;i++)g.fillRect(34*i,h-10,21,9)
+     g.font='bold 38px sans-serif';g.fillText(['36    /    MISSING','36    /    被裁掉','36    /    剪走咗'][language],24,h-28)
+    })
+    mov.push((t,r,u,ok)=>{cut.visible=ok&&u>.28&&u<13.3})
    }
    if(safe){
     const seal=m===7?print(f,.04,thick+.0011,.04,.078,.052,stampFace):{}
@@ -400,7 +417,7 @@ function set(m,language){
      }
      if(m===3||m===4){
       const leave=S(u,5.3,12)
-      f.position.x=x+(m===3?-.15:-.087)*leave
+      f.position.x=x+(m===3?.046:-.087)*leave
       f.position.z+=.051*leave
       f.rotation.y=(j?-.08:.075)+(m===3?-.36:.16)*leave
      }
@@ -429,12 +446,21 @@ export function objects(w,s,t,id){
  const pocket=m===0||m===1||m===5||m===8
  const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
  const r=S(t,.25,m===0?9:5.98)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
- const w0=m===10?.402:single?.34:.536
+ const w0=m===10?.402:single?.34:m===3||m===4?.454:.536
  const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
- const elevation=.11+.97*r-.25*l
+ const evidence=m===3||m===4
+ const elevation=.11+(evidence?1.24:.97)*r-.25*l
  c.aspect=a;c.fov=360/pi*Math.atan(Math.max(.414,.5/a))
- c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+.078*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
+ c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+(evidence?.029:.078)*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
  c.lookAt(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+ if(evidence&&a>1.04){
+  // Keep the table level under both slips. Shift the whole lens sideways
+  // so the reference on the left never competes with the right-hand slip.
+  const offset=Math.min(.103,.054*a),tween=S(t,3.3,5.9)*(1-S(u,0,3.8))
+  c.position.lerp(new V(-offset,.407,.154),tween)
+  const aim=new V(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
+  c.lookAt(aim.lerp(new V(-offset,.013,.012),tween))
+ }
  if(m===5&&s.done[20]){
   const listen=S(u,.06,1.16)*(1-S(u,5.4,8.9))
   c.position.lerp(new V(.052,.203,.132),listen)
@@ -451,9 +477,11 @@ export function objects(w,s,t,id){
   c.lookAt(-.063*ink,.025,.035*ink)
  }
  if(m===3&&s.done[20]){
-  const hand=S(u,4.65,12)
+  const hand=S(u,7.8,13)
+  const read=S(u,0,1.4)*(1-hand)
+  c.position.lerp(new V(-.041,.462,.212),read)
   c.position.lerp(new V(.096,.44,.312),hand)
-  c.lookAt(.025-.21*hand,.025+hand*.664,-.93*hand)
+  c.lookAt(.025-.21*hand-.055*read,.025+hand*.664,-.93*hand+.023*read)
  }
  if(m===4&&s.done[20]){
   const read=S(u,2.5,10.5)
@@ -461,11 +489,11 @@ export function objects(w,s,t,id){
   c.lookAt(.04,.025+read*.066,.032*read)
  }
  if(m===8&&s.done[20]){
-  const rise=S(u,1.12,4.3),hear=S(u,4.3,9.5)
+  const rise=S(u,1.12,4.3),hear=S(u,9,14)
   c.position.lerp(new V(.17-.16*hear,.59,.54-.49*hear),rise)
   const gaze=new V(.04*(1-r),.39*(1-r)+.025*r,-3.7*(1-r)**3)
   c.lookAt(gaze.lerp(new V(.03,.51,-1.61),rise))
-  c.fov-=rise*(a<.82?24:5)
+  c.fov-=rise*(a<.82?15:4)
  }
  if(state.chase)state.chase(s,t,k)
  c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()

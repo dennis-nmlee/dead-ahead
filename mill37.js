@@ -1,7 +1,7 @@
 import {compact} from './quality45.js?v=45'
 import {reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=45'
-import {actor,perform} from './actors43.js?v=45'
-import {millShot} from './rhythm43.js?v=46'
+import {actor,perform} from './actors43.js?v=47'
+import {millShot} from './rhythm43.js?v=47'
 // Ostra. Coordinates in metres. An uninterrupted flight from the tank farm,
 // through one of two intake stacks, to the broken ridge of the rolling hall.
 import * as T from './three.js'
@@ -655,6 +655,10 @@ function conveyor(root){
    for(const d of sides)for(const y of [.152,.352])box(.411*d,y,.332,.012,.013,.009,ink)
    for(let i=0;i<9;i++)box((i-4)*.086,.585,.016,.018,.014,.548,real?0xfba528:0x495b69)
    box(0,.43,0,1.154,.029,.593,ink)
+   if(real)for(const d of sides){
+    box(.31*d,.332,0,.067,.551,.671,0x167e87)
+    box(.31*d,.334,0,.011,.556,.679,0xf3e9c3)
+   }
    box(0,.669,0,.34,.052,.057,ink)
    box(0,.668,.027,.213,.019,.011,steel,14)
    for(let i=0;i<5;i++)box(-.083+i*.041,.669,.037,.018,.021,.012,ink)

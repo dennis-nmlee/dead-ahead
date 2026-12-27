@@ -38,7 +38,7 @@ export const takes=[
   text(.1,3.8,'Dispatch: Yan, you collected U48 six minutes ago.|调度：阿欣，你六分钟前就取了 U48。|調度：阿欣，你六分鐘前攞咗 U48。'),
   action(4,8,1,'Tap the yellow case to follow it|点黄箱跟上货车|撳黃箱跟實架車','mesh','shutter'),
   text(8.25,12.1,'Yan: That’s my old badge. I returned it last winter.|阿欣：那是我的旧工牌，去年冬天就交回去了。|阿欣：嗰張係我舊證，上年冬天交咗喇。'),
-  action(12.35,17.1,5,'Photograph badge 19|拍下工牌号 19|影低職員證號碼 19','mesh','shutter'),
+  action(12.35,17.1,5,'Protect Yan’s licence. Photograph badge 19.|保住阿欣的执照。拍下19号工牌。|保住阿欣個牌。影低19號證。','mesh','shutter'),
   text(17.35,20.7,'Yan: Bellac? Those receipts belong in Senda.|阿欣：贝拉克？收据应该送去森达。|阿欣：貝拉克？啲收據要送去森達㗎。'),
   vote(20.85,25.15,'He slipped! Catch him or film the van|他滑倒了！扶住他或拍下货车|佢跣親！扶佢定影架車','mesh'),
   text(26.25,30,'Pilar: Get in, Yan. We’ll catch that van.|皮拉尔：阿欣，上车。我们追上去。|皮拉爾：阿欣，上車。追得切。')
@@ -94,7 +94,7 @@ export const takes=[
   text(0,4,'Safiya: The coach is right behind me.|萨菲娅：大巴跟在我后面。|莎菲雅：旅巴跟喺我後面。'),
   action(4.2,8.5,1,'Choose the clear lane past the slide|点没有落石的车道|揀冇落石嗰邊','mesh','bend'),
   text(8.7,13,'Pilar: The depot sent the list. Forty-eight paid 36 each.|皮拉尔：车场发来了名单。48人，每人36元。|皮拉爾：車場傳嚟張單。48個人，每人36蚊。'),
-  action(13.25,18.3,5,'Check the depot’s total|核对车场的总额|核對車場總數','paper','stamp'),
+  action(13.25,18.3,5,'Radio back the bill for all 48|用电台报出48人的账单|用對講機報返48人嗰張單','paper','stamp'),
   text(18.6,21.95,'Driver: I can’t see the next bend.|司机：我看不清下个弯。|司機：我睇唔清前面個彎。'),
   vote(22.2,27.6,'Use your last signal|最后一次信号，帮谁？|最後一次訊號，幫邊個？')
  ],[
@@ -106,7 +106,7 @@ export const takes=[
   vote(22.2,27.8,'Keep the family together or record a statement?|让家人同车，还是录口供？|畀屋企人同車定錄口供？')
  ],[
   text(.15,4.6,'Safiya: Company car below. Hide until it passes.|萨菲娅：公司的车来了，先躲一躲。|莎菲雅：公司架車嚟緊，匿埋先。'),
-  action(6,10.5,1,'Which balcony is empty?|哪个露台没人？|邊個露台冇人？','mesh','near'),
+  action(6,10.5,1,'Which of the two lit rooms is empty?|哪个露台没人？|邊個露台冇人？','mesh','near'),
   text(10.9,14.8,'Irena: Car’s passing. Look for an orange delivery box.|伊雷娜：车快过去了。找橙色速递箱。|伊蓮娜：架車就走。搵橙色速遞箱。'),
   action(15,19,5,'Tap the orange box to track him|点橙色尾箱，追踪信使|撳橙色尾箱跟實佢','mesh','shutter'),
   text(19.35,21.95,'Safiya: Trees ahead. Taking the river.|萨菲娅：树挡住了。走河道追上他。|莎菲雅：啲樹遮住咗。沿河追返佢。'),
@@ -116,7 +116,7 @@ export const takes=[
   text(4.35,8.1,'Irena: At six, someone moved them into wages.|伊雷娜：六点，有人把签名转进工资栏。|伊蓮娜：六點，有人搬咗啲簽名入糧單。'),
   action(8.35,13.2,5,'Find the transfer to payroll|找出转入工资表的那一笔|搵出轉入糧單嗰筆','mesh','shutter'),
   text(13.45,16.9,'Irena: Thursday, nine. Who approved it?|伊雷娜：周四九点。谁批准的？|伊蓮娜：星期四九點。邊個批嘅？'),
-  action(17,21,0,'Reveal who approved it next morning|查出次日早上的审批人|查邊個第二朝批核','mesh','clue'),
+  action(17,21,0,'Open the hidden entry|打开被隐藏的记录|打開收埋咗嗰行','mesh','clue'),
   text(21.2,24.4,'Irena: My signature. My rule attached them.|伊雷娜：是我签的。系统用了我的规则。|伊蓮娜：我簽嘅。系統跟咗我條規則。'),
   vote(24.6,29.6,'Does Eno’s name go on the report?|报告要公开埃诺的姓名吗？|份報告寫唔寫埃諾個名？')
  ],[

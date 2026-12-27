@@ -1,7 +1,7 @@
 // One new authored shot per chapter. Keep its clock independent of the
 // existing motion splines and from the mail case's chain of custody.
 import {revealAt} from './cable41.js?v=46'
-import {followups} from './lines39.js?v=46'
+import {followups} from './lines39.js?v=47'
 import {extraWords} from './script39.js?v=39'
 export const flights=[2,6,9]
 const opening=[0,1,2,4,5,6,7,9,10,11,13,14]
@@ -59,7 +59,8 @@ export function cue39(s){
   return t<reveal?line(row[ok?3:4],a,reveal):speak(opening[m]+1,reveal,30)
  }
  const exit=Math.min(24.6,Math.max(20.8,(s.at[20]??18.5)+7))
- return t<exit?line(ok?row.success:row.miss,a,exit):line(row.exit,exit,30)
+ const closing=!ok&&row.missExit||row.exit
+ return t<exit?line(ok?row.success:row.miss,a,exit):line(closing,exit,30)
 }
 export function act39(s,p){
  if(s.done[20])return false

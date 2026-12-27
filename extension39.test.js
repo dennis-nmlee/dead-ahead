@@ -70,7 +70,7 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    if(setup&&m!==11)assert.equal(setup.text,row.setup)
    assert.equal(q.note,row.action)
    assert.deepEqual(q.options,row.options)
-   assert.equal(q.options.length,[0,5,8,10].includes(m)?1:2)
+   assert.equal(q.options.length,[0,5].includes(m)?1:m===10?3:2)
    q.options.forEach(translated)
   }else assert.equal(q.options,undefined)
   const result=cue39({...s,extra:q.b})
@@ -81,7 +81,7 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    assert.equal(line(exit.b).b,30)
   }else{
    assert.equal(exit.b,30)
-   if(row)assert.equal(exit.text,row.exit)
+   if(row)assert.equal(exit.text,row.missExit||row.exit)
   }
  }
  assert.deepEqual(voices,Array.from({length:18},(_,i)=>i))
@@ -100,8 +100,8 @@ test('Every chapter has one translated intervention and a complete 30-second scr
 })
 
 test('The same answer is correct in all three languages, and the follow-up leaves time for the exit',()=>{
- const answers={1:[/Train/,/火车/,/火車/],3:[/Photo/,/照片/,/相/],
-  4:[/whole stack/,/整叠/,/成疊/],7:[/Left list/,/左边名单/,/左邊名單/],11:[/36/,/36/,/36/]}
+ const answers={1:[/Train/,/火车/,/火車/],3:[/Parcel/,/包裹/,/包裹/],
+  4:[/Backed/,/有底板/,/有底板/],7:[/^Ostra →/,/^奥斯特拉 →/,/^奧斯特拉 →/],11:[/36/,/36/,/36/]}
  for(const [key,patterns] of Object.entries(answers)){
   const q=cue39({...shot(+key),extra:13})
   for(const [i,pattern] of patterns.entries()){

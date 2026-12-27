@@ -1,6 +1,7 @@
-import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=46'
+import {dressRoute,catchBag} from './sets45.js?v=47'
+import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=47'
 import {compact} from './quality45.js?v=45'
-import {actor,perform} from './actors43.js?v=45'
+import {actor,perform} from './actors43.js?v=47'
 // Physical staging for the five walking interiors and the quay.
 // All measurements are in metres. Furniture stays fixed as the lens travels.
 import * as T from './three.js'
@@ -72,7 +73,7 @@ function stage(w){
   })
  }
  if(m===3){
-  kit.clerk=human('commuter',-.72,-.72,1,.41)
+  kit.clerk=human('commuter',-.72,-.72,1.07,.41)
   build(r,0,0,0,b=>{
    for(const x of [-.54,.54])for(const z of [-.23,.23]){
     b.box(x,.64,z,.027,1.04,.039,0xb28749,7)
@@ -232,6 +233,7 @@ function stage(w){
 }
 export function walking(w,s,id,rig){
  const {m,t}=s,k=w.ground??=stage(w),{r}=k,pts=[],a=w.c.aspect,quiet=w.opt.reduce
+ dressRoute(k,m,t,quiet)
  const at=(n,time=.7,fallback=60)=>ease((t-(s.at[n]??fallback))/time)
  const window=(a,b,r=.5)=>ease((t-a)/r)*ease((b-t)/r)
  const push=(x,y,z,u,v,d,vertical,horizontal,start,length)=>{
@@ -256,7 +258,7 @@ export function walking(w,s,id,rig){
   const point=window(8.43,15.2)*(1-grab)
   // Step behind the trolley and actually indicate 806 on the right.
   const near=window(7.16,17.6,1.22)
-  k.clerk.position.set(-.89+.42*near-.17*choice,.008,-.72+.245*near+.22*choice)
+  k.clerk.position.set(-.91+.375*near-.175*choice,.008,-.72+.233*near+.22*choice)
   k.clerk.rotation.y=.41+.29*point-.31*worried+.32*choice
   play(k.clerk,t,{look:-.36*worried+.25*point-.34*warn,nod:.26*point+.29*grab*(1-worried)+.17*warn*Math.sin(t*5.8),
    lean:.1*worried+.07*point,talk:window(0,3.43)+window(17.57,21.2),weight:point-.8*worried,
@@ -288,7 +290,8 @@ export function walking(w,s,id,rig){
   const visible=at(5,.56)
   k.witness.position.y=.055+visible*.365
   k.bag.rotation.z=-.22*slide+.22*out
-  push(.12,1.57-.71*search-.44*slide,5.81-3.51*move-.93*search+.49*slide,-.15+.15*move+.28*search-.105*slide,1.19-.73*search-.395*slide,3.55-3.55*move+.32*slide,55-15*search,43-1*search+9*slide,1.2,2.9)
+  catchBag(k,Math.min(1,3.5*out))
+  push(.12,1.57-.71*search-.44*slide+.176*out,5.81-3.51*move-.93*search+.49*slide-.723*out,-.15+.15*move+.28*search-.105*slide+.165*out,1.19-.73*search-.395*slide+.066*out,3.55-3.55*move+.32*slide+.578*out,55-15*search,43-1*search+9*slide,1.2,2.9)
   if(!quiet)rig.roll+=.104*Math.sin((t-18.6)*5.8)*slide*(1-ease((t-19.6)/1.56))
   if(id===1||id===7)offer(k.guard,0,0,1.06,0)
   if(id===5||id===7)offer(k.bag,1,0,.25,.27)

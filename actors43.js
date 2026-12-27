@@ -3,7 +3,7 @@
 // are derived from planted contacts rather than from screen coordinates.
 import {compact} from './quality45.js?v=45'
 import * as T from './three.js'
-import {costumes,tailor,wardrobe} from './cast44.js?v=45'
+import {costumes,tailor,wardrobe} from './cast44.js?v=47'
 import {proto} from './graphics.js?v=45'
 import {ease} from './routes.js?v=36'
 const V=T.Vector3,M=T.Matrix4,Q=T.Quaternion,E=T.Euler
@@ -12,7 +12,7 @@ const turn=(x,y,z=0)=>new Q().setFromEuler(new E(x,y,z,'YXZ'))
 const cloth=wardrobe()
 const templates=new Map(),rigs=new WeakMap()
 function pattern(role,detail=true,chapter){
- const variant=(role==='guard'&&[8,11].includes(chapter)||role==='courier'&&chapter===8)?chapter:0
+ const variant=(role==='commuter'&&[3,4].includes(chapter)||role==='guard'&&[8,11].includes(chapter)||role==='courier'&&chapter===8)?chapter:0
  const key=role+Number(detail)+'-'+variant
  if(!templates.has(key)){
   // Templates contain only immutable CPU data. Keep a small garment rack,
@@ -62,8 +62,15 @@ export function perform(o,t,opts={}){
  const {seed=0,walk=0,distance=0,look=0,nod=0,lean=0,roll=0,twist=0,duck=0,talk=0,reach={}}=opts
  const clock=t+seed,breath=sin(clock*2.53+.18*sin(clock*.74)),beat=distance*pi/.57
  const weight=(opts.weight??0)*(1-walk),brace=opts.brace??0
- const hips=new V(.013*sin(.97*clock)+.027*walk*cos(beat)+.049*weight,.898+.005*breath-duck+walk*(-.018-.024*cos(beat*2)),0)
- const rot=turn(.025+lean+.068*walk+.012*breath,twist+.12*walk*cos(beat),roll+.014*sin(clock*1.3)+.042*weight+.025*walk*sin(beat))
+ const witness=o.name==='witness',clerk=o.name==='commuter',guard=o.name==='guard'
+ // Plant one leg while listening. The pelvis shifts, the shoulders
+ // counterbalance, and a downward look carries a little of the chest.
+ const still=(1-walk)*(1-brace),listen=still*(.5+.5*Math.tanh(2.4*sin(.92*clock+.33*seed)))
+ const load=still*(witness?-.52:clerk?.42:guard?-.24:.29)*(.31+.69*listen)
+ const balance=weight+load*(1-Math.min(1,Math.abs(weight)))
+ const protect=witness?(1-talk)*Math.max(0,nod)*still:0
+ const hips=new V(.008*sin(.97*clock)+.029*walk*cos(beat)+.057*balance,.908+.003*breath-duck-.018*Math.abs(balance)+walk*(-.027-.024*cos(beat*2)),-.046*lean)
+ const rot=turn(.027+lean+.062*walk+.012*breath+.12*protect,twist+.11*walk*cos(beat)+.052*load+.11*look*still,roll+.011*sin(clock*1.3)+.056*balance+.026*walk*sin(beat))
  const matrix=new M()
  function stamp(key,pivot,q,length=1){
   const [start,end]=spans[key],a=matrix.makeRotationFromQuaternion(q).elements
@@ -80,16 +87,24 @@ export function perform(o,t,opts={}){
   return q
  }
  stamp('body',hips,rot)
- const head=new V(0,.578,0).applyQuaternion(rot).add(hips)
- // A glance settles first, followed by the chin. Breathing and speaking
- // have different rhythms so that a character can stay quiet and alert.
- const glance=.04*sin(clock*1.42)+.027*Math.tanh(5*sin(clock*1.9+.6))
- const voice=talk*(.027*sin(clock*6.2)+.018*sin(clock*8.33))
- const face=rot.clone().multiply(turn(nod+.018*sin(clock*3.3)+voice,look+glance,-.027*sin(clock*.82)-.06*weight))
+ const head=new V(.006*balance,.572-.016*protect,.018+.044*protect).applyQuaternion(rot).add(hips)
+ // Quick fixations lead the head. A second slower rhythm creates
+ // pauses in speech, with the brow and jaw settling on different beats.
+ const shift=phase=>Math.tanh(8*sin(phase*1.53+.58*sin(.77*phase)))
+ const glance=.045*shift(clock-.18)+.018*sin(.84*clock)
+ const inflect=talk*(.5+.5*sin(clock*5.51+.9*sin(2.8*clock)))
+ const syllable=talk*Math.max(0,.53+.49*sin(19.8*clock+.9*sin(11.3*clock))+.19*sin(3.7*clock))
+ const voice=.044*inflect-.025*talk+.016*syllable
+ const face=rot.clone().multiply(turn(nod+.012*sin(clock*2.23)+voice-.038*walk,look+glance,-.025*sin(clock*.82)-.075*balance+.036*inflect))
+ const local=(x,y,z)=>new V(x,y,z).applyQuaternion(face).add(head)
  stamp('head',head,face)
- const blink=(.99-.085*talk-.024*sin(clock*3.83))*Math.min(1,Math.abs(sin(clock*.974+.24*sin(clock*1.43)+.72))*13)
- stamp('eyes',new V(0,.141,0).applyQuaternion(face).add(head),face,blink)
- stamp('lip',new V(0,.076,0).applyQuaternion(face).add(head),face,.18+talk*Math.abs(sin(14*clock))*(.68+.34*sin(4.73*clock)))
+ stamp('brows',local(0,.0048*inflect+.006*protect+.004*brace-.002*listen,0),face)
+ const blink=(1-.084*talk-.024*sin(clock*3.83))*Math.max(.08,Math.min(1,Math.abs(sin(clock*.974+.24*sin(clock*1.43)+.72))*13))
+ stamp('eyes',local(0,.141,0),face,blink)
+ const gaze=.0019*shift(clock)+.0011*Math.tanh(4*look)
+ for(const d of sides)stamp('iris'+d,local(gaze,.141-blink*.0014*Math.tanh(nod*4),-.39*d*gaze),face,blink)
+ stamp('lip',local(0,.0755-.0028*syllable,0),face,.2+.87*syllable)
+ stamp('jaw',local(0,-.0068*syllable,-.0016*syllable),face)
  for(const d of sides){
   const hip=new V(d*.105,0,0).applyQuaternion(rot).add(hips)
   const {lift,z,swing}=stride(distance,d)
@@ -98,9 +113,18 @@ export function perform(o,t,opts={}){
   const knee=bend(hip,ankle,new V(.16*d,0,1),.432,.43)
   span('thigh'+d,hip,knee,.428);span('shin'+d,knee,ankle,.428)
   stamp('shoe'+d,ankle,turn(.18*walk*sin(swing*2*pi),d*.1))
-  const shoulder=new V(.211*d,.438,0).applyQuaternion(rot).add(hips)
+  const action=reach[d]?.[3]??(reach[d]?1:0)
+  const shoulder=new V(.203*d,.431+.009*d*balance+.013*action+.03*protect,.009+.031*action+.038*protect).applyQuaternion(rot).add(hips)
   const palm=new V(.058*d,-.532+.018*sin(1.68*clock+d)+walk*.042,.113+.041*sin(clock*1.7+d)-walk*z*.79)
-  if(o.name==='guard')palm.lerp(new V(-d*.14,-.352,.255),1-walk)
+  if(guard){
+   // The free hand rests near the belt. A jolt opens that arm for balance.
+   const ready=d===1?new V(-.09,-.31+.022*listen,.218):new V(.006,-.46+.024*listen,.19)
+   if(d===1)ready.lerp(new V(.24,-.18,.35),brace)
+   palm.lerp(ready,1-walk)
+  }else if(witness&&d<0){
+   // Lower the free hand toward the cup between gestures.
+   palm.lerp(new V(.185,-.36+.04*breath,.283),.77+.18*listen)
+  }else if(clerk&&d<0)palm.lerp(new V(.123,-.276+.022*breath,.201),still*(.36+.6*listen))
   if(o.name==='umbrella'&&d>0)palm.set(-.074,-.066,.264)
   palm.applyQuaternion(rot).add(shoulder)
   if(reach[d])palm.lerp(new V(...reach[d]),reach[d][3]??1)
@@ -115,8 +139,17 @@ export function perform(o,t,opts={}){
   // Uncouple the wrist from the lower arm for holding the case,
   // resting a palm on the counter and using a pen.
   const target=opts.hands?.[d]
+  if(o.name!=='umbrella'){
+   // A hanging hand has the thumb facing forward, palm against the leg.
+   // Set the roll around the forearm instead of letting it flip at -Y.
+   const axis=palm.clone().sub(elbow).normalize()
+   const inward=new V(-d,.11,0).applyQuaternion(rot)
+   if(witness&&d<0)inward.lerp(new V(.43,.62,-.22),action)
+   const across=new V().crossVectors(axis,inward).normalize()
+   if(across.lengthSq()>.5)q.setFromRotationMatrix(matrix.makeBasis(across,axis,inward.crossVectors(across,axis)))
+   q.multiply(turn(.036+.06*sin(beat)*walk,.09*d,.065*d))
+  }
   if(target)q.slerp(turn(target[0],target[1],target[2]),target[3]??1)
-  else if(o.name!=='witness'&&o.name!=='umbrella')q.multiply(turn(-.075+.06*sin(beat)*walk,.10*d,.08*d))
   stamp('hand'+d,palm,q)
  }
  attr.position.needsUpdate=true;attr.normal.needsUpdate=true

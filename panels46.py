@@ -40,6 +40,7 @@ window.move46=t=>{
    if(!p)throw new Error('Missing target '+s.m+'/'+e.id)
    const el=document.elementFromPoint(p.x,p.y)
    el.dispatchEvent(new PointerEvent('pointerdown',{clientX:p.x,clientY:p.y,bubbles:true,isPrimary:true,pointerType:'touch',cancelable:true}))
+   if(e.id===20&&s.m===10&&!s.done[20]&&s.first47===p.side)continue
    if(s.at[e.id]==null)throw new Error('Missed '+s.m+'/'+e.id)
    hold46=2
   }
@@ -68,8 +69,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(o.Quiet,directory=str(o.root)))
     print(m+1,flush=True)
     click('go');page.evaluate('load46',[m,choices[m]])
     page.wait_for_timeout(210)
-    for k,t in enumerate([5,11.7,15,21.8,24.5,28.3,33.6,37,40,47,56,61]):
+    for k,t in enumerate([5,11.7,14.05 if m==7 else 15,21.8,24.5,28.3,31.95,37,40,47,56,59.76,61]):
      result=page.evaluate('move46',t)
+     # Let real-time transitions settle while the game clock is parked.
+     if k in (0,6):page.wait_for_timeout(495)
+     if k in (2,7,8,9,10):page.wait_for_timeout(260)
      page.screenshot(path=str(out/f'{m+1:02}-{k:02}.jpg'),quality=83,type='jpeg',timeout=12000)
      if result is not None:
       print(json.dumps(result,ensure_ascii=False),flush=True)
