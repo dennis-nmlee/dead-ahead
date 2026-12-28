@@ -1,15 +1,17 @@
-import {claim,irenaInk48} from './inquiry47.js?v=48'
-import {dressInsert} from './sets45.js?v=48'
+import {device,validate} from './close49.js?v=49'
+import {reliefCoach,stampDesk,stampCamera,strikeHand} from './depot49.js?v=49'
+import {claim,irenaInk48} from './inquiry47.js?v=49'
+import {dressInsert,hills} from './sets45.js?v=49'
 import {documentFace,stampFace} from './paper46.js?v=48'
-import {postalCase,painterInk} from './continuity46.js?v=48'
-import {timestamp} from './sets44.js?v=48'
+import {postalCase,painterInk} from './continuity46.js?v=49'
+import {timestamp} from './sets44.js?v=49'
 import {woodland} from './conifer44.js?v=44'
-import {actor,perform,ensemble} from './actors43.js?v=48'
-import {underpass} from './dash40.js?v=48'
+import {actor,perform,ensemble} from './actors43.js?v=49'
+import {underpass} from './dash40.js?v=49'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=48'
+import {Block,prop,release} from './graphics.js?v=49'
 import {ease,rand} from './routes.js?v=36'
 import {project} from './picking.js?v=36'
 const V=T.Vector3,pi=Math.PI,sides=[-1,1],S=(t,a,b)=>ease((t-a)/(b-a))
@@ -160,6 +162,16 @@ function set(m,language){
   mov.push((t,r)=>{passer.position.x=-5+.52*t;perform(passer,t,{walk:1,distance:.52*t,look:.28*Math.sin(t)})})
  }else if(sea){
   b.box(0,-1.05,-18,110,.04,95,0x438ca0,4)
+  for(const d of sides){
+   b.box(.375*d,.016,-.164,.074,.029,.358,0x9d7646,26)
+   b.add('mooring',d*.352,.027,-.09,.23,.126)
+   b.box(d*.35,.014,-.27,.043,.052,.072,0x2d343a)
+   for(let j=0;j<3;j++)b.box(d*(.214+.011*j),.003,-.155,.006,.003,.238,0x435661)
+  }
+  b.box(.139,.005,-.012,.096,.004,.142,0xecd394)
+  b.box(.139,.009,-.012,.095,.004,.14,0xffdea1)
+  for(let j=0;j<9;j++)b.box(.141,.0115,-.024+j*.008,.051+(j%4)*.007,.001,.0017,0x957244)
+  b.box(.14,.012,-.059,.071,.001,.017,0x244151)
   b.box(0,.13,-.49,3,.026,.026,trim)
   for(const d of sides)b.box(.34*d,-.1,-.49,.024,.48,.022,trim)
   for(let i=0;i<24;i++){
@@ -191,15 +203,25 @@ function set(m,language){
    b.box(0,ground+.005,-4,6.45,.01,.1,0xf0edd4)
    const bay=group(scene,-.76,ground,-10.6)
    bay.rotation.y=.37
-   model(bay,'bus',0,.002,0,.91)
+   const coach=model(bay,'bus',0,0,0)
+   reliefCoach(coach,mov)
+   stampDesk(b,scene,bay,mov)
+   hills(scene)
+   scene.fog.color.setHex(0x8ba5b8);scene.fog.density=.036
+   scene.background.setHex(0xa3bacb)
    const patch=new T.Mesh(new T.PlaneGeometry(2.28,9.52),new T.MeshBasicMaterial({color:0x121c1f}))
    patch.rotation.x=-pi/2;patch.position.y=.009;bay.add(patch)
    dispose.push(patch.geometry,patch.material)
    for(let i=0;i<2;i++){
     const person=actor(i?'worker':'commuter',false)
-    person.position.set(3.14+i*.61,ground,-6.86-i*.45)
+    person.position.set(3.49+i*.33,ground+.109,-6.86-i*.45)
     person.rotation.y=-1.2;scene.add(person)
-    mov.push(t=>perform(person,t+i,{look:.33*Math.sin(t+i)}))
+    mov.push((t,r)=>{
+     const walk=S(t,19+i,28+i)*r
+     person.position.z=-6.86-i*.45-4.51*walk
+     person.rotation.y=-1.2-1.94*S(walk,0,.21)
+     perform(person,t+i,{look:.33*Math.sin(t+i),walk:Math.sin(pi*walk),distance:walk*4.51})
+    })
    }
   }
   for(let i=-5;i<(m===4?32:18);i++){
@@ -243,10 +265,9 @@ function set(m,language){
   const unit=target(group(table)),phone=m===5,rec=m===8
   unit.rotation.y=rec?.24:phone?-.11:.08
   const h=phone?.016:.05
-  shadow(.012,.006,.134,.237)
-  part(unit,0,h/2,0,.124,h,.23,black)
-  part(unit,0,h-.002,0,.114,.009,.214,trim)
-  part(unit,0,h+.003,0,.11,.005,.211,ink)
+  const shade=shadow(.002,.003,.117,.216)
+  shade.rotation.y=unit.rotation.y
+  device(unit,phone,h)
   if(!phone){
    for(let j=0;j<9;j++)part(unit,0,h+.007,-.096+j*.004,.089,.003,.002,black)
    part(unit,.04,h/2,-.13,.012,.035,.012,trim,can)
@@ -293,12 +314,19 @@ function set(m,language){
   if(rec)for(let j=0;j<2;j++)part(unit,-.005+j*.01,h+.019,.043,.005,.002,.016,ink)
   if(!rec)for(let j=-2;j<=2;j++)part(unit,j*.005,h+.019,phone?.06:.043,.003,.002,phone?.014-.002*j:.019-.004*Math.abs(j),ink)
   if(phone){
-   const display=print(unit,0,h+.0095,-.021,.089,.095,()=>{})
+   const display=print(unit,0,h+.0095,-.021,.089,.095,(g,w,h)=>{
+    g.fillStyle='#173d48';g.fillRect(0,0,w,h);g.fillStyle='#bbe1cc'
+    g.font='bold 64px monospace';g.fillText('07:42',90,223)
+   })
    const tex=display.material.map
    const src=new Image()
    src.onload=()=>{
     tex.image.getContext('2d').setTransform(1,0,0,1,0,0)
-    tex.image.getContext('2d').drawImage(src,250,100,218,256,0,0,tex.image.width,tex.image.height);tex.needsUpdate=true
+    const photo=tex.image.getContext('2d'),w=tex.image.width,h=tex.image.height
+    photo.drawImage(src,250,100,218,256,0,0,w,h)
+    const glass=photo.createLinearGradient(0,0,w,h)
+    glass.addColorStop(0,'#e6feff44');glass.addColorStop(.4,'#e6feff0a');glass.addColorStop(.74,'#120d1600');glass.addColorStop(1,'#04131799')
+    photo.fillStyle=glass;photo.fillRect(0,0,w,h);tex.needsUpdate=true
    }
    src.src='details39b.webp'
    // The attachment is the alternate source for the hearing if the skiff
@@ -319,7 +347,7 @@ function set(m,language){
     const message=ok&&u>.28
     attachment.visible=message;display.visible=!message
     strip.visible=message
-    const progress=S(u,.28,7.8)
+    const progress=S(u,.28,10.8)
     strip.scale.x=.082*Math.max(.001,progress)
     strip.position.x=-.041+.041*progress
    })
@@ -336,7 +364,7 @@ function set(m,language){
   mov.push((t,r,u)=>{
    button.position.y=h+.012-.006*Math.sin(pi*S(u,0,.4))
    light.visible=u<0&&(!r||Math.sin(8*t)>-.23)
-   const lift=0
+   const lift=phone&&r?.091*S(u,0,1)*(1-S(u,6,10)):0
    unit.position.y=.003+.048*lift
    unit.rotation.x=-.34*lift
   })
@@ -348,6 +376,7 @@ function set(m,language){
    timestamp(press,'MIREN')
    stamp=press.finish();stamp.scale.setScalar(.26);stamp.position.set(.27,0,-.04)
    table.add(stamp)
+   strikeHand(stamp,mov)
   }
   for(let j=0;j<n;j++){
    const safe=[1,4].includes(m)?j===1:j===0
@@ -369,6 +398,7 @@ function set(m,language){
     if(m===3)return claim(g,w,h,safe,language)
     documentFace(g,w,h,m,safe,language)
    })
+   if(m===1&&safe)validate(f,print,mov,language)
    if(m===4&&safe){
     const cut=print(f,0,thick+.0019,-.024,.174,.112,(g,w,h)=>{
      g.fillStyle='#f8be6599';g.fillRect(0,0,w,h)
@@ -439,8 +469,8 @@ function set(m,language){
      f.rotation.x=(m===7||m===10?0:-.26*pull)
      seal.visible=m===7&&u>.8
      if(m===7){
-      const v=S(u,0,.68)*(1-S(u,.91,1.73))
-      stamp.position.set(.313+v*(x+.04-.313),.008+.083*Math.sin(pi*v),.04-.12*(1-v))
+      const v=S(u,.2,.75)*(1-S(u,.95,1.52))
+      stamp.position.set(.313+v*(x+.04-.313),.009*v+.083*Math.sin(pi*v),.04-.12*(1-v))
      }
      if(m===1){
       f.position.x=x-.026*pull
@@ -533,6 +563,7 @@ export function objects(w,s,t,id){
   c.lookAt(gaze.lerp(new V(.03,.51,-1.61),rise))
   c.fov-=rise*(a<.82?15:4)
  }
+ if(m===7)stampCamera(c,t,k,s.done[20])
  if(state.chase)state.chase(s,t,k)
  c.updateProjectionMatrix();c.updateMatrixWorld();scene.updateMatrixWorld()
  if(m===3||m===8)ensemble(scene,c,t,m)

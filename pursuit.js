@@ -1,9 +1,10 @@
+import {corners,parcelBay} from './cargo49.js?v=49'
 // Luma loading bay. The door hinges, case, security tag and route slip
 // share the van's frame. Nothing rides outside the vehicle.
 import * as T from './three.js'
 import {at,ease,clamp} from './routes.js?v=36'
-import {Block} from './graphics.js?v=48'
-import {makePorter,reaction,cabin} from './opening41.js?v=48'
+import {Block} from './graphics.js?v=49'
+import {makePorter,reaction,cabin} from './opening41.js?v=49'
 import {postalVan} from './van40.js?v=40'
 const V=T.Vector3,flat=new T.PlaneGeometry()
 const ink=0x16232a,metal=0x9fa5a3
@@ -15,6 +16,12 @@ function print(root,text,x,y,z,w,h){
   const tag=text==='19',ticket=text==='BELLAC'
   g.fillStyle=tag?'#9cdfcd':ticket?'#eadfc6':'#e9a42c'
   g.fillRect(0,0,W,H)
+  if(tag){
+   g.fillStyle='#276465';g.fillRect(0,0,W,41)
+   g.fillStyle='#f0f0d7';g.font='bold 24px monospace';g.textAlign='center'
+   g.fillText('LUMA POST',W/2,30,W*.96)
+   g.fillStyle='#34837c';g.fillRect(12,219,W-24,3)
+  }
   g.fillStyle='#132426';g.font='900 '+(tag?174:ticket?106:226)+'px Arial,sans-serif'
   g.textAlign='center';g.fillText(text,W/2,tag?205:ticket?222:220,W*.93)
   if(tag||ticket){
@@ -38,6 +45,7 @@ function build(world){
   hold.box(d*.336,.847+level*.366,-1.38,.084,.363,.587,0xd6b786)
   hold.box(d*.336-.13,.91+level*.366,-1.086,.153,.082,.007,0xe7ded0)
  }
+ parcelBay(hold)
  rack.add(van,crate,hold.finish())
  b.box(0,.97,-.501,1.11,.54,.576,0xe69e24,12)
  b.box(0,.704,-.501,1.135,.067,.59,ink)
@@ -55,12 +63,16 @@ function build(world){
  }
  b.box(-.335,1.278,-.169,.039,.147,.035,ink)
  b.box(-.335,1.237,-.12,.064,.037,.035,metal)
+ corners(b,0,.669,-.501,2.16)
  crate.add(b.finish())
  const mark=print(crate,'U48',0,.953,-.208,.39,.169)
  const dest=print(crate,'BELLAC',.31,1.013,-.171,.215,.125)
  dest.rotation.z=-.048
  const badge=print(crate,'19',-.335,1.075,-.116,.199,.321)
  badge.rotation.z=-.056
+ // A badge on a lanyard catches the air from the first shutter.
+ const back=new T.Mesh(flat,new T.MeshBasicMaterial({color:0x337475}))
+ back.position.z=-.003;back.rotation.y=Math.PI;badge.add(back)
  const spot=new T.PointLight(0xffdaa7,.9,2.2,1.6)
  spot.position.set(.23,1.964,-.26);rack.add(spot)
  // Taper the shadow at the chassis edges, with denser contact at each tyre.
@@ -97,11 +109,12 @@ export function streetLens(s,reduce){
  const approach=1-gate(t,-1.3,5.35),inspect=gate(t,6.25,12.2),read=inspect*(1-gate(t,16.9,18.38))
  const close=gate(t,17.94,20.11),trip=gate(t,18.8,20.03)*(1-gate(t,26.19,27.56))
  const chase=gate(t,25.14,30)
+ const slide=k*.49*gate(t,13.18,16.84)*(1-gate(t,17.1,19.3))
  const dist=3.34+6.34*approach+.90*(1-inspect)-.006*t
- const cam=start.clone().addScaledVector(tail,-dist).addScaledVector(right,-.55*read-.75*close+k*(-1.09*approach+.106*Math.sin(t*1.04)))
+ const cam=start.clone().addScaledVector(tail,-dist).addScaledVector(right,-.55*read+.88*slide-.75*close+k*(-1.09*approach+.106*Math.sin(t*1.04)))
  cam.z=start.z+dist
  cam.y=1.53-.37*read-.34*trip-.53*chase+k*(.02*Math.sin(t*1.08)+.035*approach*Math.cos(t*10))
- const look=origin.clone().addScaledVector(right,-.14*read-1.14*trip-.08+.34*chase)
+ const look=origin.clone().addScaledVector(right,-.14*read+.46*slide-1.14*trip-.08+.34*chase)
  look.y=1.035+.23*approach+.071*read+.24*close-.39*trip-.66*chase
  const {assist,film,age,rise,hold}=reaction(s)
  const pull=assist?gate(age,0,.72)*hold:0,track=film?gate(age,0,.83)*hold:0
@@ -124,7 +137,9 @@ export function pursuit(world,s,swarm,items){
  const shut=gate(t,18.1,19.66)
  a.van.userData.shut(shut)
  a.crate.visible=shut<1
- a.spot.intensity=.95*(1-shut)
+ const age=t-(s.at?.[5]??99),shake=age>0?Math.exp(-1.24*age)*Math.sin(age*6.1):0
+ a.spot.intensity=(1.34+(world.opt.reduce?0:.34*shake))*(1-shut)
+ a.badge.rotation.y=world.opt.reduce?0:shake*.38
  a.badge.rotation.z=-.056+(world.opt.reduce?0:.035*Math.sin(t*4.42))
  const braking=t>19.42&&t<20||t>21.15&&t<25
  a.van.userData.lamps.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(braking?0xff3111:0x370603)})

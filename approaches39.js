@@ -1,11 +1,12 @@
-import {postalCase} from './continuity46.js?v=48'
-import {vardaStage} from './varda37.js?v=48'
-import {bankRun,crossing,linkPhase,clockTime} from './cable41.js?v=48'
+import {receiver} from './retrieval49.js?v=49'
+import {postalCase} from './continuity46.js?v=49'
+import {vardaStage} from './varda37.js?v=49'
+import {bankRun,crossing,linkPhase,clockTime} from './cable41.js?v=49'
 // Three launch runs. Coordinates and lens keys use metres and seconds. A key
 // has time, position, aim point, vertical field of view and optional bank.
 // The outgoing shots inherit the bearing and altitude of the original dives.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=48'
+import {Block,prop,release} from './graphics.js?v=49'
 import {project} from './picking.js?v=36'
 import {clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,{sin,cos}=Math,L=[-1,1]
@@ -71,11 +72,26 @@ function water(scene,color){
   uniforms:{water:{value:new T.Color(color)},mist:{value:scene.background},tick:{value:0}},
   vertexShader:'varying vec3 p; void main(){ p=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
   fragmentShader:`varying vec3 p;uniform vec3 water,mist;uniform float tick;void main(){
-   float a=sin(p.z*2.1+p.x*.34+tick*1.3)+cos(p.z*1.32-p.x*.98-tick*1.38)+
-    .55*cos(8.7*p.z+2.*sin(p.x*3.+p.z*6.3+tick*2.1)+tick*4.);
-   vec3 v=normalize(cameraPosition-p);float k=1.-abs(v.y);
-   vec3 col=mix(water,mist,k*k*.46)+.04*a;
-   col+=smoothstep(1.74,2.5,a)*vec3(.45,.69,.8);
+   vec2 uv=p.xz;
+   vec3 v=normalize(cameraPosition-p);
+   float length49=distance(cameraPosition,p);
+   // Two cross swells plus a much finer train of capillary waves.
+   // Differentiate the height analytically, avoiding horizon shimmer.
+   vec2 slope=.126*cos(dot(uv,vec2(.83,2.4))+tick*1.7)*vec2(.33,1.)
+      +.096*cos(dot(uv,vec2(-1.51,1.13))-tick*1.38)*vec2(-1.,.75);
+   float ripple=dot(uv,vec2(4.2,8.7))+1.97*sin(dot(uv,vec2(1.5,6.3))+tick*2.1)+tick*3.2;
+   slope+=.082*vec2(sin(2.14*ripple-uv.y*18.),cos(ripple))*(1.-smoothstep(26.,85.,length49));
+   vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
+   vec3 reflected=reflect(-v,n);
+   float rim=pow(1.-max(0.,dot(v,n)),3.);
+   float hall=(1.-smoothstep(14.,23.,abs(p.x)))*step(-36.,p.z)*step(p.z,100.)*step(water.g,.09);
+   vec3 sky=mix(mist,vec3(.15,.31,.47),smoothstep(-.12,.48,reflected.y));
+   vec2 roof=p.xz+reflected.xz*(14.-p.y)/max(.16,reflected.y);
+   float lamps=(1.-smoothstep(.07,.25,abs(abs(roof.x)-5.76)))*smoothstep(.12,.52,reflected.y);
+   vec3 steel=mix(vec3(.047,.064,.072),vec3(.19,.30,.38),.5+.5*cos(roof.x*.55));
+   vec3 env=mix(sky,steel+lamps*vec3(.37,.99,1.4),hall);
+   float spec=pow(max(.0,dot(reflected,normalize(vec3(-.42,.4,-1.)))),165.);
+   vec3 col=mix(water*(.77-.49*slope.y),env,.1+.83*rim)+spec*vec3(.95,.9,.67);
    gl_FragColor=vec4(mix(col,mist,smoothstep(38.,190.,distance(p,cameraPosition))),1.);
    #include <colorspace_fragment>
   }`
@@ -178,7 +194,16 @@ function runway(scene){
  const plane=put(scene,prop('airplane'),0,1.25,154,1.54,pi/2)
  // Add deployed twin wheels to the taxiing cargo aircraft.
  batch(plane,b=>{
-  for(const x of [-2,2,0]){b.box(x,.22,x?-.42:6.54,.12,.65,.12,steel);b.box(x,.12,x?-.42:6.54,.39,.39,.46,dark)}
+  const tyre=new T.CylinderGeometry(1,1,1,14)
+  for(const x of [-2,2,0]){
+   const z=x?-.42:6.54,y=x?.21:.145
+   b.box(x,x?.92:.48,z,.086,x?1.42:.75,.095,steel)
+   for(const d of L){
+    b.form(tyre,x+.128*d,y,z,y+.083,.151,y+.083,dark,0,0,pi/2)
+    b.form(tyre,x+.204*d,y,z,.143,.027,.143,steel,0,0,pi/2)
+    b.form(tyre,x+.221*d,y,z,.071,.013,.071,iron,0,0,pi/2)
+   }
+  }
  })
  const van=put(scene,new T.Group())
  const cab=put(van,prop('van'),0,0,0,1,pi)
@@ -258,7 +283,64 @@ function runway(scene){
   return new V(-2,2.64,pos+1.95)
  }}
 }
+// Rescue flight above the tank farm. The drone climbs past its port door
+// as the helicopter turns toward the flooded works.
+function airlift(scene){
+ const body=put(scene,new T.Group())
+ const skin=(x,y,z,a,b,c,col)=>{
+  const part=piece(body,new T.SphereGeometry(1,22,13),col,x,y,z)
+  part.scale.set(a,b,c);return part
+ }
+ const amber=0xf7631e,carbon=0x233440
+ skin(0,0,.12,1.276,1.244,3.49,0xeee2bc)
+ skin(0,-.46,.2,1.247,.922,3.31,amber)
+ skin(0,.19,1.91,1.163,1.01,1.803,0x193241)
+ skin(0,.98,-.71,1.08,.65,1.96,amber)
+ const boom=piece(body,new T.CylinderGeometry(.17,.692,6.54,16),amber,0,.46,-5.19)
+ boom.rotation.x=-1.455
+ const blade=batch(body,b=>{
+  for(let i=0;i<4;i++){
+   const a=i*pi/2
+   b.box(3.07*cos(a),0,-3.07*sin(a),5.95,.07,.275,carbon,7,a)
+   b.box(5.97*cos(a),0,-5.97*sin(a),.35,.082,.28,0xffdc63,7,a)
+  }
+ })
+ blade.position.set(0,2.05,-.38)
+ const rotor=batch(body,b=>{
+  for(let i=0;i<2;i++)b.box(0,0,0,.09,i?2.43:.15,i?.15:2.43,carbon)
+ })
+ rotor.position.set(.285,1.53,-8.42)
+ batch(body,b=>{
+  b.box(0,1.636,-.38,.21,.79,.21,carbon)
+  b.box(0,.6,2.96,.085,1.39,1.15,carbon)
+  b.box(0,1.492,-8.31,.17,2.43,.74,amber,7,0,0,-.2)
+  b.box(0,.74,-6.84,3.38,.09,.7,white)
+  b.box(0,.02,-2.91,2.22,1.07,1.54,amber)
+  for(const side of L){
+   b.box(side*1.003,-1.83,0,.124,.123,4.97,carbon)
+   for(const z of [-1.42,1.27])b.box(.835*side,-1.33,z,.116,1.05,.14,0x818680,7,0,-.32*side)
+   for(const z of [-1.19,-.316,.634]){
+    b.box(side*(z<-1?1.142:1.232),.281,z,.067,.707,.759,carbon)
+    b.box(side*(z<-1?1.189:1.273),.535,z,.054,.12,.703,0x8ba9b7)
+   }
+   b.box(1.275*side,-.209,.16,.043,.052,.28,carbon)
+   b.box(.68*side,1.16,-2.5,.42,.477,1.02,carbon)
+  }
+ })
+ const light=piece(body,new T.SphereGeometry(.162,10,7),0xff4020,0,2.716,-8.45,true)
+ return {body,fly(t,k,signalled){
+  body.visible=t>21
+  if(!body.visible)return
+  body.position.set(18.3-(t-26)*3.21,42+2.21*(t-26),-161-(t-26)*15)
+  body.rotation.set(-.059,-.32-.18*(t-26)-.42*signalled,-.19+.33*signalled)
+  light.material.color.setHex(signalled>0?0x49ffce:0xff4228)
+  light.visible=!k||signalled>0||sin(t*8)>.15
+  blade.rotation.y=t*21;rotor.rotation.x=t*33
+ }}
+}
+
 function pump(scene,software){
+ const rescue=airlift(scene)
  const flood=water(scene,0x114453)
  // The yard in mill37 starts 380 m further down the channel. Keep the same
  // red and cream chimneys on both sides of the cut, down to the top lights.
@@ -331,6 +413,7 @@ function pump(scene,software){
   b.box(-4.45,4.74,5.4,3.78,3.95,.5,dark,11)
   b.box(-4.45,6.92,5.41,3.9,.61,.49,gold)
   label(b,'SPRAY   ·   03',-4.45,6.95,5.67,3.03)
+  receiver(b,-2.52,4.74,5.92,2.4)
   b.box(-4.45,2.27,5.45,2.42,.81,.62,0xbbc6c8,11)
   b.box(-4.45,3.98,-3,1.09,1.13,14,steel,11)
   b.box(-4.45,4.29,-9,2.2,1.55,1.33,steel,11)
@@ -372,11 +455,18 @@ function pump(scene,software){
  disc(wheel,1.53,.14,iron,0,0,-.42)
  disc(wheel,.45,.65,red,0,0,-.19)
  disc(wheel,.21,.22,white,0,0,.18)
- piece(wheel,new T.TorusGeometry(1.34,.179,10,42),0xff351a,0,0,0,true)
+ piece(wheel,new T.TorusGeometry(1.34,.154,10,44),0xf63520)
+ piece(wheel,new T.TorusGeometry(.49,.058,7,24),steel,0,0,.107)
+ disc(wheel,.27,.035,iron,0,0,.302)
+ disc(wheel,.119,.09,steel,0,0,.348)
+ const hex=new T.CylinderGeometry(1,1,1,6)
  batch(wheel,b=>{
   for(let i=0;i<5;i++){
    const a=2*pi*i/5
-   b.box(.69*cos(a),.69*sin(a),0,1.39,.17,.15,red,-2,0,a)
+   b.box(.69*cos(a),.69*sin(a),0,1.39,.17,.15,red,-1,0,a)
+   b.box(.89*cos(a),.89*sin(a),.084,.826,.056,.024,rust,-1,0,a)
+   b.form(hex,.381*cos(a),.381*sin(a),.157,.051,.053,.051,steel,pi/2)
+   b.form(hex,1.351*cos(a+.5),1.351*sin(a+.5),-.3,.073,.09,.073,steel,pi/2)
   }
   b.box(0,1.34,.23,.42,.13,.35,white)
  })
@@ -400,7 +490,7 @@ function pump(scene,software){
    b.box(30*rand(11*i,j)-15,27*rand(33+i,j),30*rand(7+i,j)-23,.011,.26,.012,0xb0d6dd,-2,0,.29)
   }
  }))
- return {target:wheel,animate(t,k,hit,pos){
+ return {target:wheel,rescue,animate(t,k,hit,pos){
   flood.material.uniforms.tick.value=t*k
   for(const [i,o] of wheels.entries())o.rotation.z=(i<3?1:-1)*(.68*t+i)
   const shut=phase(hit,0,1.72)
@@ -498,7 +588,36 @@ function varda(scene){
   b.box(0,33.4,79.15,8.3,.44,.4,linen)
   for(let i=-3;i<=3;i++)b.box(1.2*i,32,79.05,.63,1.98,.36,roof)
  })
- const dome=piece(scene,new T.SphereGeometry(7,20,10),teal,0,36,72)
+ // Ribbed verdigris dome, overhanging drip courses and cut stone
+ // voussoirs. Relief follows the clock and casts a stepped silhouette.
+ batch(scene,b=>{
+  const mould=new T.CylinderGeometry(1,1,1,12)
+  for(const s of L){
+   for(let i=0;i<4;i++){
+    const x=s*(i*1.78+1.19)
+    for(const h of [1.47,1.75,13.28,13.8])b.form(mould,x,h,79.51,.67,.28,.68,linen)
+    for(let j=-1;j<=1;j++)b.box(x+.212*j,7.4,79.791,.058,10.96,.024,0xbe9c74)
+   }
+   for(let j=0;j<12;j++)b.box(s*7.31,18.94+j*1.445,79.127,1.294,1.339,.53,j%3?0xdabb94:0xe6c79e)
+  }
+  for(let j=0;j<28;j++){
+   const a=j*pi/14
+   b.box(5.447*cos(a),24+5.447*sin(a),79.66,.417,1.15,.39,j%2?linen:0xd7b992,-1,0,a)
+  }
+  for(let j=-11;j<=11;j++)b.box(j*.71,35.38,79.66,.272,.687,.75,linen)
+ })
+ const dome=piece(scene,new T.SphereGeometry(7,36,18),teal,0,36,72)
+ batch(scene,b=>{
+  for(let j=0;j<8;j++){
+   const rib=new T.TorusGeometry(7,.078,5,22,pi)
+   b.form(rib,0,36,72,1,1.25,1,0x548777,0,j*pi/8)
+   rib.dispose()
+  }
+  for(const y of [.3,.66,5.59]){
+   const ring=new T.TorusGeometry(Math.sqrt(49-y*y),.086,5,40)
+   b.form(ring,0,36+y*1.25,72,1,1,1,0x153739,pi/2);ring.dispose()
+  }
+ })
  dome.scale.y=1.25
  disc(scene,.73,2.27,gold,0,44,72).rotation.x=0
  const clock=put(scene,new T.Group(),0,24,79.63)
@@ -511,9 +630,31 @@ function varda(scene){
    b.box(sin(a)*4.19,cos(a)*4.19,.4,i%5?.063:.19,i%5?.29:.78,.15,iron,-2,0,-a)
   }
  })
+ // Leaf-edged chapter ring, recessed winding bosses and twin
+ // counterweights. These follow the hands rather than the view.
+ for(const [r,t,z,tint] of [[4.87,.065,.31,0xb17a35],[4.55,.033,.373,0x5b4331],[3.63,.028,.371,0x705434],[1.04,.05,.391,0x926735]]){
+  piece(clock,new T.TorusGeometry(r,t,6,64),tint,0,0,z)
+ }
+ const pivots=new T.CylinderGeometry(1,1,1,8)
+ batch(clock,b=>{
+  for(let i=0;i<12;i++){
+   const x=sin(i*pi/6),y=cos(i*pi/6)
+   b.form(pivots,x*4.745,y*4.745,.347,.091,.079,.091,iron,pi/2)
+   b.box(x*3.33,y*3.33,.388,.193,.193,.046,0x855838,-1,0,pi/4-i*pi/6)
+  }
+ })
  const clockHands=[2.41,3.61].map(l=>batch(clock,b=>b.box(0,.5*l,.53,.23,l,.12,dark,-2)))
  const hand=batch(clock,b=>b.box(0,1.23,.67,.063,4.54,.07,red,-2))
+ for(const [i,a] of clockHands.entries()){
+  const l=i?3.6:2.4
+  batch(a,b=>{
+   b.box(0,.45*l,.597,.062,.83*l,.018,0x855d23)
+   b.box(0,l-.17,.6,.27,.27,.03,iron,-1,0,pi/4)
+   b.box(0,-.38,.504,.15,.85,.08,dark)
+  })
+ }
  disc(clock,.37,.28,rust,0,0,.71)
+ disc(clock,.197,.075,gold,0,0,.89)
  const tramway=crossing(scene)
  return {target:clock,tramway,animate(t,k,hit,p,run){
   tramway.slide(t,run,k)
@@ -592,6 +733,7 @@ export function approach(world,s,t,id){
  const k=world.opt.reduce?0:1
  const hit=s.at?.[20]==null?-1:t-s.at[20],acquired=phase(hit,0,1.2)
  const focus=r.animate(t,k,hit,p,run)
+ if(m===6)r.rescue.fly(t,k,phase(t-(s.airCall49??40),0,1.3))
  if(m===2){
   const a=phase(t,8.2,9.84)*phase(t,22.3,20.4)
   p.lerp(focus,.39*acquired*a)

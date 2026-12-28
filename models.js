@@ -227,6 +227,28 @@ function person(name){
     cyl(black,.137,2.072,.12,.021,.037)
   }
 }
+// Wind-shaped crown. A darker faceted core supports small sprays around
+// the silhouette. Foliage shares the parent tree's single instance draw.
+function sprays(x,y,z,n){
+ let a=(n+1)*77479
+ const next=()=>((a=(Math.imul(a,1664525)+1013904223)>>>0)/4294967296)
+ const group=[[],[],[]]
+ for(let i=0;i<33;i++){
+  const angle=i*2.39996,height=next()*1.96-.89
+  const r=Math.sqrt(1-Math.min(.99,height*height))*(.71+.57*next())
+  const u=Math.cos(angle),v=Math.sin(angle),w=.16+.19*next(),s=.23+.33*next()
+  const X=x+r*u,Y=y+height*1.05,Z=z+r*v,dx=.32*u,dz=.32*v
+  const leaves=group[Math.min(2,Math.max(0,Math.floor(1+height*1.43+next()*.83)))]
+  leaves.push(X-dx,Y-s*.48,Z-dz,X-w*v,Y,Z+w*u,X+dx,Y+s*.6,Z+dz,
+   X-dx,Y-s*.48,Z-dz,X+dx,Y+s*.6,Z+dz,X+w*v,Y+.095,Z-w*u)
+ }
+ for(const [i,verts] of group.entries()){
+  if(!verts.length)continue
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.computeVertexNormals()
+  add(geo,[0x2d4532,0x5a7937,0x94a84d][i],0,0,0)
+ }
+}
 function street(name){
   if(name==='streetlight'){
     cyl(black,0,.43,0,.141,.86,.105);cyl(steel,0,2.94,0,.09,5.17,.055)
@@ -270,9 +292,11 @@ function street(name){
     for(let j=0;j<7;j++){
       const x=Math.sin(j*2.4)*1.08,z=Math.cos(j*2.4)*1.08,y=3.03+j*.351
       rod(bark,0,1.83+j*.24,0,x,y,z,.103,.043)
-      e([0x27483e,0x3d6250,0x527448][j%3],x,y,z,1.06,1.193,1.044)
+      const crown=geo('foliage',()=>new T.IcosahedronGeometry(1,0))
+      add(crown,[0x233f2f,0x31563c,0x526635][j%3],x,y,z,.989,1.05,.977,0,j*1.1,.25)
+      sprays(x,y,z,j)
     }
-    e(0x587953,0,5.47,0,1.39,1.23,1.23)
+    add(geo("foliage",()=>new T.IcosahedronGeometry(1,0)),0x647934,0,5.47,0,1.14,.95,1.07);sprays(0,5.67,0,8)
   }
 }
 export function model(name){
@@ -510,6 +534,40 @@ function ship(name){
   const t=ferry?2.75:tug?2.28:1.56
   deck(d+.08,t,front,rear,w*.861,ferry?13:tug?4:2)
   if(tug||ferry)deck(d+t+.08,t*.902,front+.18,front-l*.52,w*.776,ferry?5:2)
+  if(name==='boat'){
+   // Pilot launch. Lifted rubbing strake, rack, perimeter grab line,
+   // radio whips, mooring horns and outboard glazing with separate seals.
+   const top=d+t+.08
+   for(const s of sides){
+    const x=s*1.227
+    for(const z of [-1.68,-.275,1.15]){
+     rod(chrome,x,top+.013,z,x,top+.196,z,.026)
+     cyl(black,x,top+.033,z,.054,.056)
+    }
+    rod(steel,x,top+.196,-1.68,x,top+.196,1.15,.024)
+    rod(black,s*1.42,.779,-3.37,s*1.42,.779,3.37,.071)
+    b(teal,x,1.48,-.221,.035,.112,3.11)
+    b(black,x,1.643,-.221,.042,.067,3.11)
+    for(const z of [-2.92,-.75,.26,2.31]){
+     rod(cream,s*1.32,1.54,z,s*1.53,1.14,z+.019,.019)
+     rod(navy,s*1.53,1.14,z+.019,s*1.55,.38,z+.055,.109,.087)
+     cyl(white,s*1.53,1.06,z+.025,.12,.067)
+    }
+    for(const z of [-3.45,3.45]){
+     cyl(black,s*.927,1.012,z,.112,.138)
+     rod(steel,s*.756,1.091,z,s*1.091,1.091,z,.044)
+    }
+    b(black,0,1.62,s<0?rear:front,2.36,.071,.063)
+    rod(black,.59*s,top+.17,-.88,.61*s,top+1.51,-1.1,.016)
+    cyl(steel,.59*s,top+.09,-.88,.072,.22)
+    b(gold,s*1.1,top-.093,-1.92,.163,.067,.034)
+    for(let j=0;j<2;j++)rod(black,s*(.19+j*.66),2.37,rear-.041,s*(-.03+j*.66),1.763,rear-.062,.016)
+   }
+   b(black,0,top+.162,-.324,.65,.247,.54)
+   cyl(cream,0,top+.395,-.324,.367,.261,.329)
+   cyl(navy,0,top+.365,-.324,.369,.026)
+   for(let j=0;j<5;j++)b(black,-.64+j*.093,1.21,rear-.017,.035,.169,.031)
+  }
   const top=d+t*(tug||ferry?1.902:1)+.08
   for(const s of sides){
     if(tug||ferry){
@@ -555,6 +613,21 @@ function rail(name) {
     b(amber,0,y-.24,s*(l-.5),1.043,.167,.063)
     rod(steel,0,1.77,s*l,0,y-.36,s*(l-.48),.039)
   }
+  // Recessed vestibule steps, inter-car hoses and destination lamps.
+  for(const s of sides){
+   for(const z of [-1,1]){
+    const end=z*(l-.92-(2*l-1.84)/(tram?7:11))
+    b(black,s*(w-.022),.69,end,.13,.26,1.48)
+    b(steel,s*w,.66,end,.22,.058,1.39)
+    b(gold,s*(w+.11),.68,end,.032,.037,1.37)
+    b(gold,s*(w+.065),2.73,end,.02,.036,1.06)
+    b(steel,s*(w+.051),1.22,end,.018,.25,.89)
+   }
+   b(black,0,.85,s*l,.71,.38,.11)
+   b(steel,0,.8,s*(l+.13),.41,.24,.36)
+   for(let i=0;i<4;i++)b(black,s*(w-.016),1.11-i*.07,0,.047,.028,5.2)
+   b(black,s*(w-.075),y-.452,0,.053,.052,l*2-1.38)
+  }
   if(tram){
     rod(black,0,y+.25,-3.29,0,y+.85,-4.89,.054)
     rod(black,0,y+.85,-4.89,0,y+1.49,-3.32,.054)
@@ -579,8 +652,39 @@ function aerial(name) {
     e(black,0,.073,.167,.068,.066,.072)
     disk(aqua,0,.075,.23,.039,.024);disk(glass,0,.075,.246,.029,.016)
   }else{
-    e(white,0,2.226,.143,1.475,1.559,11.65)
-    e(glass,0,2.836,8.116,1.129,.736,2.522)
+    // The mail jet crosses a few metres in front of the drone. Use a
+    // longitudinal hull with a continuous sill, rather than an ellipsoid.
+    const stations=[[-12.12,.12,2.72],[-10,.54,2.57],[-7.1,1.18,2.31],[-4.95,1.475,2.24],[5.7,1.475,2.24],[7.6,1.414,2.22],[8.91,1.12,2.05],[9.69,.71,1.94],[10.32,.28,1.91],[10.46,.01,1.9]]
+    const path=[],tri=[]
+    for(let j=0;j<stations.length;j++){
+     const [z,r,y]=stations[j]
+     for(let i=0;i<28;i++){
+      const a=i*pi/14,k=j*28+i,next=j*28+(i+1)%28
+      path.push(r*Math.cos(a),y+r*Math.sin(a),z)
+      if(j)tri.push(k-28,next-28,k,k,next-28,next)
+     }
+    }
+    const tube=new T.BufferGeometry()
+    tube.setAttribute('position',new T.Float32BufferAttribute(path,3));tube.setIndex(tri);tube.computeVertexNormals()
+    add(tube,white,0,0,0)
+    for(const s of sides){
+     b(glass,.41*s,2.787,9.025,.839,.484,.07,-.64,.29*s)
+     b(glass,1.007*s,2.789,8.46,.079,.472,1.045,.0,.389*s,-.446*s)
+     b(teal,1.473*s,2.06,.38,.029,.164,10.89)
+     b(steel,1.476*s,2.187,.38,.022,.026,10.92)
+     for(const z of [-4.27,5.24]){
+      b(0xacbabb,1.464*s,2.287,z,.054,1.453,.806)
+      b(white,1.48*s,2.287,z,.029,1.386,.738)
+      b(glass,1.499*s,2.545,z,.018,.31,.26)
+      b(red,1.499*s,2.187,z,.018,.049,.237)
+     }
+     for(let j=0;j<14;j++){
+      const a=j*pi/7
+      b(0x465662,s*4.517+Math.cos(a)*.46,1.181+Math.sin(a)*.46,3.185,.553,.089,.109,0,.42,a+.34)
+     }
+     for(let i=1;i<5;i++)b(steel,s*(3+i*1.55),1.911+i*.083,-1.53-i*.316,.226,.197,1.12)
+    }
+    cyl(tail,0,3.76,.66,.132,.099)
     e(teal,0,2.145,-9.335,.583,1.073,4.761)
     b(teal,0,4.243,-10.721,.337,5.754,2.495,-.536)
     b(orange,0,6.291,-11.962,.352,.414,2.493,-.536)
@@ -594,9 +698,10 @@ function aerial(name) {
       disk(black,s*4.517,1.181,3.138,.762,.083)
       disk(steel,s*4.517,1.181,3.207,.287,.143)
       rod(steel,s*4.517,1.192,3.227,s*4.517,1.192,3.624,.238,.032)
-      for(let j=0;j<12;j++){
-        const z=-6.522+j*1.122
-        e(glass,s*(1.439*Math.sqrt(1-z*z/137)),2.621,z,.072,.216,.161)
+      for(let j=0;j<13;j++){
+        const z=-3.37+j*.635
+        add(geo('porthole',()=>new T.SphereGeometry(1,7,5)),steel,s*1.415,2.621,z,.066,.206,.147)
+        add(geo('porthole',()=>new T.SphereGeometry(1,7,5)),glass,s*1.438,2.621,z,.062,.171,.116)
       }
     }
   }
@@ -1190,6 +1295,24 @@ function marine(name){
         rod(orange,s*1.535,.391,j*1.886,s*1.275,.39,j*2.144,.261)
         rod(white,s*1.536,.389,j*1.031,s*1.536,.389,j*1.357,.269)
       }
+    }
+    // Inflation chambers, valve collars, lifelines and stitched canopy.
+    for(const s of sides){
+     for(let j=-2;j<=2;j++){
+      const z=j*.78
+      cyl(rubber,1.536*s,.389,z,.279,.068,.279,h)
+      cyl(black,1.54*s,.645,z,.069,.058)
+      if(j<2){
+       rod(cream,1.54*s,.66,z,1.67*s,.559,z+.39,.023)
+       rod(cream,1.67*s,.559,z+.39,1.54*s,.66,z+.78,.023)
+      }
+     }
+     for(const x of [-.91,.91]){
+      cyl(white,x,.389,2.147*s,.273,.184,.273,0,h)
+      b(black,x,.656,2.147*s,.31,.047,.1)
+     }
+     rod(orange,s*1.41,.612,-.354,s*.86,1.634,-.57,.038)
+     rod(orange,s*.86,1.634,-.57,s*.86,1.634,-1.919,.035)
     }
     loft(gold,[[.543,1.426,-.324,-2.061,.172],[1.625,.869,-.566,-1.936,.157]])
     b(rubber,0,1.063,-.411,1.175,.723,.056,-.213)

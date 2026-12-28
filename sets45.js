@@ -1,9 +1,10 @@
+import {mailRack} from './train49.js?v=49'
 // Formed steel, glazed shelters, recessed kiosks and spill from the practicals.
 // Static prop details fold into the parent Block's material bins. Each set's
 // entire contact and illumination pass is one blended draw with baked RGBA.
 import * as T from './three.js'
 import {compact} from './quality45.js?v=48'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 const sides=[-1,1],pi=Math.PI,ink=0x11212b,coal=0x0d171f,aluminium=0xa5b2b5,bronze=0xb88f51,pearl=0xdbe1dc,fire=0xffb449,ice=0xc3e9ff
 const steel=new T.CylinderGeometry(1,1,1,10)
 const pools=new T.ShaderMaterial({
@@ -39,7 +40,7 @@ function bake(group,lights){
 }
 // The Miren ridge sits beyond the bus depot. Unlike the driving scene, the
 // viewpoint only moves twenty metres and there is no need for a sky cylinder.
-function hills(parent){
+export function hills(parent){
  if(typeof document==='undefined'||typeof Image==='undefined')return
  const g=new T.PlaneGeometry(164,54.67)
  const m=new T.MeshBasicMaterial({fog:false,transparent:true,opacity:.73,depthWrite:false,color:0xffe5be})
@@ -483,15 +484,27 @@ function dawn(b,x,y,z,width,height){
   }`,
   fragmentShader:`uniform float time;varying vec2 st;
   void main(){
-   float a=st.x+.13*time;
+   float a=st.x+.084*time;
+   vec2 d=(st-vec2(.69,.54))*vec2(1.8,1.);
    float h=st.y-.05*st.x;
    vec3 sky=mix(vec3(.96,.69,.48),vec3(.17,.34,.47),smoothstep(.30,.94,h));
+   sky+=vec3(.38,.19,.05)*exp(-6.*length(d));
+   sky=mix(sky,vec3(1.,.92,.64),1.-smoothstep(.055,.066,length(d)));
    float ridge=.33+.05*sin(a*9.)+.022*sin(a*17.)+.019*sin(a*31.);
    sky=mix(vec3(.26,.34,.39),sky,smoothstep(ridge,ridge+.014,h));
-   float f=st.x+.67*time;
+   float f=st.x+.63*time;
+   float town=floor(f*22.);
+   float roofs=.19+.11*fract(sin(town*12.21)*174.27);
+   vec3 townTint=vec3(.14,.24,.28);
+   float windows=step(.82,fract(f*66.))*step(.86,fract(h*32.));
+   townTint+=windows*vec3(.58,.31,.08);
+   sky=mix(townTint,sky,smoothstep(roofs,roofs+.007,h));
    sky=mix(vec3(.078,.18,.24),sky,smoothstep(.18,.21,h+.03*sin(f*9.)+.032*sin(f*32.)));
    float post=abs(fract(.4*st.x-1.07*time)-.5);
-   sky*=.61+.39*smoothstep(.004,.026,post);
+   sky*=.42+.58*smoothstep(.004,.026,post);
+   float web=abs(fract(1.2*st.x+.49*h-3.21*time)-.5);
+   sky*=.81+.19*smoothstep(.013,.044,web);
+   sky*=.46+.54*smoothstep(.09,.118,h);
    sky*=.8+.2*smoothstep(.002,.007,abs(h-.71+.018*sin(f*4.)));
    sky+=vec3(.14,.16,.17)*smoothstep(.25,.27,st.x-.31*h)*(1.-smoothstep(.28,.54,st.x-.31*h));
    gl_FragColor=vec4(sky,1.);
@@ -560,7 +573,9 @@ function mailCoach(b){
  box(x,.587,-.289,.432,.068,.042,0x303d47)
  for(let j=0;j<11;j++)box(x-.181+.0362*j,.587,-.264,.008,j%5?.019:.044,.008,pearl)
  light.push([x,.041,.093,.693,.591,0x030e17,.9,false,true],
-  [0,1.14,door+.239,.811,.911,0x94c6ec,.14,true])
+  [0,1.14,door+.239,.811,.911,0x94c6ec,.14,true],
+  [0,1.73,door+.26,1.46,1.56,0xff9d50,.16,true],
+  [0,.048,.98,1.11,2.43,0xffc172,.16])
  bake(b.group,light)
  return clock
 }
@@ -625,12 +640,12 @@ export function dressRoute(kit,m,t,quiet){
  if(!kit.setDressed){
   const b=new Block()
   if(m===3){bellac(b,0,-3.96);trolley(b)}
-  if(m===4)kit.reflection=mailCoach(b)
+  if(m===4){kit.reflection=mailCoach(b);mailRack(b,kit)}
   if(m===10)records(b)
   kit.r.add(b.finish())
   kit.setDressed=true
  }
- if(m===4)kit.reflection.value=quiet?0:t
+
 }
 
 // The writing pad, ticket tray and desk bell stay on the table as the
@@ -729,37 +744,4 @@ export function dressInsert(b,m,mov,scene){
   task.position.set(-.279,.45,-.146);scene.add(task)
  }
  bake(b.group,light)
-}
-
-// A pair of arms cradles the canvas from below. Their wrist positions
-// follow the bag throughout the lift, well clear of the postmark.
-export function catchBag(kit,amount){
- if(!kit.cradle&&amount>0){
-  const b=new Block(),glove=0x1c2b34,sleeve=0x183448
-  const ball=new T.SphereGeometry(1,12,7)
-  const cuff=new T.CylinderGeometry(.054,.102,1,16)
-  for(const q of sides){
-   const x=q*.251
-   b.form(ball,x,-.028,.146,.079,.069,.128,glove)
-   for(let j=0;j<4;j++)b.form(ball,x+q*(.041-j*.027),-.013,.046,.019,.034,.081,glove,.22,-.2*q)
-   b.form(ball,x+.048*q,.046,.193,.028,.079,.039,glove,-.37,0,-.16*q)
-   b.form(ball,x+.06*q,.116,.174,.026,.051,.028,glove,-.42)
-   const start=new T.Vector3(q*.809,-.439,.99)
-   const end=new T.Vector3(x,-.031,.223)
-   const axis=end.clone().sub(start)
-   const middle=start.clone().lerp(end,.5)
-   const rotation=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.clone().normalize()))
-   const angles=[rotation.x,rotation.y,rotation.z]
-   b.form(cuff,...middle.toArray(),1,axis.length(),1,sleeve,...angles)
-   for(const u of [.01,.04,.075]){
-    const pos=end.clone().lerp(start,u)
-    b.form(steel,...pos.toArray(),.06,.026,.06,u===.04?bronze:glove,...angles)
-   }
-  }
-  kit.cradle=b.finish();kit.bag.add(kit.cradle)
- }
- if(kit.cradle){
-  kit.cradle.visible=amount>0
-  kit.cradle.position.set(0,-.132*(1-amount),.285*(1-amount))
- }
 }

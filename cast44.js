@@ -2,18 +2,19 @@
 // same joints used by the walking, rescue and reaction solvers. Per-ring
 // colouring gives recesses, seams, hair and eyelids soft occlusion even on
 // the offline canvas renderer. Every panel belongs to its own rigid section.
+import {complexion} from './portraits49.js?v=49'
 import * as T from './three.js'
 const {sin,cos,PI,abs,sign,pow}=Math
 const sides=[-1,1],V=T.Vector3
 const navy=0x172332,rubber=0x16191f,light=0xd6e1dd,brass=0xe4b369
 const palette={
- eno:[0xcc4827,0x20354b,0x9a553b,0x251b19],
- worker:[0xef5d24,0x374857,0xae714e,0x33251e],
+ eno:[0xcc4827,0x20354b,0x9b6550,0x251b19],
+ worker:[0xe35421,0x374857,0xb3836a,0x33251e],
  commuter:[0x1e293b,0x2d3545,0xc38864,0x2d211d],
  guard:[0x273a55,0x202f44,0xb67d5d,0x2b2524],
  courier:[0xe9a633,0x293342,0xd99a78,0x2c1f21],
  umbrella:[0x873d53,0x2a303a,0xcd916b,0x422926],
- witness:[0x26354a,0x2c3541,0xb47a5b,0x291f1f]
+ witness:[0x26354a,0x2c3541,0xb8836b,0x291f1f]
 }
 export const costumes=Object.keys(palette).filter(role=>role!=='eno')
 const signed=(x,k)=>sign(x)*pow(abs(x),k)
@@ -21,7 +22,7 @@ export function tailor(role,detail=true,chapter=0){
  const driver=role==='guard'&&chapter===8,officer=role==='guard'&&chapter===11
  // Hotel staff and travellers share a skeleton but not a uniform.
  const passenger=role==='commuter'&&(chapter===4||!detail&&chapter!==3)
- const [coat,pants,skin,hair]=role==='guard'&&chapter===4?[0x1f2d41,0x1a2839,0xae775b,0x302826]:passenger?[0x546070,0x363b44,0xbb8363,0x50453d]:driver?[0x256364,0x334450,0xc78865,0x4f4237]:officer?[0x344357,0x1c2a37,0x9e6143,0x27272d]:palette[role]
+ const [coat,pants,skin,hair]=role==='guard'&&chapter===4?[0x1f2d41,0x1a2839,0xae775b,0x302826]:passenger?[0x546070,0x363b44,0xbb8363,0x50453d]:driver?[0x256364,0x334450,0xc78865,0x4f4237]:officer?[0x344357,0x1c2a37,0x805949,0x27272d]:palette[role]
  const clerk=role==='commuter'&&!passenger,portrait=detail||clerk&&chapter===3
  const painter=role==='courier'&&chapter===8
  const worker=role==='worker',guard=role==='guard',welder=role==='witness',courier=role==='courier',rain=role==='umbrella',long=courier||rain
@@ -29,12 +30,12 @@ export function tailor(role,detail=true,chapter=0){
  const seam=worker?0x922f1a:courier?0x80501a:rain?0x67273f:navy
  const accent=driver?0x428587:officer?0x53627b:worker?0xff783b:courier?0xffc559:guard?0x4b6481:rain?0xa34f69:0x607486
  const p=[],c=[],idx=[],spans={},coords=[]
- let material=0
+ let material=0,weights
  const full=detail
  const part=(key,make)=>{const start=p.length
   // Keep a close clerk's expression and working hand on the compact tier.
   detail=full||portrait&&(['head','eyes','lip','jaw','brows','hand1','hand-1'].includes(key)||key.startsWith('iris'))
-  material=key==='head'||key.startsWith('hand')?-1:key==='body'||/^(arm|wrist|thigh|shin)/.test(key)?1:0
+  material=['eyes','brows','jaw','iris1','iris-1'].includes(key)?-4:key==='head'||key.startsWith('hand')?-1:key==='body'||/^(arm|wrist|thigh|shin)/.test(key)?1:0
   make();spans[key]=[start,p.length];detail=full}
  const vertex=(x,y,z,tone,k=1)=>{
   p.push(x*.001,y*.001,z*.001);coords.push(x,y,z,material)
@@ -115,36 +116,44 @@ export function tailor(role,detail=true,chapter=0){
  part('body',()=>{
   loft(pants,[[-110,75,83,0,.5],[-60,172,117,0,.6],[0,180,124],[54,169,119]],9)
   material=-1
-  const throat=post?69:worker?62:clerk?54:57
-  loft(skin,[[469,76,64,0,.42],[534,71,65,2,.54],[563,throat+3,62,7,.68],[587,throat,63,10,.57],[610,throat+1,65,11,.38],[638,throat+3,61,14,.48],[657,45,48,11,.61]],14)
+  const throat=post?64:worker?58:clerk||long?49:54
+  loft(skin,[[469,76,64,0,.42],[534,69,64,2,.52],[563,throat+4,59,6,.5],[587,throat,58,10,.44],[610,throat+1,58,12,.33],[638,throat+3,55,16,.38],[657,45,47,12,.56]],14,1,(x,y,z,tone,k,a)=>{
+   const muscle=sin(2*a+.01*(y-588))**2
+   vertex(x,y,z+3*muscle,tone,k*(1+.21*muscle-.25*Math.max(0,cos(a))))
+  })
   material=1
   // Cut-in waist, back yoke and a pair of slanted compression folds.
-  const hem=rain?-164:painter?-91:courier?-18:-45
-  loft(coat,[[hem-3,130,98,0,.54],[hem,189,124,0,.65],[hem+11,194,128],[46,184,122,0,.93],[81,176,123,0,.75],[97,181,125,0,.98],[138,178,120,0,.74],[174,181,124,0,.96],[262,199,133],[343,213,133,2,1.08],[387,218,130,1,.98],[440,231,121,0,1.05],[476,216,101,0,1.12],[496,165,93,0,.93],[524,82,75,0,.6],[531,53,53,0,.55]],detail?24:14,.75,(x,y,z,tone,k,a,j)=>{
+  const hem=rain?-124:painter?-53:courier?-18:-38
+  loft(coat,[[hem-3,130,98,0,.54],[hem,214,151,0,.66],[hem+11,215,154],[46,192,133,0,.93],[81,176,123,0,.75],[97,181,125,0,.98],[138,178,120,0,.74],[174,181,124,0,.96],[262,199,133],[343,213,133,2,1.08],[387,218,130,1,.98],[433,232,121,0,1.05],[471,219,107,0,1.12],[500,175,95,0,.93],[526,99,85,0,.63],[531,53,53,0,.55]],detail?24:18,.71,(x,y,z,tone,k,a,j)=>{
    const fold=j>=3&&j<8?sin(a*3.2+j*.86)*11:0
    const underarm=j>7&&abs(x)>131?.78:1
    // Shape the armscyes, tuck the waist and shade the folds beneath
    // webbing, pockets and the rain collar in the baked vertex colours.
    const pleat=(j>2&&j<12)?sin(a*7+.011*y+.81)*sin(a*2.2+j*.83):0
-   const waist=painter||clerk?1-(painter?.121:.064)*Math.exp(-(((y-148)/117)**2)):1
+   const waist=painter||clerk?1-(painter?.103:.064)*Math.exp(-(((y-148)/102)**2)):1
    const shadow=(j>6&&j<11&&abs(x)>40&&abs(x)<158&&z>0)?.77:1
-   if(j>10)y-=Math.max(0,abs(x)-92)*.094
-   const shade=1-.23*Math.exp(-((x/27)**2))*Math.max(0,cos(a))
-   vertex(x*waist+pleat*3,y+fold,z+5.2*pleat,tone,k*underarm*(1+.088*pleat)*shadow*shade)
+   if(j>10)y-=Math.max(0,abs(x)-92)*.144
+   // Let the winter jacket flare over the hips. Folds at the zip
+   // and under the arms read even when the face is just 30 pixels high.
+   if(j<4&&abs(x)>60)z*=1+(painter?.17:.1)*Math.min(1,(abs(x)-60)/42)
+   const shade=(1-.27*Math.exp(-((x/26)**2))*Math.max(0,cos(a)))*
+    (1-.24*Math.exp(-(((abs(x)-157)/42)**2)-(((y-299)/106)**2)))
+   vertex(x*waist+pleat*4,y+fold,z+7*pleat,tone,k*underarm*(1+.18*pleat)*shadow*shade)
   })
-  if(!uniform)loft(seam,[[495,88,84,0,.56],[525,101,89],[564,94,86,0,1.2],[568,69,70],[523,64,66,0,.52]],16)
-  const zip=[[-25,129],[66,126],[173,127],[270,137],[343,139],[404,131],[458,116]]
+  if(!uniform)loft(seam,[[476,102,88,0,.56],[510,109,96],[560,94,89],[573,70,72],[523,64,66,0,.52]],16,.84,
+    (x,y,z,tone,k,a)=>vertex(x,y-18*Math.max(0,cos(a))+8*sin(a),z,tone,k))
+  const zip=[[hem+8,157],[58,131],[173,127],[270,137],[343,139],[404,131],[458,116]]
   const centre=(color,x,r)=>line(color,zip.map(([y,z])=>[x,y,z]),r,6)
   if(uniform){
    const shirt=clerk?0xe8d5b3:0x9da9b8,tie=clerk?0x762739:0x0f1c2e
-   loft(shirt,[[493,91,87,6,.59],[539,86,83,9,.86],[562,77,72,9,1.05],[565,61,63,7,.79]],16)
+   loft(shirt,[[493,91,87,6,.59],[539,80,81,9,.82],[559,72,74,9,.95],[561,59,63,7,.66]],16,.92,(x,y,z,tone,k,a)=>vertex(x,y-13*Math.max(0,cos(a)),z,tone,k))
    panel(shirt,[[-79,529,88],[-53,425,145],[53,425,145],[79,529,88],[0,545,100]])
    panel(shirt,[[-53,425,145],[0,313,149,.65],[53,425,145]])
    panel(tie,[[0,289,157,.7],[27,371,159,1.2],[17,474,149],[-17,474,149,.8],[-27,371,159,.86]])
    loft(tie,[[452,14,13,140,.63],[486,28,20,133,1.3],[506,23,15,130]],8,.55)
    for(const d of sides){
-    panel(shirt,[[0,501,134],[43*d,437,153],[88*d,516,99],[51*d,546,85]])
-    panel(coat,[[1*d,276,152],[134*d,440,118],[74*d,478,126],[94*d,524,82],[76*d,521,100]])
+    panel(shirt,[[0,507,132],[43*d,437,153],[85*d,516,99],[52*d,542,85],[23*d,540,91]])
+    panel(coat,[[1*d,276,152,.71],[134*d,440,118,1.58],[74*d,478,126,1.41],[94*d,524,82,.84],[76*d,521,100,1.16]])
     panel(accent,[[82*d,468,127],[148*d,481,91],[89*d,529,72],[70*d,525,96]])
     if(clerk)line(0xc79857,[[147*d,483,94],[91*d,532,76],[73*d,525,95]],3.3,4)
    }
@@ -157,18 +166,20 @@ export function tailor(role,detail=true,chapter=0){
   }
   for(const d of sides){
    // The two facing folds of the raised collar.
-   if(!uniform)line(coat,[[18*d,407,131,4],[36*d,464,105,20],[84*d,510,59,24],[84*d,549,25,15]],16,8)
+   if(!uniform)line(coat,[[14*d,405,132,6],[42*d,458,112,22],[77*d,505,75,25],[89*d,548,25,14]],16,8)
    if(!uniform)line(accent,[[21*d,417,133],[47*d,463,112],[92*d,513,69],[97*d,543,37]],3.6)
    if(worker||courier){
     const band=worker?light:0x242932
     for(const f of [-1,1]){
-     const points=[[114,100,122],[121,253,129],[124,374,129],[124,426,113],[130,481,79],[133,508,0]]
-     // Back and front webbing follow the curved shoulder.
-     const path=points.map(([x,y,z])=>[x*d,y,z*f])
-     line(band,path,worker?22:21,8)
-     if(detail)line(worker?0xe7ff87:0x505560,path.map(([x,y,z])=>[x,y,z+f*21]),4)
+     // Flat reflective tape lies on the coat and curves over the shoulder.
+     const points=[[112,106,125],[120,210,127],[123,283,133],[126,372,132],[128,423,120],[133,477,98],[136,503,47],[136,503,0]]
+     for(let j=1;j<points.length;j++){
+      const at=(i,u)=>{const [x,y,z]=points[i];return [(x+u)*d,y-abs(u)*.06,f*(z-u*.25),u<0?1.04:.84]}
+      panel(band,[at(j-1,-23),at(j-1,23),at(j,23),at(j,-23)])
+     }
+     if(detail)line(worker?0xe7ff87:0x505560,points.map(([x,y,z])=>[x*d,y,z*f]),3.3,4)
     }
-    if(courier)box(0x969c99,122*d,311,151,42,24,7)
+    if(courier)box(0x969c99,122*d,311,137,42,24,7,0,d*.24)
    }else if(!clerk){
     box(seam,99*d,312,127,113,88,12,0,.21*d)
     box(coat,99*d,314,131,105,80,12,0,.21*d)
@@ -176,8 +187,8 @@ export function tailor(role,detail=true,chapter=0){
     oval(guard?brass:0x96968e,99*d,340,144,6,6,3,6)
    }
    if(detail){
-    line(seam,[[d*86,47,123],[d*153,125,103]],7)
-    line(accent,[[d*86,41,126],[d*152,118,108]],3)
+    line(seam,[[d*86,47,137],[d*153,125,105]],7)
+    line(accent,[[d*86,41,140],[d*152,118,109]],3)
     if(!uniform)line(accent,[[d*144,387,111],[d*65,409,131],[d*9,410,131]],2.1)
    }
    if(guard&&!driver){
@@ -185,7 +196,7 @@ export function tailor(role,detail=true,chapter=0){
     for(let j=0;j<3;j++)box(brass,(166+j*12)*d,495-3*j,30,5,5,71,-.21*d)
    }
   }
-  if(worker)loft(light,[[90,193,137],[133,193,137]],20,.7)
+  if(worker)loft(light,[[90,193,135],[133,193,135]],20,.7)
   if(driver){
    // The relief driver wears the same green as the coach. A coiled cord
    // runs under the collar to his shoulder microphone.
@@ -197,9 +208,9 @@ export function tailor(role,detail=true,chapter=0){
    for(let j=0;j<5;j++)box(0x939c99,-119,408+6*j,136,32,2,5,0,-.24)
    line(rubber,[[-124,448,122],[-131,477,88],[-128,495,33],[-91,544,28]],4)
   }else if(guard){
-   loft(navy,[[26,192,129],[81,189,133]],18,.72)
-   box(0xb1a38d,0,52,134,65,50,9)
-   box(navy,0,52,139,50,35,4)
+   loft(navy,[[26,206,149],[81,191,135]],18,.72)
+   box(0xb1a38d,0,52,147,65,50,9)
+   box(navy,0,52,152,50,35,4)
    box(brass,99,379,131,66,15,9,0,.2)
    line(0x111e27,[[-135,364,130],[-139,418,116],[-144,453,71],[-134,478,41],[-89,513,29]],5)
    box(navy,-133,387,125,46,66,28,0,-.22)
@@ -262,85 +273,72 @@ export function tailor(role,detail=true,chapter=0){
  part('head',()=>{
   // Sculpted mandible, recessed eye sockets, cheek and brow. The eyes are
   // fitted to these surfaces and blink independently of the upper brow.
-  const jaw=long?54:officer?66:driver?68:clerk?59:welder?69:post?72:worker?67:63
-  loft(skin,[[18,23,32,46,.48],[29,jaw*.7,54,53,.76],[43,jaw*.94,73,40,.99],[57,jaw+4,87,25,.82],[70,jaw+9,95,23,1.01],[84,jaw+13,101,18,.97],[101,82,106,12,.97],[117,87,109,9,1.05],[130,89,107,9,1.06],[140,90,104,8,.93],[151,90,107,7,.92],[165,91,111,6,1.09],[196,89,111,4,1.03],[215,84,106,2,.98],[243,62,81,-6],[254,30,50,-6],[259,.1,.1]],detail?32:20,.88,(x,y,z,tone,k,a,j)=>{
-   const front=Math.max(0,cos(a)),xx=abs(x)
+  const jaw=long?60:post?72:clerk?64:welder||driver?68:66
+  const first=coords.length,tile=worker?0:clerk?1:welder?3:driver||passenger?4:courier?5:officer?6:rain?8:guard?2:7
+  const skull=[
+   [24,27,38,54,.38],[29,46,57,50,.65],[41,jaw*.92,72,42],[54,jaw,83,31],
+   [66,jaw+5,94,24],[74,jaw+7,98,22],[76,jaw+8,98,22],[85,72+(jaw-58)*.53,101,18],
+   [95,75+(jaw-58)*.47,105,13],[101,77+(jaw-58)*.39,106,12],[108,80+(jaw-58)*.23,108,11],[118,84,108,9],
+   [130,87,107,8],[134,87,106,8],[141,88,104,8],[148,88,105,8],[155,88,108,7],
+   [165,89,110,6],[182,88,111,5],[199,87,110,3],[217,82,104,1],
+   [243,61,79,-6],[253,34,50,-6],[259,.1,.1]
+  ]
+  // A single bridge and nose tip share their normals with the cheeks.
+  // Concentrate horizontal samples around the midline.
+  const rings=detail?skull:skull.filter((row,i)=>![2,7,8,13,15,18,20,22].includes(i))
+  loft(skin,rings,detail?30:24,1,(x,y,z,tone,k,a,j)=>{
+   a-=.51*sin(a)
+   const front=Math.max(0,cos(a)),side=abs(sin(a))
+   x=rings[j][1]*sin(a);z=(rings[j][3]||0)+rings[j][2]*cos(a)
+   const xx=abs(x),lower=Math.max(0,Math.min(1,(115-y)/85))
    if(z>28){
-    const orbit=Math.exp(-(((xx-34)/27)**2)-(((y-141)/20)**2))
-    const cheek=Math.exp(-(((xx-49)/26)**2)-(((y-113)/20)**2))
-    const hollow=Math.exp(-(((xx-45)/31)**2)-(((y-80)/22)**2))
-    const mouth=Math.exp(-(((x)/28)**2)-(((y-72)/13)**2))
-    // The tragus, jaw corner and mouth sit at different depths.
-    const muzzle=Math.exp(-(((xx-12)/24)**2)-(((y-86)/19)**2))
-    const fold=Math.exp(-(((xx-23+(y-88)*.52)/6)**2)-(((y-86)/18)**2))
-    z+=front*(6*cheek-7*orbit-(long?4:7)*hollow-3*mouth+3*muzzle-2*fold)
-    k*=1-(driver||officer||post||welder?.4:.16)*fold-.21*Math.exp(-((x/19)**2)-(((y-97)/7)**2))
-    if(post||welder){
-     k*=1-.23*Math.exp(-(((xx-32)/21)**2)-(((y-127)/5)**2))
-     k*=1-.14*Math.exp(-(((xx-61)/10)**2)-(((y-139)/9)**2))
-    }
-    k*=1-.44*orbit-.14*hollow+.08*cheek-.15*mouth
-    if(guard&&!driver||worker)k*=1-.21*front*Math.exp(-(((y-157)/24)**2))
+    const gauss=(x0,y0,w,h)=>Math.exp(-(((xx-x0)/w)**2)-(((y-y0)/h)**2))
+    const orbit=gauss(34,141,24,15),cheek=gauss(48,115,29,20)
+    const hollow=gauss(47,79,27,23),fold=gauss(23-(y-88)*.52,86,7,19)
+    const nose=gauss(0,108,post||worker||officer?15:13,13),ala=gauss(15,102,8,7)
+    z+=front*(5*cheek-5*orbit-3*hollow+2*gauss(14,83,21,13)-2*fold+
+       13*gauss(0,126,11,28)+17*nose+10*ala+3*gauss(0,68,19,4))
+    k*=1-.35*orbit-.12*hollow-.12*fold-.26*gauss(12,98,9,4)+.07*cheek
+    if(guard&&!driver||worker)k*=1-.22*gauss(0,162,81,31)
    }
-   // Feather five o'clock shadow up the cheek and along the jaw.
-   const side=abs(sin(a)),stubble=Math.min(1,Math.max(0,(67+side*50-y)/30))
-   const beard=welder?.7:driver||officer?.32:guard||worker?.23:clerk?.13:0
-   const flush=Math.exp(-(((y-117)/19)**2)-(((xx-58)/24)**2))
-   const colour=tone.clone().multiplyScalar(1-beard*stubble)
-   colour.r*=1+.14*flush
-   colour.b*=1+.23*stubble*beard
-   const taper=Math.max(0,Math.min(1,(y-166)/54))
-   const fit=1-.13*taper
-   // Distinct chin lengths, lower cheek fullness and jaw angles. Broaden
-   // the mandible under the guard’s jowls and soften the clerk’s temples.
-   const lower=Math.max(0,Math.min(1,(115-y)/85))
-   const width=1+lower*(post?.106:worker?.117:welder?.105:clerk?.036:0)
-   const jawRise=post?15:worker?19:welder?18:clerk?24:29
-   if(post){
-    z+=front*lower*(1.5+6*side)
-    k*=1-.18*Math.exp(-(((y-126)/8)**2)-(((xx-39)/25)**2))
-   }
-   const chin=post?9:worker?6:welder?4:clerk?-2:0
-   vertex(x*fit*width,y+lower*(1-front)*jawRise+lower*lower*chin,z*fit,colour,k*(1-.17*side))
-
+   const colour=tone.clone(),stubble=Math.min(1,Math.max(0,(66+side*50-y)/26))
+   colour.multiplyScalar(1-(welder?.82:guard||worker?.27:clerk?.1:0)*stubble)
+   const fit=1-.1*Math.max(0,Math.min(1,(y-173)/60))
+   vertex(x*fit,y+lower*(1-front)*(post?10:clerk?17:12),z*fit,colour,k*(1-.19*side))
   })
-  const bridgeWidth=long?10:post?17:welder||officer?14:worker?15:12
-  loft(skin,[[92,5,7,118,.54],[96,12,12,122,.62],[102,bridgeWidth+3,15,125,.9],[108,bridgeWidth,16,126,1.12],[116,bridgeWidth-1,15,121,1.04],[139,9,11,110,.97],[159,12,7,108,1.05]],10,.87)
+  weights=complexion(tile,coords,first,coords.length,worker||guard&&!driver)
   for(const d of sides){
-   oval(skin,d*89,119,14,14,31,17)
+   oval(skin,d*87,119,14,13,31,17)
    if(detail){
-    if(post||welder){
-     // Crow’s feet, infraorbital folds and the furrow above the nose.
-     const umber=post?0x895a46:0x8d5945
-     line(umber,[[17*d,134,110,.3],[27*d,124,112,1.4],[41*d,121,108,1.16],[56*d,127,98,.18]],1,4)
-     line(umber,[[4*d,155,116,.4],[7*d,165,117,1.45],[10*d,179,115,.3]],1,4)
-     if(post){
-      line(umber,[[51*d,139,98,.2],[62*d,136,87,1.1],[74*d,131,74,.3]],1,4)
-      line(umber,[[21*d,101,119,.45],[29*d,94,118,1.3],[34*d,81,114,1.42],[36*d,67,111,.35]],1,4)
-      line(0x9a6248,[[20*d,126,112,.37],[34*d,123,112,1.4],[52*d,129,101,.6]],1,5)
-     }
-    }
-    oval(0x934f40,d*98,117,21,6,16,5,6)
-    line(skin,[[97*d,105,25,2],[102*d,124,22,4],[100*d,141,15,4],[94*d,144,8,1]],4,5)
-    oval(skin,d*(bridgeWidth-1),101,122,8,6,8,6)
-    oval(0x63352d,d*(bridgeWidth-1),97,129,5,2.3,4,6)
-    if(!long)line(driver?0x884a37:0x985d46,[[21*d,131,108,.25],[34*d,129,107,1.2],[51*d,132,96,.45]],1,4)
+    oval(0x934f40,d*96,117,21,5,16,5,6)
+    line(skin,[[95*d,105,25,2],[100*d,124,22,4],[98*d,141,15,4],[92*d,144,8,1]],4,5)
    }
   }
-  // Lips meet at rest. The lower lip travels with the jaw on vowels.
-  const lip=long?0xa24f47:officer?0x6b3530:0x87453b
-  line(lip,[[-25,75,111,.8],[-15,78,117,3],[-7,79,120,3],[0,78,120,3],[8,79,120,3],[16,78,117,3],[24,76,112,.9]],3)
-  if(detail)for(const d of sides)line(0x804534,[[d*22,77,113,1.5],[d*26,72,110,.5]],1,4)
+  // Keep low cost geometric features for canvas and offline rendering.
+  material=-4
+  for(const d of sides)oval(0x623931,11*d,99,127,4,2,3,6)
+  line(long?0xa24f47:0x87453b,[[-25,75,111,.8],[-15,78,118,3],[-7,79,120,3],[0,78,120,3],[8,79,120,3],[16,78,118,3],[24,76,112,.9]],3)
   // Continuous scalp, growing from a curved hairline to a side part.
   // A ridge of smaller swept locks breaks the silhouette at the temples.
   material=-2
   const cut=clerk||long
+  // A few short, tapered strands break up the edge of the swept hair.
+  if(detail&&(clerk||long||driver||welder)){
+   for(let i=0;i<(welder?5:11);i++){
+    const a=.14*(i-4),x=96*sin(a),z=113*cos(a)
+    const base=206+(driver?6:0)+sin(i*4.34)*6
+    const bend=driver?1:-1
+    line(driver?0x6a5a4d:i%2?hair:0x3d2c27,[
+     [x-bend*16,base+18,z-3,2],[x,base+7,z+5,3.1],
+     [x+bend*8,base-5,z+6,1.55],[x+bend*6,base-10,z+3,.4]],2,4)
+   }
+  }
   loft(hair,[[0,78,93,-3,.51],[1,98,116,-3,.87],[2,102,121,-3,1],[3,98,119,-5,1.12],[4,78,97,-8,1.32],[5,51,72,-12,1.1],[6,.1,.1,-16,1]],detail?28:18,.94,(x,y,z,tone,k,a,j)=>{
    const front=Math.max(0,cos(a)),strand=sin(a*11-.41*j)+.42*sin(6*a-.9*j)
-   const edge=(long?60:76)+58*(1+cos(a))*.5+front*front*(long?80:driver?70:welder?77:66)
+   const edge=(long?60:96)+(long?58:38)*(1+cos(a))*.5+front*front*(long?80:driver?70:welder?77:66)
    const part=cut?sin(3*a+.8)*front*10:0
-   y=[edge-12,edge,edge+14,edge*.47+125,241,263,274][j]+(j<4?part:0)
-   vertex(x+(j>3&&cut?-9:0),y+strand*1.5,z+strand*1.7,tone,k*(1+.13*strand))
+   y=[edge-9,edge,edge+14,edge*.47+125,241,263,274][j]+(j<4?part:0)
+   vertex(x+(j>3&&cut?-6:0),y+strand*1.5,z+strand*1.7,tone,k*(1+.13*strand))
   })
   for(const d of sides)line(hair,[[84*d,115,43,3],[89*d,147,42,10],[83*d,183,51,15],[63*d,211,70,21],[18*d,229,80,22]],12)
   if(post)for(const d of sides){
@@ -348,26 +346,23 @@ export function tailor(role,detail=true,chapter=0){
    for(let j=0;j<5;j++)line(j%2?0x998c7c:0x766c65,[[d*(86+j),122+j,49-j*3,.45],[d*(92+j),155,55-j*3,1.8],[d*85,181,58-j*3,.5]],2,4)
   }
   if(long){
-   loft(hair,[[13,56,28,-94],[54,96,58,-85],[170,108,88,-54],[215,93,79,-28],[245,69,58,-22]],16)
+   loft(hair,[[40,45,28,-77],[71,90,56,-70],[170,106,84,-53],[215,93,79,-28],[245,69,58,-22]],16)
    if(courier)oval(0x31242a,13,132,-145,65,68,54,12)
-   for(const d of sides)for(let j=0;j<3;j++)line(hair,[[77*d,216,49-23*j,18],[96*d,165,49-25*j,18],[98*d,104,7-20*j,13],[102*d,51,6-27*j,13],[95*d,9,37-j*36,2]],12)
+   for(const d of sides)for(let j=0;j<(courier?1:3);j++)line(hair,[[77*d,216,49-23*j,16],[91*d,165,49-25*j,14],[91*d,123,27-20*j,8],[90*d,91,25-23*j,4],[81*d,73,34-j*32,1]],12)
    line(hair,[[-62,203,83,14],[-19,224,92,15],[33,211,102,17],[73,193,81,10],[92,151,43,7]],14)
   }else if(welder){
-   // The beard follows the chin instead of extending across the mouth.
-   loft(0x392b29,[[5,23,36,46,.6],[16,47,60,50],[39,69,80,42],[59,77,86,35],[67,75,77,33]],16,.87)
-   for(const d of sides){
-    line(hair,[[15*d,34,103,17],[51*d,66,86,22],[79*d,91,54,14],[91*d,129,44,6]],12)
-    line(hair,[[0,87,120,5],[15*d,87,121,7],[34*d,79,114,7],[49*d,59,98,8]],8)
-    if(detail)for(let j=0;j<6;j++)line(j%3?0x3a2c29:0x493833,[[d*(12+j*7),54+j*4,120-j*j*.8,.55],[d*(9+j*7),41+j*3,123-j*j*.81,1.45],[d*(3+j*7),21+j*5,113-j*j*.61,.4]],2,4)
-   }
+   // The beard tapers below the jaw and into the sideburns.
+   loft(0x30231e,[[15,27,33,47,.36],[19,46,56,45],[36,65,70,36],[59,70,79,20]],16,.87)
+   for(const d of sides)
+    line(hair,[[32*d,27,82,10],[57*d,54,68,9],[75*d,85,50,6],[85*d,126,40,4]],9)
    for(let i=0;i<14;i++){
-    const a=i*2*PI/14,x=sin(a),z=cos(a),h=8*sin(4.8*i)
+    const a=i*2*PI/14,x=sin(a),z=cos(a),h=5*sin(4.8*i)
     line(i%4?hair:0x392c27,[[90*x,190+h,102*z,4],[88*x+7,207+h,101*z,16],[78*x+7,224+h,86*z,22],[43*x,249+h,56*z,21],[6*x,261,11*z,4]],16,6)
    }
    oval(hair,-12,247,12,74,28,91,12)
    if(detail)for(let i=0;i<8;i++){
     const a=(i-3.5)*.39,x=91*sin(a),y=198+14*cos(a)+8*sin(4.62*i),z=112*cos(a)
-    line(i%2?0x342828:hair,[[x-14,y+26,z-10,9],[x+4,y+9,z+3,13],[x+14,y-3,z+7,9],[x+8,y-14,z+9,6],[x-5,y-11,z+9,1]],9,5)
+    line(i%2?0x342828:hair,[[x-14,y+26,z-10,9],[x+4,y+7,z+1,10],[x+12,y-3,z+4,8],[x+7,y-9,z+6,5],[x-4,y-8,z+4,1]],9,5)
    }
    for(const d of sides)line(hair,[[67*d,230,68,11],[32*d,221,106,14],[20*d,200,114,9],[28*d,188,115,5],[43*d,193,107,.4]],9)
   }else if(driver){
@@ -375,13 +370,13 @@ export function tailor(role,detail=true,chapter=0){
    // a distinct profile in the frame with the radio log.
    for(const d of sides){
     line(0x84756b,[[94*d,120,32,6],[89*d,166,53,11],[70*d,196,71,15],[29*d,204,92,4]],10)
-    line(hair,[[0,88,121,4],[16*d,88,119,7],[30*d,83,113,8],[41*d,74,103,3]],6)
+
     for(let j=0;j<3;j++)line(0xa29385,[[d*(86+j*3),132,46-j*6,2],[d*(80+j*3),173,60-j*6,2],[d*(70+j*3),194,72-j*6,1]],2)
    }
    line(hair,[[-85,187,57,6],[-53,214,92,19],[8,227,97,26],[61,217,85,19],[90,166,42,6]],15,10)
    for(let i=0;i<11;i++){
     const x=i*10-56
-    line(i%3===0?0x6e6055:i%2?0x584b43:hair,[[x,203,107-abs(x)*.28,3],[x+12,222,103-abs(x)*.17,8],[x+26,249,80-abs(x)*.31,10],[x+27,262-.19*abs(x+23),28,10],[x+21,254-.18*abs(x+21),-35,8],[x+8,214,-91,4]],8,5)
+    line(i%3===0?0x6e6055:i%2?0x584b43:hair,[[x,203,104-abs(x)*.28,1],[x+12,222,101-abs(x)*.17,7],[x+26,246,77-abs(x)*.31,8],[x+27,261-.19*abs(x+23),28,7],[x+21,254-.18*abs(x+21),-35,8],[x+8,214,-91,4]],8,5)
    }
   }else if(guard){
    material=0
@@ -410,13 +405,17 @@ export function tailor(role,detail=true,chapter=0){
   }else if(worker){
    material=0
    loft(0xffad1f,[[180,123,143],[209,127,152],[254,112,127],[287,76,76],[297,1,1]],24)
-   loft(0xffbf21,[[173,143,172,19,.53],[182,146,179,21],[187,132,162,14],[188,118,143]],26)
+   loft(0xffbf21,[[173,134,168,19,.51],[182,138,171,21],[187,132,162,14],[188,118,143]],26)
    for(const d of sides){
-    line(0xffc746,[[48*d,221,-136],[48*d,279,-75],[48*d,291,0],[48*d,273,90],[48*d,210,144]],8)
+    line(0xffc746,[[48*d,221,-131,2],[48*d,279,-75],[48*d,291,0],[48*d,273,90],[48*d,210,137,2]],8)
     box(0x6b5432,128*d,198,0,13,20,31)
     line(0x292528,[[98*d,186,37],[109*d,149,27],[99*d,133,18]],6)
    }
-   box(light,0,222,146,54,25,6)
+   box(light,0,222,151,54,25,6)
+   if(detail){
+    box(0x403527,0,222,155,40,14,2)
+    for(const x of [-13,-5,5,12])box(light,x,222,156,3,8,2)
+   }
   }else if(passenger){
    for(const d of sides)line(0x857468,[[91*d,144,43,4],[85*d,175,57,9],[66*d,201,83,5],[27*d,211,101,1]],5)
   }else{
@@ -471,13 +470,13 @@ export function tailor(role,detail=true,chapter=0){
   const cloth=(color,rows,N=12)=>loft(color,rows,N,.91,(x,y,z,tone,k,a,j)=>{
    const fold=(j>1&&j<rows.length-2)?sin(a*2+j*.83):0
    const slash=fold*sin(4*a+.021*y)
-   const fit=color!==coat?1:clerk||long?.892:guard?.945:.97
-   vertex(x*fit*(1+.034*slash),y+fold*11,z*fit*(1+.044*slash),tone,k*(1+.11*slash-.06*fold))
+   const fit=color!==coat?.98:clerk||long?.872:guard?.94:.96
+   vertex(x*fit*(1+.037*slash),y+fold*12,z*fit*(1+.059*slash),tone,k*(1+.19*slash-.083*fold))
   })
   part('thigh'+d,()=>{
-   cloth(pants,[[-47,69,67],[0,101,111,0,.58],[84,101,106],[202,93,103],[315,82,88,0,.86],[352,89,93],[370,80,81,0,.72],[392,87,89],[418,81,83]],10)
+   cloth(pants,[[-47,64,66],[0,89,99,0,.58],[84,94,101],[202,93,103],[315,82,88,0,.86],[352,89,93],[370,80,81,0,.72],[392,87,89],[418,81,83]],10)
    oval(pants,0,423,0,82,83,86)
-   if(detail&&(worker||guard))loft(pants,[[164,109,114],[188,108,112]],12)
+   if(detail&&(worker||guard))loft(pants,[[164,99,104],[188,96,106]],12)
   })
   part('shin'+d,()=>{
    cloth(pants,[[-16,74,80],[12,82,87],[43,84,86],[59,78,82,0,.76],[85,89,97],[124,86,90],[254,71,76],[292,75,81],[308,66,74,0,.72],[331,74,77],[349,69,73,0,.75],[370,73,77]],10)
@@ -490,8 +489,8 @@ export function tailor(role,detail=true,chapter=0){
    if(detail)for(let j=0;j<4;j++)line(0x867460,[[-32,44-j*10,74+j*11],[32,45-j*10,74+j*11]],4)
   })
   part('arm'+d,()=>{
-   cloth(coat,[[-64,.1,.1],[-53,45,51],[-34,69,76],[0,80,89],[48,82,83],[116,81,85],[145,85,86],[160,76,77,0,.76],[177,81,81],[227,73,75,0,.89],[249,78,80],[264,69,69,0,.69],[286,73,76],[311,59,66],[335,36,41],[348,.1,.1]])
-   if(worker)loft(light,[[161,86,87],[203,84,84]],14)
+   cloth(coat,[[-79,.1,.1],[-64,53,59],[-41,78,86],[0,87,95],[48,84,89],[116,78,83],[145,85,86],[160,76,77,0,.76],[177,81,81],[227,73,75,0,.89],[249,78,80],[264,69,69,0,.69],[286,73,76],[311,59,66],[335,36,41],[348,.1,.1]])
+   if(worker)loft(light,[[161,86,88],[203,84,86]],14)
    else if(detail&&!clerk)loft(accent,[[126,78,80],[129,78,80]],12)
   })
   part('wrist'+d,()=>{
@@ -582,42 +581,61 @@ export function tailor(role,detail=true,chapter=0){
  g.setAttribute('garment',new T.BufferAttribute(Int16Array.from(coords),4))
  g.computeVertexNormals()
  g.boundingSphere=new T.Sphere(new V(0,1,0),1.46)
- return {p:g.attributes.position.array,n:g.attributes.normal.array,g,spans}
+ return {p:g.attributes.position.array,n:g.attributes.normal.array,g,spans,weights}
 }
 
 // The coordinates stay in the original pattern, so the fabric moves with the
 // wearer instead of drifting across it. Suppress the threads at a distance.
+const albedo={value:null},ready={value:false}
+function prepareAtlas(){
+ if(!albedo.value&&typeof Image!=='undefined'){
+  albedo.value=new T.TextureLoader().load(new URL('./characters49.webp',import.meta.url).href,
+   ()=>{ready.value=true})
+  albedo.value.colorSpace=T.SRGBColorSpace
+ }
+}
 function fabricShader(shader){
- shader.vertexShader='attribute vec4 garment;varying vec4 vGarment;\n'+shader.vertexShader.replace(
-  '#include <begin_vertex>','#include <begin_vertex>\n vGarment=garment;')
- shader.fragmentShader='varying vec4 vGarment;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.uniforms.portraitReady=ready
+ shader.uniforms.portraitMap=albedo
+ shader.vertexShader='uniform bool portraitReady; attribute vec4 garment;varying vec4 vGarment;\n'+shader.vertexShader.replace(
+  '#include <begin_vertex>','#include <begin_vertex>\n vGarment=garment;').replace('#include <project_vertex>',
+  '#include <project_vertex>\n if(portraitReady && garment.w < -3.5) gl_Position=vec4(0.,0.,2.,1.);')
+ shader.fragmentShader='uniform sampler2D portraitMap;uniform bool portraitReady;varying vec4 vGarment;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  #include <color_fragment>
+  if(portraitReady && vGarment.w < -2.5){
+   vec2 uv=vGarment.xy/28800.;
+   vec3 colour=texture2D(portraitMap,vec2(uv.x,1.-uv.y),-.67).rgb;
+   diffuseColor.rgb=mix(diffuseColor.rgb,colour,clamp(vGarment.z/2048.,0.,1.));
+  }`).replace('#include <opaque_fragment>',`
   vec2 yarn=vec2(vGarment.x+.48*vGarment.z,vGarment.y-.34*vGarment.z);
+  if(vGarment.w < -2.5)yarn=vec2(0.);
   float spread=max(length(fwidth(yarn)),.01);
   float edge=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
   float lightSide=smoothstep(-.7,.6,normal.y-.32*normal.x);
   float fibre=max(0.,vGarment.w);
-  float skin=1.-min(1.,abs(vGarment.w+1.));
-  float lock=max(0.,-1.-vGarment.w);
-  float weave=sin(.73*yarn.y+.4*yarn.x)*cos(.39*yarn.x-.26*yarn.y);
+  float skin=(vGarment.w < -2.5 || vGarment.w == -1.) ? 1. : 0.;
+  float lock=vGarment.w == -2. ? 1. : 0.;
+  float weave=sin(1.77*yarn.y+.51*yarn.x)*cos(1.57*yarn.x-.61*yarn.y);
   float relief=sin(yarn.y*.14+.03*yarn.x)*cos(yarn.x*.09-.02*yarn.y);
-  outgoingLight*=1.+fibre*(.17*weave*(1.-smoothstep(2.,8.,spread))+.066*relief*(1.-smoothstep(12.,30.,spread)));
+  outgoingLight*=1.+fibre*(.115*weave*(1.-smoothstep(.8,3.,spread))+.035*relief*(1.-smoothstep(8.,24.,spread)));
   outgoingLight+=vec3(.068,.083,.102)*edge*edge*lightSide*(.48+.52*fibre);
   // Warm transmission at thin facial contours. Garments keep a cooler
   // grazing sheen, strongest on the shoulders under the sky or window.
   // Soft, warm fill on faces. Subdue the white plastic highlight of
   // the base Phong material on textiles and split the sheen in the hair.
-  outgoingLight-=.64*(fibre+skin)*(reflectedLight.directSpecular+reflectedLight.indirectSpecular);
+  outgoingLight-=(.69*(fibre+skin)+.73*lock)*(reflectedLight.directSpecular+reflectedLight.indirectSpecular);
   outgoingLight+=skin*diffuseColor.rgb*vec3(.158,.097,.074);
-  float comb=sin(.56*yarn.x+.082*yarn.y+1.65*relief);
-  outgoingLight+=lock*diffuseColor.rgb*lightSide*(.29+.26*comb*(1.-smoothstep(3.,10.,spread)));
-  outgoingLight+=skin*vec3(.14,.061,.035)*lightSide*edge*edge;
+  float comb=sin(1.48*yarn.x+.183*yarn.y+2.85*relief);
+  outgoingLight+=lock*diffuseColor.rgb*lightSide*(.17+.26*comb*(1.-smoothstep(.91,4.,spread)));
+  outgoingLight+=skin*vec3(.064,.03,.016)*lightSide*edge*edge;
   outgoingLight+=fibre*vec3(.026,.034,.047)*lightSide*pow(edge,3.);
-  outgoingLight*=1.+skin*.048*relief*(1.-smoothstep(2.,9.,spread));
+  outgoingLight*=1.+skin*.019*relief*(1.-smoothstep(2.,9.,spread));
   #include <opaque_fragment>`)
 }
 export function wardrobe(){
+ prepareAtlas()
  const material=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:24,specular:0x17191d})
  material.onBeforeCompile=fabricShader
- material.customProgramCacheKey=()=>'fabric47'
+ material.customProgramCacheKey=()=>'fabric49'
  return material
 }

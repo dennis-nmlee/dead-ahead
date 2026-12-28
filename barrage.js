@@ -2,7 +2,7 @@
 // surface colour. Joining stations bakes the bevels, ducts and optics into the
 // same vertex-colour batches that draw the level, also on the CPU renderer.
 import * as T from './three.js'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 const rigs=new WeakMap()
 const clamp=x=>Math.min(1,Math.max(0,x))
 const tau=Math.PI*2

@@ -1,9 +1,9 @@
-import {postalCase} from './continuity46.js?v=48'
+import {postalCase} from './continuity46.js?v=49'
 // Ostra, from the cargo apron to the outer buoy. All distances in metres.
 // The flight, the chase and the rescue share one lens and one world clock.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=48'
-import {actor,perform} from './actors43.js?v=48'
+import {Block,prop} from './graphics.js?v=49'
+import {actor,perform} from './actors43.js?v=49'
 import {clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)
 const rust=0xc95026,steel=0x435362,coal=0x182938,cream=0xfff1c2,yellow=0xffc02d,seafoam=0x66f6ec

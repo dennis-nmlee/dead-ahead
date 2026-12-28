@@ -58,7 +58,7 @@ export function rims(w,lite){
  }
 }
 // A separate helmet shell, rubber skirt, visor and twin air intakes.
-export function rider(b,lite){
+export function rider(b,lite,head,limbs){
  form(b,[[.84,.035,.07,-.1],[.87,.146,.185,-.127],[1.036,.162,.192,-.12],[1.25,.166,.201,-.047],[1.38,.152,.234,.006],[1.45,.09,.112,.049],[1.47,.023,.041,.05]],orange)
  form(b,[[.91,.16,.192,-.13],[.99,.172,.199,-.124],[1.003,.157,.19,-.118]],iron)
  for(const y of [1.072,1.129]){
@@ -66,33 +66,35 @@ export function rider(b,lite){
   form(b,[[y,.17,.203,x],[y+.027,.17,.203,x+.009]],ivory)
  }
  tube(b,.06,1.392,0,.112,1.55,0,.119,rubber)
- form(b,[[1.44,.065,.075,.12],[1.46,.16,.158,.107],[1.565,.213,.194,.12],[1.686,.215,.201,.111],[1.79,.179,.174,.115],[1.85,.116,.112,.115],[1.88,.002,.002,.115]],ivory,20)
- form(b,[[1.461,.163,.159,.108],[1.493,.178,.177,.112]],black,20)
- form(b,[[1.698,.219,.204,.111],[1.734,.211,.201,.111],[1.768,.195,.189,.114]],orange,20)
- form(b,[[1.663,.221,.205,.112],[1.68,.22,.204,.111]],rubber,20)
- ball(b,.22,1.654,0,.351,.219,.413,0x172739)
- b.box(-.108,1.62,0,.018,.04,.119,rubber)
- b.box(-.119,1.621,0,.012,.018,.071,silver)
+ form(head,[[1.44,.065,.075,.12],[1.46,.16,.158,.107],[1.565,.213,.194,.12],[1.686,.215,.201,.111],[1.79,.179,.174,.115],[1.85,.116,.112,.115],[1.88,.002,.002,.115]],ivory,20)
+ form(head,[[1.461,.163,.159,.108],[1.493,.178,.177,.112]],black,20)
+ form(head,[[1.698,.219,.204,.111],[1.734,.211,.201,.111],[1.768,.195,.189,.114]],orange,20)
+ form(head,[[1.663,.221,.205,.112],[1.68,.22,.204,.111]],rubber,20)
+ ball(head,.22,1.654,0,.351,.219,.413,0x172739)
+ head.box(-.108,1.62,0,.018,.04,.119,rubber)
+ head.box(-.119,1.621,0,.012,.018,.071,silver)
  for(const s of sides){
   const Z=s*.203
-  tube(b,.085,1.659,Z,.085,1.659,Z+s*.015,.032,iron)
-  tube(b,.085,1.659,Z,.085,1.659,Z+s*.017,.011,chrome)
-  b.rod(-.048,1.798,.121*s,.26,1.798,.121*s,.024,iron,.022)
+  tube(head,.085,1.659,Z,.085,1.659,Z+s*.015,.032,iron)
+  tube(head,.085,1.659,Z,.085,1.659,Z+s*.017,.011,chrome)
+  head.rod(-.048,1.798,.121*s,.26,1.798,.121*s,.024,iron,.022)
   // Cloth and reflective tape follow the elbows and knees.
   tube(b,-.121,.931,s*.136,.15,.697,s*.209,.109,iron)
   ball(b,.143,.694,.211*s,.228,.241,.19,slate)
   tube(b,.141,.682,s*.209,-.133,.352,.226*s,.088,rubber)
   b.ball(-.071,.324,.225*s,.386,.175,.171,black,true)
   b.box(-.079,.26,s*.23,.328,.04,.156,iron)
-  tube(b,.014,1.368,.18*s,.13,1.141,s*.293,.091,orange)
-  ball(b,.017,1.358,s*.189,.201,.196,.175,orange)
-  tube(b,.07,1.26,.231*s,.09,1.218,.252*s,.095,ivory)
-  tube(b,.128,1.138,.29*s,.403,1.176,.29*s,.068,rubber)
-  b.ball(.131,1.14,.295*s,.165,.165,.144,iron,true)
-  b.ball(.426,1.17,.29*s,.161,.14,.115,rubber,true)
+  const {upper,lower}=limbs.get(s)
+  tube(upper,.014,1.368,.18*s,.13,1.141,s*.293,.091,orange)
+  ball(upper,.017,1.358,s*.189,.201,.196,.175,orange)
+  tube(upper,.07,1.26,.231*s,.09,1.218,.252*s,.095,ivory)
+  tube(lower,.128,1.138,.29*s,.403,1.176,.29*s,.068,rubber)
+  lower.ball(.131,1.14,.295*s,.165,.165,.144,iron,true)
+  lower.ball(.426,1.17,.29*s,.161,.14,.115,rubber,true)
+  for(let i=0;i<4;i++)lower.box(.431,1.164,s*.29+.022*i-.034,.129,.056,.018,slate)
   b.rod(.11,1.408,s*.126,-.146,1.31,s*.126,.051,rubber)
   b.rod(-.147,1.31,s*.126,-.263,1.01,s*.125,.04,rubber)
-  if(!lite)for(let j=0;j<3;j++)b.box(.378,1.7-j*.013,.044*s,.009,.005,.056,silver)
+  if(!lite)for(let j=0;j<3;j++)head.box(.378,1.7-j*.013,.044*s,.009,.005,.056,silver)
  }
 }
 export function mechanics(b,lite){
@@ -362,30 +364,52 @@ export function shopfront(b,x,z,paint){
   }
  }
 }
-// Interior trim, wainscot, books, textile borders and ceiling rose.
-export function parlour(b,p){
+// A blue iron arcade runs straight from the park balcony to the quay.
+// The upper terrace and public benches stand open at both ends.
+export function loggia(b,p,low){
+ const centre=-4.3,paint=0x166890,sky=0x43a7db
+ p.box(centre,5.013,-133.54,8.32,.026,11.41,0xe3c49b,15)
  for(const s of sides){
-  const x=-4.281+4.131*s
-  p.box(x,8.103,-133.489,.13,2.763,10.85,0xffffeb,15)
-  for(let j=0;j<6;j++){
-   const z=-138.028+j*1.783
-   for(const y of [5.47,6.676])b.box(x-s*.128,y,z,.042,.05,1.531,brass)
-   for(const k of sides)b.box(x-s*.128,6.08,z+k*.713,.042,1.14,.035,brass)
+  const x=centre+3.74*s
+  for(let i=0;i<4;i++){
+   const z=-127.65-3.81*i
+   b.post(x,7.14,z,.17,4.28,paint)
+   b.post(x,5.33,z,.271,.62,iron)
+   b.post(x,5.68,z,.217,.088,brass)
+   b.post(x,8.799,z,.246,.19,brass)
+   b.box(x,9.14,z,.74,.52,.54,paint)
+   b.rod(x,7.99,z,x-s*1.38,9.217,z,.148,paint)
+   b.rod(x,8.27,z,x-s*1.1,9.214,z,.049,sky)
+   const a=x-s*.54
+   b.rod(x,7.62,z,a,7.62,z,.073,iron)
+   b.post(a,7.327,z,.176,.455,ivory)
+   for(const y of [7.068,7.57])b.post(a,y,z,.232,.062,iron)
   }
-  for(let k=0;k<31;k++)b.box(-4.669+s*1.879,5.058,-135.862+k*.15,.106,.008,.039,k%2?0xe9a946:ivory)
-  for(let k=0;k<26;k++)b.box(-6.546+k*.15,5.058,-133.599+s*2.32,.022,.008,.119,ivory)
+  for(const h of [5.124,6.076])b.box(x,h,-133.4,.094,.098,11.4,paint)
+  for(let i=0;i<36;i++)b.box(x,5.61,-127.81-i*.32,.051,.912,.061,iron)
+  b.box(centre+s*2.34,5.034,-133.45,.23,.013,11.04,paint)
+  b.box(centre+s*2.16,5.034,-133.45,.054,.013,11.04,brass)
+  p.add('bench',x-s*.76,5.043,-133.33,-s*pi/2)
+  for(const z of [-129.22,-137.27])p.add('planter',x-s*.77,5.04,z,0,1.2)
+  for(let i=0;i<9;i++){
+   const a=centre+s*(.2+i*.393)
+   b.rod(a,9.29,-127.78,a,8.684,-125.123,.396,i%2?ivory:sky,.109)
+   b.box(a,8.568,-125.12,.395,.226,.089,i%2?ivory:sky)
+  }
  }
- p.box(-6.081,5.752,-133.49,1.032,.094,1.035,ivory,13)
- for(let y=0;y<5;y++)for(let i=0;i<18;i++)b.box(-.935,5.571+y*.671,-133.477+i*.17,.017,.026,.095,brass)
- for(let k=0;k<5;k++){
-  const Z=-133.23+(k-2)*.597
-  b.box(-7.294,5.495,Z,.996,.221,.563,0x903d2d)
-  b.box(-7.253,5.546,Z,1.001,.022,.567,0xdbad7a)
+ for(let i=0;i<4;i++){
+  const z=-127.65-3.81*i
+  b.box(centre,9.212,z,7.73,.285,.192,paint)
+  b.box(centre,9.071,z,7.73,.041,.216,brass)
+  if(low)continue
+  for(let j=0;j<20;j++){
+   const x=centre+(j-9.5)*.39
+   b.box(x,9.279,z,.16,.162,.226,sky)
+  }
  }
- b.post(-3.87,9.369,-133.46,.512,.135,ivory)
- b.post(-3.87,8.267,-133.46,.532,.057,brass)
- b.post(-3.87,8.669,-133.46,.532,.052,brass)
- for(let i=0;i<28;i++)b.box(-3.87+.521*sin(pi*i/14),8.466,-133.46+.521*cos(pi*i/14),.016,.382,.017,0xe59b5f)
+ // Public promenade rail at the river end.
+ for(let i=0;i<25;i++)b.box(centre+(i-12)*.301,5.475,-139.26,.042,.91,.042,iron)
+ b.box(centre,5.932,-139.26,7.54,.083,.086,brass)
 }
 
 // Dappled foliage shells. Crossed sprays add the fine tips of branches
@@ -478,4 +502,79 @@ export function street(asphalt,parent){
   }
  }
  group.children[0].material=streetMaterial
+}
+
+// A shallow-draught survey launch sits low enough to pass the stone bridge.
+// Bow points down -X. Assemble the chines, rub rail and sheer from the same
+// stations so their curves meet at the stem even on the compact renderer.
+export function launch(b,low){
+ const sections=[[-4.17,.025,1.22],[-3.68,.58,1.08],[-2.92,.99,.96],[-1.84,1.16,.88],[.58,1.2,.81],[2.06,1.12,.803],[3.28,.98,.84]]
+ const edge=(side,level,beam)=>sections.map(([x,w,y])=>[x,y*level,w*side*beam])
+ function strip(a,d,c){
+  const p=[]
+  for(let i=1;i<a.length;i++)p.push(...a[i-1],...a[i],...d[i],...a[i-1],...d[i],...d[i-1])
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  g.computeVertexNormals()
+  b.add(g,0,0,0,1,1,1,c)
+ }
+ strip(edge(-1,1,1),edge(1,1,1),ivory)
+ for(const s of sides){
+  const rim=edge(s,1,1),rail=edge(s,.869,1.02),liner=edge(s,.811,1.015),boot=edge(s,.31,.93)
+  strip(rim,rail,black);strip(rail,liner,ivory)
+  strip(liner,boot,orange);strip(boot,edge(s,-.33,.65),0x17364b)
+  for(let j=0;j<4;j++){
+   const [x,y,z]=rim[j],[u,v,w]=rim[j+1]
+   b.rod(x,y+.37,z,u,v+.37,w,.041,chrome)
+   b.rod(x,y,z,x,y+.37,z,.034,silver)
+  }
+  b.rod(-2.09,.86,s*.884,-1.45,1.95,s*.82,.085,ivory)
+  b.rod(-1.45,1.95,s*.82,.94,1.992,s*.843,.091,ivory)
+  b.rod(.94,1.99,s*.84,1.24,.88,s*.89,.104,ivory)
+  b.rod(-1.34,1.94,s*.67,-.14,2.52,s*.54,.063,slate)
+  b.box(-.29,1.25,s*.86,2.46,.49,.07,petrol)
+  b.box(-.29,1.37,s*.902,2.32,.051,.038,ivory)
+  b.box(-1.31,2.046,s*.74,.26,.13,.162,s>0?red:0x17ee9c,true)
+  // Deck crew silhouetted under a canvas roof.
+  const z=s*.426
+  b.ball(-.34,1.39,z,.429,.681,.45,amber,true)
+  b.ball(-.46,1.708,z,.27,.329,.249,0xbb7855,true)
+  b.ball(-.49,1.828,z,.355,.144,.311,ivory,true)
+  b.rod(-.39,1.515,z,-.94,1.258,z,.149,slate)
+  b.box(-.608,1.76,z,.049,.056,.238,black)
+  b.box(2.78,.995,s*.66,.65,.47,.416,slate)
+  if(!low)for(let i=0;i<3;i++){
+   const x=.02+i*.987
+   b.rod(x,1.09,s*1.04,x,.66,s*1.16,.033,ivory)
+   b.ball(x,.601,s*1.179,.181,.466,.22,rubber,true)
+  }
+ }
+ b.box(-.46,1.97,0,2.98,.115,1.89,ivory)
+ b.box(-.46,2.039,0,2.89,.037,1.79,petrol)
+ b.box(-1.78,1.11,0,.61,.44,1.74,ivory)
+ b.box(-1.98,1.299,0,.28,.067,1.65,iron)
+ b.rod(-2.07,1.287,0,-1.56,1.92,0,.057,iron)
+ b.box(-1.984,1.887,0,.109,.118,.89,black)
+ for(let i=0;i<7;i++)b.box(-2.04,1.888,(i-3)*.119,.053,.088,.074,ivory,true)
+ b.post(-.14,2.372,0,.071,.747,iron)
+ b.post(-.14,2.754,0,.115,.145,amber)
+ b.box(-.14,2.577,0,.16,.11,1.42,ivory)
+ b.post(1.644,1.784,0,.042,1.94,silver)
+ b.box(1.957,2.425,0,.624,.449,.031,orange)
+ b.box(1.975,2.423,0,.146,.455,.045,ivory)
+ b.box(2.931,.593,0,.71,.9,1.97,iron)
+ b.box(3.428,.47,0,.464,.911,.793,rubber)
+ b.box(3.428,.778,0,.488,.069,.826,silver)
+}
+// Hinged gull wings with tapered cuffs and individual dark primary tips.
+export function gull(body,wing,s){
+ if(s<0){
+  body.ball(0,0,0,.215,.195,.589,ivory,true)
+  body.ball(0,.063,-.251,.15,.153,.189,ivory,true)
+  body.rod(0,.042,-.293,0,.033,-.472,.043,amber)
+  body.rod(0,-.007,.181,0,.059,.403,.205,0xcdd2d2,.045)
+ }
+ wing.rod(0,0,0,s*.32,.161,-.025,.055,ivory,.24)
+ wing.rod(s*.32,.161,-.025,s*.57,.121,.012,.047,0xe8e8da,.192)
+ for(let i=0;i<4;i++)wing.rod(s*.517,.129,.085-.045*i,s*(.65+.054*i),.043-.026*i,.194-.044*i,.024,i<2?slate:iron,.067)
 }

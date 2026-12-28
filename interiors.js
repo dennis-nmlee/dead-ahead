@@ -1,11 +1,12 @@
-import {machineRoom} from './sets45.js?v=48'
+import {railTime,vault} from './train49.js?v=49'
+import {machineRoom} from './sets45.js?v=49'
 import {point,amp} from './routes.js?v=36'
 
 // Metres. The train body stays in the camera's reference frame. A periodic
 // landscape moves past the observation windows. The rows have distinct depths.
 export function railView(group,t,reduce){
  for(const child of group.children){
-  if(child.userData.rails) child.position.z=reduce?0:(t*22)%child.userData.rails
+  if(child.userData.rails) child.position.z=reduce?0:(railTime(t)*22)%child.userData.rails
  }
 }
 const sides=[-1,1], turn=Math.PI/2
@@ -18,6 +19,9 @@ const works=['OSTRA  /  01','RECORDS','COPY  /  03','EXIT   ↑','DISPATCH']
 const bank=['VARDA','DATA   2','ARCHIVE','AUDIT   4','EXPORT']
 export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
  const rail=m===4, lodge=m===3, plant=m===6, office=m===10
+ // The fixed bulkhead at 16.32 m closes this compartment. Beyond it
+ // neither the lens nor the actors enter the next coach.
+ if(rail&&i>2)return
  // Lobby, approach, two furnished islands, exit. Never repeat islands beyond the merge.
  const k=i<0?8:i>4?0:[0,1,4,5,8][i], full=k===4||k===5, nose=k===0||k===8
  const h=rail?2.93:plant?8.8:lodge?[6.25,4.65,5.7,4.45,5.5][j]:[4.6,3.75,4.2,3.62,4.5][j]
@@ -502,5 +506,6 @@ export function interior({m,i,b,a,L,j,x,z,pick,box,add,road}){
   const outside=scenery.finish()
   outside.userData.rails=L
   b.group.add(outside)
+  if(i===0||i===1)vault(b,z,L,i)
  }
 }

@@ -1,11 +1,11 @@
-import {postalCase} from './continuity46.js?v=48'
-import {fareCopy,croppedCopy} from './sets44.js?v=48'
+import {postalCase} from './continuity46.js?v=49'
+import {fareCopy,croppedCopy} from './sets44.js?v=49'
 // Senda. Camera positions are measured from the launch's stern. The free
 // end of the towline is the same piece of gear from first catch to handover.
 import * as T from './three.js'
-import {prop,Block} from './graphics.js?v=48'
+import {prop,Block} from './graphics.js?v=49'
 import {clamp,ease,rand} from './routes.js?v=36'
-import {actor,perform} from './actors43.js?v=48'
+import {actor,perform} from './actors43.js?v=49'
 import {compact} from './quality45.js?v=48'
 import {reflectable,reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=48'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)
@@ -247,6 +247,15 @@ function stern(scene){
  wallet.box(0,.346,0,.583,.047,.211,0x132c37)
  wallet.box(0,.132,.112,.29,.108,.008,0xf3ca66)
  if(typeof document!=='undefined')wallet.plane('36-048',0,.132,.12,.263)
+ // The webbing ends at the snap hooked by the hawser. The loop and
+ // reinforcement follow the pouch throughout both choices.
+ for(const x of [.035,.191]){
+  wallet.box(x,.277,.134,.026,.243,.023,0x924427,11)
+  wallet.box(x,.356,.144,.036,.049,.017,0xb1aca3,7)
+  for(const y of [.345,.367])wallet.box(x,y,.154,.009,.009,.005,0x394149)
+ }
+ wallet.box(.113,.4,.144,.181,.029,.024,0xec9629,11)
+ wallet.box(.115,.4,.145,.095,.035,.029,0x54321e,11)
  const bag=mount(papers,wallet.finish(),-.32,1,.231)
  const shade=new T.Mesh(new T.PlaneGeometry(.622,.313),new T.MeshBasicMaterial({color:0x1b120b,transparent:true,opacity:.59,depthWrite:false}))
  shade.rotation.x=-pi/2;shade.position.set(-.32,1.003,.23)

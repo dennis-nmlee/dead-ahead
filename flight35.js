@@ -1,9 +1,9 @@
 // Dispatch survey fleet. All positions and dimensions are metres in the
 // level. The camera only enters the calculation when launching a pulse.
 import * as T from './three.js'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 import {at,height,speeds,clamp,ease} from './routes.js?v=36'
-import {sway} from './chase.js?v=48'
+import {sway} from './chase.js?v=49'
 
 const noPick=()=>{}
 const V=T.Vector3, rigs=new WeakMap(), sides=[-1,1], tau=Math.PI*2

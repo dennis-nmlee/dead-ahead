@@ -3,7 +3,7 @@ import {radiance,power} from './stream45.js?v=48'
 // The waterline sits at y=0 and the promenade at 3.3. One indexed batch
 // carries the fixed outfitting, deckhouse glazing and formed hull plates.
 import * as T from './three.js'
-import {prop} from './graphics.js?v=48'
+import {prop} from './graphics.js?v=49'
 const {PI:pi,cos,sin}=Math,V=T.Vector3,M=T.Matrix4
 const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,8,1,true)
 const circle=new T.CylinderGeometry(1,1,1,16),orb=new T.SphereGeometry(1,12,7)

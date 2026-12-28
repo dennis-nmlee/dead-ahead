@@ -1,12 +1,12 @@
 import {finalProbe} from './stream45.js?v=48'
 import {compact} from './quality45.js?v=48'
 import {reflectionUniforms,reflectable,lookingGlass,ripple45} from './water45.js?v=48'
-import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=48'
-import {actor,perform,ensemble} from './actors43.js?v=48'
+import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=49'
+import {actor,perform,ensemble} from './actors43.js?v=49'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=48'
+import {Block,prop,release} from './graphics.js?v=49'
 import {ease,clamp,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,{cos,sin,abs}=Math
 const sides=[-1,1], steel=0x536879, oil=0x142836, brass=0xffbb45, ice=0xe8ebdb, rust=0xeb5b38
@@ -370,7 +370,7 @@ function view(h,t,aspect,reduce){
  // Match the approach to the very same lamp in the verdict. Track
  // the order for a beat before pulling out along each ending's own arc.
  const until=(casts[h.id]===Infinity?1.5:casts[h.id]||0)
- const hold=h.id<0?gate(25.1,30,t):1-gate(until+.7,until+7.7,t)
+ const hold=h.id<0?gate(20.1,24.9,t):1-gate(until+.7,until+7.7,t)
  // Keep the officer and all three lenses above the portrait caption,
  // or together on the left of the landscape verdict panel.
  const portrait=aspect<1

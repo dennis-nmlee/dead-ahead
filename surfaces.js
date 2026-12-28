@@ -1,5 +1,6 @@
 import {radiance,power,streaming} from './stream45.js?v=48'
 import {compact} from './quality45.js?v=48'
+import {microFinish} from './patina49.js?v=49'
 import {ShaderChunk} from './three.js'
 // Distances in metres covered by one repeat. A facade spans five to six
 // floors. Service finishes keep the same scale across unequal wall sections.
@@ -118,17 +119,19 @@ function finish(i,c,n){
 // Per-material finishes in a single draw. Distances to actual face borders
 // create subpixel edge glints and camera-dependent reflections on metal.
 // Keep the stroke thin and fade it on distant faces to avoid scintillation.
-export function finishShader(shader){
+export function finishShader(shader,tile){
  shader.uniforms.roomMap45=radiance;shader.uniforms.roomPower45=power
  const cheap=compact()
+ const cast=tile===-1
+ if(cast)shader.uniforms.wear49={value:microFinish()}
  const normalizeFinish=streaming()?' vFinish.z*=1.428571;':''
- shader.vertexShader='attribute vec4 finish; varying vec4 vFinish;\n'+shader.vertexShader.replace(
-  '#include <begin_vertex>','#include <begin_vertex>\n vFinish=finish;'+normalizeFinish)
+ shader.vertexShader=(cast?'varying vec2 stock49;\n':'')+'attribute vec4 finish; varying vec4 vFinish;\n'+shader.vertexShader.replace(
+  '#include <begin_vertex>','#include <begin_vertex>\n vFinish=finish;'+normalizeFinish+(cast?' stock49=uv;':''))
  const relief=ShaderChunk.normal_fragment_maps.replace(
   'mapN.xy *= normalScale;',`smooth45=mapN.z*.5+.5;
    mapN.z=sqrt(max(.08,1.-dot(mapN.xy,mapN.xy)));
    mapN.xy *= normalScale;`)
- shader.fragmentShader='uniform sampler2D roomMap45; uniform float roomPower45; varying vec4 vFinish;\n'+shader.fragmentShader
+ shader.fragmentShader=(cast?'uniform sampler2D wear49; varying vec2 stock49;\n':'')+'uniform sampler2D roomMap45; uniform float roomPower45; varying vec4 vFinish;\n'+shader.fragmentShader
   .replace('#include <normal_fragment_maps>','float smooth45=.54;\n'+relief)
   .replace('#include <opaque_fragment>',`
    vec2 grad=max(fwidth(vFinish.xy),vec2(.000001));
@@ -149,9 +152,25 @@ export function finishShader(shader){
    reflected45*=reflected45;
    reflected45=min(vec3(2.4),reflected45/max(1.-reflected45,vec3(.09)));
    sheen=mix(sheen,.22*sheen+.94*reflected45,roomPower45);
-   outgoingLight+=finish45*sheen*(.17+.66*fresnel*fresnel);
+   // Dark gaskets, bare metal and glass take light differently. Keep
+   // oxidised speckle out of backlit labels. No screen-space noise.
+   ${cast?`
+   vec3 mark49=texture2D(wear49,stock49).rgb;
+   float patina=(mark49.r-.5)*.49+(mark49.g-.5)*.175;
+   float cut49=mark49.b*(1.-vFinish.w);
+   float metal49=smoothstep(.36,.92,vFinish.z);
+   outgoingLight*=1.+patina-.32*cut49;
+   outgoingLight+=cut49*mix(vec3(.028,.023,.016),vec3(.18,.21,.23),metal49);
+   finish45*=.92+patina*2.6-.48*cut49;
+   float reflectedHorizon=1.-smoothstep(.02,.48,abs(D.y-.085+.045*patina));
+   sheen+=metal49*(vec3(.088,.126,.144)*reflectedHorizon+smoothstep(.81,.94,reflectedHorizon)*vec3(.19,.158,.107));
+   `:''}
+   outgoingLight+=finish45*sheen*(.15+.8*fresnel*fresnel);
    outgoingLight+=vFinish.w*diffuseColor.rgb*.94;
-   outgoingLight+=rim*vec3(.036,.046,.058)*(.64+vFinish.z)*clamp(normal.y*.47+.67,.22,1.);
+   vec3 worldN=inverseTransformDirection(normal,viewMatrix);
+   float graze=clamp(.63*worldN.y-.19*worldN.x+.59,.16,1.);
+   outgoingLight*=.90+.10*graze;
+   outgoingLight+=rim*vec3(.044,.049,.056)*(.38+vFinish.z)*graze;
    // Wide shoulder on intense direct highlights. Preserve warm lamps.
    outgoingLight=outgoingLight*(1.04+.05*smooth45)/(1.+.14*outgoingLight);
    #include <opaque_fragment>`)

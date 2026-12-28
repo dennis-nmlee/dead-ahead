@@ -1,6 +1,6 @@
 // The close lens shows a recorded reaction while the physical set stays loaded.
 // Only the paper extracts are screen-space. Slips use the 3D picking rays.
-import {inkPath} from './continuity46.js?v=48'
+import {inkPath} from './continuity46.js?v=49'
 export const cast=[3,4,8,10]
 const portraits=['0% 0%','100% 0%','0% 100%','100% 100%']
 export const irenaInk48=[[-61,48],[-53,40],[-30,38],[-39,46],[-52,69],[-64,67],[-48,60],[-36,57],[-30,49],[-33,58],[-24,48],[-20,54],[-12,50],[-17,48],[-22,55],[-18,59],[-9,58],[-1,47],[-6,58],[6,47],[6,56],[11,58],[20,47],[26,48],[18,58],[14,54],[25,48],[23,57],[37,56],[52,53],[23,62],[-28,68],[-39,65],[14,65],[60,69]]
@@ -96,7 +96,7 @@ export function investigation(hud){
    const label=(a,b)=>'<div class="clip47"><small>'+t(a)+'</small>'+b+'</div>'
    if(photo)body=face
    else if(m===7){
-    body=label('Painter’s copy|油漆工存根|髹油師傅張底單','<b>36-048</b>')
+    body=label('Painter’s shift ended|油漆工收工|髹油師傅收工','<b>'+t('Ostra · 13:40|奥斯特拉 · 13:40|奧斯特拉 · 13:40')+'</b>')
    }else if(m===3){
     body=label('ON TRAIN   /   BELLAC|火车行程   /   贝拉克|搭火車   /   貝勒','<b>19:15　→　19:50</b><i>'+t('Irena’s train ticket|伊雷娜的火车票|伊蓮娜張火車飛')+'</i>')
    }else if(m===4){

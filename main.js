@@ -1,29 +1,30 @@
-import {response48,messages48} from './narration38.js?v=48'
-import {filing} from './case48.js?v=48'
-import {investigation,cast,markPair,signature} from './inquiry47.js?v=48'
+import {hearingPair} from './hearing49.js?v=49'
+import {response48,messages48} from './narration38.js?v=49'
+import {filing} from './case48.js?v=49'
+import {investigation,cast,markPair,signature} from './inquiry47.js?v=49'
 import {secondShot,startStream} from './stream45.js?v=48'
 import {compact,selectQuality} from './quality45.js?v=48'
 import {airReply} from './rhythm43.js?v=48'
-import {witness} from './witness41.js?v=41'
-import {printFrame} from './focus40.js?v=46'
-import {routeDelta,extraDelta} from './tempo40.js?v=48'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=48'
-import {harbour,clearHarbour} from './harbour39.js?v=48'
-import {approach,clearApproach} from './approaches39.js?v=48'
-import {objects,clearObjects} from './objects39.js?v=48'
-import {createNarration,enabled} from './narration38.js?v=48'
-import {words} from './words38.js?v=38'
+import {witness} from './witness41.js?v=49'
+import {printFrame} from './focus40.js?v=49'
+import {routeDelta,extraDelta} from './tempo40.js?v=49'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=49'
+import {harbour,clearHarbour} from './harbour39.js?v=49'
+import {approach,clearApproach} from './approaches39.js?v=49'
+import {objects,clearObjects} from './objects39.js?v=49'
+import {createNarration,enabled} from './narration38.js?v=49'
+import {words} from './words38.js?v=49'
 import {display,radio} from './direction36.js?v=46'
-import {pick} from './picking.js?v=36'
-import {evidence,presentPaper} from './evidence.js?v=48'
-import {story,endings,choices,clues} from './story.js?v=48'
+import {pick,project} from './picking.js?v=36'
+import {evidence,presentPaper} from './evidence.js?v=49'
+import {story,endings,choices,clues} from './story.js?v=49'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
-import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=48'
-import {hitTest} from './encounters.js?v=48'
-import {ui,num,lang} from './ui.js?v=48'
-import {sound} from './audio.js?v=48'
-import {World} from './world.js?v=48'
+import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=49'
+import {hitTest} from './encounters.js?v=49'
+import {ui,num,lang} from './ui.js?v=49'
+import {sound} from './audio.js?v=49'
+import {World} from './world.js?v=49'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -417,7 +418,7 @@ function notice(v,fx,pan=0){
 }
 const verdict=[
  'U48 in sight|已找到 U48|見到 U48','Braking|已刹车|收掣喇',
- '', 'Vale heard you|韦尔听见了|韋爾聽到喇', 'Witness ready|见证人在场|有人見證',
+ '', 'Vale heard you|韦尔听见了|韋爾聽到喇', 'Seal intact|封条完整|封條完好',
  'Original found|找到原件|搵到正本','','Lane clear|道路畅通|條路通咗',
  'Boarding now|正在上车|上緊車','Out of sight|已避开视线|避開咗','','Gate opening|闸门开启|開閘'
 ]
@@ -426,7 +427,7 @@ const response46=[
  ['Crew warned. Pilar’s daughter kept a copy.|已通知工友，皮拉尔的女儿留了存根。|通知咗工友，皮拉爾個女有底單。','Flight logged|航班已记录|記低咗航班'],
  ['Raft marked for rescue|已标出救生筏|標好救生筏','Seal filmed. Eno still needs help.|拍到封条，埃诺还在水里。|影到封條，埃諾仲喺水度。'],
  ['Clerk warned|已提醒前台|提咗前台','Vale’s entry saved|已保存韦尔的登记|影低咗韋爾嘅紀錄'],
- ['Guard safe. He’ll witness it.|扶住了，他愿意见证。|扶穩咗，佢肯做證。','Stamp safe. He caught the strap.|保住印章。他抓住了拉环。|個印冇事，佢捉實咗吊環。'],
+ ['He’ll swear the seal was intact.|他愿意证明封条完好。|佢肯做證，封條冇拆過。','Stamp saved before the ink runs.|趁墨迹未晕开盖好印。|趁啲墨未化開，蓋好個印。'],
  ['Tow attached|已接上拖绳|扣好拖纜','Copy dry. Patrol takes the skiff.|存根没湿。巡逻艇来接应。|底單冇濕。巡邏艇嚟接手。'],
  null,['Coach clear|大巴通过了|旅巴過咗彎','Trip log saved|行车记录已存|留低咗行車紀錄'],
  ['Family together|一家人同车|一家人一架車','Crew recorded. He wants privacy.|集体证言已存。他想私下谈。|錄低工友嘅證言。佢想私下講。'],
@@ -443,6 +444,7 @@ function result(e,p,ok){
  }
  if(e.id===7&&idx===11)return p.side?'Open hearing|公开听证|公開聆訊':'Names sealed|姓名保密|姓名保密'
  if(e.id===7)return response46[idx]?.[p.side]||choices[idx][p.side]
+ if(e.id===5&&idx===7)return 'Coach in sight. Driver sends the list.|司机回了信号，发来名单。|司機覆燈，傳咗份名單。'
  if(e.id===5&&idx===10)return 'Vale moved the signatures|韦尔转存了签名|韋爾搬咗啲簽名'
  if(e.id===5)return idx===1?'LU 407 · Connected|LU 407 · 已接通|LU 407 · 駁通咗':clues[idx]
  if(e.id===10)return 'Crew sent the line|船员已抛绳|船員掟咗繩'
@@ -453,6 +455,30 @@ function result(e,p,ok){
 hud.addEventListener('pointerdown',ev=>{
  if(mode!=='play'||ev.target.closest('button')||!ev.isPrimary)return
  ev.preventDefault();sound.unlock()
+ const car=spotCar49()
+ if(car&&Math.hypot(ev.clientX-car.x,ev.clientY-car.y)<Math.max(54,.19*Math.min(innerWidth,innerHeight))){
+  s.car49=s.t;s.guard=Math.min(2,s.guard+1)
+  sound.event('shutter');still.show(1,5,{...car,car49:true},opt.reduce);save(data);return
+ }
+ if(s.phase==='lead'&&s.done[20]&&!displayed){
+  const a=world.approach39
+  if(idx===6&&s.airCall49==null&&s.extra>=24.3&&a?.rescue?.body.visible){
+   const object=a.rescue.body,p=project([{object,focus:object.position}],a.c)[0]
+   if(p&&Math.hypot(ev.clientX-p.x,ev.clientY-p.y)<Math.max(51,.21*Math.min(innerWidth,innerHeight))){
+    s.airCall49=s.extra;s.guard++;sound.event('linked');save(data);return
+   }
+  }
+ }
+ if(idx===11&&s.phase==='tail'&&docket48.compare(s,ev.clientX,ev.clientY)){
+  sound.event('shutter');save(data);return
+ }
+ if(idx===11&&s.phase==='tail'&&s.extra>=25.2){
+  const h=world.harbour39,object=h?.lamps[1]
+  const p=object&&project([{object}],h.c)[0]
+  if(p&&Math.hypot(ev.clientX-p.x,ev.clientY-p.y)<Math.max(42,Math.min(innerWidth,innerHeight)*.14)){
+   s.extra=30;sound.event('latch');matchCut();return
+  }
+ }
  // The player can mark either receipt as soon as the documents appear.
  // Keep the narrator and the paper visible until the comparison is complete.
  if(idx===11&&s.phase==='tail'&&s.extra>=6&&s.extra<12&&!s.done[20]){
@@ -548,9 +574,15 @@ function matchCut(){
  else if(s.phase==='route'){sound.scene(idx,'route');if(world.approach39&&idx!==9)world.retire(world.approach39.scene);clearApproach(world);narrator.warm(idx)}
  hud.dataset.shot=s.phase
  hud.dataset.kind=''
- if(!opt.reduce&&idx!==9)hud.animate([{background:'#040e16'},{background:'transparent'}],{duration:450})
+ if(!opt.reduce&&idx!==9)hud.animate([{background:'#04121b4a'},{background:'transparent'}],{duration:155})
  save(data)
  tick(0)
+}
+function spotCar49(){
+ if(idx!==9||s.phase!=='route'||s.car49!=null||s.t<2.29||s.t>3.76)return
+ const rig=world.tour,object=rig?.car
+ if(!object?.visible)return
+ return project([{object,focus:object.getObjectByName('roof lamp').getWorldPosition(object.position.clone())}],rig.c)[0]
 }
 function extraFrame(dt){
  const prior=s.extra
@@ -564,10 +596,13 @@ function extraFrame(dt){
  }
  const q=cue39(s),t0=s.extra,live=q.id===20
  sound.insert?.(s,prior)
- docket48.frame(s,t,opt.lang)
+ docket48.frame(s,t,opt.lang,opt.reduce)
  displayed=live?q:null
  if(live&&shownId!==20){
   shownId=20;shownAt=performance.now();sound.event('cue')
+ }
+ if(idx===11&&s.followed&&s.done[20]&&t0<19.8&&t0<(s.align49??s.at[20]+3.65)+.83){
+  q.text='Irena: Put the wage sheet over the fare slip.|伊雷娜：把工资表叠在车费单上。|伊蓮娜：將糧單疊喺車費單上面。'
  }
  const message=response48(s,q)
  const voice48=message?.[0]??q.vo??null
@@ -576,6 +611,10 @@ function extraFrame(dt){
   if(message)narrator.say(...message)
   else if(q.vo!=null)narrator.say(13+Math.floor(q.vo/9),q.vo%9,q.b-q.a,t0-q.a)
   else narrator.stop()
+ }
+ if(idx===11&&s.followed&&s.done[20]){
+  const seal=(s.align49??s.at[20]+3.65)+.83
+  if(prior<seal&&t0>=seal)sound.event('imprint')
  }
  if(idx===11&&prior<24.5&&t0>=24.5)sound.event('latch')
  if(idx===11&&prior<2.7&&t0>=2.7)sound.event('sail',-.2)
@@ -588,15 +627,24 @@ function extraFrame(dt){
  if(skipLine!==skip){skipLine=skip;advanceAt=performance.now()+750}
  const tip=skip&&performance.now()>=advanceAt?'<span class="turn40"> '+t('Report|小结|小結')+' ›</span>':''
  put('sub',beat?radio(t(q.text)).replace('</div>',tip+'</div>'):'')
- const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09:'+Math.floor(30+t0):idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(Math.max(0,t0-6)*.88))):t(q.title)
+ const title=idx===9&&s.followed?t('Recording|录像中|錄影中')+' · 12:09':idx===11?t('Senda|森达|森達')+'   ·   '+(t0>=25.2?'18:00':'17:'+Math.min(59,43+Math.floor(Math.max(0,t0-6)*.88))):t(q.title)
  put('stats','<b>'+num(idx)+'　'+title+'</b>')
  const marking=idx===11&&t0>=6&&t0<18&&!s.done[20]
  put('cue',marking?'<span>'+t(s.mark43==null?'Pilar’s daughter painted the ferry. Tap what she received.|皮拉尔的女儿给船刷漆。点她实收的款项。|皮拉爾個女幫架船髹油。撳佢實收嗰筆錢。':'Marked · Tap to change|已选中 · 可点按更改|揀咗 · 可以再撳改')+'</span>':live?'<span>'+t(q.note)+'</span>':'')
+ const challenge=marking&&hearingPair(s)
+ if(challenge&&s.mark43==null)put('cue','<span>'+t(challenge.prompt)+'</span>')
+ if(idx===11&&t0>=25.2)put('cue','<span>'+t('Tap amber for the ruling|点黄灯查看裁决|撳黃燈睇裁決')+'</span>')
  hud.dataset.kind=q.type||''
  hud.style.setProperty('--left',String(marking?(18-t0)/12:1-(t0-q.a)/(q.b-q.a)))
  $('line').firstElementChild.style.transform='scaleX('+elapsed(s)/60+')'
  const root=$('targets')
  pts=lens.frame(s,live,t,opt.lang,drawExtra(live?20:null))
+ if(idx===6&&s.phase==='lead'&&t0>=24.3){
+  const a=world.approach39,o=a.rescue.body
+  const visible=project([{object:o,focus:o.position}],a.c)[0]
+  if(s.airCall49!=null||visible&&visible.y>innerHeight*.17&&visible.y<innerHeight*.81)
+   put('cue','<span>'+t(s.airCall49!=null?'Crew alerted · Cover for one miss|已通知救援队 · 可抵消一次失误|通知咗救援隊 · 擋到一次失誤':'Tap the helicopter for backup|点直升机请求支援|撳直升機叫支援')+'</span>')
+ }
  still.frame(view)
  const early=idx===4
  const show=atlas[idx]>0&&(![3,8].includes(idx)||s.at[20]!=null)&&(early?t0>.2&&t0<6.2:s.done[20]&&t0>=(s.at[20]??18.5)+.15&&t0<(s.at[20]??18.5)+5.35)
@@ -605,7 +653,7 @@ function extraFrame(dt){
   insert.className=''
   const docket=(label,item,amount)=>'<section><small>'+t(label)+'  /  36-048</small>'+t(item)+'<strong>'+amount+'</strong>'+signature+'</section>'
   const annex=!s.proof.includes(5)&&s.logs[5]?.annex?'Copy from her phone|手机里的存根|手機入面張底單':s.logs[8]?.finding47?'Welder’s statement enclosed|附焊工证词|夾咗焊工份供詞':s.logs[10]?.finding47?'Irena’s correction enclosed|附伊雷娜的更正书|夾咗伊蓮娜份更正書':s.logs[4]?.finding47?'Original ink match enclosed|附笔迹比对|夾咗筆跡比對':''
-  insert.innerHTML='<div class="proof39">'+docket('Carbon|存根|底單','Bus fare|大巴车费|旅巴車費','36')+docket('Ledger|账簿|數簿','Yard wages|船厂工资|船廠人工','4,000')+(annex?'<aside>'+t(annex)+'</aside>':'')+'</div>'
+  insert.innerHTML='<div class="proof39">'+(challenge?docket(...challenge.safe)+docket(...challenge.risk):docket('Carbon|存根|底單','Bus fare|大巴车费|旅巴車費','36')+docket('Ledger|账簿|數簿','Yard wages|船厂工资|船廠人工','4,000'))+(annex?'<aside>'+t(annex)+'</aside>':'')+'</div>'
   if(s.mark43!=null)insert.querySelectorAll('section')[s.mark43]?.classList.add('marked43')
  }else if(show&&!insert.firstChild){
   const i=atlas[idx]
@@ -682,7 +730,7 @@ function tick(dt){
    s.t>18.1&&s.t<22.12&&s.at[5]==null?'No timestamp. The officer will count the other records.|没有时间戳，申诉员将核对其余记录。|冇時間印，主任會核對其餘紀錄。':''
   if(fallback)put('notice','<span>'+t(fallback)+'</span>')
  }
- if(idx===9&&s.followed)put('stats','<b>10　'+t('Varda|瓦尔达|華達')+'　<em class="sync41">●</em> 12:10:'+String(Math.floor(s.t)).padStart(2,'0')+'</b><div>'+t('Evidence kit|取证设备|取證裝備')+' '+s.hp+'% '+flag+'</div>')
+ if(idx===9&&s.followed)put('stats','<b>10　'+t('Varda|瓦尔达|華達')+'　<em class="sync41">●</em> 12:10</b><div>'+t('Evidence kit|取证设备|取證裝備')+' '+s.hp+'% '+flag+'</div>')
  if(idx===6&&s.t<3.4)put('stats','<b>07　'+t('Above the intake  /  Mill roof|进水口上方  /  工厂屋顶|入水口上面  /  廠房天台')+'</b>')
  const root=$('targets'),sheet=$('compare')
  pts=world.draw(s,e?.id??null,Math.min(dt,.4))
@@ -698,8 +746,10 @@ function tick(dt){
   pts=display(root,{m:idx,...e,items,u},s,t)
  }
  hud.style.setProperty('--left',String(1-u))
- const question=idx===10&&e?.id===7?'Vale offered Eno a job to skip the hearing. Name Eno?|韦尔用工作换埃诺缺席听证。公开埃诺的姓名吗？|韋爾用份工換埃諾唔出席聆訊。寫佢個名嗎？':e?.note
+ const question=idx===11&&e?.id===7?'A public filing names everyone, including Eno.|公开申诉会列出所有证人，包括埃诺。|公開申訴會列出所有證人，包括埃諾。':idx===10&&e?.id===7?'Vale offered Eno a job to skip the hearing. Name Eno?|韦尔用工作换埃诺缺席听证。公开埃诺的姓名吗？|韋爾用份工換埃諾唔出席聆訊。寫佢個名嗎？':e?.note
  put('cue',e?'<span>'+t(question)+'</span>':'')
+ if(spotCar49())put('cue','<span>'+t('Photograph the car with blue lights|拍下闪蓝灯的车|影低閃藍燈嗰架車')+'</span>')
+ else if(idx===9&&s.car49!=null&&s.t<5.38)put('cue','<span>'+t('Car recorded · Take cover|已拍下车辆 · 寻找掩护|影低咗 · 搵地方匿埋')+'</span>')
  sound.tension(e?.type==='mesh'?.12+.51*u:talking?.04:.11)
  sound.motion?.(s,prev)
 }

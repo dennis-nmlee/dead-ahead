@@ -26,10 +26,10 @@ export const brief=[
  'Find which guest received the company mail.|查出谁收走了公司邮件。|查吓邊個收咗公司啲信。',
  'Find the mail guard and check his bag tag.|找到邮务员，查清邮袋牌号。|搵郵務員，睇清楚郵袋個號碼。',
  'Compare the original receipt with the payroll scan.|对照收据原件和工资系统的扫描件。|對照收據正本同出糧系統份掃描檔。',
- 'The full scan is in a yellow archive case. The mill is flooding.|完整记录在黄色档案箱。厂房正被淹没。|完整紀錄喺黃檔案箱。廠房浸緊水。',
- 'Keep the coach on the pass. Check the fare total.|引导大巴过山口，核对车费。|帶旅巴過山口，對一對車費。',
+ 'The mill is flooding. Use the inspection drone’s arm to recover the scan.|厂房进水了。用巡检无人机的机械臂取回扫描记录。|廠房浸緊水。用巡查無人機嘅機械臂攞返掃描紀錄。',
+ 'Lead the relief coach. Use your mirror in the fog.|引导救援大巴，在雾里留意后视镜。|帶救援旅巴出山，起霧就睇倒後鏡。',
  'Find the waiting family and their bus.|找到候车的一家人和接他们的车。|搵等緊車嗰家人同接佢哋架車。',
- 'Take cover in an empty flat. Look for the orange courier bike.|躲进空房间。留意橙色速递摩托车。|入冇人嘅單位避一避。留意橙色速遞電單車。',
+ 'Hide on the empty balcony. Find the orange courier bike.|躲到无人的阳台，留意橙色速递摩托车。|匿喺冇人嘅露台，留意橙色速遞電單車。',
  'Find who moved the files. Then open the approval.|找出谁转存了文件，再看审批人。|搵出邊個搬檔案，再睇邊個批。',
  'Get the port stamp before six. Silence keeps names private.|六点前取得收件印。不选则保密。|六點前攞收件印。唔揀就保密。'
 ]
@@ -44,9 +44,9 @@ export const takes=[
   text(26.25,30,'Pilar: Get in, Yan. We’ll catch that van.|皮拉尔：阿欣，上车。我们追上去。|皮拉爾：阿欣，上車。追得切。')
  ],[
   text(0,3.8,'Yan: Call LU 407. Ask where they’re taking U48.|阿欣：打给 LU 407，问问箱子送去哪儿。|阿欣：打畀 LU 407，問吓個箱送去邊。'),
-  action(4,8.6,5,'Tap LU 407 to call the driver|点 LU 407 联系司机|撳 LU 407 聯絡司機'),
+  action(4,8.6,5,'Dispatch line open. Tap LU 407 to call.|调度已接通。点 LU 407 呼叫司机。|接通咗調度。撳 LU 407 搵司機。'),
   text(8.8,13,'LU 407: Airport. Eno collects it in Ostra. Braking!|LU 407：去机场，埃诺在奥斯特拉取件。我要刹车了！|LU 407：去機場，埃諾喺奧斯特拉收件。收掣喇！'),
-  action(13.25,17.75,1,'Brake! Tap the van’s red lights|点邮车的红灯刹车|撳郵車紅燈收掣','mesh','save'),
+  action(13.25,17.75,1,'Tap the brake lights to slow your car|看到刹车灯，点击让自己的车减速|見到煞車燈，撳低幫自己架車減速','mesh','save'),
   text(18,21.5,'Pilar: Safiya surveys Ostra harbour. I’ll call her.|皮拉尔：萨菲娅在奥斯特拉测绘港口。我联系她。|皮拉爾：莎菲雅喺奧斯特拉測量海港。我搵佢。'),
   vote(21.7,26.8,'What should Safiya do first?|萨菲娅先做什么？|莎菲雅先做咩好？'),
   text(27,30,'Safiya: I’ll watch for the mail plane.|萨菲娅：我会留意邮机。|莎菲雅：我會留意郵機。')
@@ -68,11 +68,11 @@ export const takes=[
   text(27.15,30,'Irena: Yan, meet me at the station.|伊雷娜：阿欣，车站见。|伊蓮娜：阿欣，車站見。')
  ],[
   text(0,4.1,'Yan: I need a witness before I break this seal.|阿欣：拆封前得有人见证。|阿欣：拆封之前要搵人見證。'),
-  action(4.4,9,1,'Ask the mail guard to witness|点邮务员，请他见证|撳郵務員請佢見證'),
-  text(9.3,13.15,'Guard: My stamp’s in the canvas bag. PM 48.|邮务员：印章在帆布邮袋里，PM 48。|郵務員：個印喺帆布郵袋，PM 48。'),
+  action(4.4,9,1,'Have the guard check the seal|请邮务员检查封条|請郵務員驗封條'),
+  text(9.3,13.15,'Guard: My stamp’s in the mailbag. PM 48.|邮务员：印章在邮袋里，PM 48。|郵務員：個印喺郵袋，PM 48。'),
   action(13.3,17.9,5,'Check the PM 48 mailbag|核对 PM 48 邮袋|對一對 PM 48 郵袋','mesh','stamp'),
   text(18.05,21,'Guard: Hold on! Emergency brake!|邮务员：抓稳，紧急刹车！|郵務員：捉實，急煞車！'),
-  vote(21.2,26.5,'Tap the guard to catch him or the bag to save the stamp|点邮务员扶他，或点邮袋保住印章|撳郵務員扶佢，或者撳郵袋救個印','mesh'),
+  vote(21.2,26.5,'Get his signature or stamp it yourself?|请他签字，还是自己盖章？|請佢簽名，定自己蓋印？','mesh'),
   text(26.62,30,'Yan: Case open. Wet originals. The scans lost their headings.|阿欣：开箱了。原件湿了。扫描件缺了标题。|阿欣：開咗箱。正本濕晒，掃描檔冇咗個標題。')
  ],[
   text(0,4,'Pilar: My daughter kept her yellow copy.|皮拉尔：我女儿留着黄色存根。|皮拉爾：我個女留住張黃底單。'),
@@ -80,21 +80,21 @@ export const takes=[
   text(8.5,11.8,'Yan: Same serial. Look above the signature.|阿欣：编号一样。看签名上面。|阿欣：同一個編號。睇簽名對上。'),
   action(12,17.4,5,'Which line was cut off?|哪一行被裁掉了？|邊行畀人裁走咗？','paper','shutter'),
   text(17.65,21.4,'Pilar: A towline! It’s caught on the papers.|皮拉尔：拖绳勾住文件了！|皮拉爾：條拖纜勾住份文件！'),
-  vote(21.7,26.85,'Pull in the skiff or save the copy?|拖小艇还是救存根？|拖隻艇定救底單？','mesh'),
+  vote(21.7,26.85,'Tow the skiff or free the document pouch?|拖小艇，还是先解开文件袋？|拖小艇，定先解開文件袋？','mesh'),
   text(27,30,'Yan: Irena has the photo.|阿欣：伊雷娜收到照片了。|阿欣：伊蓮娜收到張相。')
  ],[
   text(0,3.3,'Eno: The full scan is in yellow.|埃诺：原始扫描记录在黄箱里。|埃諾：完整掃描紀錄喺黃箱度。'),
   action(3.5,7.5,1,'Choose a way into the mill|选择厂房入口|揀個入口飛入廠','fork','choice'),
   text(7.6,9.85,'Irena: The belt’s still live.|伊雷娜：传送带还带电。|伊蓮娜：輸送帶仲有電。'),
   action(10,14.5,0,'Tap the red breaker to stop the belt|点红色开关停机|撳紅掣停機','mesh','gate'),
-  action(16,20.5,5,'Lift the case with the 16:20 scan|吊起装有16:20扫描记录的箱子|吊起有16:20掃描紀錄嗰箱','mesh','strap'),
+  action(16,20.5,5,'Grab the 16:20 case with the arm|用机械臂夹起16:20的箱子|用機械臂夾起16:20嗰箱','mesh','strap'),
   text(20.6,22.9,'Eno: Water’s coming through!|埃诺：水冲进来了！|埃諾：啲水湧緊入嚟！'),
   vote(23,28,'One transmission before the flood|被淹前只能发一条消息|水浸前淨係傳到一次')
  ],[
   text(0,4,'Safiya: The coach is right behind me.|萨菲娅：大巴跟在我后面。|莎菲雅：旅巴跟喺我後面。'),
   action(4.2,8.5,1,'Choose the clear lane past the slide|点没有落石的车道|揀冇落石嗰邊','mesh','bend'),
   text(8.7,13,'Pilar: The depot sent the list. Forty-eight paid 36 each.|皮拉尔：车场发来了名单。48人，每人36元。|皮拉爾：車場傳嚟張單。48個人，每人36蚊。'),
-  action(13.25,18.3,5,'Send the bill for the full coach. Check for empty seats.|报出满座那趟的车费。看清空座。|報滿座嗰班嘅車費。睇清楚空位。','paper','stamp'),
+  action(13.25,18.3,5,'Fog ahead. Tap the mirror to signal the coach.|前方有雾。点后视镜给大巴打信号。|前面有霧。撳倒後鏡同旅巴打燈。','mesh','linked'),
   text(18.6,21.95,'Driver: I can’t see the next bend.|司机：我看不清下个弯。|司機：我睇唔清前面個彎。'),
   vote(22.2,27.6,'Use your last signal|最后一次信号，帮谁？|最後一次訊號，幫邊個？')
  ],[

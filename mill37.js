@@ -1,11 +1,12 @@
+import {receiver,retrieval} from './retrieval49.js?v=49'
 import {compact} from './quality45.js?v=48'
 import {reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=48'
-import {actor,perform} from './actors43.js?v=48'
+import {actor,perform} from './actors43.js?v=49'
 import {millShot} from './rhythm43.js?v=48'
 // Ostra. Coordinates in metres. An uninterrupted flight from the tank farm,
 // through one of two intake stacks, to the broken ridge of the rolling hall.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=48'
+import {Block,prop} from './graphics.js?v=49'
 import {rand,ease,clamp} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,TAU=pi*2,rad=pi/180
 const ink=0x101e28,slate=0x354753,steel=0x839399,rust=0xaf4929,gold=0xed9323,hot=0xff5c1a,cold=0xa4eeff
@@ -541,6 +542,7 @@ function control(root,glow){
    box(.193*d,6.3,-27.831,.035,.46,.048,ink)
    for(let j=0;j<3;j++)box(.05*d,6.395-j*.088,-27.81,.121,.026,.018,0xf1bd51,-1,0,d*.53)
   }
+  receiver(b,.618,6.312,-27.694)
   // A brushed tag retained with four fasteners. There is only one
   // legible number and no instruction that competes with the HUD.
   box(0,7.166,-27.9,1.39,.278,.108,0xaeb8bf,14)
@@ -613,6 +615,7 @@ function control(root,glow){
  // The upper lamp is exposed as the handle drops, confirming the stop.
  const indicator=bulb(6.73,0x3ef8a7),mark=bulb(5.917,0xff6a2a)
  const tell=build(root,box=>{
+  box(.618,6.26,-27.58,.161,.021,.013,0x66fcbd,-2)
   box(0,6.504,-27.803,.315,.197,.023,0x142a2c)
   for(let i=0;i<2;i++)box((i?.042:-.047),6.504,-27.781,i?.169:.096,.035,.021,0x66fcbd,-2,0,i?.73:-.77)
  })
@@ -659,11 +662,12 @@ function conveyor(root){
     box(.377*d,.332,0,.081,.551,.671,0x126199)
     box(.377*d,.334,0,.011,.556,.679,0xf3e9c3)
    }
-   box(0,.669,0,.34,.052,.057,ink)
-   box(0,.668,.027,.213,.019,.011,steel,14)
-   for(let i=0;i<5;i++)box(-.083+i*.041,.669,.037,.018,.021,.012,ink)
+   const handle=real?.742:.669
+   box(0,handle,0,.34,.052,.057,ink)
+   box(0,handle,.027,.213,.019,.011,steel,14)
+   for(let i=0;i<5;i++)box(-.083+i*.041,handle,.037,.018,.021,.012,ink)
    for(const d of sides){
-    box(.147*d,.61,0,.046,.12,.056,ink)
+    box(.147*d,(handle+.55)/2,0,.046,handle-.55,.056,ink)
     box(.147*d,.592,0,.086,.027,.116,steel,14)
     for(const f of sides){
      box(.548*d,.544,.256*f,.086,.061,.143,0x3d4851,14)
@@ -694,7 +698,7 @@ function conveyor(root){
  }
  const log=luggage(true),decoy=luggage(false)
  decoy.scale.set(1.08,.73,1)
- return {log,decoy}
+ return {log,decoy,collect:retrieval(root)}
 }
 function landing(root,glow){
  const team=[],debris=[]
@@ -845,6 +849,17 @@ function view(c,aspect,t,side,k){
  c.fov=2/rad*(Math.atan(travel)*(1-aim)+Math.atan(close)*breaker+Math.atan(cases)*belt)
  c.updateProjectionMatrix();c.updateMatrixWorld()
 }
+// A late pickup can coincide with the start of the exit bank. Hover
+// until the load clears the belt, then rejoin the path before the gallery.
+// Both actions and the flood still run on the original clock.
+function pickupView(c,aspect,t,side,k,grab){
+ const age=grab==null?-1:t-grab
+ if(age<0||age>1.92)return view(c,aspect,t,side,k)
+ const hold=ease((grab-19.54)/.9)*ease((1.92-age)/1.16)
+ view(c,aspect,t-Math.min(age,.69)*hold,side,k)
+ c.position.y+=.52*ease(age/.6)*ease((1.61-age)/.77)
+ c.updateMatrixWorld()
+}
 function setup(w){
  const scene=new T.Scene(),c=new T.PerspectiveCamera(60,1,.047,460)
  scene.background=new T.Color(0x7897ae);scene.fog=new T.FogExp2(scene.background,.01)
@@ -896,7 +911,6 @@ function animate(r,s,k,quality){
  const {travel:t,age}=millShot(s),off=s.at?.[0],grab=s.at?.[5]
  const handle=off==null?0:Math.max(0,t-off)
  const down=ease(handle/.414)
- const lift=grab!=null?ease((t-grab)/.82):0
  const inside=ease((t-8.24)/.55)*ease((27.1-t)/1.28)
  const flash=k*(Math.exp(-(((t-1.11)/.13)**2))+.74*Math.exp(-(((t-5.33)/.21)**2))+Math.exp(-(((t-27.81)/.19)**2)))
  fx.inside.value=inside;fx.tick.value=t*(.38+.62*k);fx.flash.value=flash
@@ -946,12 +960,8 @@ function animate(r,s,k,quality){
  controlRoom.mark.visible=down<.45;controlRoom.indicator.visible=down>=.45
  const side=rand(s.seed,28)<.5?-1:1
  cases.decoy.position.set(1-side*.754,.86,-52)
- const start=new V(1+side*.754,.86,-52)
- const hold=c.localToWorld(new V(0,-1.58,-.29))
- cases.log.position.lerpVectors(start,hold,lift)
- cases.log.position.y+=Math.sin(lift*pi)*.97
- cases.log.rotation.set(-lift*.26,lift*.15,-side*lift*.09)
- cases.log.visible=lift<1
+ cases.log.position.set(1+side*.754,.86,-52)
+ cases.collect(c,cases.log,side,grab==null?-1:t-grab,k)
  const warn=s.record?.[6]===0&&s.t>=23
  workers.alarm.visible=warn
  for(const [i,{o,x,z,wood}] of workers.debris.entries()){
@@ -991,7 +1001,7 @@ function target(object,x,y,z,side=1){return {object,focus:object.localToWorld(ne
 export function mill(w,s,id){
  if(!w.tour||w.tour.owner!==w.scene)w.tour=setup(w)
  const r=w.cut=w.tour,k=w.opt.reduce?0:1
- view(r.c,w.c.aspect,millShot(s).travel,s.routes?.[0],k)
+ pickupView(r.c,w.c.aspect,millShot(s).travel,s.routes?.[0],k,s.at?.[5])
  animate(r,s,k,w.opt.quality)
  r.scene.updateMatrixWorld();r.mirror(s.t,r.c.position.z>-127&&Math.abs(r.c.position.z+26)>2.1);w.r?.render(r.scene,r.c)
  if(s.done?.[id])return []

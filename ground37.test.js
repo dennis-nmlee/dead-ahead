@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from './three.js'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 import {walking} from './ground37.js'
 
 test('The guard hangs on through the jolt and Yan catches only his free arm',t=>{

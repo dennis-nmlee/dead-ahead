@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,PerspectiveCamera} from './three.js'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 import {underpass} from './dash40.js'
 
 // Separating axes in world XZ. The postal van pivots about its rear bumper,

@@ -1,13 +1,13 @@
-import {fileLine,cast} from './inquiry47.js?v=48'
+import {fileLine,cast} from './inquiry47.js?v=49'
 import {accounts,titles,epilogues} from './journal44.js?v=48'
-import {filmed} from './witness41.js?v=41'
-import {review39} from './extension39.js?v=48'
-import {words} from './words38.js?v=38'
-import {enabled} from './narration38.js?v=48'
-import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=48'
-import {paths} from './encounters.js?v=48'
-import * as book from './story.js?v=48'
-import {story,clues,choices,consequences,endings} from './story.js?v=48'
+import {filmed} from './witness41.js?v=49'
+import {review39} from './extension39.js?v=49'
+import {words} from './words38.js?v=49'
+import {enabled} from './narration38.js?v=49'
+import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=49'
+import {paths} from './encounters.js?v=49'
+import * as book from './story.js?v=49'
+import {story,clues,choices,consequences,endings} from './story.js?v=49'
 import {cities,city,person,who,times} from './routes.js?v=36'
 import {merits,ending} from './state.js?v=36'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
@@ -136,10 +136,10 @@ export function ui(mode,data,s,m,back,part=0){
    'Check the plate of mail van LU 407.|认准邮车 LU 407。|認住郵車 LU 407。',
    'Look for U48 on the mail launch.|找出载着 U48 的邮船。|搵返載住 U48 嘅郵船。',
    'Check Vale’s mail in slot 806.|查韦尔的806号信格。|睇韋爾個806號信格。',
-   'Tap the blue bag marked PM 48.|点印有 PM 48 的蓝袋。|撳印住 PM 48 嘅藍袋。',
+   'Check the leather tag on PM 48.|核对 PM 48 的皮质吊牌。|核對 PM 48 嘅皮牌。',
    'Read the fare line on the original.|核对原件上车费一行。|核對正本車費嗰行。',
    'The 16:20 scan still has the heading.|16:20的扫描件还有标题。|16:20嗰份仲有標題。',
-   'Check 48 fares at 36 each.|核对48份车费，每份36。|對返48份車費，每份36。',
+   'Signal the coach in the rear-view mirror.|在后视镜里给大巴打信号。|用倒後鏡同旅巴打燈。',
    'The radio sits in a yellow charger.|对讲机在黄色充电座上。|對講機喺黃色充電座度。',
    'Follow the bike with the orange box.|追上载着橙箱的摩托车。|跟實載住橙箱架電單車。',
    'Look for Vale’s folder change at six.|找韦尔在六点移动文件的记录。|搵韋爾六點搬檔案嘅紀錄。',
@@ -157,7 +157,7 @@ export function ui(mode,data,s,m,back,part=0){
   const personal=graph(s.routes)+stats('Your route|所走路线|你行嘅路',route||'—')+stats('Actions / precise|行动 / 精准|行動 / 精準',s.hit+' / '+s.precise)+(earned?'<div class="lineup">'+earned+'</div>':'')
   const filed=m===11&&s.received?'<div class="signed">'+t('PORT RECEIPT|港口回执|碼頭收據')+'　U48 <svg viewBox="0 0 115 36"><path pathLength="1" d="M2 28Q50 -21 26 22T45 11Q36 34 65 9C33 41 60 30 76 19S97 14 81 25Q89 12 112 12"/></svg></div>':''
   if(data.preview&&!data.sample)return '<div class="shell">'+hero+choice+release44(m)+progress+special+detail+B('restart',replay,'primary')+entry44(m,true)+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
-  html=hero+filed+choice+release44(m)+'<div class="tally">'+progress+special+detail+status46+'</div>'+B('next',nextTitle,'primary')+caseStatus()+more44(t(titles[m][1]),prose([accounts[m][3]]))+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
+  html=hero+filed+choice+B('next',nextTitle,'primary')+release44(m)+special+more44(t(titles[m][1]),prose([accounts[m][3]]))+retry+fold(t('Chapter details|本章详情|本章詳情'),'<div class="tally">'+progress+detail+status46+'</div>'+caseStatus()+personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
  }
  if(data.preview&&!data.sample&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart',replay),B('home',fullGame))+small(brief)+languages
  if(mode==='final'){

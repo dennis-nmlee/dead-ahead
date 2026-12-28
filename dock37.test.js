@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Raycaster,Vector3} from './three.js'
 import {pick,project} from './picking.js?v=36'
-import {release} from './graphics.js?v=48'
+import {release} from './graphics.js?v=49'
 import {dock} from './dock37.js'
 const rig=()=>({c:new PerspectiveCamera(),opt:{},r:{render(){}}})
 test('Ostra flight clears all three passages, even on a last-frame turn',()=>{

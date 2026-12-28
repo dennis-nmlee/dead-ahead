@@ -1,4 +1,4 @@
-import {inkPath} from './continuity46.js?v=48'
+import {inkPath} from './continuity46.js?v=49'
 // Each record is both the clue and the touch surface. No reference answer is
 // appended to the prompt. Keep rows in document order even on mirrored layouts.
 const tasks={

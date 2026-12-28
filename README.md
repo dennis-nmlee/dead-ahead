@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=48) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=48&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=48&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=48&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=49) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=49&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=49&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=49&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -8,9 +8,17 @@ Someone signed for your delivery. They used your name.
 
 Yan recognises the yellow mail case on the van ahead. It contains the original receipts of 48 unpaid workers. The van is going to the wrong city. By Sunday the ferry will sail, and the port will lose its chance to hold it for the crew.
 
-Follow a courier, a union driver, a surveyor and an auditor through six fictional cities. Photograph a badge in the rain, catch a falling mail guard and decide whose names to put on the record.
+Follow a courier, a union driver, a surveyor and an auditor through six fictional cities. Photograph a badge in the rain, get a sealed case witnessed and decide whose names to put on the record.
 
 **English · 简体中文 · 香港粵語**
+
+**The crossing · v49**
+
+The company car passes under the drone before Safiya hides. Photograph its roof lights on the dive. In Miren, look for the coach behind you in the mirror. At the port, lay one disputed document over the other and watch the last stroke of the signature.
+
+[Fly the crossing](https://dennis-nmlee.github.io/dead-ahead/?v=49&flight=varda) · [Rescue flight](https://dennis-nmlee.github.io/dead-ahead/?v=49&flight=mill) · [Mission ratings and performance](REVIEW49.md) · [Raw scores](scores49.json)
+
+![Three in-game views, captured in WebKit](crossing49.jpg)
 
 **The fare receipt · v48**
 
@@ -56,7 +64,7 @@ Watch the mill lights break across the floodwater, follow the painter past the c
 
 [The new 3D sets and story](REVIEW44.md) · [Miren road preview](https://dennis-nmlee.github.io/dead-ahead/?v=46&flight=miren) · [Senda hearing preview](https://dennis-nmlee.github.io/dead-ahead/?v=46&finale=1)
 
-**The ten-past-twelve handover** · The bank courier wants a time-stamped recording. Sync your drone to the clock, slip under the cable car and climb the tower. From the apartment, wait for the orange case. If you catch the rider and choose a recipient, your report includes the actual frame from your flight.
+**The ten-past-twelve handover** · The bank courier wants a time-stamped recording. Sync your drone to the clock, slip under the cable car and climb the tower. From the covered balcony, wait for the orange case. If you catch the rider and choose a recipient, your report includes the actual frame from your flight.
 
 <p>
 <img src="cable41.jpg" width="30%" alt="Threading the cable car crossing in Varda">

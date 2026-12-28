@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {positions,markPair,cast,fileLine} from './inquiry47.js?v=48'
-import {act39,step39} from './extension39.js?v=48'
+import {positions,markPair,cast,fileLine} from './inquiry47.js?v=49'
+import {act39,step39} from './extension39.js?v=49'
 function state(m,seed=0){
  return {m,seed,phase:'tail',extra:8,hit:0,miss:0,at:{},done:{},trust:[0,0,0,0],hp:86}
 }
@@ -46,7 +46,7 @@ test('The welder’s lines can trade places without losing their identity',()=>{
  assert.deepEqual(positions(state(8,1)),[1,0])
  for(const m of cast)assert.equal(fileLine(m).split('|').filter(Boolean).length,3)
 })
-import {exhibits} from './case48.js?v=48'
+import {exhibits} from './case48.js?v=49'
 import {sceneRate} from './rhythm43.js?v=48'
 test('Only actual evidence appears in the filing, without counting the recovered carbon twice',()=>{
  const s={logs:Array.from({length:11},()=>({})),proof:[]}

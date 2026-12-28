@@ -49,7 +49,7 @@ export const followups = {
   },
   7: {
     title: 'The depot stamp|车场的印章|車廠個印',
-    action: 'Stamp the trip on the painter’s receipt.|按油漆工的收据，给对应的车次盖章。|睇髹油師傅張單，喺啱嗰班車蓋印。',
+    action: 'Stamp the bus she could take home after work.|给她下班后能坐的班次盖章。|揀佢收工後搭到嗰班車，蓋印。',
     options: ['Ostra → Miren|奥斯特拉 → 米伦|奧斯特拉 → 米倫', 'Miren → Ostra|米伦 → 奥斯特拉|米倫 → 奧斯特拉'],
     success: 'Pilar: Ostra to Miren. Seat 48. That’s my daughter’s receipt, 36-048.|皮拉尔：奥斯特拉到米伦，48号座。那是我女儿的收据，36-048。|皮拉爾：奧斯特拉去米倫，48號位。嗰張係我個女嘅收據，36-048。',
     miss: '“The morning coach went down to the yard.” The clerk stamps the uphill list for Safiya.|“早班车是下山去船厂的。”职员替萨菲娅给上山那趟的名单盖了章。|「朝早嗰班係落山去船廠㗎。」職員幫莎菲雅喺上山嗰份名單蓋咗印。',

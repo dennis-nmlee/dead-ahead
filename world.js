@@ -1,21 +1,22 @@
+import {installLens} from './lens49.js?v=49'
 import {skyline} from './horizon45.js?v=48'
 import {startStream,secondShot} from './stream45.js?v=48'
 import {compact,enhanced,selectQuality,Scaler} from './quality45.js?v=48'
-import {ensemble} from './actors43.js?v=48'
-import {road} from './road37.js?v=48'
-import {sea} from './skiff36.js?v=48'
-import {dock} from './dock37.js?v=48'
-import {mill} from './mill37.js?v=48'
-import {varda} from './varda37.js?v=48'
-import {walking} from './ground37.js?v=48'
-import {lens} from './cinema.js?v=48'
-import {pursuit} from './pursuit.js?v=48'
+import {ensemble} from './actors43.js?v=49'
+import {road} from './road37.js?v=49'
+import {sea} from './skiff36.js?v=49'
+import {dock} from './dock37.js?v=49'
+import {mill} from './mill37.js?v=49'
+import {varda} from './varda37.js?v=49'
+import {walking} from './ground37.js?v=49'
+import {lens} from './cinema.js?v=49'
+import {pursuit} from './pursuit.js?v=49'
 import {project} from './picking.js?v=36'
 import {Software} from './software.js?v=36'
-import {railView} from './interiors.js?v=48'
+import {railView} from './interiors.js?v=49'
 import * as T from './three.js'
-import {block} from './blocks.js?v=48'
-import {prop,release,clearKit} from './graphics.js?v=48'
+import {block} from './blocks.js?v=49'
+import {prop,release,clearKit} from './graphics.js?v=49'
 import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3
 const fog=[0x5c8696,0x79929b,0x9dced5,0x694737,0xf0cab0,0xb0deee,0x22363b,0xb0b9bc,0xccc5af,0xe7a67c,0xa69c93,0x596f80]
@@ -27,7 +28,7 @@ export class World{
   const options={antialias:!compact(),alpha:false,powerPreference:compact()?'default':'high-performance'}
   const context=canvas.getContext('webgl2',options)
   this.r=context?new T.WebGLRenderer({canvas,context,...options}):new Software(canvas)
-  if(context)installCulling(this.r)
+  if(context){installCulling(this.r);installLens(this)}
   this.r.autoClear=true;this.c=new T.PerspectiveCamera()
   this.pool={};this.scaler=new Scaler();this.level=this.scaler.ratio
  }
@@ -144,6 +145,7 @@ export class World{
   this.r.renderLists?.dispose()
  }
  empty(){
+  this.clearLens?.()
   this.dropRoute()
   clearKit()
   this.scene=null;this.m=-1;this.warmed=false
@@ -165,6 +167,7 @@ export class World{
   c.aspect=w/h;c.zoom=1;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
  draw(s,id=null,dt=.016){
+  this.shotTime=s.t
   const {scene,c,m,r,opt}=this,t=s.t,low=compact()||opt.quality===1||(!opt.quality&&this.level<.95),reduce=opt.reduce
   secondShot(s)
   this.cut=null

@@ -1,8 +1,9 @@
 import {streaming,bindSurface,stopStream} from './stream45.js?v=48'
 import {compact} from './quality45.js?v=48'
 import * as T from './three.js'
-import {footprint,texture,finishShader,forgetSheets} from './surfaces.js?v=48'
-import {model} from './models.js?v=36'
+import {footprint,texture,finishShader,forgetSheets} from './surfaces.js?v=49'
+import {model} from './models.js?v=49'
+import {clearFinish} from './patina49.js?v=49'
 const V=T.Vector3,M=T.Matrix4,cache={},tiles={},cube=new T.BoxGeometry()
 const mat=i=>{
  if(tiles[i])return tiles[i]
@@ -19,8 +20,8 @@ const mat=i=>{
   tile.bumpMap=p.map
   tile.bumpScale=([.002,.0006,.0007,.0004,.003,.003,.019,.002,.004,.0003,.0014,.001,.00018,.00045,.0005,.001][i-13])
  }
- tile.onBeforeCompile=finishShader
- tile.customProgramCacheKey=()=>compact()?'surface-v45-lite':'surface-v45'
+ tile.onBeforeCompile=shader=>finishShader(shader,i)
+ tile.customProgramCacheKey=()=>[compact(),i===-1,streaming()].join('-finish49-')
  return install(tile)
 }
 // Bake each multi-part object once. Share one draw per material, preserving
@@ -50,6 +51,12 @@ function write(b,g,m,c,light=1,part=null,face=null){
     // Axis-aligned tiles match exactly across stream boundaries.
     b.u.push((nx?depth:across)/tx,(ny?-depth:height)/ty)
    }else b.u.push(((U-.5)*w+(nx?Z:X))/tx,((V0-.5)*h+(ny?-Z:Y))/ty)
+  }else if(k===-1&&box){
+   // Local to the mesh, not the camera. Changing the world transform of
+   // a wheelhouse cannot make the streaks slide over the paint.
+   const e=m.elements,len=j=>Math.hypot(e[j],e[j+1],e[j+2])
+   b.u.push(((U-.5)*len(n.getX(i)?8:0)+e[12]+e[14])*1.66,
+            ((V0-.5)*len(n.getY(i)?8:4)+e[13])*1.66)
   }else b.u.push(U,V0)
  }
  for(let i=0;i<(g.index?.count??p.count);i++)b.i.push(o+(g.index?g.index.array[i]:i))
@@ -140,5 +147,5 @@ export function clearKit(){
   m.map?.dispose();m.dispose();delete tiles[k]
  }
  for(const material of signs.values()){material.map?.dispose();material.dispose()}
- signs.clear();forgetSheets();stopStream()
+ signs.clear();forgetSheets();stopStream();clearFinish()
 }

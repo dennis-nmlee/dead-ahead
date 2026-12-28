@@ -4,8 +4,8 @@ import {PerspectiveCamera} from './three.js'
 import {World} from './world.js'
 import {pick} from './picking.js?v=36'
 import {fresh} from './state.js?v=36'
-import {takes,actions,apply,begin,advance,ending,next,read,save,current} from './take37.js?v=48'
-import {choices,story,clues,consequences} from './story.js?v=48'
+import {takes,actions,apply,begin,advance,ending,next,read,save,current} from './take37.js?v=49'
+import {choices,story,clues,consequences} from './story.js?v=49'
 
 test('The 38 actions exclude dialogue, give at least four seconds and keep trilingual text in budget',()=>{
  assert.equal(actions.flat().length,38)
@@ -107,7 +107,7 @@ test('Walk-in shots keep every gesture on the visible object at phone and deskto
  assert.equal(issues.length,0,JSON.stringify(issues.slice(0,15)))
 })
 test('Optional reading mode eases between lines without slowing the response windows',async()=>{
- const {clockRate}=await import('./take37.js?v=48')
+ const {clockRate}=await import('./take37.js?v=49')
  for(const m of takes.keys()){
   const s=begin({...fresh(),m})
   for(const e of takes[m]){

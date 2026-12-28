@@ -783,10 +783,10 @@ function travel(s,previous){
   }
  }
  if(m===1||m===7){
-  const passing=s.underpass?[3,6.8,11.12,18.2,23.8]:m===1?[1.04,2.76,12.43,18.89,20.47,28.7]:[3.4,15.7,22.6]
+  const passing=s.underpass?[3,6.8,11.12,18.2,23.8]:m===1?[1.04,2.76,12.43,19.33,23.85,28.7]:[3.4,15.7,22.6]
   passing.forEach((at,i)=>{
    if(!cross(at))return
-   const side=i%2?-.74:.76
+   const side=s.underpass?(i%2?-.74:.76):m===1?[.76,-.74,-.74,.76,-.74,.76][i]:-.74
    rush(side,.82,.22)
    grain('triangle',232,84,.088,.74,side,0,.16,.08,bed.amp)
   })
@@ -860,6 +860,12 @@ function travel(s,previous){
   if(cross(14.77)||cross(26.8)){
    grain('triangle',173,382,.074,1.62,.49,0,.57,.13,bed.amp)
    grain('triangle',366,139,.061,1.71,-.59,1.36,.11,.11,bed.amp)
+  }
+  if(!s.bank&&cross(22.78)){
+   // The launch approaches head on, crossing to the left of the drone.
+   grain('triangle',166,78,.08,1.19,-.67,0,.39,.12,bed.amp)
+   grain('noise',813,3230,.152,.41,-.71,.18,.14,.06,bed.amp)
+   grain('noise',2260,386,.106,.67,-.83,.51,.03,.13,bed.amp)
   }
   if(cross(21.98)||cross(23.62)){
    rush(.27,.69,.28)

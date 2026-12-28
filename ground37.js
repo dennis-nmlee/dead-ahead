@@ -1,11 +1,12 @@
-import {dressRoute,catchBag} from './sets45.js?v=48'
-import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=48'
+import {mailbag,postmark,scale,trainMotion,attest,penWrist} from './train49.js?v=49'
+import {dressRoute} from './sets45.js?v=49'
+import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=49'
 import {compact} from './quality45.js?v=48'
-import {actor,perform} from './actors43.js?v=48'
+import {actor,perform} from './actors43.js?v=49'
 // Physical staging for the five walking interiors and the quay.
 // All measurements are in metres. Furniture stays fixed as the lens travels.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=48'
+import {Block,prop} from './graphics.js?v=49'
 import {point,ease,speeds} from './routes.js?v=36'
 const V=T.Vector3
 const gold=0xfebb38,ink=0x172637,trim=0x829599,ivory=0xeae2c8
@@ -38,8 +39,7 @@ function play(o,t,pose){
  const c=o.userData.contact
  c.position.x=o.position.x;c.position.z=o.position.z
 }
-// The camera is at local Z 2.79 when the guard reaches out. Yan's
-// sleeve enters from below the lens and locks to the moving wrist.
+// Yan passes the guard a pen. Their hands meet at his moving wrist.
 function kitArm(k,grip){
  k.arm.visible=grip>.01
  if(!k.arm.visible)return
@@ -149,24 +149,9 @@ function stage(w){
   })
   kit.rider=human('commuter',1.182,-.64,.98,-1.05)
 
-  kit.bag=build(r,.31,.1,.04,b=>{
-   b.add('bag',0,0,0,0,1.38)
-   b.box(0,.25,.255,.48,.17,.023,0xaf7437)
-   b.plane('PM 48',0,.256,.27,.45)
-   b.box(.17,.364,.23,.049,.08,.085,0xc0231b)
-  })
-  kit.witness=build(kit.bag,0,.43,.02,b=>{
-   b.box(0,.084,0,.31,.11,.13,0xa03c2b)
-   b.box(0,.013,0,.335,.05,.151,ink)
-   b.box(0,.201,0,.065,.126,.075,0xa98043)
-   b.box(0,.252,0,.174,.061,.088,0x642810)
-   b.plane('PM 48',0,.081,.071,.274)
-  })
-  build(r,.31,0,-.08,b=>{
-   b.box(0,.084,.065,.79,.118,.65,trim,7)
-   b.box(0,.48,-.251,.61,.8,.06,ink)
-   b.plane('48',0,.77,-.216,.38)
-  })
+  kit.bag=build(r,.31,.155,.04,mailbag)
+  kit.witness=build(kit.bag,0,.075,-.004,postmark)
+  build(r,.31,0,-.08,b=>scale(b,kit))
  }else if(m===8){
   kit.bus=place(r,prop('bus'),-1.95,.01,-5.75,Math.PI)
   coachDetails(kit.bus,r)
@@ -279,24 +264,26 @@ export function walking(w,s,id,rig){
   const alarm=window(18.72,22,.46)
   play(k.rider,t,{weight:.46*alarm,twist:-.29*alarm,lean:.09+.14*alarm,nod:.06*Math.sin(t*1.74),look:.47*alarm-.32,brace:alarm})
   const move=ease((t-5)/5.7),search=ease((t-9.35)/3.45)*ease((20.7-t)/2.6)
-  const slide=ease((t-18.7)/1.7),grab=at(7),saved=s.record[4]===0?grab:0
-  const caught=s.record[4]===0,age=caught?t-(s.at[7]??99):-3
-  const grip=ease(age/.29)*ease((1.47-age)/.49)
-  // The brake throws his weight across the aisle. His left arm hooks
-  // the strap first. Yan can catch his free wrist as he swings back.
+  const slide=ease((t-18.7)/1.7),signed=s.record[4]===0?at(7):0
+  const signing=s.record[4]===0,decision=t-(s.at[7]??99),age=signing?decision:-3
+  const grip=ease(age/.29)*ease((.99-age)/.36)
+  // Plant the outside foot, take the strap and settle before the vote.
+  // He can support the document after releasing the strap to sign.
   const brake=window(18.67,19.92,.39),answer=at(1,.49)
   const latch=window(18.87,27.57,.63)*(1-ease((age-.89)/.63))
-  const brace=slide*(1-ease((age-.25)/.85))*(1-ease((t-26.42)/1.02))
+  const brace=slide*(1-ease((t-19.89)/1.13))
   const sway=brace*(.78+.22*Math.cos((t-20.13)*3.74))
   k.guard.position.set(-.12-.29*move,.006,3.55-3.5*move)
   const turn=ease((t-4.88)/1.03)*(1-ease((t-9.77)/1.14))
-  const walk=ease(move*13)*ease((1-move)*13),steady=saved*ease((age-1.13)/.55)
+  const walk=ease(move*13)*ease((1-move)*13),steady=signed*ease((age-.77)/.62)
   k.guard.rotation.y=3.19*turn+.56*search
   const rail=k.strap.clone().sub(k.guard.position).applyQuaternion(k.guard.quaternion.clone().invert())
   const seek=search*(1-latch)*(1-slide)
-  const wrist=new V(.5-.45*steady,.9+.23*steady,.27).lerp(rail.add(new V(-.021,-.098,-.024)),latch)
+  const wrist=new V(.5-.328*steady,.9+.015*steady,.27+.117*steady).lerp(rail.add(new V(-.021,-.098,-.024)),latch)
   const reach=Math.min(1,latch+seek+steady)
-  const catchArm=brace+grip*(1-brace)
+  const take=ease((age-.42)/1.05)
+  const free=new V(-.216,1.105,.436).lerp(penWrist(age),take)
+  const ready=ease(age/.31)
   const feet={},vertical=new V(0,1,0)
   // Follow through with the outside foot, then leave the soles planted.
   const step=ease((t-18.82)/.48)
@@ -308,18 +295,24 @@ export function walking(w,s,id,rig){
   }
   play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.132*sway+.085*brake+.146*steady,
    duck:.071*sway+.054*brake,roll:.21*sway-.136*brake,twist:.15*brake-.29*brace,brace,feet,
-   weight:-.65*sway+.46*search+.58*steady,nod:.18*search+.12*answer*(1-move)+.19*saved-.36*brake+.12*sway,
-   look:.19*search+.38*brake+.34*sway-.22*saved,talk:window(9.5,12.8)+window(18.3,20.6),
-   hands:{1:[1.91*(1-latch)+.071*latch,.27*(1-latch)-k.guard.rotation.y*latch,-.21*latch,reach]},
-   reach:{1:[...wrist.toArray(),reach],'-1':[-.24,1.035+.095*sway+.14*grip,.619,catchArm]}})
+   weight:-.65*sway+.46*search+.58*steady,nod:.18*search+.12*answer*(1-move)+.43*signed-.36*brake+.12*sway,
+   look:.19*search+.38*brake+.34*sway+.13*signed,talk:window(9.5,12.8)+window(18.3,20.6),
+   hands:{1:[1.91*(1-latch)+.071*latch,.27*(1-latch)-k.guard.rotation.y*latch,-.21*latch,reach],'-1':[1.62,.24,-.47,ready]},
+   reach:{1:[...wrist.toArray(),reach],'-1':[...free.toArray(),ready]}})
   kitArm(k,grip)
-  const out=s.record[4]===1?grab:0
-  k.bag.position.set(.31+.08*slide-.18*out,.15+.14*at(5)-.238*slide+.69*out,.04+.63*slide+.32*out)
-  const visible=at(5,.56)
-  k.witness.position.y=.055+visible*.365
-  k.bag.rotation.z=-.22*slide+.22*out
-  catchBag(k,Math.min(1,3.5*out))
-  push(.12,1.57-.71*search-.44*slide+.176*out,5.81-3.51*move-.93*search+.49*slide-.723*out,-.15+.15*move+.28*search-.105*slide+.165*out,1.19-.73*search-.395*slide+.066*out,3.55-3.55*move+.32*slide+.578*out,55-15*search,43-1*search+9*slide,1.2,2.9)
+  // Keep the bag on the platform until its base passes the front lip,
+  // then roll over the edge and settle onto the runner under gravity.
+  const fall=ease((slide-.49)/.51),bounce=Math.sin(Math.PI*fall)
+  k.bag.position.set(.31+.08*slide,.155-.129*fall+.047*bounce,.04+.63*slide)
+  const visible=Math.max(at(5,.56),slide)
+  k.witness.position.y=.075+visible*(.401-.076*slide)
+  k.witness.rotation.set(0,.14*Math.sin(visible*Math.PI)-.15*slide,0)
+  k.witness.scale.setScalar(1)
+  k.bag.rotation.z=-.153*bounce-.056*fall
+  k.bag.rotation.x=.32*bounce
+  push(.12,1.57-.71*search-.44*slide,5.81-3.51*move-.93*search+.49*slide,-.15+.15*move+.28*search-.105*slide,1.19-.73*search-.395*slide,3.55-3.55*move+.32*slide,55-15*search,43-1*search+9*slide,1.2,2.9)
+  attest(k,rig,decision,signing)
+  trainMotion(w,k,t,quiet,rig)
   if(!quiet)rig.roll+=.104*Math.sin((t-18.6)*5.8)*slide*(1-ease((t-19.6)/1.56))
   if(id===1||id===7)offer(k.guard,0,0,1.06,0)
   if(id===5||id===7)offer(k.bag,1,0,.25,.27)

@@ -1,9 +1,9 @@
 import {compact} from './quality45.js?v=48'
-import {rims,rider,mechanics,shell,officer,faceDetail,sleeve,palm,booths,bankDetail,waterline,shopfront,parlour,crown,finishTrees,shadow,street} from './varda44.js?v=45'
+import {launch,gull,rims,rider,mechanics,shell,officer,faceDetail,sleeve,palm,booths,bankDetail,waterline,shopfront,loggia,crown,finishTrees,shadow,street} from './varda44.js?v=49'
 // Varda, the Willow quay. Metres, Y up. All moving pieces take their phase
 // from the same clock, including the short stretch of time at the crossing.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=48'
+import {Block,prop} from './graphics.js?v=49'
 import {ease,rand,clamp} from './routes.js?v=36'
 
 const V=T.Vector3,pi=Math.PI,sin=Math.sin,cos=Math.cos,sides=[-1,1]
@@ -245,12 +245,25 @@ function gardens(parent,low){
  if(!low)b.buds=new Paint()
  b.box(0,-.24,-24,540,.48,206,0x92a956)
  decor.box(0,.012,-40,14,.025,170,0xffdcab,15)
+ // Park entrance, with room for the duty car to cross under the drone.
+ decor.box(0,.068,-41,106,.103,7.2,0x343e46,15)
+ for(const d of sides){
+  decor.box(0,.13,-41+3.25*d,81,.047,.1,cream)
+  for(let i=0;i<5;i++)decor.box(d*6.3,.13,-41+(i-2)*1.26,2.3,.045,.63,cream)
+  for(const i of [-1,1])for(let j=0;j<4;j++){
+   const x=d*(6.66+j*1.44)
+   decor.box(x,.56,-41+i*3.88,.09,.95,.09,iron)
+   decor.box(x,.94,-41+i*3.88,.104,.14,.104,0xffc94a)
+  }
+ }
+ for(let x=-40;x<41;x+=4)decor.box(x,.13,-41,2.1,.033,.087,cream)
  for(const z of [-33,-74,-102,-119])decor.box(0,.03,z,122,.036,6,0xffdfb3,15)
  for(let k=-8;k<=8;k++)b.box(k*.91,.074,-118,.031,.026,12,0xaa8760)
  for(let j=-5;j<=5;j++)b.box(0,.074,-118+j*.98,14,.023,.035,0xaa8760)
  for(const s of sides){
   b.box(s*21,.01,-67,4,.03,107,0xe9cf96)
   for(let i=0;i<14;i++){
+   if(i===2)continue
    const z=-27-7*i,x=s*(11+.73*sin(i*4))
    tree(b,x,z,1.04+.33*rand(888,i),s*i)
    b.post(x-1.2,.051,z-.31,3,.008,0x6f883f)
@@ -287,17 +300,21 @@ function gardens(parent,low){
   strip.position.set((j%2?1:-1)*(46+19*(j>>1)),0,-46)
  }
 }
-// The two translucent voile panels are part of the left doorway. Draw
-// them back on their track before the camera reaches the open windows.
-const voile=new T.ShaderMaterial({
+// Retractable windbreak along the outer blue balcony.
+const glass=new T.ShaderMaterial({
  transparent:true,depthWrite:false,side:T.DoubleSide,
  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec2 v;void main(){float f=sin(47.*v.x+.3*sin(3.*v.y));gl_FragColor=vec4(.87,.98,1.,.21+.09*f);}`
+ fragmentShader:`varying vec2 v;void main(){
+  float glint=1.-smoothstep(.0,.17,abs(v.x-v.y*.63-.14));
+  gl_FragColor=vec4(.33,.62,.75,.085+.21*glint);
+ }`
 })
+// Public covered walk above the ground-floor arcade. The apartment
+// next door is closed to the drone on both routes.
 function flat(parent,low){
  const b=new Paint(),props=new Block(),balconies=[]
  const wall=0xf9deb4
- // A full-width open arcade beneath the two neighbouring flats.
+ // The vacant balcony leads onto the upper gallery of the arcade.
  b.box(0,4.71,-133.5,17.2,.58,11.3,stone)
  b.box(0,9.67,-133.5,17.36,.52,11.62,cream)
  b.box(0,7.12,-133.5,.24,4.8,11.4,0x487477)
@@ -311,7 +328,7 @@ function flat(parent,low){
   const x=s*4.3,empty=s<0,shutter=empty?0x117bb9:0xb62f23
   const door=new Paint(),trim=new Block()
   for(const k of sides){
-   for(const z of [-128,-139]){
+   if(!empty)for(const z of [-128,-139]){
     b.box(x+3.37*k,7.2,z,1.86,4.42,.31,wall)
     b.box(x+2.45*k,7.2,z,.18,4.4,.44,white)
     // A slight angle on the open shutters gives the reveal some depth.
@@ -356,57 +373,17 @@ function flat(parent,low){
   }
   const object=door.finish(parent)
   object.add(trim.finish())
-  if(empty)for(const k of sides){
-   const cloth=mesh(object,new T.PlaneGeometry(2.48,3.69),voile,x+1.24*k,6.913,-127.64)
-   const hem=new Paint()
-   hem.box(-1.205*k,0,0,.057,3.69,.037,cream)
-   hem.box(0,-1.74,0,2.47,.065,.027,blue)
-   hem.finish(cloth)
-   cloth.userData.pull=k
+  if(empty)for(const sign of sides){
+   const pane=mesh(object,new T.PlaneGeometry(3.49,3.48),glass,x+1.745*sign,6.801,-126.11)
+   const stile=new Paint()
+   stile.box(-1.71*sign,0,0,.052,3.48,.066,blue)
+   stile.box(-1.682*sign,0,.037,.018,3.48,.031,gold)
+   stile.box(0,1.68,0,3.49,.079,.109,blue)
+   stile.finish(pane);pane.userData.panel=sign
   }
   balconies.push({object,focus:new V(x,5.44,-125.4),side:s,safe:empty})
  }
- // Inside the open flat. A stripe of afternoon light falls across the rug.
- props.box(-4.3,5.002,-133.5,8.3,.025,10.92,white,6)
- props.box(-4.67,5.036,-133.6,4.32,.029,5.31,0x8a4034,12)
- for(const s of sides){
-  b.box(-4.67+s*1.99,5.058,-133.6,.056,.01,5.13,gold)
-  b.box(-4.67,5.058,-133.6+s*2.4,4.08,.01,.058,gold)
- }
- for(const x of [-8.31,-.25]){
-  b.box(x,6.02,-133.53,.16,1.92,10.77,0x476268)
-  for(const y of [5.19,6.92,9.31])b.box(x,y,-133.48,.3,.14,10.77,cream)
- }
- props.add('sofa',-7.42,5.03,-133.22,pi/2,1.51)
- props.add('planter',-7.52,5.03,-136.12,0,1.42)
- props.add('planter',-1.39,5.03,-137.69,0,1.14)
- props.add('desk',-2.1,5.025,-135.3,.14,1.19)
- props.add('chair',-1.49,5.025,-136.31,.14)
- props.add('lamp',-1.65,6.04,-135.32,0,1.5)
- props.add('document',-2.51,6.05,-135.29,.31)
- b.post(-6.08,5.38,-133.49,.082,.68,gold)
- b.post(-6.08,5.75,-133.49,.673,.089,wood)
- b.post(-6.08,5.94,-133.49,.14,.31,cream)
- b.post(-6.08,6.19,-133.49,.084,.25,blue)
- for(let j=0;j<7;j++)b.ball(-6.08+sin(j*3)*.16,6.39+.09*cos(j),-133.49+cos(j*2)*.14,.22,.24,.19,j%2?gold:0xef5938)
- for(let j=0;j<5;j++){
-  b.box(-.61,5.38+j*.67,-131.92,.76,.071,3.68,wood)
-  for(let k=0;k<19;k++){
-   const h=.27+rand(j,k)*.32
-   b.box(-.73,5.42+j*.67+h/2,-133.48+k*.17,.39,h,.143,[0x235965,0x943424,0xbe9c4d,0x213a41][(j+k)%4])
-  }
- }
- for(const z of [-136.11,-132.76]){
-  b.box(-8.28,7.99,z,.13,1.67,2.27,gold)
-  b.box(-8.2,7.99,z,.036,1.5,2.1,cream)
-  b.box(-8.16,7.99,z,.034,1.21,1.82,blue)
-  b.ball(-8.11,8.17,z-.42,.042,.46,.46,gold,true)
-  b.box(-8.11,7.72,z,.046,.48,1.83,0x924330)
- }
- // A pendant with a brass stem, a warm pool beyond the bookcase.
- b.post(-3.87,8.97,-133.46,.031,.9,iron)
- b.post(-3.87,8.46,-133.46,.52,.424,0xf8d18c,true)
- b.ball(-3.87,8.31,-133.46,.41,.32,.41,white,true)
+ loggia(b,props,low)
  for(const z of [-137.1,-130.45]){
   b.box(-4.35,9.28,z,8.51,.32,.31,cream)
   for(let i=0;i<4;i++){
@@ -430,11 +407,6 @@ function flat(parent,low){
   b.box(j*3.24,21.13,-127.51,1.28,1.59,.15,iron)
  }
  row(parent,-16.64,-134,low?5:9,-1,846,!low)
- if(!low){
-  parlour(b,props)
-  shadow(parent,-6.82,5.082,-133.52,3.81,4.23)
-  shadow(parent,-2.08,5.081,-135.86,3.12,3.242)
- }
  b.finish(parent);parent.add(props.finish())
  return balconies
 }
@@ -452,6 +424,15 @@ function bridge(b,x,steel){
    b.post(x+s*(w*.5+.36),-.64,z+i*32,1.42,.52,cream)
    lamp(b,x+s*(w*.5-.31),z+i*32)
   }
+ }
+ // Navigation lamps and river-depth staffs identify the safe channel.
+ for(const [offset,colour] of [[-30,0x43eaba],[-2,0xff5732]]){
+  const face=x-w*.5-.52,at=-157+offset
+  b.box(face,-3.78,at,.23,4.41,.55,iron)
+  b.box(face-.138,-3.78,at,.048,4.34,.39,cream)
+  for(let j=0;j<13;j++)b.box(face-.174,-5.81+.327*j,at-(j%3?.066:0),.037,.136,j%3?.24:.407,j%3?iron:orange)
+  b.box(face,-1.282,at,.47,.61,.68,iron)
+  b.box(face-.266,-1.282,at,.126,.31,.439,colour,true)
  }
  for(const s of sides){
   const X=x+s*w*.5
@@ -602,7 +583,7 @@ const heavens=new T.ShaderMaterial({
  }`
 })
 const river=new T.ShaderMaterial({
- fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),time:{value:0},water:{value:new T.Color(0x448697)}},
+ fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),time:{value:0},survey:{value:new T.Vector2(-1000,0)},water:{value:new T.Color(0x448697)}},
  vertexShader:`
  #include <fog_pars_vertex>
  varying vec3 p;
@@ -616,6 +597,7 @@ const river=new T.ShaderMaterial({
  #include <fog_pars_fragment>
  uniform float time;
  uniform vec3 water;
+ uniform vec2 survey;
  varying vec3 p;
  void main(){
   vec3 v=normalize(p-cameraPosition);
@@ -635,6 +617,19 @@ const river=new T.ShaderMaterial({
   float reflected=max(1.-smoothstep(2.8,4.8,abs(wall.x-122.)),1.-smoothstep(4.5,6.5,abs(wall.x-80.)));
   reflected=max(reflected,smoothstep(30.,33.,abs(wall.y+189.)));
   shade=mix(shade,vec3(.09,.15,.18),.45*reflected);
+  // Two bow waves curl out from the moving stem. Split the wash into
+  // small, bright crests, leaving a darker footprint under the keel.
+  vec2 local=p.xz-survey;
+  if(local.x>-4.2&&local.x<23.&&abs(local.y)<10.){
+   float run=local.x+4.2;
+   float across=abs(local.y)+.069*peak;
+   float front=pow(run,.68)*.61+chop*.065;
+   float wake=1.-smoothstep(.035,.13+.086*run,abs(front-across));
+   wake*=smoothstep(-.75,.79,peak+.4*chop+.61)*(1.-smoothstep(7.,26.,run));
+   float trail=smoothstep(6.,8.,run)*(1.-smoothstep(1.,3.,across))*(1.-smoothstep(8.,19.,run));
+   shade*=.39+.61*smoothstep(.8,1.68,length(local*vec2(.334,1.)));
+   shade=mix(shade,vec3(.97,1.,1.),clamp(wake+trail*(.32+.18*peak),0.,1.));
+  }
   gl_FragColor=vec4(shade*(.37+.63*light),1.);
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -651,7 +646,42 @@ function dispatch(lite){
   obj.position.set(.79*side,.372,0);wheels.push(obj)
  }
  mechanics(b,lite)
- rider(b,lite)
+ const head=new Paint(),limbs=new Map(sides.map(sign=>[sign,{upper:new Paint(),lower:new Paint()}]))
+ rider(b,lite,head,limbs)
+ const helmet=new T.Group();helmet.position.set(.102,1.48,0);body.add(helmet)
+ head.finish(helmet).position.copy(helmet.position).negate()
+ // Keep the elbows connected to both sleeves. Each link initially uses
+ // its riding pose, then rotates around that actual joint.
+ const armature=[]
+ for(const [sign,{upper,lower}] of limbs){
+  const shoulder=new V(.014,1.368,.18*sign),elbow=new V(.13,1.141,.293*sign),grip=new V(.426,1.17,.29*sign)
+  function segment(part,from,to){
+   const o=part.finish(body)
+   o.geometry.translate(-from.x,-from.y,-from.z)
+   const rest=to.clone().sub(from).normalize()
+   return (a,b)=>{
+    o.position.copy(a)
+    o.quaternion.setFromUnitVectors(rest,b.clone().sub(a).normalize())
+   }
+  }
+  const upperPose=segment(upper,shoulder,elbow),lowerPose=segment(lower,elbow,grip)
+  armature.push((side,lift)=>{
+   const reach=side===sign?lift:0
+   const mid=elbow.clone().lerp(new V(-.174,1.241,sign*.37),reach)
+   mid.z+=sign*.061*sin(pi*reach)
+   const end=grip.clone().lerp(new V(-.39,1.267,sign*.417),reach)
+   end.z+=sign*.218*sin(pi*reach)
+   end.y+=.13*sin(pi*reach)
+   // Preserve the forearm length as it swings around to the release.
+   mid.sub(shoulder).setLength(shoulder.distanceTo(elbow)).add(shoulder)
+   end.sub(mid).setLength(elbow.distanceTo(grip)).add(mid)
+   upperPose(shoulder,mid);lowerPose(mid,end)
+  })
+ }
+ const brake=new Paint()
+ brake.box(-1.042,.761,0,.019,.074,.318,0xff3815,true)
+ brake.box(-1.054,.779,0,.012,.026,.281,0xffbe81,true)
+ const stop=brake.finish(body)
  const load=new Paint()
  shell(load,lite)
  const parcel=load.finish(body)
@@ -673,7 +703,7 @@ function dispatch(lite){
   shadow(shade,0,.052,0,2.87,1.34)
   shadow(shade,-.893,.053,.243,3.982,1.326)
  }
- return {body,wheels,shade,parcel,bands}
+ return {body,wheels,shade,parcel,bands,helmet,armature,stop}
 }
 function patrol(){
  const group=new T.Group(),b=new Paint()
@@ -682,6 +712,15 @@ function patrol(){
  shadow.post(0,.019,0,2.68,.019,0x3e3644)
  shadow.finish(group).scale.z=.49
  b.box(0,1.509,0,.29,.104,1.48,iron)
+ for(const d of sides){
+  b.box(d*.28,1.46,0,.038,.065,1.36,iron)
+  b.box(-.11,1.436,.69*d,1.46,.053,.047,iron)
+  b.box(-.11,1.467,.69*d,1.34,.013,.052,cream)
+  b.box(-.1,1.09,.823*d,.072,.51,.045,iron)
+  b.box(.9,1.017,.975*d,.22,.098,.142,iron)
+  b.box(.888,1.073,.975*d,.19,.016,.102,cream)
+  for(const x of [-.811,.102])b.box(x,.878,.943*d,.165,.034,.031,iron)
+ }
  for(const s of sides){
   b.box(0,.75,s*.912,2.68,.219,.073,cream)
   b.box(0,.585,s*.93,2.71,.074,.073,blue)
@@ -697,15 +736,14 @@ function patrol(){
 function flocks(parent){
  const birds=[]
  for(let j=0;j<12;j++){
-  const g=new T.Group(),wings=[]
+  const g=new T.Group(),wings=[],body=new Paint()
   parent.add(g)
   for(const side of sides){
    const p=new Paint()
-   p.rod(0,0,0,side*.37,.19,0,.13,white,.29)
-   p.rod(side*.37,.19,0,side*.81,.09,.12,.07,iron,.16)
+   gull(body,p,side)
    wings.push(p.finish(g))
   }
-  birds.push({g,wings})
+  body.finish(g);birds.push({g,wings})
  }
  return birds
 }
@@ -744,13 +782,13 @@ const course=[
  [8.58,-1.18,5.75,-106.63,.058,.039,.034,33,38],
  [9.76,-.31,6.42,-112.58,.018,-.012,-.012,39,48],
  [10.5,0,6.77,-114.51,0,-.033,0,48,62],
- [11.2,-3.68,6.95,-122.85,-.04,-.05,.095,62,60],
- [11.65,-4.3,6.79,-127.46,.023,-.096,.044,68,64],
- [12.11,-4.84,6.58,-131.28,-.24,-.128,-.093,68,65],
- [12.76,-4.23,6.81,-135.31,.184,-.069,.078,61,59],
- [13.36,-3.83,6.85,-137.91,.305,-.31,.019,53,54],
- [13.91,-3.77,6.79,-138.49,.09,-.399,0,45,51],
- [14.28,-3.74,6.69,-139.57,-.043,-.431,-.033,49,55],
+ [11.2,-3.68,6.95,-122.85,-.04,-.076,.095,62,60],
+ [11.65,-4.3,6.79,-127.46,.056,-.064,.044,68,64],
+ [12.11,-5.1,6.28,-131.28,.16,-.104,-.137,68,65],
+ [12.76,-4.23,6.81,-135.31,-.16,-.11,.123,59,55],
+ [13.36,-3.83,6.85,-137.91,-.02,-.326,.019,47,48],
+ [13.91,-3.77,6.79,-138.49,.21,-.399,0,41,46],
+ [14.28,-3.74,6.69,-139.57,.294,-.431,-.033,49,55],
  [15,.67,4.63,-143.11,.94,-.327,.16,53,56],
  [16,11.19,2.1,-143.54,1.03,-.087,.099,47,48],
  [17,18.95,1.29,-143.91,1.02,.031,-.04,43,43],
@@ -879,21 +917,26 @@ function create(w){
  const boats=['boat','ferry','boat'].map(name=>{
   const o=prop(name);scene.add(o);return o
  })
- return Object.assign(set,{staff,balconies,birds,bike,car,traffic,boats})
+ const hull=new Paint();launch(hull,low)
+ const survey=hull.finish(scene)
+ return Object.assign(set,{staff,balconies,birds,bike,car,traffic,boats,survey})
 }
 export function varda(w,s,id){
  const rig=w.cut=w.tour?.bike?w.tour:create(w)
- const {bins,frustum,vp,scene,c,tower,park,home,balconies,sky,birds,bike,car,traffic,boats}=rig
+ const {bins,frustum,vp,scene,c,tower,park,home,balconies,sky,birds,bike,car,traffic,boats,survey}=rig
  const t=s.t,k=w.opt.reduce?0:1
  const arcade=s.routes?.[0]===1
  const alt=arcade?rail(passage,t)[0]:0
  tower.visible=t<4.25;park.visible=t<12.35;home.visible=t<16.3
  // The rider is hidden by the arcade, then by the stone embankment.
  bike.body.visible=t>11.5&&(t<21.03||t>25.61)
- car.visible=t>11.5&&t<21.04
- for(const cloth of balconies[0].object.children){
-  const k=cloth.userData.pull
-  if(k)cloth.position.x=-4.3+k*(1.24+2.56*ease((t-10.51)/.82))
+ car.visible=t<8.45||t>11.5&&t<21.04
+ for(const pane of balconies[0].object.children){
+  const sign=pane.userData.panel
+  if(sign){
+   pane.scale.x=1-.941*ease((t-(s.at?.[1]??10.5))/.75)
+   pane.position.x=-4.3+sign*(3.49-1.745*pane.scale.x)
+  }
  }
  const choice=s.record?.[9],side=sides[choice]||0
  const track=u=>{
@@ -905,53 +948,79 @@ export function varda(w,s,id){
  bike.body.rotation.set(.082*k*sin(1.54*t)*ease((28.72-t)/.59),-Math.atan2(bz-nz,bx-nx||.0001),0,'YXZ')
  bike.shade.rotation.x=-bike.body.rotation.x
  for(const wheel of bike.wheels)wheel.rotation.z=-bx/.372
+ const glance=ease((t-28.42)/.58)
+ const unclip=ease((t-28.57)/.47)*ease((29.53-t)/.43)
+ const lookBack=side||-1
+ bike.helmet.rotation.set(0,-lookBack*glance*1.124,-.175*glance+.157*ease((t-29.34)/.49),'YXZ')
+ bike.stop.visible=t>28.05
+ for(const arm of bike.armature)arm(side,unclip)
  const take=side?ease((t-29.04)/.69):0,reach=ease((t-28.77)/.27)
  // Lift clear of the rack, then lower the case onto the waiting hands.
  const clear=side?ease((t-29.04)/.56):0
- bike.parcel.position.set(-clear*.53,.088*sin(pi*take)-.17*ease((t-29.53)/.23)*clear,side*.799*clear)
+ bike.parcel.position.set(-clear*.53,.122*sin(pi*take)-.201*ease((t-29.53)/.23)*clear,side*.799*clear)
  bike.bands.forEach((b,i)=>b.visible=i===choice&&take>.91)
  const ack=side?ease((t-29.81)/.19):0
- bike.parcel.position.y-=.043*ack
+ // Once both hands are underneath, the recipient gathers the load
+ // in and looks up, keeping the stamp and the courier in one frame.
+ bike.parcel.position.y-=.181*ack
+ bike.parcel.position.x+=.079*ack
  const box=bike.parcel.localToWorld(new V(-.706,1.309,0))
  rig.staff.forEach((receive,i)=>receive(choice===i?reach:0,box,t,choice===i?ack:0,choice===i?clear:0))
- car.position.set(rail(arcade?tail:sweep,t)[0],0,-149.31)
+ // Follow the same blue beacon round the block to the bank.
+ car.rotation.y=t<8.45?pi:0
+ if(t<8.45)car.position.set(-1.31-(t-3.28)*6.42,.123,-39.59)
+ else car.position.set(rail(arcade?tail:sweep,t)[0],0,-149.31)
  car.getObjectByName('roof lamp').position.z=k&&sin(8*t)<0?-.49:.49
  traffic.forEach((o,j)=>{
   o.position.set(106+j*55-7.7*(t-14),0,-151.87)
   o.visible=o.position.x<178
  })
+ // The drone skims the bow, then banks back across the turbulent wake.
+ const meet=t-23.38
+ survey.visible=t>18.4&&t<24.6
+ survey.position.set(93.3-7.1*meet,-6+.046*k*sin(5.4*t),-175.22)
+ survey.rotation.set(.028*k*cos(4*t),0,-.038+.021*k*sin(5.4*t))
+ river.uniforms.survey.value.set(survey.visible?survey.position.x:-1000,survey.position.z)
  boats[0].position.set(54-2.41*(t-21),-6,-183.46)
  boats[1].position.set(53+.71*(t-21),-6,-205.32)
- boats[2].position.set(167-1.45*(t-21),-6,-179.51)
+ boats[2].position.set(173-3.57*(t-21),-6,-168.13)
  boats.forEach((o,j)=>o.rotation.set(0,j===1?pi/2:-pi/2,.026*k*sin(3*t+j)))
  birds.forEach(({g,wings},j)=>{
-  const early=j<6,age=t-(early?3.23:25),i=j%6
-  g.position.set(early?8.2*age+i*2-4:136+5.3*age+i*2,
-   (early?11:1)+.49*i+age*.9+.39*k*sin(j+2*t),
-   early?-45-i*1.7:-169-5.3*age+i*1.5)
-  g.visible=Math.abs(age)<5
-  g.rotation.y=early?-pi/2:-.79
-  wings.forEach((o,j)=>o.rotation.z=sides[j]*.41*k*sin(8*t+i))
+  const early=j<6,age=t-(early?3.87:25.94),i=j%6
+  g.position.set(early?9.6*age-2.96+i*1.58:145.6-3.75*age+i*1.38,
+   (early?6.54:-.29)+.57*(i%3)+age*.92+.265*k*sin(j+2*t),
+   early?-50-i*1.99:-170.5-8.91*age+i*1.34)
+  g.visible=Math.abs(age)<2.71
+  g.rotation.y=early?-pi/2:.42
+  wings.forEach((o,j)=>o.rotation.z=sides[j]*.535*k*sin(7*t+i))
  })
  river.uniforms.time.value=t*k
+ // Start sliding to the chosen side as soon as it is safe to leave
+ // the other balcony behind. The two paths join their marked entries.
+ const commit=s.at?.[1]
+ const slide=commit==null?0:ease((t-commit)/1.18)*ease((11.35-t)/1.1)
  const [x,y,z,head,pitch,bank,F,H]=rail(course,t)
+ const dodge=k*ease((t-22.01)/.93)*ease((23.98-t)/.84)
  const end=ease((t-28.07)/1.19)
- c.position.set(x+8.3*alt-.17*ack-.18*take,y-4.38*alt+.29*take,z+side*(end*2.58+.35*ack+.47*take))
+ c.position.set(x+8.3*alt+(arcade?1:-1)*2.83*slide+.064*ack-.18*take,y-4.38*alt+.217*take+.332*dodge-.231*ack,z-3.91*slide+.413*dodge+side*(end*2.58+.833*ack+.47*take))
  sky.position.copy(c.position)
  const target=new V(bx-.68,1.29,bz+.12)
- target.z+=side*(.546*end+.225*take);target.x-=.33*take;target.y+=.153*end-.162*take
+ target.z+=side*(.546*end+.225*take);target.x-=.33*take;target.y+=.153*end-.14*take-.087*ack
  const follow=ease((t-14.29)/.64)*ease((20.89-t)/1.25)+ease((t-26.33)/.73)
  const dx=target.x-c.position.x,dz=target.z-c.position.z
  // Look across the quay through the wrap from -π to +π on the climb.
  const bearing=Math.atan2(dx,-dz)-head
  const heading=head+follow*Math.atan2(sin(bearing),cos(bearing))-.51*alt*ease((t-12.68)/.64)*ease((14.94-t)/.78)
  const tilt=pitch+.258*alt*ease((t-12.7)/.7)*ease((14.88-t)/.56)+follow*(Math.atan2(target.y-c.position.y,Math.hypot(dx,dz))+.036-.09*ease((t-15.6)/1.14)*ease((19.4-t)/.9)-pitch)
- const shot=s.at?.[5]
+ const trackCar=ease((t-1.13)/1.01)*ease((3.97-t)/.45)
+ const carYaw=Math.atan2(car.position.x-c.position.x,Math.max(8,c.position.z-car.position.z))
+ const carPitch=Math.atan2(1.46-c.position.y,Math.hypot(car.position.x-c.position.x,car.position.z-c.position.z))
+ const shot=t<5?s.car49:s.at?.[5]
  const zoom=k*(shot!=null?Math.max(0,1-Math.abs((t-shot-.21)/.21)):0)
  c.aspect=w.c.aspect
  c.fov=360/pi*Math.atan(Math.max(Math.tan(F*pi/360),Math.tan(H*pi/360)/c.aspect)*(1-.094*zoom))
  c.updateProjectionMatrix()
- c.rotation.set(tilt,-heading,k*bank*(alt>0?1-2*alt:1),'YXZ')
+ c.rotation.set(tilt-.085*dodge+trackCar*(carPitch-tilt)*.78,-heading+.115*dodge-trackCar*(carYaw-heading)*.74,k*(bank*(alt>0?1-2*alt:1)+.043*slide)+.177*dodge,'YXZ')
  c.updateMatrixWorld();scene.updateMatrixWorld()
  if(bins.length){
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse))

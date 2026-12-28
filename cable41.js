@@ -1,6 +1,6 @@
 // The two cabins run on separate cables. A synced recording takes the
 // direct route under the westbound cabin. The search pass goes above it.
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 import {clamp} from './routes.js?v=36'
 const orange=0xf8ae26,black=0x172f37,edge=0xad5716,ivory=0xffefc7,glass=0x305264
 export const linkPhase=(t,start)=>clamp((t-start)/(30-start))
@@ -35,6 +35,41 @@ function gondola(hue){
  for(let i=0;i<4;i++)b.add(i===1?'worker':'commuter',i*1.01-1.55,.389,i%2?.53:-.19,[.42,-.42,1.1,2][i],.897)
  return b.finish()
 }
+// A sightseeing lift descends along the outer curve of the iron tower.
+// Match the rail radius to the taper of the tower at every elevation.
+function lift(group,b){
+ const rim=y=>4.4+17.4*((96-y)/96)**2.08
+ for(let y=20;y<96;y+=2){
+  const r=rim(y+1)
+  for(const i of [-1,1])b.box(r+i*.57,y+1,r+.876,.109,2.093,.21,edge)
+ }
+ const cab=new Block(),box=cab.box.bind(cab)
+ box(0,.372,0,2.67,.74,1.763,0xaf3e26)
+ box(0,.14,0,2.71,.098,1.81,ivory)
+ box(0,.814,0,2.62,.143,1.72,black)
+ box(0,2.778,0,2.76,.26,1.92,0xaf3e26)
+ box(0,2.911,0,2.83,.061,1.99,orange)
+ box(0,2.613,0,2.68,.136,1.817,black)
+ box(0,1.604,-.798,2.58,1.99,.162,glass)
+ for(const i of [-1,1]){
+  box(1.244*i,1.721,0,.123,1.85,1.678,glass)
+  box(1.262*i,1.124,.826,.143,.147,.133,orange,-2)
+  box(.556*i,2.53,.74,.72,.062,.088,ivory,-2)
+  cab.add(i>0?'worker':'commuter',i*.443,.883,.18,.28*i,.907)
+ }
+ for(const x of [-1.236,-.841,0,.841,1.236]){
+  box(x,1.65,.812,.081,2.11,.127,edge)
+  box(x,1.63,.881,.044,1.86,.017,orange)
+ }
+ box(0,1.69,.863,2.58,.066,.078,black)
+ box(0,1.724,.914,2.67,.038,.031,ivory)
+ const cabin=cab.finish();group.add(cabin)
+ return u=>{
+  cabin.visible=u>.455&&u<.94
+  const y=81.4-38*(Math.max(u,.455)-.72),r=rim(y+1.38)
+  cabin.position.set(r,y,r+1.812)
+ }
+}
 export function crossing(group){
  const b=new Block(),box=b.box.bind(b)
  for(const z of [43,49]){
@@ -47,12 +82,14 @@ export function crossing(group){
    box(x,45.36,z,.32,.34,.32,0xff4611,-2)
   }
  }
+ const descend=lift(group,b)
  const line=b.finish(),a=gondola(orange),b2=gondola(0xb93b28)
  group.add(line,a,b2)
  return {
   cabins:[a,b2],
   slide(t,u,k){
    // Both keep moving before the clock is tapped.
+   descend(u)
    const x=27-.42*t-45*u
    a.position.set(x,40,43);b2.position.set(-x-18,40,49)
    a.rotation.z=.017*k*Math.sin(t*1.48)
@@ -77,8 +114,8 @@ export function bankRun(sample,rows,t,s){
   [.405,-.84,38.11+high*12,43,-4,40+high*6,25,82,-.23],
   [.48,-5.2-high*9.4,41.9+high*8,30,-3,54,6,76,-.11],
   [.56,-8.1-high*11,51.2+high*5,15.1,-.7,68,0,68,.17],
-  [.65,-4.63-high*8.2,66.5+high*2,10.69,.6,83,.7,71,.213],
-  [.727,2.3-high*4,79,10.53,1.2,95,1.4,70,-.106],
+  [.65,-4.63-high*8.2,66.5+high*2,10.69,3.48,83,.7,71,.213],
+  [.727,2.3-high*4,79,10.53,5.85,90,1.4,70,-.106],
   [.805,5.5,91.6,10.01,0,98.1,2,64,-.196],
   [.88,2.24,100,11,-.31,96.2,.53,66,.013],
   [.954,-2.31,101.31,8.12,-1,96.9,-.56,65,-.045],

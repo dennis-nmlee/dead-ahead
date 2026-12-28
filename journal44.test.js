@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {accounts,titles,epilogues} from './journal44.js?v=48'
-import {story,consequences,endings} from './story.js?v=48'
-import {takes} from './take37.js?v=48'
+import {story,consequences,endings} from './story.js?v=49'
+import {takes} from './take37.js?v=49'
 import {extraWords} from './script39.js?v=48'
-import {followups} from './lines39.js?v=48'
+import {followups} from './lines39.js?v=49'
 
 // Compare the same authored narrative collections. Both branches of a
 // decision are counted once. Exclude commands, menu copy, speaker replays,

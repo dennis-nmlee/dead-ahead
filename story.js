@@ -21,7 +21,7 @@ export const choices = [
  ['Warn crew|通知工友|通知工友','Track flight|查看航班|查航班'],
  ['Mark raft|标出救生筏|標出救生筏','Film the case|拍下箱子|影低個箱'],
  ['Warn clerk|提醒前台|提點前台','Copy register|拍登记册|影登記冊'],
- ['Catch guard|扶邮务员|扶郵務員','Catch mailbag|追回邮袋|追返郵袋'],
+ ['Get a witness|请他作证|請佢做證','Save stamp|保住印章|保住個印'],
  ['Tow skiff|拖小艇|拖小艇','Save papers|抢救文件|救文件'],
  ['Alert crew|提醒工人|提工友','Copy order|拍下指令|影低指示'],
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],
@@ -128,12 +128,12 @@ Yan: Yes. I’d like to report my old badge missing.|阿欣：是的。我要挂
 Inspector: They’ll suspend your licence if the misuse goes on public record.|查票员：冒用记录一公开，你的执照就会被停。|查票員：張證畀人冒用嘅紀錄一公開，你就會畀人停牌。
 Yan: Give me a receipt for the report. I’m collecting them.|阿欣：报失回执给我一张。我最近收集这个。|阿欣：畀張報失收據我。我最近儲緊收據。
 The mail guard comes through with his canvas bag. The brakes bite.|邮务员提着帆布袋走过来。列车猛一刹车。|郵務員挽住帆布袋行過嚟。架車突然急煞。
-His knee gives way. The bag slides down the aisle.|他膝盖一软。袋子顺着过道滑了出去。|佢腳一軟。個袋沿住條走廊滑咗出去。
-Guard: My stamp’s in there!   Yan: Someone’s got it. Sit down.|邮务员：印章在里面！　阿欣：有人接住了。你先坐。|郵務員：個印喺入面！　阿欣：有人接住咗。你坐低先。
+He grabs a strap. His bag slides off the scale.|他抓稳吊环，邮袋从秤上滑落。|佢捉實吊環，郵袋由個磅跣落嚟。
+Guard: The ink’s running. I can sign as witness, or you can get my stamp.|邮务员：墨要化了。我能签名作证，或者你去拿印章。|郵務員：啲墨就化喇。我可以簽名做證，或者你去攞個印。
 Guard: Seal intact. Both of us present. Go ahead.|邮务员：封条完好，两人在场。开吧。|郵務員：封條冇爛，兩個人都喺度。開得。
 The top sheet is damp. The ink has bled across the heading.|最上面那张受了潮。抬头的墨水晕开了。|面頭嗰張濕咗，個標題啲墨化晒。
 Yan: Each scan ends at a fold. There’s paper above it.|阿欣：扫描件到折痕就没了。上面还有一截纸。|阿欣：掃描檔去到條摺痕就冇咗。上面仲有截紙。
-Guard: Forty-eight sheets, all folded the same way. I’ll stamp the count.|邮务员：48张，折法都一样。我给清点记录盖章。|郵務員：48張，張張都係咁摺。我蓋個印作實。
+Guard: Forty-eight sheets, all folded the same way. Put that in the record.|邮务员：48张，折法都一样。记下来。|郵務員：四十八張，全部咁摺。記低佢。
 The signatures match. Every scan is missing the same strip of paper. The wet sheets are stuck together, so we leave them for a conservator. Pilar’s bringing a dry copy by boat.|签名都对得上。扫描件全都少了同一截。湿纸粘在一起，得留给修复师处理。皮拉尔会乘船带来一张干的存根。|簽名全部啱。掃描檔張張都少咗同一截。啲濕紙黐埋一嚿，要留畀修復師處理。皮拉爾會搭船帶張乾嘅底單嚟。
 `),
 chapter(`
@@ -148,7 +148,7 @@ Yan: Same serial number as the company scan. Same little ink blot.|阿欣：编�
 The scan shows only a signature and the words “received in full.”|扫描件只露出签名和“已全额收到”几个字。|掃描檔淨係見到簽名同「全數收妥」四隻字。
 Pilar: They signed for the fare. Somebody used that to clear three months’ wages.|皮拉尔：他们签收的是车费。有人拿它抵掉了三个月的工资。|皮拉爾：佢哋簽收嘅係車錢。有人攞嚟當出咗三個月糧。
 Yan photographs both versions together and sends them to Irena.|阿欣把两份文件放在一起拍给伊雷娜。|阿欣擺埋兩份文件一齊，影畀伊蓮娜。
-A skiff’s lost power. Its tow rope’s snagged on our paper bag.|一艘小艇熄火了。拖绳勾住了我们的纸袋。|有隻艇死咗火。條拖纜勾住我哋個紙袋。
+A skiff’s engine cuts out. The line they throw us loops around the document pouch on the cleat.|小艇熄火了。抛来的缆绳缠住了系在缆桩上的文件袋。|小艇死火，拋過嚟條纜繞住咗繫喺纜樁嘅文件袋。
 Yan: I’ve got the case. That bag holds the yellow copy.|阿欣：箱子在我这儿。袋里装着黄色存根。|阿欣：箱嘢喺我度。個袋裝住張黃色底單。
 Pilar: The harbour patrol can take over from here.|皮拉尔：港口巡逻艇来接手了。|皮拉爾：水警嚟接手喇。
 Irena: Your photo explains one signature. We need to account for the other forty-seven.|伊雷娜：照片解释了一个签名。还得查清另外47个。|伊蓮娜：張相解釋到一個簽名。仲有47個要查。
@@ -345,12 +345,12 @@ export const consequences = [
   'You preserve the entry linking Vale’s suite to the disputed delivery.|你保留了记录，证明有争议的邮件送到了韦尔的套房。|你留低紀錄，證明件郵件送咗去韋爾間套房。',
  ],
  [
-  'The guard leans on your shoulder until his knee stops shaking.|邮务员扶着你的肩，直到膝盖不再发抖。|郵務員搭住你膊頭，等隻腳唔再震。',
+  'The guard signs his name beside yours as a witness to the unbroken seal.|邮务员在你旁边签名，证明封条完好。|郵務員簽埋名，證明封條冇拆過。',
   'You save the guard’s stamp as the bag slides away.|邮袋滑落时，你保住了邮务员的印章。|郵袋跣走嗰陣，你保住咗郵務員個印。',
  ],
  [
   'The skiff is clear of the rocks when the patrol arrives.|巡逻艇到达时，小艇已经脱离礁石区。|巡邏艇嚟到嗰陣，隻小艇已經離開咗石灘。',
-  'You lift the paper bag clear before the tow rope pulls tight.|拖绳拉紧之前，你把装存根的纸袋提了起来。|條纜扯緊之前，你拎起咗個裝底單嘅紙袋。',
+  'You lift the document pouch off the cleat before the line goes taut.|拖绳拉紧之前，你把装存根的纸袋提了起来。|條纜扯緊之前，你拎起咗個裝底單嘅紙袋。',
  ],
  [
   'The welders see your signal through the glass and lift their ear protectors.|焊工隔着玻璃看见你的手势，摘下了耳罩。|焊工隔住玻璃見到你打手勢，除低咗耳罩。',

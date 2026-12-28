@@ -1,6 +1,6 @@
 // A chapter has a single MP3. Opening, live lines and report are independent
 // regions of the decoded buffer. The thirteenth file contains alternate endings.
-import {followups} from './lines39.js?v=48'
+import {followups} from './lines39.js?v=49'
 // First-person replies use the same mixer, interruption and language paths
 // as narration. Slot 20 + chapter is outside the 15 narrator reels.
 export const messages48={3:3.878,4:3.863,5:4.218,8:3.4}
@@ -16,7 +16,7 @@ export function response48(s,q){
 }
 import {extraWords,clips39} from './script39.js?v=48'
 import {nativeVoice} from './localvoice38.js?v=38'
-import {words} from './words38.js?v=38'
+import {words} from './words38.js?v=49'
 import {times38} from './timings38.js?v=38'
 
 export const enabled=opt=>!!(opt.narration&&!opt.mute&&opt.voice>0)

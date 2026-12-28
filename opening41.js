@@ -2,8 +2,9 @@
 // are in this fixed street frame, independent of the moving van and lens.
 import * as T from './three.js'
 import {ease,clamp} from './routes.js?v=36'
-import {tailor,wardrobe} from './cast44.js?v=48'
-import {Block} from './graphics.js?v=48'
+import {localExpression} from './portraits49.js?v=49'
+import {tailor,wardrobe} from './cast44.js?v=49'
+import {Block} from './graphics.js?v=49'
 const V=T.Vector3,up=new V(0,1,0),dirs=[-1,1],pi=Math.PI
 const gate=(t,a,b)=>ease((t-a)/(b-a))
 const ink=0x14202c,silver=0xc0d1d5,navy=0x334450,orange=0xeb5622,glove=0x382e26
@@ -39,7 +40,7 @@ function part(parent,key,make){
 const porterPanels=new Map(),uniformMaterial=wardrobe()
 function uniform(actor){
  if(!porterPanels.size){
-  const {g,spans}=tailor('worker')
+  const {g,spans,weights}=tailor('worker')
   for(const [key,[a,b]] of Object.entries(spans)){
    const panel=new T.BufferGeometry()
    for(const [name,attrib] of Object.entries(g.attributes))
@@ -47,6 +48,7 @@ function uniform(actor){
    const index=[]
    for(const i of g.index.array)if(i>=a/3&&i<b/3)index.push(i-a/3)
    panel.setIndex(index)
+   if(key==='head')panel.userData.express=localExpression(panel,weights,a)
    porterPanels.set(key,panel)
   }
  }
@@ -54,7 +56,7 @@ function uniform(actor){
   const o=new T.Mesh(porterPanels.get(key),uniformMaterial)
   parent.add(o);o.name=key;o.position.y=y;return o
  }
- const chest=build('body'),head=build('head',chest,.578),eyes=build('eyes',head,.141)
+ const chest=build('body'),head=build('head',chest,.551),eyes=build('eyes',head,.141)
  const brows=build('brows',head),lip=build('lip',head,.076),jaw=build('jaw',head)
  // Keep both irises in lid space so even a rapid blink closes cleanly.
  const pupils=dirs.map(d=>build('iris'+d,eyes))
@@ -191,6 +193,7 @@ export function makePorter(world){
   jaw.position.y=-.005*gasp
   const gaze=.003*Math.tanh(5*Math.sin(1.68*t+.43))+.001*rise
   pupils.forEach((eye,i)=>eye.position.set(gaze,-.0013*exert,-dirs[i]*gaze*.39))
+  head.geometry.userData.express(gasp,eyes.scale.y,brows.position.y/.005,gaze,.0013*exert)
   head.rotation.set(.055+.083*skid-.145*rise+.115*low+.049*Math.sin(t*2.4)+nod-.23*exert,-.29+.108*Math.sin(t*1.68)+.41*rise+glance,-.15*low+.055*exert)
   limbs.forEach(({thigh,leg,shoe,sleeve,cuff,hand},i)=>{
    const d=dirs[i],hip=new V(.102*d,0,0).applyEuler(attitude).add(hips)

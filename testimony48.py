@@ -13,8 +13,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),Q) as server,sync_playwright() as pw:
   p=b.new_page(is_mobile=True,has_touch=True)
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/AUDIO.md')
   print(kind,p.evaluate("""async()=>{
-   const {createNarration,response48,messages48}=await import('./narration38.js?v=48')
-   const {followups}=await import('./lines39.js?v=48')
+   const {createNarration,response48,messages48}=await import('./narration38.js?v=49')
+   const {followups}=await import('./lines39.js?v=49')
    const stats=[]
    for(const m of [3,4,5,8]){
     const rate=44100,ctx=new OfflineAudioContext(2,rate*5,rate)

@@ -1,12 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera,Vector3} from './three.js'
-import {instruction,observe,react,schedule} from './observe35.js?v=48'
-import {lens} from './cinema.js?v=48'
-import {waves,plan,couriers} from './salvo.js?v=48'
+import {instruction,observe,react,schedule} from './observe35.js?v=49'
+import {lens} from './cinema.js?v=49'
+import {waves,plan,couriers} from './salvo.js?v=49'
 import {pick,project} from './picking.js?v=36'
-import {block} from './blocks.js?v=48'
-import {Block,release} from './graphics.js?v=48'
+import {block} from './blocks.js?v=49'
+import {Block,release} from './graphics.js?v=49'
 const scenes=[3,4,8,10,11]
 
 test('civilian actions fit between story beats and never create escort drones',()=>{

@@ -1,10 +1,10 @@
-import {painterInk} from './continuity46.js?v=48'
+import {painterInk} from './continuity46.js?v=49'
 import {compact} from './quality45.js?v=48'
-import {depot,coachSkin,consoleDetail,gateFinish,claimsCounter} from './sets45.js?v=48'
+import {depot,coachSkin,consoleDetail,gateFinish,claimsCounter} from './sets45.js?v=49'
 // Close-up props for the evacuation, audit and port filing.
 // Work at desk height in metres. Batch mechanical parts by finish.
 import * as T from './three.js'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 const sides=[-1,1],ink=0x17232b,blue=0x204b59,steel=0x9cabb0,cream=0xe5e1d5,
  gold=0xe6a747,black=0x0c161c,lit=0xffe0a5,red=0x991f17,pi=Math.PI
 const pin=new T.CylinderGeometry(1,1,1,12),tube=new T.CylinderGeometry(1,1,1,32)

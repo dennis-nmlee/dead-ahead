@@ -56,3 +56,28 @@
  #lens47.reaction47 .person47{width:min(102vw,148vh);top:55%}
  #lens47.reaction47.shot8 .person47,#lens47.reaction47.shot10 .person47{top:52%}
 }
+/* Place the public copy over the actual room and the witness. */
+#hud #lens47.filed47.shot8{background:linear-gradient(transparent 22%,#05162488)}
+#hud #lens47.filed47.shot8 .statement47{top:58%}
+@media(orientation:landscape){
+ #hud #lens47.filed47.shot8 .statement47{top:45%;left:29%;width:min(49vw,395px)}
+}
+/* Align two ink tracings in game time. Pausing freezes the comparison. */
+.register49{position:absolute;top:45%;left:50%;width:min(71vw,37vh,325px);transform:translate(-50%,-50%) rotate(-3deg)}
+.register49 .receipt48{position:relative;top:0;left:0;width:100%;transform:none;animation:none}
+.register49 .transfer49{position:absolute;inset:0;transform:translate(var(--shift49),calc(-1 * var(--shift49))) rotate(var(--angle49));background:rgba(219,236,241,var(--ink49));box-shadow:1px 1px rgba(29,47,65,var(--trace49));color:#992816}
+.register49 .transfer49 header,.register49 .transfer49 section{opacity:var(--trace49)}
+.register49 .transfer49 svg{mix-blend-mode:multiply;opacity:.74}
+.register49 .receipt48 em{display:none;right:-3%;bottom:-9%;font-size:clamp(13px,2.7vh,22px);background:#fff6dc}
+.lock49 .register49 .receipt48 em{display:block}
+.register49 strong{position:absolute;left:50%;top:105%;transform:translateX(-50%) rotate(3deg);width:max-content;font-size:clamp(13px,2vh,17px);color:#ffedbb;background:#0e1a24f5;padding:6px 12px;border-bottom:2px solid #f3b35b;visibility:hidden}
+.ready49 .register49 strong{visibility:visible}
+@media(orientation:landscape) and (max-height:580px){
+ .register49{width:min(41vw,66vh);top:43%}
+ .register49 .receipt48{padding:6px 10px}
+ .register49 .receipt48 section b{font-size:24px}
+ .register49 strong{font-size:13px;top:100%;padding:3px 7px}
+}
+@media(orientation:portrait){
+ #hud #focus40.capture49{top:32%;width:min(27vw,16vh);right:4%;left:auto}
+}

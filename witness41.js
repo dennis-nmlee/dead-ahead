@@ -20,7 +20,7 @@ export function witness(hud,view){
  function frame(s){
   const t=s.t
   const bike=t>10.94&&t<13.6
-  const visible=s.m===9&&(t>.52&&t<3.82||bike)&&sheet.naturalWidth>0
+  const visible=s.m===9&&bike&&sheet.naturalWidth>0
   if(visible||!feed.hidden){
    feed.hidden=!visible
    feed.classList.toggle('bike',bike)

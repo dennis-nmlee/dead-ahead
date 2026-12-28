@@ -1,7 +1,7 @@
 // Pilar's pursuit and Safiya's rescue. Each cut has its own metre-scale set.
 // A resolved action continues playing until its slot ends, including on resume.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=48'
+import {Block,prop} from './graphics.js?v=49'
 import {score} from './rhythm.js?v=36'
 import {clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,ink=0x132530,steel=0x65818a,ice=0xe6f1ec,yellow=0xffba27,signal=0xff4224

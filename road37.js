@@ -1,10 +1,10 @@
-import {headland,rockSurface} from './ridge44.js?v=48'
+import {headland,rockSurface} from './ridge44.js?v=49'
 // Both cars travel over the same measured roads as their passengers. Route
 // changes happen beyond the action windows, so a late vote cannot move a van.
 import {mirror} from './city.js?v=40'
 import {postalVan} from './van40.js?v=40'
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=48'
+import {Block,prop} from './graphics.js?v=49'
 import {rand,ease,clamp,point,speeds} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,ink=0x142128,steel=0x617378,signal=0xff4326,amber=0xffae28
 const sides=[-1,1]
@@ -123,7 +123,7 @@ const streakMat=new T.ShaderMaterial({
  }`
 })
 function van(scene,truePost){
- const g=postalVan({plate:truePost?'LU 407':'LU 704',plateScale:1.53})
+ const g=postalVan({plate:truePost?'LU 407':'LU 704',plateScale:1.92})
  scene.add(g)
  shadow(g,0,.048,-2.59,1.24,3.12)
  const brakes=build(g,box=>{
@@ -146,14 +146,91 @@ function van(scene,truePost){
   glint.scale.set(.39-.11*i,1,1.07+i*.29)
   glint.raycast=()=>{}
  }
- return {g,spray,brakes}
+ const lights=diffuse(g,1.81,1.14,.096,0xff3317,1.71)
+ return {g,spray,brakes,lights}
+}
+// Light diffuses through the rain around each lamp. A single plane per
+// vehicle covers both clusters, avoiding a draw per lens or a bloom pass.
+const glowGeo=new T.PlaneGeometry(1,1)
+function diffuse(g,width,y,z,color,size){
+ const mat=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{tint:{value:new T.Color(color)},power:{value:.7}},
+  vertexShader:`varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 p;uniform vec3 tint;uniform float power;
+   void main(){
+    vec2 v=vec2((abs(p.x)-.66)*2.94,p.y);
+    float halo=pow(max(0.,1.-length(v)),3.);
+    float hot=exp(-dot(v,v)*56.);
+    gl_FragColor=vec4(tint,power*(halo+.49*hot));
+   }`
+ })
+ const glow=mount(g,new T.Mesh(glowGeo,mat),0,y,z)
+ if(z<0)glow.rotation.y=pi
+ glow.scale.set(width/.66,size,1);glow.raycast=()=>{}
+ return mat.uniforms.power
+}
+function coachTrim(bus){
+ // The same rear cap fits the airport shuttle and the relief coach.
+ build(bus,box=>{
+  box(0,2.856,-5.443,1.94,.307,.061,ink)
+  box(0,1.26,-5.45,2.34,.161,.054,0x13757c)
+  box(0,1.16,-5.48,2.31,.031,.04,0xffcd73,-2)
+  for(let i=0;i<4;i++)box(0,.74+i*.093,-5.525,1.23,.048,.039,ink)
+  for(const d of sides){
+   box(d*1.07,2.086,-5.421,.134,1.683,.104,ink)
+   box(d*.983,.898,-5.515,.153,.413,.039,signal,-2)
+   box(d*.982,.98,-5.539,.123,.058,.013,0xffd2aa,-2)
+   for(let j=-3;j<=3;j++){
+    const z=j*1.38
+    box(1.19*d,2.824,z,.049,.047,1.305,0xffc580,-2)
+    box(1.189*d,2.201,z-.672,.065,1.63,.098,ink)
+    box(1.254*d,1.085,z,.033,.042,.112,amber,-2)
+   }
+  }
+ })
+ diffuse(bus,1.951,.826,-5.582,0xff491f,1.11)
+}
+function mailJet(scene){
+ const jet=mount(scene,prop('airplane'))
+ // Extended paired gear, exhaust cones and the underwing landing lights.
+ const tyre=new T.CylinderGeometry(.5,.5,1,12)
+ build(jet,(box,b)=>{
+  for(const [x,z] of [[-2.42,-.9],[2.42,-.9],[0,6.81]]){
+   const radius=x?.43:.329
+   box(x,.19,z,.124,2.79,.126,0xcfd3c8)
+   box(x,-.76,z,.213,.744,.224,steel)
+   box(x,-1.17,z,.871,.157,.179,steel)
+   for(const d of sides){
+    b.form(tyre,x+d*.246,-1.17,z,2*radius,.262,2*radius,ink,0,0,pi/2)
+    b.form(tyre,x+d*.38,-1.17,z,radius,.038,radius,0xacaeaf,0,0,pi/2)
+   }
+  }
+  for(const d of sides){
+   const x=d*4.517
+   b.form(tyre,x,1.181,-.71,1.54,.454,1.54,steel,pi/2)
+   b.form(tyre,x,1.181,-.95,1.34,.038,1.34,ink,pi/2)
+   box(x,2,.83,.338,.97,2.49,steel)
+   for(let j=0;j<5;j++){
+    const r=5.83+1.14*j
+    box(r*d,1.73+.057*r,-.203*r,1.063,.067,2.09,0x959e9f,-1,.196*d)
+   }
+   box(d*2.28,1.59,1.648,.59,.21,.143,0xffebbb,-2)
+  }
+  box(0,.612,.31,.261,.136,.261,signal,-2)
+ })
+ return jet
 }
 function luma(scene){
  const post=van(scene,true),other=van(scene,false)
- const plane=mount(scene,prop('airplane'))
+ const plane=mailJet(scene)
  const traffic=['taxi','car','truck','taxi','bus','car'].map(name=>{
   const g=mount(scene,new T.Group())
-  mount(g,prop(name),0,0,0,pi)
+  const body=mount(g,prop(name),0,0,0,pi)
+  if(name==='bus'){
+   coachTrim(body)
+   plate({group:g},'AIRPORT',0,2.85,5.488,1.65,.267,'#151c20','#ffcd7d')
+  }else diffuse(g,name==='truck'?1.86:1.24,name==='truck'?.755:.593,name==='truck'?4.097:2.31,0xff4619,.921)
   const big=name==='bus'||name==='truck'
   for(const end of [-1,1])for(const side of sides){
    const axle=name==='bus'?(end<0?3:2.7):name==='truck'?(end<0?2.78:2.57):1.35
@@ -269,7 +346,7 @@ function airport(scene){
 // Time, side, lane, speed. Staggered by distance, with the two slower
 // outer lanes leaving the centre clear for the postal convoy.
 const overtake=[[1.04,1,3.98,.49],[2.76,-1,4.08,.39],[12.43,-1,3.59,.45],
- [18.89,1,3.73,.41],[20.47,-1,3.58,.54],[28.7,1,3.96,.44]]
+ [19.33,1,3.73,.41],[23.85,-1,3.69,.4],[28.7,1,3.96,.44]]
 function drive(w,s,id,k){
  const {c,road:{post,other,plane,traffic}}=w
  const t=s.t,side=s.routes?.[0]||(rand(s.seed,45)>.5?1:-1)
@@ -281,7 +358,12 @@ function drive(w,s,id,k){
  const run=ease((t-20.2)/5.4)
  const slow=ease((t-12.9)/3.9),press=t-(s.at[1]??17.78)
  const pedal=ease(press/.96)*ease((21.21-t)/3.25)
- const gap=20-12.84*chase+4.93*join-5.01*call-2.75*slow+run*(5.13+2.68*Math.sin(.93*t))
+ // As soon as the call connects, settle behind 407. The other van
+ // continues on its own road, leaving the fork at the original time.
+ const lock=ease((t-(s.at[5]??8.59))/.86)*(1-join)
+ const flank=ease((t-20.63)/1.8)*ease((25.8-t)/1.66)
+ const close=ease((t-12.15)/2.97)*(1-ease(press/.57))*ease((18.43-t)/.64)
+ const gap=20-12.84*chase+4.93*join-5.11*call-2.69*slow+run*(5.13+2.68*Math.sin(.93*t))-3.89*flank
  const rear=time+gap/speeds[1]
  const off=side*(1.44-1.34*join)+join*k*.52*Math.sin(t*1.24)
  const mail=ease((t-27.84)/1.33),rail=ease((t-28.99)/1.01)
@@ -293,11 +375,12 @@ function drive(w,s,id,k){
  other.g.visible=t<22
  const lens=chase*(1-join)
  const catchUp=time-pedal*.213
- const sway=k*(.38*Math.sin(1.53*t)*(1-lens)+join*1.13*Math.cos(t*.65))
+ const drift=.38*Math.sin(1.53*t)*(1-lens)+join*1.13*Math.cos(t*.65)
+ const sway=k*(drift*(1-flank)+flank*(.37+.78*Math.sin(1.98*(t-22.88)))+.91*side*lock)
  c.position.copy(place(1,catchUp,next,sway*(1-rail)+rail*2.8))
  const buckle=k*Math.sin(pi*clamp(press/.6))
  c.position.y=1.29+.14*join+.041*k*Math.cos(5.3*t)-.125*buckle-.17*lens
- const look=p.clone().lerp(decoy,.493*ease((9.65-t)/1.05))
+ const look=p.clone().lerp(decoy,.493*ease((9.65-t)/1.05)*(1-.88*lock))
  look.y=1.51-.52*lens-.09*call-.27*buckle
  const drag=1-ease((t-17.85)/1.91)
  const open=1-ease((t-19.36)/3.4)
@@ -310,19 +393,25 @@ function drive(w,s,id,k){
  train.position.x=(t-29.18)*36
  train.visible=t>26.6
  look.y+=1.37*ease((t-28.3)/1.32)
- look.x+=3.36*rail
+ look.x+=3.36*rail-1.51*flank
+ c.position.y-=k*.24*flank
+ const fly=k*ease((t-26.28)/1.01)*ease((28.84-t)/.94)
+ look.x+=fly*(t-27.64)*7.8
+ look.y+=.75*fly
  const dist=look.distanceTo(c.position)
  const wide=2.93+.24*join+1.59*(1-chase)-1.73*call+1.91*join
- const half=Math.min(wide*open+.453*dist*(1-open)+3.11*(1-chase),dist*.608)
- const height=dist*(.51-.248*lens-.171*call+.11*(1-drag))
+ const half=Math.min(wide*open+.453*dist*(1-open)+3.11*(1-chase),dist*.608)*(1-.235*lock-.146*call-.222*close+.076*flank)
+ const height=dist*(.51-.248*lens-.171*call+.11*(1-drag))*(1-.21*lock-.154*call-.218*close-.087*flank)
  const bank=side*join*ease((13.04-t)/2.64)-route*ease((t-20)/3)*ease((28-t)/3)
- aim(c,look,half,height,k*(.013*Math.sin(1.55*t)+.056*bank+.02*Math.sin(t*.89)*(1-lens)))
+ aim(c,look,half,height,k*(.013*Math.sin(1.55*t)+.056*bank+.02*Math.sin(t*.89)*(1-lens)+.043*buckle+.057*flank*Math.cos(2*t)-.034*fly))
  for(const o of [post,other]){
   o.spray.visible=!!k
   o.spray.position.z=.29*Math.sin(t*31)
   o.spray.scale.y=.94+.49*Math.sin(22*t)
+  o.spray.scale.z=(1.28-.54*call)*(.96+.17*Math.sin(t*12.6))
   const brake=o===post&&t>12.81&&t<18.46
   o.brakes.visible=brake
+  o.lights.value=brake?.93+.16*buckle:.155
   for(const light of o.g.userData.lamps.children){
    light.material.emissive.setHex(brake?0xff2518:0x230202)
    light.material.color.setHex(brake?0xff4534:0x96201a)
@@ -336,9 +425,9 @@ function drive(w,s,id,k){
  const destination=roadPos(1,30.3)
  plane.position.copy(destination);plane.position.x+=(t-27.63)*34
  plane.position.z-=9-(t-27.63)*5.3
- plane.position.y=20.4+3.64*(t-27.63)
- plane.scale.setScalar(1.23)
- plane.rotation.set(-.076,1.413,-.053)
+ plane.position.y=15.9+3.32*(t-27.63)
+ plane.scale.setScalar(1.31)
+ plane.rotation.set(-.102,1.267,-.085,'YXZ')
  plane.visible=t>25.65
  if(id===5)return [target(post.g,0,.505,.119),target(other.g,0,.505,.119,0)]
  if(id===1)return [target(post.g,.904,1.24,.044)]
@@ -373,6 +462,40 @@ function stones(root,geometry,material,count){
  mesh.frustumCulled=false
  return mesh
 }
+// Fine debris follows the larger chips, spilling out from each impact
+// before settling. One instanced draw per fall, silent in reduced motion.
+const dustMat=new T.ShaderMaterial({
+ transparent:true,depthWrite:false,
+ vertexShader:`varying vec2 p;varying float alpha;
+  void main(){
+   vec4 eye=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
+   eye.xy+=position.xy*vec2(instanceMatrix[0].x,instanceMatrix[1].y);
+   p=uv*2.-1.;alpha=instanceMatrix[2].z;
+   gl_Position=projectionMatrix*eye;
+  }`,
+ fragmentShader:`varying vec2 p;varying float alpha;
+  void main(){
+   float r=length(p)+.08*sin(12.*p.x+3.*p.y)*cos(9.*p.y);
+   gl_FragColor=vec4(.63,.61,.56,alpha*(1.-smoothstep(.08,.98,r)));
+  }`
+})
+function impact(root){
+ const cloud=mount(root,new T.InstancedMesh(glowGeo,dustMat,25))
+ cloud.frustumCulled=false;cloud.raycast=()=>{}
+ cloud.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ return cloud
+}
+function settle(cloud,t,k){
+ cloud.visible=!!k&&t>0&&t<1.16
+ if(!cloud.visible)return
+ for(let i=0;i<cloud.count;i++){
+  const u=clamp(t-.16*rand(i,77)),a=i*2.4,s=rand(i,528)
+  const w=(1+2.4*s)*(.26+.96*u),r=(.53+2.41*u)*(1-.47*s)
+  const x=Math.sin(a)*r+.22*u,y=.19+(.27+s)*u,z=Math.cos(a)*r
+  setRock(cloud,i,x,y,z,w,.74*w,.421*ease(7*u)*(1-ease(u)),0,0,0)
+ }
+ cloud.instanceMatrix.needsUpdate=true
+}
 // Separate spur above the near bend. The first rock skips across the bonnet,
 // throwing gravel towards the car. The second fall blocks the distant fork.
 function rockfall(scene,blocked){
@@ -396,7 +519,7 @@ function rockfall(scene,blocked){
   const z=i===0?0:i<5?(i>2?1:-1)*1.23:rand(i,82)*6.41-3.04
   return {x,z,size,at:i===0?collapse:2.91+rand(i,639)*.8}
  })
- return {spur,skipper,spot,debris,boulders,shade,falls}
+ return {spur,skipper,spot,debris,boulders,shade,falls,dust:[impact(spur),impact(blocked)]}
 }
 function scatter(mesh,t,k){
  mesh.visible=k===1&&t>0&&t<.76
@@ -423,6 +546,8 @@ function tumble(road,t,k){
   spot.position.set(x,.052,.78*u);spot.scale.set(1.36,1,1.49)
   scatter(debris[0],u,k)
  }
+ settle(road.dust[0],u,k)
+ settle(road.dust[1],(t-collapse+.17)*1.23,k)
  scatter(debris[1],t-collapse,k)
  const active=t>1.66&&t<11.5
  boulders.visible=shade.visible=active
@@ -471,19 +596,29 @@ function rearView(w){
   box(0,-1.23,-.024,.29,.21,.022,ink,-2)
   box(.72,-1.065,.003,.051,.062,.012,0x59efb6,-2)
  })
- return {group,camera,map,rear,aspect,last:-1}
+ return {group,camera,map,glass,rear,aspect,last:-1}
 }
-function reflect(w,t){
+function reflect(w,s){
+ const t=s.t
  if(!w.r?.software&&!w.r?.setRenderTarget)return
  const {road,c,r,scene}=w
- const pitch=w.opt.reduce?+(t>1.21&&t<18.6):ease((t-.68)/.74)*ease((19.26-t)/1.05)
+ // As the coach enters the fog, the driver checks the actual rear glass.
+ const pitch=w.opt.reduce?+(t>1.21&&t<12.72):ease((t-.68)/.74)*ease((13.12-t)/1.09)
+ const age=t-(s.at?.[5]??100)
+ const check=ease((t-11.68)/1.45)*ease((19.05-t)/.74)
+ const reply=ease(age/.16)*ease((1.82-age)/.93)
+ mirrorTint(w.road.convoy,reply)
+
  const mirror=road.mirror??=rearView(w)
  const {camera,group,aspect,map,rear}=mirror
  group.visible=false
  if(pitch===1)return
- const wide=c.aspect>1.1,width=Math.min(.68,.54/c.aspect)
+ camera.fov=22-check*4
+ camera.updateProjectionMatrix()
+ const wide=c.aspect>1.1,width=Math.min(.68,.54/c.aspect)*(1+.235*check)
+ mirror.glass.material.color.setRGB(.68+reply*.31,.82+.15*reply,.86-.19*reply)
  const y=wide?.57:t<2?.57:.365
- group.position.set(wide?.59:0,y+pitch*.78,-1)
+ group.position.set(wide?.59*(1-check):0,y+pitch*.78-check*(wide?.515:.34),-1)
  group.scale.set(width,width*c.aspect/aspect,1)
  if(Math.abs(mirror.last-t)>(r.software?.09:.038)){
   mirror.last=t
@@ -500,8 +635,14 @@ function reflect(w,t){
  }
  group.visible=true
 }
+function mirrorTint(coach,reply){
+  for(const m of coach?.userData?.lamps49||[]){
+   m.material.color.setRGB(.06+.94*reply,.085+.74*reply,.1+.33*reply)
+  }
+}
 function reliefCoach(scene){
  const bus=mount(scene,prop('bus'))
+ coachTrim(bus)
  shadow(bus,0,.061,0,1.52,5.63)
  build(bus,(box,b)=>{
   // Cream front seen in the mirror, teal flanks and rear at the overtake.
@@ -516,6 +657,11 @@ function reliefCoach(scene){
   }
   box(0,2.64,-5.405,1.65,.476,.129,ink)
   plate(b,'MIREN',0,2.775,5.55,1.94,.344, '#111918','#ffc64a')
+ })
+ bus.userData.lamps49=sides.map(d=>{
+  const lamp=mount(bus,new T.Mesh(new T.PlaneGeometry(.38,.153),new T.MeshBasicMaterial({color:0xffec97})),d*.938,2.927,5.561)
+  lamp.userData.local=true
+  return lamp
  })
  const back=mount(bus,new T.Group(),0,2.63,-5.482,pi)
  plate({group:back},'MIREN',0,0,0,1.47,.373,'#111918','#ffc64a')
@@ -574,11 +720,22 @@ function miren(scene,seed){
   plate(b,'MIREN    01',x,y+5.51,z+.22,6.49,1.29)
  })
  // A relief convoy heads the other way through the gallery.
- const relief=['van','truck','truck'].map(name=>{
+ const relief=['van','truck','truck','van'].map((name,i)=>{
   const vehicle=mount(scene,new T.Group())
   mount(vehicle,prop(name))
   const y=name==='van'?2.45:3.12,z=name==='van'?1.96:3.47
   shadow(vehicle,0,.04,0,name==='van'?1.09:1.33,name==='van'?2.92:4.2)
+  if(i===3)build(vehicle,(box,b)=>{
+   // Road crew carrier. A chevron grille, amber bar and roof ladders.
+   for(const d of sides){
+    box(d*.713,2.426,-.46,.104,.151,3.35,ink)
+    box(d*.342,2.524,-.46,.078,.094,3.76,amber)
+    box(d*.994,.891,.03,.039,.156,4.84,amber,-2)
+    for(let h=-2;h<=2;h++)box(d*.424,.741+h*.084,2.736,.82,.065,.026,h%2?ink:amber,-2,0,d*.244)
+   }
+   for(let h=-5;h<=5;h++)box(0,2.524,-.46+h*.321,.69,.057,.071,steel)
+   plate(b,'MIREN',0,1.973,1.82,1.19,.31,'#182633','#ffc661')
+  })
   const lamp=build(vehicle,box=>{
    box(0,y,z,1.19,.14,.34,ink)
    for(const d of sides){
@@ -589,6 +746,7 @@ function miren(scene,seed){
    const front=name==='van'?2.7:4
    for(const d of sides)box((name==='van'?.69:.91)*d,name==='van'?.67:.79,front+.018,.29,.119,.04,0xfff2b3,-2)
   })
+  diffuse(vehicle,name==='van'?1.38:1.82,name==='van'?.67:.79,name==='van'?2.733:4.047,0xffe3a2,1.12)
   return {vehicle,lamp}
  })
  return {clear,fall,blocked,safe,...slide,convoy,shelter,relief}
@@ -666,9 +824,9 @@ function ascend(w,s,id,k){
  w.road.rearAim=place(7,time-gap,route,tail)
  w.road.rearAim.y+=1.56
  for(const [i,{vehicle,lamp}] of w.road.relief.entries()){
-  const eta=[12.65,19.73,21.11][i]
+  const eta=[12.65,19.73,21.11,15.7][i]
   const dt=i===0?eta-clock:eta-t
-  const loc=crawl(eta)+dt*.81+(i===0?0:1.08)
+  const loc=crawl(eta)+dt*.81+(i===0||i===3?0:1.08)
   const oncoming=roadPos(7,loc,route)
   oncoming.x-=1.82
   const approach=place(7,loc-.13,route,-1.82)
@@ -692,6 +850,17 @@ export function road(w,s,id){
   const tunnel=s.routes?.[0]===-1?(s.m===1?ease((s.t-11.14)/.85)*ease((26.33-s.t)/.83):
    ease((w.road.time-11.33)/.65)*ease((23.62-w.road.time)/.56)):0
   w.rain.material.opacity=(s.m===1?.2:.198)*(1-tunnel)
+  if(s.m===1){
+   w.rain.rotation.y=w.c.rotation.y
+   w.road.dash.wiper.rotation.z=.035+(w.road.dash.wiper.rotation.z-.035)*(1-tunnel)
+   if(w.key){
+    // Overhead sodium and daylight housings briefly tint the van roof.
+    const strip=.5+.5*Math.cos(w.c.position.z*pi/4)
+    const section=.5+.5*Math.sin(w.c.position.z*pi/96)
+    w.key.intensity=1.95-tunnel*(.97-k*.42*strip)
+    w.key.color.setRGB(1-.35*tunnel*section,.847+.128*tunnel*section,.646+tunnel*(.595*section-.211))
+   }
+  }
   if(s.m===7){
    w.rain.rotation.y=w.c.rotation.y
    w.rain.visible=!!k
@@ -703,7 +872,10 @@ export function road(w,s,id){
   }
  }
  if(w.fill){w.fill.position.copy(w.c.position);w.fill.position.y+=.83}
- if(s.m===7)reflect(w,s.t)
+ if(s.m===7){
+  reflect(w,s)
+  if(id===5&&w.road.mirror?.group.visible)marks.push({object:w.road.mirror.glass,side:1,safe:true})
+ }
  w.scene.updateMatrixWorld()
  return marks
 }

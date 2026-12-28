@@ -1,7 +1,8 @@
+import {hearingPair} from './hearing49.js?v=49'
 // One new authored shot per chapter. Keep its clock independent of the
 // existing motion splines and from the mail case's chain of custody.
-import {revealAt} from './cable41.js?v=48'
-import {followups} from './lines39.js?v=48'
+import {revealAt} from './cable41.js?v=49'
+import {followups} from './lines39.js?v=49'
 import {extraWords} from './script39.js?v=48'
 export const flights=[2,6,9]
 const opening=[0,1,2,4,5,6,7,9,10,11,13,14]
@@ -50,7 +51,7 @@ export function cue39(s){
  if(t<b&&!s.done[20])return {a,b,title,id:20,note:airborne?row[2]:row.action,options:row.options,type:airborne?'mesh':'detail',fx:'clue'}
  const ok=s.at[20]!=null
  if(h){
-  if(t<19.8)return line(ok?row.success:row.miss,a,19.8)
+  if(t<19.8)return line((hearingPair(s)||row)[ok?'success':'miss'],a,19.8)
   if(t<25.2)return speak(16,19.8,25.2)
   return speak(17,25.2,30)
  }

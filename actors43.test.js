@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from './three.js'
 import {actor,perform,stride,ensemble} from './actors43.js'
-import {Block} from './graphics.js?v=48'
+import {Block} from './graphics.js?v=49'
 import {pose} from './opening41.js'
 
 test('A grounded foot stays still for the planting half of each step',()=>{

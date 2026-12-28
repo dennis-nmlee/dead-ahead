@@ -10,6 +10,7 @@ export function printFrame(hud){
  function show(m,id,p,reduce){
   if(!ctx||![[1,5,7],[5],[],[],[],[],[],[],[],[5]][m]?.includes(id)||(!m&&id===7&&p.side!==1))return
   clear()
+  photo.classList.toggle("capture49",!!p.car49)
   if(m!==9){
    const x=p.x/innerWidth,y=p.y/innerHeight
    if(!Number.isFinite(x+y))return

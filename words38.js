@@ -35,7 +35,7 @@ export const words = [
     "The morning train carries a mail guard. His stamp could prove the case arrived sealed.|早班火车上有位邮务员。他盖个章，就能证明箱子送到时封条完好。|朝早嗰班火車有個郵務員。佢蓋個印，就證明到個箱送到嗰陣封條仲好好哋。",
     "Yan needs him there when she breaks the seal.|阿欣拆封时，得请他在场见证。|阿欣拆封嗰陣，要請佢做見證。",
     "His stamp's in the bag marked PM 48.|他的印章在 PM 48 邮袋里。|佢個印喺 PM 48 郵袋入面。",
-    "The brakes lock. He slips!|车轮抱死，他脚下一滑！|車輪鎖死，佢跣咗一跣！",
+    "He grabs the strap as the train brakes.|列车急刹，他抓紧吊环。|火車急煞，佢捉實吊環。",
     "The receipts are wet. The scans look wrong.|收据湿了。扫描件也不对劲。|收據濕晒。掃描檔都有啲怪。",
     "Every scan is missing the same strip of paper. Pilar has a dry copy.|每张扫描件都少了同一截。皮拉尔手上有张干的存根。|掃描檔張張都少咗同一截。皮拉爾有張乾嘅底單。"
   ],
