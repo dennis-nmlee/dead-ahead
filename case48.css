@@ -1,0 +1,58 @@
+#exhibit48{position:absolute;inset:0;pointer-events:none;font-family:-apple-system,system-ui,sans-serif}
+.receipt48,.stub48{box-sizing:border-box;position:absolute;left:50%;text-align:left;line-height:1.25}
+.receipt48{top:44%;width:min(77vw,38vh,325px);background:repeating-linear-gradient(13deg,#0000 0 2px,#9465410d 3px),linear-gradient(131deg,#f4cd7c,#fff0ba 53%,#dbb86c);color:#163655;box-shadow:1px 5px #be9859,-1px 8px #705938,0 15px 20px #0e192d75;transform:translate(-50%,-50%) rotate(-4deg);padding:clamp(9px,2.4vh,20px);animation:file48 .33s ease-out}
+.receipt48 header,.receipt48 section{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.receipt48 header{font:700 clamp(12px,1.95vh,16px)/1.6 monospace;border-bottom:2px dotted #6d603f}
+.receipt48 section{font:600 clamp(16px,2.5vh,21px) Georgia,serif;padding:5px 0;border-bottom:1px solid #9c895c}
+.receipt48 section b{font:700 clamp(32px,5vh,48px) monospace}
+.receipt48 svg{display:block;width:68%;margin-top:8px}
+.receipt48 em{position:absolute;right:-6%;bottom:8%;letter-spacing:.05em;font:900 clamp(17px,3.9vh,32px)/1 Arial,sans-serif;color:#9a2416;border:4px double;padding:4px 8px;transform:rotate(-11deg);animation:stamp48 .47s both}
+.receipt48.amended em{font-size:clamp(14px,2.7vh,24px)}
+.stub48{top:24%;transform:translate(-50%,-50%);color:#d9edec;background:#071923ed;border-left:3px solid #efb768;padding:8px 12px;text-wrap:balance;width:max-content;max-width:min(85%,390px);font-size:14px;animation:appear47 .22s}
+.stub48 b{display:block;color:#efcb86;font:600 15px/1.4 system-ui}
+.still #exhibit48 *{animation:none}
+@keyframes file48{from{opacity:0;transform:translate(-70%,5%) rotate(7deg)}}
+@keyframes stamp48{0%,70%{opacity:0;transform:rotate(-14deg) scale(1.7)}95%{opacity:1;transform:rotate(-11deg) scale(.92)}}
+@media(orientation:landscape) and (max-height:580px){
+ .receipt48{width:min(44vw,66vh);padding:8px;top:42%}.receipt48 svg{width:52%}.receipt48 section{padding:1px 0}
+ .stub48{top:37%;max-width:65%}
+}
+#lens47 .person47.after48{background-image:url(reaction48.webp)}
+#lens47 .ledger47 footer{color:#f8d492;margin:8px 6px 0;font-size:14px}
+#lens47 .ledger47 .linked47 strong:before{content:'✓ ';font-size:.83em}
+.statement47 div:before{content:'';flex:none;width:12px;height:12px;margin:0 10px 0 2px;border:1.4px solid #755944}
+#lens47.filed47 .statement47 div:before{display:none}
+#hud .fares .target{height:auto;padding:6px 3px;min-width:0}
+.coach48{display:grid;grid-template-columns:repeat(12,1fr);width:95%;gap:2px;padding:3px 0 5px}
+.coach48 i{height:clamp(6px,1.08vh,10px);background:#164958;border-radius:1px;box-shadow:inset -1px -1px #0003}
+.coach48 i:nth-child(n+13):nth-child(-n+24){margin-bottom:4px}
+.coach48 .empty48{background:#fff3cc;box-shadow:0 0 0 1px #aa3f1f}
+@media(max-height:480px){#lens47 .ledger47 footer{margin-top:4px;font-size:13px}#hud .fares header{padding:4px 0;margin-bottom:5px}}
+#lens47.shot7 .clip47{background:#f7cd79;border:0;transform:translate(-50%,-50%) rotate(-3deg);padding:4px 9px;min-width:0}
+#hud .proof39 section:not(.marked43){background:linear-gradient(120deg,#fff6dd,#ddd4bf);color:#233443}
+#hud #lens47 .ledger47 div{min-height:clamp(44px,7.6vh,60px);grid-template-columns:1fr .86fr 1.3fr}
+@media (max-height:540px) and (orientation:portrait){
+ #hud #lens47 .ledger47{top:44%;padding:7px}
+ #hud #lens47 .ledger47 header{padding:0 6px 6px}
+}
+@media (max-height:580px) and (orientation:landscape){
+ #hud #lens47 .ledger47{top:43%;width:min(57%,388px);padding:4px 8px}
+ #hud #lens47 .ledger47 footer{display:none}
+ #hud #lens47 .ledger47 header{padding:2px 4px;font-size:15px}
+ #hud #lens47 .ledger47 div{min-height:44px}
+ #hud #lens47 .ledger47 small{font-size:11px}
+ #hud[data-lens=study][data-chapter="10"] #cue{bottom:1.6%;width:96%}
+ #hud[data-lens=study][data-chapter="10"] #cue span{font-size:14px;padding:6px 8px}
+}
+/* The countdown, hit regions and paper appear together, even on a cold frame. */
+#hud .proof39{animation:none}
+.receipt48 em{right:3%;bottom:5%;font-size:clamp(15px,3.1vh,26px)}
+.receipt48.amended em{font-size:clamp(12px,2.4vh,20px)}
+.receipt48 svg{width:56%}
+#lens47.shot7 .clip47{min-width:max-content}
+@media(orientation:landscape){
+ #lens47.shot7 .clip47{left:13%;font-size:13px}
+ #lens47.shot7 .clip47 small{font-size:10px}
+ #lens47.reaction47 .person47{width:min(102vw,148vh);top:55%}
+ #lens47.reaction47.shot8 .person47,#lens47.reaction47.shot10 .person47{top:52%}
+}
