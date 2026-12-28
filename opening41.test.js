@@ -63,3 +63,18 @@ test('Both choices can be picked directly throughout the decision in portrait, l
   for(const p of pts)assert.equal(pick(w,pts,p.x,p.y,false,width,height)?.object===p.object,true)
  }
 })
+
+test('The recovering porter has moving pupils, brows, lip and jaw, then plants his boot on the grate',()=>{
+ const scene=new T.Scene(),c=new T.PerspectiveCamera(),w={scene,c,actor:new T.Group(),foot:new T.Group(),opt:{}}
+ const man=makePorter(w),stop=blocking(state(0))
+ const piece=name=>man.actor.getObjectByName(name)
+ const sample=t=>{
+  man.update(state(t,0),stop,c)
+  for(const d of [-1,1])assert.equal(piece('iris'+d).parent,piece('eyes'))
+  return [piece('iris1').position.x,piece('brows').position.y,piece('lip').scale.y,piece('jaw').position.y]
+ }
+ const down=sample(21.4),up=sample(24.6)
+ for(let j=0;j<down.length;j++)assert.notEqual(down[j],up[j])
+ const sole=piece('shoe1').position.y-.085
+ assert.ok(Math.abs(sole-.018)<.002)
+})

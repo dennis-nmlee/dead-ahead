@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from './three.js'
 import {actor,perform,stride,ensemble} from './actors43.js'
-import {Block} from './graphics.js?v=45'
+import {Block} from './graphics.js?v=48'
 import {pose} from './opening41.js'
 
 test('A grounded foot stays still for the planting half of each step',()=>{
@@ -79,4 +79,12 @@ test('Distant costumes use a smaller mesh and every triangle stays within its ve
    assert.ok(mesh.attributes.normal.array.every(Number.isFinite))
   }
  }
+})
+
+test('The mail coach uses its own guard face even if a generic guard already loaded',()=>{
+ const street=actor('guard'),post=actor('guard',true,4)
+ assert.notEqual(post.geometry.index.count,street.geometry.index.count)
+ const {array:pattern}=post.geometry.attributes.garment
+ assert.equal(actor('guard',true,4).geometry.attributes.garment.array,pattern)
+ for(const role of ['worker','witness','commuter'])assert.ok(actor(role,true,3).geometry.index.count/3<10000)
 })

@@ -2,8 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {statSync,readFileSync} from 'node:fs'
 import * as T from './three.js'
-import {profile,selectQuality,Scaler} from './quality45.js?v=45'
-import {levels,upload,size,startStream,secondShot,stopStream,settled,streaming,radiance,finalProbe,power} from './stream45.js?v=45'
+import {profile,selectQuality,Scaler} from './quality45.js?v=48'
+import {levels,upload,size,startStream,secondShot,stopStream,settled,streaming,radiance,finalProbe,power} from './stream45.js?v=48'
 const older={navigator:{hardwareConcurrency:6,userAgent:'iPhone OS 16_6 like Mac OS X'},screen:{width:375,height:667}}
 const newer={navigator:{hardwareConcurrency:8,deviceMemory:8}}
 test('iOS 16, small iPhones and data saver get compact assets automatically',()=>{

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3,Raycaster,Quaternion} from './three.js'
 import {varda} from './varda37.js'
 import {project,pick} from './picking.js?v=36'
-import {release} from './graphics.js?v=45'
+import {release} from './graphics.js?v=48'
 
 function world(){
  return {c:new PerspectiveCamera(60,16/9),opt:{},r:{render(){}}}
@@ -74,6 +74,21 @@ test('Tap inside the vacant balcony, then follow one physical sealed parcel to e
   assert.deepEqual(bike.bands.map(b=>b.visible),[choice===0,choice===1])
   const seal=bike.parcel.localToWorld(new Vector3(-.705,1.64,0)).project(c)
   assert.ok(Math.abs(seal.x)<.8&&Math.abs(seal.y)<.6)
+ }
+ release(w.cut.scene)
+})
+test('Both recipient palms follow opposite corners through the lowering and nod',()=>{
+ const w=world()
+ for(const side of [-1,1])for(const t of [29.6,29.74,29.87,30]){
+  varda(w,{t,record:{9:side<0?0:1}})
+  const {bike,scene,c}=w.cut
+  for(const k of [-1,1]){
+   const p=scene.getObjectByName('grip '+side+' '+k).getWorldPosition(new Vector3())
+   const corner=bike.parcel.localToWorld(new Vector3(-1.011,1.197,.421*k))
+   assert.ok(p.distanceTo(corner)<.005)
+   p.project(c)
+   assert.ok(Math.abs(p.x)<.96&&Math.abs(p.y)<.85)
+  }
  }
  release(w.cut.scene)
 })

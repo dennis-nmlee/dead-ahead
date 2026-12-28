@@ -1,12 +1,12 @@
-import {finalProbe} from './stream45.js?v=45'
-import {compact} from './quality45.js?v=45'
-import {reflectionUniforms,reflectable,lookingGlass,ripple45} from './water45.js?v=45'
-import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=45'
-import {actor,perform,ensemble} from './actors43.js?v=47'
+import {finalProbe} from './stream45.js?v=48'
+import {compact} from './quality45.js?v=48'
+import {reflectionUniforms,reflectable,lookingGlass,ripple45} from './water45.js?v=48'
+import {buildFerry,buildSignal,halos,illuminate,shoreline} from './maritime44.js?v=48'
+import {actor,perform,ensemble} from './actors43.js?v=48'
 // Senda. The departure signal, lines, hull and wake share a clock. Positive
 // X is the outbound channel. The quay starts at Z=8, the deck is at Y=2.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=45'
+import {Block,prop,release} from './graphics.js?v=48'
 import {ease,clamp,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,{cos,sin,abs}=Math
 const sides=[-1,1], steel=0x536879, oil=0x142836, brass=0xffbb45, ice=0xe8ebdb, rust=0xeb5b38
@@ -411,8 +411,9 @@ function handleLines(h,t,releaseAt,reduce){
  })
  h.lamps.forEach((o,i)=>{
   const k=id===-1?1:id===0?0:delta<0&&id===2?0:delta<0?1:2
-  const light=i===k&&(i!==1||reduce||sin(t*4)>-.3||t>24)
-  o.material.color.set(light?[0xff3931,0xffc041,0x28fdb4][i]:0x27373d)
+  const light=i===k
+  const pulse=light&&i===1&&!reduce&&t<24&&sin(t*4)<-.3
+  o.material.color.set(light?[0xff3931,pulse?0xad6416:0xffc041,0x28fdb4][i]:0x27373d)
  })
  const ran=clamp(delta-2,0,24)
  const gain=gate(0,23,ran)

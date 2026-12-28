@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {PerspectiveCamera,Raycaster} from './three.js'
+import {PerspectiveCamera,Raycaster,Vector3} from './three.js'
 import {pick,project} from './picking.js?v=36'
-import {release} from './graphics.js?v=45'
+import {release} from './graphics.js?v=48'
 import {dock} from './dock37.js'
 const rig=()=>({c:new PerspectiveCamera(),opt:{},r:{render(){}}})
 test('Ostra flight clears all three passages, even on a last-frame turn',()=>{
@@ -51,6 +51,26 @@ test('U48, Eno and the raft stay touchable, either launch can make the rescue',(
   s.t=29.99;dock(w,s,null)
   assert.ok(w.cut.eno.position.y>-.01&&w.cut.eno.position.z<1)
   assert.ok(w.cut.line.visible&&w.cut.ring.visible)
+ }
+ release(w.cut.scene)
+})
+test('The deckhand stays in view and the caught float never dives under the raft',()=>{
+ const w=rig()
+ w.c.aspect=320/800
+ for(const tap of [24,28.19,undefined]){
+  let last
+  const start=tap==null?28.64:tap+.53
+  for(let t=start;t<Math.min(start+1.26,29.82);t+=1/30){
+   dock(w,{seed:14,t,at:{10:tap}},null)
+   const {crew,raft,ring,c}=w.cut
+   assert.equal(crew.parent,raft)
+   const head=crew.localToWorld(new Vector3(0,.98,.25)).project(c)
+   assert.ok(Math.abs(head.x)<.92&&Math.abs(head.y)<.8)
+   const p=raft.worldToLocal(ring.position.clone())
+   assert.ok(p.y>.03)
+   if(last)assert.ok(p.distanceTo(last)<.19)
+   last=p
+  }
  }
  release(w.cut.scene)
 })

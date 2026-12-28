@@ -1,8 +1,8 @@
-import {evidence} from './evidence.js?v=47'
+import {evidence} from './evidence.js?v=48'
 import {score,setAction} from './rhythm.js?v=36'
 import {relay} from './relays.js?v=36'
 import {match,combine,perks,markers} from './checks.js?v=36'
-import {choices,clues} from './story.js?v=46'
+import {choices,clues} from './story.js?v=48'
 import {clamp,rand,options,who,stage} from './routes.js?v=36'
 export const paths=[
  ['Market|市场|街市','Arcade|骑楼|騎樓'],

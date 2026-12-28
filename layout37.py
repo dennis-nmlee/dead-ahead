@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 import outcomes as o
 
 o.DRIVER = """
-import {takes as schedule} from './take37.js?v=37'
+import {takes as schedule} from './take37.js?v=48'
 window.measure=()=>{
  const issues=[]
  const bounds=el=>el.getBoundingClientRect()

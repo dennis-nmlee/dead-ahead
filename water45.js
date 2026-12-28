@@ -2,7 +2,7 @@
 // carries only hulls, buildings or the proxy shell of the mill, no lights,
 // particles, labels, weather, skinning, or recursive render of the water.
 import * as T from './three.js'
-import {compact} from './quality45.js?v=45'
+import {compact} from './quality45.js?v=48'
 const layer=18
 export function reflectable(group){
  group.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.color)o.layers.enable(layer)})

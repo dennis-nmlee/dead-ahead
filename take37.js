@@ -87,14 +87,14 @@ export const takes=[
   action(3.5,7.5,1,'Choose a way into the mill|选择厂房入口|揀個入口飛入廠','fork','choice'),
   text(7.6,9.85,'Irena: The belt’s still live.|伊雷娜：传送带还带电。|伊蓮娜：輸送帶仲有電。'),
   action(10,14.5,0,'Tap the red breaker to stop the belt|点红色开关停机|撳紅掣停機','mesh','gate'),
-  action(16,20.5,5,'Lift the yellow archive case|吊起黄色档案箱|吊起黃檔案箱','mesh','strap'),
+  action(16,20.5,5,'Lift the case with the 16:20 scan|吊起装有16:20扫描记录的箱子|吊起有16:20掃描紀錄嗰箱','mesh','strap'),
   text(20.6,22.9,'Eno: Water’s coming through!|埃诺：水冲进来了！|埃諾：啲水湧緊入嚟！'),
   vote(23,28,'One transmission before the flood|被淹前只能发一条消息|水浸前淨係傳到一次')
  ],[
   text(0,4,'Safiya: The coach is right behind me.|萨菲娅：大巴跟在我后面。|莎菲雅：旅巴跟喺我後面。'),
   action(4.2,8.5,1,'Choose the clear lane past the slide|点没有落石的车道|揀冇落石嗰邊','mesh','bend'),
   text(8.7,13,'Pilar: The depot sent the list. Forty-eight paid 36 each.|皮拉尔：车场发来了名单。48人，每人36元。|皮拉爾：車場傳嚟張單。48個人，每人36蚊。'),
-  action(13.25,18.3,5,'Radio back the bill for all 48|用电台报出48人的账单|用對講機報返48人嗰張單','paper','stamp'),
+  action(13.25,18.3,5,'Send the bill for the full coach. Check for empty seats.|报出满座那趟的车费。看清空座。|報滿座嗰班嘅車費。睇清楚空位。','paper','stamp'),
   text(18.6,21.95,'Driver: I can’t see the next bend.|司机：我看不清下个弯。|司機：我睇唔清前面個彎。'),
   vote(22.2,27.6,'Use your last signal|最后一次信号，帮谁？|最後一次訊號，幫邊個？')
  ],[
@@ -103,10 +103,10 @@ export const takes=[
   text(9.2,13,'Welder: I signed for bus fare, not my wages.|焊工：我签的是车费。我没领工资。|焊工：我簽收車費，我冇收過人工。'),
   action(13.25,18.4,5,'Save the driver’s radio log|保存司机的通话记录|儲低司機嘅通話紀錄','mesh','save'),
   text(18.6,22,'Daughter: Ask before you use our names.|女儿：公开姓名前，先问问我们。|阿女：開名之前問過我哋先。'),
-  vote(22.2,27.8,'Keep the family together or record a statement?|让家人同车，还是录口供？|畀屋企人同車定錄口供？')
+  vote(22.2,27.8,'Seat the family together or record the crew’s joint statement?|让家人同车，还是录下集体证言？|畀屋企人同車定錄低工友嘅證言？')
  ],[
   text(.15,4.6,'Safiya: Company car below. Hide until it passes.|萨菲娅：公司的车来了，先躲一躲。|莎菲雅：公司架車嚟緊，匿埋先。'),
-  action(6,10.5,1,'Which of the two lit rooms is empty?|哪个露台没人？|邊個露台冇人？','mesh','near'),
+  action(6,10.5,1,'Hide on the balcony away from the resident.|避开住户，躲到另一边阳台。|避開住客，匿去另一邊露台。','mesh','near'),
   text(10.9,14.8,'Irena: Car’s passing. Look for an orange delivery box.|伊雷娜：车快过去了。找橙色速递箱。|伊蓮娜：架車就走。搵橙色速遞箱。'),
   action(15,19,5,'Tap the orange box to track him|点橙色尾箱，追踪信使|撳橙色尾箱跟實佢','mesh','shutter'),
   text(19.35,21.95,'Safiya: Trees ahead. Taking the river.|萨菲娅：树挡住了。走河道追上他。|莎菲雅：啲樹遮住咗。沿河追返佢。'),
@@ -116,7 +116,7 @@ export const takes=[
   text(4.35,8.1,'Irena: At six, someone moved them into wages.|伊雷娜：六点，有人把签名转进工资栏。|伊蓮娜：六點，有人搬咗啲簽名入糧單。'),
   action(8.35,13.2,5,'Find the transfer to payroll|找出转入工资表的那一笔|搵出轉入糧單嗰筆','mesh','shutter'),
   text(13.45,16.9,'Irena: Thursday, nine. Who approved it?|伊雷娜：周四九点。谁批准的？|伊蓮娜：星期四九點。邊個批嘅？'),
-  action(17,21,0,'Open the hidden entry|打开被隐藏的记录|打開收埋咗嗰行','mesh','clue'),
+  action(17,21,0,'Whose rule approved payroll? Open the hidden entry.|谁的规则自动批准了工资？点开隐藏记录。|邊個條規則自動批糧？打開收埋嗰行。','mesh','clue'),
   text(21.2,24.4,'Irena: My signature. My rule attached them.|伊雷娜：是我签的。系统用了我的规则。|伊蓮娜：我簽嘅。系統跟咗我條規則。'),
   vote(24.6,29.6,'Does Eno’s name go on the report?|报告要公开埃诺的姓名吗？|份報告寫唔寫埃諾個名？')
  ],[
@@ -161,7 +161,7 @@ export function apply(s,e,p){
   if(m===6&&type==='fork'){
    if(!path)path=-1
    if(path===-1)s.guard=Math.min(2,s.guard+1)
-   else s.hp=Math.min(100,s.hp+7)
+   else {s.extraTime48=s.hp===100;s.hp=Math.min(100,s.hp+7)}
   }
   if(m===9&&!path)path=-1
   else if(ok&&m===1)path=rand(s.seed,m+44)>.5?1:-1

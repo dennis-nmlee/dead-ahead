@@ -10,7 +10,7 @@ export const extraWords=[
  "Eno thought he was scanning samples. The log will show who asked him.|埃诺以为自己在扫描样本。日志会显示是谁让他做的。|埃諾以為自己掃緊樣本。睇紀錄就知邊個叫佢做。",
  "Two lists at the depot. Only one can explain those signatures.|车场里有两份名单。只有一份能解释那些签名。|車廠有兩份名單。得一份解釋到嗰啲簽名。",
  "At the school, one of the welders asks to speak in private.|在学校里，一位焊工想私下谈谈。|去到學校，有個焊工想私底下傾幾句。",
- "The bank wanted proof of wages before it would lend for the wall.|银行要先看到发薪证明，才肯贷款修防洪墙。|銀行要睇到出糧證明，先肯借錢起防洪牆。",
+ "The bank wanted proof of wages before it would lend for the flood wall.|银行要先看到发薪证明，才肯贷款修防洪墙。|銀行要睇到出糧證明，先肯借錢起防洪牆。",
  "The courier will leave as the clock strikes ten past twelve.|十二点十分，钟声一响，信使就会出发。|十二點十分，鐘聲一響，信差就會出發。",
  "Irena can withdraw the certificate. She can't erase her signature.|伊雷娜能撤回证明，但抹不掉自己的签名。|伊蓮娜撤得返張證明，但係抹唔走自己個簽名。",
  "Seventeen minutes to six. The ferry starts her engines.|离六点还有十七分钟。渡轮启动了引擎。|仲有十七分鐘就六點。隻渡輪開咗引擎。",

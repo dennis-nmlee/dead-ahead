@@ -1,6 +1,6 @@
 # DEAD AHEAD | 前路未明
 
-[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=47) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=47&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=47&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=47&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
+[**Play the campaign**](https://dennis-nmlee.github.io/dead-ahead/?v=48) · [Fly over Varda](https://dennis-nmlee.github.io/dead-ahead/?v=48&flight=varda) · [Chase LU 407](https://dennis-nmlee.github.io/dead-ahead/?v=48&flight=luma) · [Play the finale](https://dennis-nmlee.github.io/dead-ahead/?v=48&finale=1) · [Watch an earlier Varda chase](https://dennis-nmlee.github.io/dead-ahead/varda37.mp4) · [Thirty design rules and sources](DIRECTION37.md)
 
 <img src="cover.webp" width="200" align="right" alt="Dead Ahead">
 
@@ -11,6 +11,14 @@ Yan recognises the yellow mail case on the van ahead. It contains the original r
 Follow a courier, a union driver, a surveyor and an auditor through six fictional cities. Photograph a badge in the rain, catch a falling mail guard and decide whose names to put on the record.
 
 **English · 简体中文 · 香港粵語**
+
+**The fare receipt · v48**
+
+A porter loses his footing. The first train out arrives too late. A welder will tell you what happened if you can keep his son safe. Look at the documents, listen to the people who signed them and decide whose names can go on the record.
+
+<img src="depot48.jpg" width="29%" alt="Miren depot"> <img src="reply48.jpg" width="29%" alt="Signing the edited statement"> <img src="audit48.jpg" width="29%" alt="The payroll audit">
+
+[Five critics, revised mission ratings, measured performance and asset credits](REVIEW48.md) · [Scorecards](scores48.json)
 
 **The missing inch · v47**
 

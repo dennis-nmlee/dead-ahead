@@ -2,8 +2,8 @@
 // share the van's frame. Nothing rides outside the vehicle.
 import * as T from './three.js'
 import {at,ease,clamp} from './routes.js?v=36'
-import {Block} from './graphics.js?v=45'
-import {makePorter,reaction,cabin} from './opening41.js?v=47'
+import {Block} from './graphics.js?v=48'
+import {makePorter,reaction,cabin} from './opening41.js?v=48'
 import {postalVan} from './van40.js?v=40'
 const V=T.Vector3,flat=new T.PlaneGeometry()
 const ink=0x16232a,metal=0x9fa5a3

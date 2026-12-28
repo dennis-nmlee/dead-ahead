@@ -1,7 +1,7 @@
 // Miren's far mountains are beyond the driveable grade. Nearer scree,
 // exposed cuts and the rock slide use their own depth-tested surfaces.
 import * as T from './three.js'
-import {texture} from './surfaces.js?v=45'
+import {texture} from './surfaces.js?v=48'
 let terrain
 // A cold jump into the slide can beat the quarry atlas decode. Seed the
 // same canvas with tilted mineral bands for that first frame, or for the

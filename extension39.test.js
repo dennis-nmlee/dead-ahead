@@ -70,7 +70,7 @@ test('Every chapter has one translated intervention and a complete 30-second scr
    if(setup&&m!==11)assert.equal(setup.text,row.setup)
    assert.equal(q.note,row.action)
    assert.deepEqual(q.options,row.options)
-   assert.equal(q.options.length,[0,5].includes(m)?1:m===10?3:2)
+   assert.equal(q.options.length,[0,5].includes(m)?1:m===10?4:2)
    q.options.forEach(translated)
   }else assert.equal(q.options,undefined)
   const result=cue39({...s,extra:q.b})

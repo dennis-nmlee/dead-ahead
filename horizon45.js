@@ -1,7 +1,7 @@
 // Distant weather beyond Luma and Senda. The far cylinder only occupies
 // sky pixels, behind the road, buildings and real foreground silhouettes.
 import * as T from './three.js'
-import {compact} from './quality45.js?v=45'
+import {compact} from './quality45.js?v=48'
 export function skyline(w,m,c){
  if(!w.r?.isWebGLRenderer||![1,11].includes(m)||typeof document==='undefined')return
  const scene=w.scene

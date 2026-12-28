@@ -1,6 +1,6 @@
 // Close work on the same route. All controls are the faces of physical props.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
+import {Block,prop} from './graphics.js?v=48'
 import {at,ease,clamp,rand} from './routes.js?v=36'
 
 const briefs={

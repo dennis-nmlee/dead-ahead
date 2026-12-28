@@ -2,8 +2,8 @@
 // are in this fixed street frame, independent of the moving van and lens.
 import * as T from './three.js'
 import {ease,clamp} from './routes.js?v=36'
-import {tailor,wardrobe} from './cast44.js?v=47'
-import {Block} from './graphics.js?v=45'
+import {tailor,wardrobe} from './cast44.js?v=48'
+import {Block} from './graphics.js?v=48'
 const V=T.Vector3,up=new V(0,1,0),dirs=[-1,1],pi=Math.PI
 const gate=(t,a,b)=>ease((t-a)/(b-a))
 const ink=0x14202c,silver=0xc0d1d5,navy=0x334450,orange=0xeb5622,glove=0x382e26
@@ -52,15 +52,17 @@ function uniform(actor){
  }
  function build(key,parent=actor,y=0){
   const o=new T.Mesh(porterPanels.get(key),uniformMaterial)
-  parent.add(o);o.position.y=y;return o
+  parent.add(o);o.name=key;o.position.y=y;return o
  }
  const chest=build('body'),head=build('head',chest,.578),eyes=build('eyes',head,.141)
- build('lip',head,.076)
+ const brows=build('brows',head),lip=build('lip',head,.076),jaw=build('jaw',head)
+ // Keep both irises in lid space so even a rapid blink closes cleanly.
+ const pupils=dirs.map(d=>build('iris'+d,eyes))
  const limbs=dirs.map(d=>({
   thigh:build('thigh'+d),leg:build('shin'+d),shoe:build('shoe'+d),
   sleeve:build('arm'+d),cuff:build('wrist'+d),hand:build('hand'+d)
  }))
- return {chest,head,eyes,limbs}
+ return {chest,head,eyes,brows,pupils,lip,jaw,limbs}
 }
 // A bend plane fixes which way the elbow or knee folds. Both segments
 // meet at the circle of intersection of the two joint spheres.
@@ -102,12 +104,15 @@ export function pose(s){
  const inhale=.009*Math.sin(t*3.48)
  const hips=new V(-.155+.126*turn-.074*low-.038*rise,.899-.732*low-.036*land+inhale*.25,.105*step-.203*low+.096*rise+.112*strain)
  hips.x+=.042*guide+.062*radio-.056*clear
- const roll=-.047*guide+.084*clear+.29*low+.075*land-.17*strain
- const attitude=new T.Euler(.046-.387*low+.474*strain+.031*land+inhale,1.27*(1-turn)+.195*low-.54*look-.24*radio,roll,'YXZ')
+ // Transfer weight to the planted leg. Catch a breath before straightening.
+ const recover=gate(rise,.31,.88)*(1-gate(lift,1.29,2.42))
+ hips.x-=.045*recover;hips.y-=.04*recover
+ const roll=-.053*recover-.047*guide+.084*clear+.29*low+.075*land-.17*strain
+ const attitude=new T.Euler(.046+.153*recover-.387*low+.474*strain+.031*land+inhale,1.27*(1-turn)+.195*low-.54*look-.24*radio,roll,'YXZ')
  const feet=[],palms=[]
  for(const d of dirs){
   const lead=d>0,pull=gate(lift,-.04,.81),reach=gate(t,20.69,21.28)*(1-gate(lift,.6,1.53))
-  const ankle=lead?new V(.04+.13*step+.22*skid-.31*pull,.095+.019*step+.025*low+.097*Math.sin(pi*step)+.093*Math.sin(pi*pull),-.156+.436*step+.357*skid-.305*pull):
+  const ankle=lead?new V(.04+.13*step+.22*skid-.31*pull,.095+.019*step+.004*low-.011*pull+.097*Math.sin(pi*step)+.093*Math.sin(pi*pull),-.156+.436*step+.357*skid-.305*pull):
    new V(-.238,.095,.063)
   const shoulder=new V(d*.21,.443,0).applyEuler(attitude).add(hips)
   const palm=shoulder.clone().add(new V(.069*d,-.53,.132+.045*Math.sin(3*t+d)))
@@ -156,7 +161,7 @@ function drain(root){
  })
 }
 export function makePorter(world){
- const root=new T.Group(),actor=new T.Group(),{chest,head,eyes,limbs}=uniform(actor)
+ const root=new T.Group(),actor=new T.Group(),{chest,head,eyes,brows,pupils,lip,jaw,limbs}=uniform(actor)
  const spray=drain(root)
  world.actor.visible=false
  root.add(actor);world.scene.add(root)
@@ -175,9 +180,18 @@ export function makePorter(world){
   root.updateMatrixWorld()
   chest.position.copy(hips);chest.rotation.copy(attitude)
   const nod=assist?.22*gate(age,1.93,2.19)*(1-gate(age,2.19,2.54)):0
-  const glance=gate(t,25.11,25.78)*rise-.63*gate(t,.35,1.44)*(1-gate(t,3.4,4.38))
-  eyes.scale.y=Math.min(1,Math.abs(Math.sin((t+.9)*1.02))*13)
-  head.rotation.set(.08+.10*skid-.12*rise+.22*low+.08*Math.sin(t*2.4)+nod,-.29+.145*Math.sin(t*1.68)+.41*rise+glance,-.15*low)
+  const glance=.68*gate(t,25.11,25.78)*rise-.63*gate(t,.35,1.44)*(1-gate(t,3.4,4.38))
+  const shock=gate(t,20.03,20.28)*(1-gate(t,20.73,21.58))
+  const exert=gate(age,.28,.84)*(1-gate(age,1.6,2.13))
+  const breath=.54+.46*Math.sin(5.5*t)
+  const gasp=Math.min(1,shock+.41*low+.54*exert+.15*rise*breath)
+  eyes.scale.y=(1+.12*shock-.24*exert)*Math.max(.035,Math.min(1,Math.abs(Math.sin((t+.9)*1.02))*13))
+  brows.position.y=.006*shock+.002*low-.004*exert
+  lip.scale.y=.16+.76*gasp;lip.position.y=.0755-.002*gasp
+  jaw.position.y=-.005*gasp
+  const gaze=.003*Math.tanh(5*Math.sin(1.68*t+.43))+.001*rise
+  pupils.forEach((eye,i)=>eye.position.set(gaze,-.0013*exert,-dirs[i]*gaze*.39))
+  head.rotation.set(.055+.083*skid-.145*rise+.115*low+.049*Math.sin(t*2.4)+nod-.23*exert,-.29+.108*Math.sin(t*1.68)+.41*rise+glance,-.15*low+.055*exert)
   limbs.forEach(({thigh,leg,shoe,sleeve,cuff,hand},i)=>{
    const d=dirs[i],hip=new V(.102*d,0,0).applyEuler(attitude).add(hips)
    const ankle=feet[i],{shoulder,palm}=palms[i]

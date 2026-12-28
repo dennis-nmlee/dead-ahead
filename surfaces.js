@@ -1,5 +1,5 @@
-import {radiance,power,streaming} from './stream45.js?v=45'
-import {compact} from './quality45.js?v=45'
+import {radiance,power,streaming} from './stream45.js?v=48'
+import {compact} from './quality45.js?v=48'
 import {ShaderChunk} from './three.js'
 // Distances in metres covered by one repeat. A facade spans five to six
 // floors. Service finishes keep the same scale across unequal wall sections.

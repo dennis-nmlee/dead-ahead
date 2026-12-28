@@ -1,21 +1,21 @@
-import {skyline} from './horizon45.js?v=45'
-import {startStream,secondShot} from './stream45.js?v=45'
-import {compact,enhanced,selectQuality,Scaler} from './quality45.js?v=45'
-import {ensemble} from './actors43.js?v=47'
-import {road} from './road37.js?v=45'
-import {sea} from './skiff36.js?v=47'
-import {dock} from './dock37.js?v=47'
-import {mill} from './mill37.js?v=47'
-import {varda} from './varda37.js?v=45'
-import {walking} from './ground37.js?v=47'
-import {lens} from './cinema.js?v=47'
-import {pursuit} from './pursuit.js?v=47'
+import {skyline} from './horizon45.js?v=48'
+import {startStream,secondShot} from './stream45.js?v=48'
+import {compact,enhanced,selectQuality,Scaler} from './quality45.js?v=48'
+import {ensemble} from './actors43.js?v=48'
+import {road} from './road37.js?v=48'
+import {sea} from './skiff36.js?v=48'
+import {dock} from './dock37.js?v=48'
+import {mill} from './mill37.js?v=48'
+import {varda} from './varda37.js?v=48'
+import {walking} from './ground37.js?v=48'
+import {lens} from './cinema.js?v=48'
+import {pursuit} from './pursuit.js?v=48'
 import {project} from './picking.js?v=36'
 import {Software} from './software.js?v=36'
-import {railView} from './interiors.js?v=47'
+import {railView} from './interiors.js?v=48'
 import * as T from './three.js'
-import {block} from './blocks.js?v=47'
-import {prop,release,clearKit} from './graphics.js?v=45'
+import {block} from './blocks.js?v=48'
+import {prop,release,clearKit} from './graphics.js?v=48'
 import {at,point,stage,speeds,height,clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3
 const fog=[0x5c8696,0x79929b,0x9dced5,0x694737,0xf0cab0,0xb0deee,0x22363b,0xb0b9bc,0xccc5af,0xe7a67c,0xa69c93,0x596f80]
@@ -27,6 +27,7 @@ export class World{
   const options={antialias:!compact(),alpha:false,powerPreference:compact()?'default':'high-performance'}
   const context=canvas.getContext('webgl2',options)
   this.r=context?new T.WebGLRenderer({canvas,context,...options}):new Software(canvas)
+  if(context)installCulling(this.r)
   this.r.autoClear=true;this.c=new T.PerspectiveCamera()
   this.pool={};this.scaler=new Scaler();this.level=this.scaler.ratio
  }
@@ -154,8 +155,14 @@ export class World{
   const c=this.c,w=innerWidth,h=innerHeight,quality=this.opt.quality
   const pixels=compact()?490000:quality===2?2600000:1700000
   const ratio=Math.min(devicePixelRatio,Math.sqrt(pixels/Math.max(1,w*h)),quality===2?2:quality===1?.82:this.level)
-  this.r.setPixelRatio(ratio)
-  this.r.setSize(w,h,false);c.aspect=w/h;c.zoom=1;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
+  // setPixelRatio internally calls setSize. Resize the drawing buffer
+  // once, and leave it intact across a resume or an unchanged pixel cap.
+  if(this.bufferW!==w||this.bufferH!==h||this.bufferRatio!==ratio){
+   if(this.r.setDrawingBufferSize)this.r.setDrawingBufferSize(w,h,ratio)
+   else{this.r.setPixelRatio(ratio);this.r.setSize(w,h,false)}
+   this.bufferW=w;this.bufferH=h;this.bufferRatio=ratio
+  }
+  c.aspect=w/h;c.zoom=1;c.fov=c.aspect<.82?77:58;c.near=.055;c.far=distances[this.m]*1.65;c.updateProjectionMatrix()
  }
  draw(s,id=null,dt=.016){
   const {scene,c,m,r,opt}=this,t=s.t,low=compact()||opt.quality===1||(!opt.quality&&this.level<.95),reduce=opt.reduce
@@ -200,5 +207,65 @@ export class World{
   if(interior)this.shadeContact(t)
   r.render(scene,c)
   return project(pts,c)
+ }
+}
+
+// Three culls an InstancedMesh as one sphere. A single visible seat,
+// vehicle or rock can pull in a whole street. On compact WebGL, submit
+// just the instances in this camera's view. Keep original CPU transforms
+// and ordering intact for ray tests, animation and the next camera.
+export function installCulling(renderer){
+ const render=renderer.render.bind(renderer)
+ const cache=new WeakMap(),changed=[]
+ const frustum=new T.Frustum(),clip=new T.Matrix4(),pose=new T.Matrix4(),sphere=new T.Sphere()
+ function filter(o){
+  if(!o.isInstancedMesh||o.count<2||!o.frustumCulled||o.morphTexture||
+     o.material.isShaderMaterial||o.material.transparent||o.instanceMatrix.usage!==T.StaticDrawUsage)return
+  const g=o.geometry
+  if((g.index?.count??g.attributes.position.count)*o.count<1200||!frustum.intersectsObject(o))return
+  const matrix=o.instanceMatrix,color=o.instanceColor
+  let row=cache.get(o)
+  if(!row||row.matrix!==matrix||row.color!==color){
+   row={matrix,color,poses:new Float32Array(matrix.array.length),tints:color&&new Float32Array(color.array.length)}
+   cache.set(o,row)
+  }
+  if(!g.boundingSphere)g.computeBoundingSphere()
+  let count=0
+  for(let i=0;i<o.count;i++){
+   o.getMatrixAt(i,pose)
+   sphere.copy(g.boundingSphere).applyMatrix4(pose).applyMatrix4(o.matrixWorld)
+   if(!frustum.intersectsSphere(sphere))continue
+   pose.toArray(row.poses,count*16)
+   if(color)for(let k=0;k<3;k++)row.tints[3*count+k]=color.array[3*i+k]
+   count++
+  }
+  if(count===o.count)return
+  row.object=o;row.count=o.count;row.orig=matrix.array;row.rgb=color?.array
+  changed.push(row)
+  o.count=count
+  matrix.array=row.poses;matrix.needsUpdate=true
+  if(color){color.array=row.tints;color.needsUpdate=true}
+ }
+ // Three calls this hook after updating the camera and scene transforms,
+ // before uploading any attributes. Restore even if a draw fails.
+ renderer.render=(scene,camera)=>{
+  if(!compact()||!scene.isScene||renderer.shadowMap.enabled)return render(scene,camera)
+  const before=scene.onBeforeRender
+  scene.onBeforeRender=function(...args){
+   before.apply(this,args)
+   frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   scene.traverseVisible(filter)
+  }
+  try{return render(scene,camera)}
+  finally{
+   scene.onBeforeRender=before
+   for(const row of changed){
+    const {object,matrix,color}=row
+    object.count=row.count
+    matrix.array=row.orig;matrix.needsUpdate=true
+    if(color){color.array=row.rgb;color.needsUpdate=true}
+   }
+   changed.length=0
+  }
  }
 }

@@ -1,15 +1,15 @@
-import {claim} from './inquiry47.js?v=47'
-import {dressInsert} from './sets45.js?v=47'
-import {documentFace,stampFace} from './paper46.js?v=47'
-import {postalCase,painterInk} from './continuity46.js?v=46'
-import {timestamp} from './sets44.js?v=47'
+import {claim,irenaInk48} from './inquiry47.js?v=48'
+import {dressInsert} from './sets45.js?v=48'
+import {documentFace,stampFace} from './paper46.js?v=48'
+import {postalCase,painterInk} from './continuity46.js?v=48'
+import {timestamp} from './sets44.js?v=48'
 import {woodland} from './conifer44.js?v=44'
-import {actor,perform,ensemble} from './actors43.js?v=47'
-import {underpass} from './dash40.js?v=45'
+import {actor,perform,ensemble} from './actors43.js?v=48'
+import {underpass} from './dash40.js?v=48'
 // Eight miniature sets. Keep a common surface at y=0 and author the actual
 // object dimensions in metres so near-table dolly moves hold their scale.
 import * as T from './three.js'
-import {Block,prop,release} from './graphics.js?v=45'
+import {Block,prop,release} from './graphics.js?v=48'
 import {ease,rand} from './routes.js?v=36'
 import {project} from './picking.js?v=36'
 const V=T.Vector3,pi=Math.PI,sides=[-1,1],S=(t,a,b)=>ease((t-a)/(b-a))
@@ -26,7 +26,7 @@ function receipt(g,w,h,stack){
  base.addColorStop(.5,stack?'#fff4d7':'#ede4ca')
  base.addColorStop(1,'#b5916c')
  g.fillStyle=base;g.fillRect(0,0,w,h)
- g.fillStyle=stack?'#763c32':'#37545b';g.fillRect(0,0,w,72)
+ g.fillStyle='#37545b';g.fillRect(0,0,w,72)
  g.fillStyle='#fff2db';g.font='bold 41px monospace';g.fillText('U48',24,51)
  g.font='bold 34px monospace';g.fillText(stack?'36-048':'36-047',246,50)
  // The lost heading is deliberately faded. Pilar recovers it on the dry copy.
@@ -173,8 +173,34 @@ function set(m,language){
   b.box(0,.06,-.55,4,.15,.13,ink)
   b.box(0,1.43,-.55,4,.18,.18,ink)
   if(m===7){
-   b.add('bus',-.65,-1.18,-10.5,.37,.91)
-   for(let i=-5;i<5;i++)b.add('pine',i*2,-1.6,-11,0,1.36)
+   // The coach now parks in a bay. Ground the front tyres above the sill
+   // sightline, with the conifers entirely beyond the retaining wall.
+   const ground=-.91
+   b.box(0,ground-.1,-14,52,.2,31,0x5b6464,6)
+   b.box(0,ground+.21,-17.9,43,.42,.4,0x898577,6)
+   for(let i=-8;i<=8;i++){
+    b.add('pine',i*2.3,ground,-20-rand(i,8)*4,rand(i,13),.9+rand(i,21)*.62)
+    b.box(i*3.3,ground-1,-31,4,7+rand(i,7)*13,6,0x354d44,7)
+   }
+   for(const side of sides){
+    b.box(side*3.24,ground+.007,-10,.095,.012,12,0xd8c794)
+    for(let j=0;j<5;j++)b.box(side*(3.7+j*.64),ground+.02,-4,.31,.04,.16,0xf0c782)
+    b.add('bollard',side*2.85,ground,-3.7,0,.85)
+    b.add('streetlight',side*4.4,ground,-8,0,.78)
+   }
+   b.box(0,ground+.005,-4,6.45,.01,.1,0xf0edd4)
+   const bay=group(scene,-.76,ground,-10.6)
+   bay.rotation.y=.37
+   model(bay,'bus',0,.002,0,.91)
+   const patch=new T.Mesh(new T.PlaneGeometry(2.28,9.52),new T.MeshBasicMaterial({color:0x121c1f}))
+   patch.rotation.x=-pi/2;patch.position.y=.009;bay.add(patch)
+   dispose.push(patch.geometry,patch.material)
+   for(let i=0;i<2;i++){
+    const person=actor(i?'worker':'commuter',false)
+    person.position.set(3.14+i*.61,ground,-6.86-i*.45)
+    person.rotation.y=-1.2;scene.add(person)
+    mov.push(t=>perform(person,t+i,{look:.33*Math.sin(t+i)}))
+   }
   }
   for(let i=-5;i<(m===4?32:18);i++){
    if(m===4){
@@ -332,7 +358,7 @@ function set(m,language){
    const shade=shadow(x+.002,.002,m===4&&!safe?.175:.18,m===4&&!safe?.226:.231)
    shade.rotation.y=f.rotation.y
    if(m===4&&safe){
-    part(f,0,.003,0,.192,.006,.246,0x34576a)
+    part(f,0,.003,0,.192,.006,.246,0x8b7d64)
     for(let i=0;i<7;i++){
      const page=part(f,(rand(i,3)-.5)*.005,.0076+i*.00328,(rand(i,5)-.5)*.006,.174,.0033,.225,i%2?0xc7b18a:0x907e65)
      page.rotation.y=(rand(i,6)-.5)*.05
@@ -348,7 +374,7 @@ function set(m,language){
      g.fillStyle='#f8be6599';g.fillRect(0,0,w,h)
      g.fillStyle='#a53820'
      for(let i=0;i<12;i++)g.fillRect(34*i,h-10,21,9)
-     g.font='bold 38px sans-serif';g.fillText(['36    /    MISSING','36    /    被裁掉','36    /    剪走咗'][language],24,h-28)
+     g.font='bold 38px sans-serif';g.fillText(['CROPPED OUT','这行被裁掉','呢行剪走咗'][language],24,h-28)
     })
     mov.push((t,r,u,ok)=>{cut.visible=ok&&u>.28&&u<13.3})
    }
@@ -363,6 +389,7 @@ function set(m,language){
      // Keep the fingertips and cuff on a wrist frame, independent of
      // the nib's small pivot during a stroke. The hand lifts out to camera right.
      const hand=group(f),finger=new T.SphereGeometry(1,14,10)
+     hand.scale.setScalar(.85)
      dispose.push(finger)
      const limb=(x,y,z,a,b,d,color,tilt=0,turn=0)=>{
       const joint=part(hand,x,y,z,a,b,d,color,finger)
@@ -379,7 +406,7 @@ function set(m,language){
      limb(.247,.007,.069,.126,.052,.055,0x203447,.03,-.29)
      // A full looping initial and a return flourish. The nib and the
      // printed line sample the same path in local paper coordinates.
-     const path=[[-61,48],[-53,40],[-30,38],[-39,46],[-52,69],[-64,67],[-48,60],[-36,57],[-30,49],[-33,58],[-24,48],[-20,54],[-12,50],[-17,48],[-22,55],[-18,59],[-9,58],[-1,47],[-6,58],[6,47],[6,56],[11,58],[20,47],[26,48],[18,58],[14,54],[25,48],[23,57],[37,56],[52,53],[23,62],[-28,68],[-39,65],[14,65],[60,69]]
+     const path=irenaInk48
      const points=new T.CatmullRomCurve3(path.map(([x,z])=>new V(x*.001,.008,z*.001))).getSpacedPoints(124)
      const map=face.material.map,g=map.image.getContext('2d')
      const plain=g.getImageData(0,0,map.image.width,map.image.height)
@@ -415,6 +442,11 @@ function set(m,language){
       const v=S(u,0,.68)*(1-S(u,.91,1.73))
       stamp.position.set(.313+v*(x+.04-.313),.008+.083*Math.sin(pi*v),.04-.12*(1-v))
      }
+     if(m===1){
+      f.position.x=x-.026*pull
+      f.position.z=.05*pull
+      f.rotation.y=-.08-.055*pull
+     }
      if(m===3||m===4){
       const leave=S(u,5.3,12)
       f.position.x=x+(m===3?.046:-.087)*leave
@@ -446,9 +478,9 @@ export function objects(w,s,t,id){
  const pocket=m===0||m===1||m===5||m===8
  const outAt=Math.max(18.5,(s.at[20]??18.5)+5.4)
  const r=S(t,.25,m===0?9:5.98)*(pocket?1-S(t,outAt,28.9):1),l=pocket?0:S(t,19,26),a=w.c.aspect
- const w0=m===10?.402:single?.34:m===3||m===4?.454:.536
+ const w0=m===10?.402:single?.34:m===3||m===4?.454:.47
  const d=(1-r)*(.94+k*.46)+(w0*(.99+.35*Math.sin(l*2)))*r
- const evidence=m===3||m===4
+ const evidence=m===3||m===4||m===7
  const elevation=.11+(evidence?1.24:.97)*r-.25*l
  c.aspect=a;c.fov=360/pi*Math.atan(Math.max(.414,.5/a))
  c.position.set(k*((1-r)*(.22*Math.sin(t*.45)-.35)+(evidence?.029:.078)*Math.sin(t*.33)*r),.19*(1-r)+d*Math.sin(elevation),d*Math.cos(elevation))
@@ -470,6 +502,12 @@ export function objects(w,s,t,id){
   const stroke=S(u,.25,1.57)*(1-S(u,4.37,6.8))
   c.position.lerp(new V(-.063,.219,.142),stroke)
   c.lookAt(-.012*stroke+.024*stroke*S(u,1,4),.025,.034*stroke)
+ }
+ if(m===1&&s.done[20]){
+  // Follow the booked ticket to the edge of the counter.
+  const read=S(u,.1,1.4)*(1-S(u,5.6,8.1))
+  c.position.lerp(new V(.062,.317,.17),read)
+  c.lookAt(.04*(1-r)+.095*read,.025*r,-3.7*(1-r)**3+.028*read)
  }
  if(m===7&&s.done[20]){
   const ink=S(u,0,1.33)*(1-S(u,5.5,9.5))

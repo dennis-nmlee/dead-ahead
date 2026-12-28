@@ -21,7 +21,7 @@ export const actOne=[
  ],
  [
   'My name is on the label. I need the night clerk to tell me which room took delivery before the hotel changes shifts.|标签上写的是我的名字。我得趁酒店换班前，问清楚夜班前台是哪个房间收了件。|張貼紙寫住我個名。趁酒店未交更，我要問清楚夜更前台，究竟邊間房收咗件。',
-  'I send Yan the scans I approved on Thursday. When the guard sees her open the case, she can compare each original with the company’s copy.|我把周四批过的扫描件发给阿欣。等邮务员见证她开箱，她就能把每份原件和公司留存的扫描件逐一核对。|我將星期四批過嘅掃描檔傳畀阿欣。等郵務員睇住佢開箱，佢就可以逐張正本對返公司留底嗰份。',
+  'I send Yan Thursday’s payroll scans. When the guard sees her open the case, she can compare each original with the company’s copy.|我把周四的工资扫描件发给阿欣。等邮务员见证她开箱，她就能把每份原件和公司留存的扫描件逐一核对。|我將星期四嘅糧單掃描檔傳畀阿欣。等郵務員睇住佢開箱，佢就可以逐張正本對返公司留底嗰份。',
   'The hotel gave us identical conference bags. I tied a red thread to mine after a man from accounts took it to lunch. He brought it back with a pear in it. Now I’m at the same desk, trying to explain that a parcel addressed to me can’t simply go to the first person wearing our company badge.|酒店给我们发的会议包都一样。财务部一位同事误拿我的包去吃午饭，还回来时里面多了个梨。后来我就在包上系了根红线。如今我又站在这个前台，解释写着我名字的包裹，不能见到谁戴公司工牌就交给谁。|酒店派畀我哋啲會議袋個個一樣。會計部有個同事拎錯我個袋去食晏，還返畀我嗰陣，入面多咗個梨。之後我就綁咗條紅線上去。而家我又企喺呢個櫃位，解釋個包裹寫住我個名，唔係邊個戴住公司張證就可以攞走。',
   'At the station Yan turns the case over to check the seal. “If we open it here, who can swear what was inside?” I look at the departure board. The first train carries port mail. Its guard can watch her count the sheets. We sit down on a bench, the case between us, and wait for the ticket office to open.|在车站，阿欣把箱子翻过来检查封条。“现在开箱，谁能证明里面原来装了什么？”我抬头看发车表。头班车运送港口邮件，随车的邮务员能看着她清点页数。我们在长椅上坐下，把箱子放在两人中间，等售票处开门。|喺車站，阿欣反轉個箱睇封條。「而家開箱，邊個可以證明入面原本有啲乜？」我抬頭望吓班次牌。頭班車有運碼頭郵件，跟車個郵務員可以睇住佢數齊啲紙。我哋喺長櫈坐低，個箱放喺兩個人中間，等售票處開門。'
  ]

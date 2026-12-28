@@ -1,6 +1,6 @@
 // Single master for the ink on the soaked original, the carbon and the
 // cropped scan. Keep the stain in page space, never on the phone bezel.
-import {Block} from './graphics.js?v=45'
+import {Block} from './graphics.js?v=48'
 export const inkPath='M105 636C421 380 169 722 190 642C274 542 172 700 324 605C329 667 376 524 373 611C378 683 495 538 509 627C592 617 683 624 293 649'
 export function painterInk(g,x,y,width,height){
  g.save()

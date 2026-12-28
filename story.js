@@ -25,7 +25,7 @@ export const choices = [
  ['Tow skiff|拖小艇|拖小艇','Save papers|抢救文件|救文件'],
  ['Alert crew|提醒工人|提工友','Copy order|拍下指令|影低指示'],
  ['Guide coach|引导大巴|幫旅巴帶路','Copy log|复制记录|抄低紀錄'],
- ['Seat together|安排同车|安排同車','Take statement|录口供|錄口供'],
+ ['Seat together|安排同车|安排同車','Record the crew|录下集体证言|錄低工友嘅證言'],
  ['Union rep|工会代表|工會代表','Bank clerk|银行盖章|銀行蓋印'],
  ['Keep Eno private|为埃诺保密|幫埃諾保密','Name Eno|写出埃诺的名字|寫低埃諾個名'],
  ['Seal names|封存姓名|保密姓名','File in public|公开提交|公開提交'],
@@ -106,8 +106,8 @@ My reading glasses were on my head. I’ve been looking for them all day.|老花
 Irena: Who booked the suite?   Reception: Your finance director, Mr Vale.|伊雷娜：谁订的套房？　前台：你们的财务总监，韦尔先生。|伊蓮娜：間套房邊個訂㗎？　前台：你哋財務總監韋爾先生。
 Vale signed my last review. “Takes too long checking small sums.”|韦尔给我上次考评写的是“核对小额款项耗时太长”。|上次考績韋爾寫我「對細數嘥太多時間」。
 Eno calls back. He’s borrowed a hospital phone.|埃诺借了医院的电话回拨过来。|埃諾借咗醫院個電話打返嚟。
-Eno: Compare the paper to the scans you approved. Start at the top.|埃诺：拿原件跟你批过的扫描件对一对。先看最上面。|埃諾：攞啲正本同你批過嘅掃描檔對一對。由最頂睇起。
-I approved the scans on Thursday. I remember every signature.|周四是我批的扫描件。每个签名我都记得。|星期四係我批嗰批掃描檔。每個簽名我都記得。
+Eno: Compare the paper to Thursday’s scans. Start at the top.|埃诺：拿原件跟周四的扫描件对一对。先看最上面。|埃諾：攞啲正本同星期四嘅掃描檔對一對。由最頂睇起。
+I remember every signature on Thursday’s scans.|周四那批扫描件，每个签名我都记得。|星期四嗰批掃描檔，每個簽名我都記得。
 Night clerk: The suite’s empty. Your director asked me to bin the mail.|夜班前台：套房没人。你们总监让我把邮件扔了。|夜更前台：間套房冇人。你哋總監叫我掉晒啲信。
 Vale’s calling reception. A warning could save the clerk his job.|韦尔打来电话。提个醒也许能保住前台的饭碗。|韋爾打緊嚟。提一提個前台，可能保得住佢份工。
 Night clerk: Yours is still sealed. Sign here and take it.|夜班前台：你的还没拆。签个字就可以拿走。|夜更前台：你件仲未拆。簽個名就攞得。

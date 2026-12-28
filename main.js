@@ -1,27 +1,29 @@
-import {investigation,cast,markPair,signature} from './inquiry47.js?v=47'
-import {secondShot,startStream} from './stream45.js?v=45'
-import {compact,selectQuality} from './quality45.js?v=45'
-import {airReply} from './rhythm43.js?v=47'
+import {response48,messages48} from './narration38.js?v=48'
+import {filing} from './case48.js?v=48'
+import {investigation,cast,markPair,signature} from './inquiry47.js?v=48'
+import {secondShot,startStream} from './stream45.js?v=48'
+import {compact,selectQuality} from './quality45.js?v=48'
+import {airReply} from './rhythm43.js?v=48'
 import {witness} from './witness41.js?v=41'
 import {printFrame} from './focus40.js?v=46'
-import {routeDelta,extraDelta} from './tempo40.js?v=47'
-import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=47'
-import {harbour,clearHarbour} from './harbour39.js?v=47'
-import {approach,clearApproach} from './approaches39.js?v=46'
-import {objects,clearObjects} from './objects39.js?v=47'
-import {createNarration,enabled} from './narration38.js?v=39'
+import {routeDelta,extraDelta} from './tempo40.js?v=48'
+import {newRun,restoreShot,flights,auxiliary,elapsed,transition,cue39,step39,act39,atlas} from './extension39.js?v=48'
+import {harbour,clearHarbour} from './harbour39.js?v=48'
+import {approach,clearApproach} from './approaches39.js?v=48'
+import {objects,clearObjects} from './objects39.js?v=48'
+import {createNarration,enabled} from './narration38.js?v=48'
 import {words} from './words38.js?v=38'
 import {display,radio} from './direction36.js?v=46'
 import {pick} from './picking.js?v=36'
-import {evidence,presentPaper} from './evidence.js?v=47'
-import {story,endings,choices,clues} from './story.js?v=46'
+import {evidence,presentPaper} from './evidence.js?v=48'
+import {story,endings,choices,clues} from './story.js?v=48'
 import {duration,who,person,cities,city,clamp} from './routes.js?v=36'
 import {fresh} from './state.js?v=36'
-import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=47'
-import {hitTest} from './encounters.js?v=47'
-import {ui,num,lang} from './ui.js?v=47'
-import {sound} from './audio.js?v=46'
-import {World} from './world.js?v=47'
+import {takes,read,save as persist,begin,next,ending,advance,apply,current,routeNames} from './take37.js?v=48'
+import {hitTest} from './encounters.js?v=48'
+import {ui,num,lang} from './ui.js?v=48'
+import {sound} from './audio.js?v=48'
+import {World} from './world.js?v=48'
 const $=id=>document.getElementById(id),page=$('page'),hud=$('hud'),view=$('view')
 const data=read(),opt=data.opt,t=v=>lang(opt.lang,v),mix=()=>sound.mix(opt.music,opt.effects,opt.mute)
 // Public chase and flight links run in memory and cannot replace a player's campaign.
@@ -50,7 +52,7 @@ insert.id='insert39';hud.append(insert)
 let movieTime=0,frozen=false,filmLast=0,filmStarted=0,rollTo=7
 const preload=new Image(),portraits=new Image()
 
-const lens=investigation(hud)
+const lens=investigation(hud),docket48=filing(hud)
 function prefetch(m){
  lens.preload(m)
  if(!Number.isInteger(m)||m>11)return
@@ -64,6 +66,7 @@ function prefetch(m){
  if(atlas[m]>0)preload.src=atlas[m]<4?'details39a.webp':'details39b.webp'
  if(m===11){sound.prepareVerdict();portraits.src='people39.webp'}
  narrator.warm(m<7?13:14)
+ if(messages48[m])narrator.warm(m+20)
 }
 function clearSets(){
  if(world){
@@ -160,7 +163,7 @@ function intro(n){
  menu('intro')
 }
 function beginPlay(){
- lens.clear()
+ lens.clear();docket48.clear()
  skipLine=null
  narrator.stop()
  lastLine=null
@@ -224,7 +227,12 @@ function finish(){
  clearSets()
  data.screen='debrief';sound.tension(0);sound.event('finish');menu('debrief')
  debriefAt=performance.now()
- if(!opt.reduce)page.animate([{opacity:0},{opacity:.15,offset:.24},{opacity:1}],{duration:810,easing:'ease-out'})
+ if(!opt.reduce){
+  // Do not flash the hidden, wide-angle stage as a close-up fades out.
+  const cut=cast.includes(idx)||idx===11
+  if(cut)page.animate([{filter:'brightness(.32)'},{filter:'brightness(1)'}],{duration:385})
+  else page.animate([{opacity:0},{opacity:.15,offset:.24},{opacity:1}],{duration:650,easing:'ease-out'})
+ }
 }
 let replayLine=false
 function freeze(value){
@@ -415,13 +423,13 @@ const verdict=[
 ]
 const response46=[
  ['He’s up. Pilar has your location.|他站稳了。皮拉尔收到定位。|企穩喇，皮拉爾收到位置。','LU 407 on film|已拍到 LU 407|影到 LU 407'],
- ['Crew warned. They’ll find the slips.|已通知工友找存根。|通知咗工友搵底單。','Flight logged|航班已记录|記低咗航班'],
+ ['Crew warned. Pilar’s daughter kept a copy.|已通知工友，皮拉尔的女儿留了存根。|通知咗工友，皮拉爾個女有底單。','Flight logged|航班已记录|記低咗航班'],
  ['Raft marked for rescue|已标出救生筏|標好救生筏','Seal filmed. Eno still needs help.|拍到封条，埃诺还在水里。|影到封條，埃諾仲喺水度。'],
  ['Clerk warned|已提醒前台|提咗前台','Vale’s entry saved|已保存韦尔的登记|影低咗韋爾嘅紀錄'],
- ['Guard safe. He’ll witness it.|扶住了，他愿意见证。|扶穩咗，佢肯做證。','Stamp secured|印章保住了|保住個印'],
- ['Tow attached|已接上拖绳|扣好拖纜','The papers are dry|存根没湿|啲底單冇濕'],
+ ['Guard safe. He’ll witness it.|扶住了，他愿意见证。|扶穩咗，佢肯做證。','Stamp safe. He caught the strap.|保住印章。他抓住了拉环。|個印冇事，佢捉實咗吊環。'],
+ ['Tow attached|已接上拖绳|扣好拖纜','Copy dry. Patrol takes the skiff.|存根没湿。巡逻艇来接应。|底單冇濕。巡邏艇嚟接手。'],
  null,['Coach clear|大巴通过了|旅巴過咗彎','Trip log saved|行车记录已存|留低咗行車紀錄'],
- ['Family together|一家人同车|一家人一架車','Statement saved. He wants privacy.|口供已存。他想私下谈。|錄低咗，佢想私下講。'],
+ ['Family together|一家人同车|一家人一架車','Crew recorded. He wants privacy.|集体证言已存。他想私下谈。|錄低工友嘅證言。佢想私下講。'],
  null,['Eno’s name withheld|已隐去埃诺姓名|收起咗埃諾個名','Eno named in the report|报告已署埃诺的名|報告寫咗埃諾個名']
 ]
 function result(e,p,ok){
@@ -456,7 +464,7 @@ hud.addEventListener('pointerdown',ev=>{
   if(i>=0){
    s.mark43=s.mark43===i?null:i
    cards.forEach((el,j)=>el.classList.toggle('marked43',s.mark43===j))
-   sound.event('stamp');save(data);return
+   sound.event('select');save(data);return
   }
  }
  if(!displayed&&skipLine&&s.phase==='tail'&&performance.now()>advanceAt){
@@ -497,7 +505,7 @@ hud.addEventListener('pointerdown',ev=>{
   const good=act39(s,p)
   if(cast.includes(idx)){s.inquiry47=true;if(good)s.guard=Math.min(2,s.guard+1)}
   if(good&&!cast.includes(idx))still.show(idx,20,p,opt.reduce)
-  sound.event(!good?'miss':['linked','punch','shutter','deskBell','folio','select','strap','imprint','recorder','shutter','ink','stamp'][idx])
+  sound.event(!good?'miss':['linked','punch','shutter','deskBell','folio','select','strap','imprint','recorder','shutter','ink','select'][idx])
   displayed=null;pts=[];$('targets').replaceChildren();$('cue').replaceChildren()
   save(data);return
  }
@@ -527,7 +535,7 @@ function drawExtra(id){
  return objects(world,s,t,id)
 }
 function matchCut(){
- lens.clear()
+ lens.clear();docket48.clear()
  skipLine=null
  narrator.stop();lastLine=null;shownId=null;last=0;displayed=null;pts=[]
  for(const el of ['targets','sub','cue','notice','compare','lock'])$(el).replaceChildren()
@@ -555,13 +563,18 @@ function extraFrame(dt){
   sound.event(ok?'clue':'miss');save(data)
  }
  const q=cue39(s),t0=s.extra,live=q.id===20
+ sound.insert?.(s,prior)
+ docket48.frame(s,t,opt.lang)
  displayed=live?q:null
  if(live&&shownId!==20){
   shownId=20;shownAt=performance.now();sound.event('cue')
  }
- if((q.vo??null)!==lastLine){
-  lastLine=q.vo??null
-  if(q.vo!=null)narrator.say(13+Math.floor(q.vo/9),q.vo%9,q.b-q.a,t0-q.a)
+ const message=response48(s,q)
+ const voice48=message?.[0]??q.vo??null
+ if(voice48!==lastLine){
+  lastLine=voice48
+  if(message)narrator.say(...message)
+  else if(q.vo!=null)narrator.say(13+Math.floor(q.vo/9),q.vo%9,q.b-q.a,t0-q.a)
   else narrator.stop()
  }
  if(idx===11&&prior<24.5&&t0>=24.5)sound.event('latch')
@@ -604,7 +617,7 @@ function extraFrame(dt){
    const box=el.getBoundingClientRect()
    return {side,box,safe:side===0,x:box.left+box.width/2,y:box.top+box.height/2}
   })
- }else if(live&&q.options&&!cast.includes(idx)){
+ }else if(live&&q.options&&!cast.includes(idx)&&![1,7].includes(idx)){
   if(!root.firstChild)root.innerHTML=pts.map(p=>!idx?'<div class="radio41"></div>':'<div class="chip39">'+t(q.options[p.side])+'</div>').join('')
   pts.forEach((p,i)=>{
    const el=root.children[i]
@@ -673,14 +686,15 @@ function tick(dt){
  if(idx===6&&s.t<3.4)put('stats','<b>07　'+t('Above the intake  /  Mill roof|进水口上方  /  工厂屋顶|入水口上面  /  廠房天台')+'</b>')
  const root=$('targets'),sheet=$('compare')
  pts=world.draw(s,e?.id??null,Math.min(dt,.4))
+ if(idx===10)lens.frame(s,false,t,opt.lang,[])
  still.frame(view)
  proof.frame(s)
  const kind=e?.type||'',u=e?(s.t-e.a)/(e.b-e.a):0
  if(hud.dataset.kind!==kind){root.replaceChildren();sheet.replaceChildren();hud.dataset.kind=kind}
- if(kind==='paper')pts=presentPaper(sheet,{m:idx,...e,...evidence(idx,false),u},opt.lang,opt.reduce)
+ if(kind==='paper')pts=presentPaper(sheet,{m:idx,...e,...evidence(idx,idx===7&&!!(s.seed&1)),u},opt.lang,opt.reduce)
  if(['choice','fork','hold'].includes(kind)){
   const names=kind==='choice'?choices[idx]:kind==='fork'?routeNames[idx]:['Vale']
-  const items=names.map((label,i)=>({label:idx===6&&kind==='fork'?t(label)+' · '+t(i&&s.hp===100?'Kit full|设备完好|裝備完好':i?'Repair 7%|修复7%|補7%':'Cover a miss|抵消失误|擋一次失誤'):label,side:kind==='fork'&&!i?-1:i}))
+  const items=names.map((label,i)=>({label:idx===6&&kind==='fork'?t(label)+' · '+t(i&&s.hp===100?'Extra time|额外时间|加時':i?'Repair 7%|修复7%|補7%':'Cover a miss|抵消失误|擋一次失誤'):label,side:kind==='fork'&&!i?-1:i}))
   pts=display(root,{m:idx,...e,items,u},s,t)
  }
  hud.style.setProperty('--left',String(1-u))

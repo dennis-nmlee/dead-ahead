@@ -1,7 +1,7 @@
 // Offline baked colour, slope and radiance mip chains. Buckets are fixed-size
 // ETC2 RGB blocks, in GPU order (bottom row first). No runtime transcoder.
 import * as T from './three.js'
-import {compact,enhanced} from './quality45.js?v=45'
+import {compact,enhanced} from './quality45.js?v=48'
 const slots=[0,1,2,3,4,5,6,7,...Array.from({length:16},(_,i)=>i+13)]
 const pad=i=>String(i).padStart(2,'0')
 export function levels(w,h=w){
@@ -40,7 +40,7 @@ let finale=-1,closing=null,native=false,chapter=-1,part=0,stamp=0,shared,sky,pro
 const requests=new Map(),bound=new Map(),base=new Map()
 export const streaming=()=>native
 export const settled=()=>Promise.all([...requests.values()].map(i=>i.promise))
-const jobs=[]
+const jobs=[],delayed=new Set()
 let running=0
 function pump(){
  while(jobs.length&&running<2){
@@ -114,6 +114,10 @@ export function startStream(renderer,m){
 }
 export function stopStream(){
  stamp++
+ // A quick replay can leave the deferred first-shot upgrades holding
+ // the retired material tree for several seconds.
+ for(const timer of delayed)clearTimeout(timer)
+ delayed.clear()
  for(const req of requests.values())if(!req.persistent){requests.delete(req.name);req.controller.abort()}
  for(const v of bound.values()){
   v.disposeStub()
@@ -164,8 +168,10 @@ export function bindSurface(k,material,restore){
     if(detail)material.normalMap=entry.slope=upload(data,size(512),1024,1024)
    })
   }
-  if(chapter===0)setTimeout(start,2300+k*90)
-  else start()
+  if(chapter===0){
+   const timer=setTimeout(()=>{delayed.delete(timer);start()},2300+k*90)
+   delayed.add(timer)
+  }else start()
  }
 }
 

@@ -1,9 +1,9 @@
-import {postalCase} from './continuity46.js?v=46'
+import {postalCase} from './continuity46.js?v=48'
 // Ostra, from the cargo apron to the outer buoy. All distances in metres.
 // The flight, the chase and the rescue share one lens and one world clock.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
-import {actor,perform} from './actors43.js?v=47'
+import {Block,prop} from './graphics.js?v=48'
+import {actor,perform} from './actors43.js?v=48'
 import {clamp,ease,rand} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,up=new V(0,1,0)
 const rust=0xc95026,steel=0x435362,coal=0x182938,cream=0xfff1c2,yellow=0xffc02d,seafoam=0x66f6ec
@@ -344,24 +344,50 @@ function updatePort(r,t,k){
   for(const [i,s] of sides.entries())o.children[i].rotation.z=s*k*.39*Math.sin(5*t+j*.96)
  }
 }
-// Eno's wrists converge on the float. His leading knee clears the tube
-// first, his trailing foot stays in the sea until his hips are over the lip.
-function passenger(){
- const o=actor('eno')
- o.wave=(level,t,brace,grip,haul,safe)=>{
-  const aboard=frame(.57,1,safe),w=Math.sin(7*t)
-  const low=.21*haul+.32*aboard
-  const reach={}
-  for(const d of sides){
-   const wave=d>0?1.71+.094*w:1.36+.084*w
-   const h=(1-grip)*(1.05+(wave-1.05)*level)+grip*(1.18-.14*safe-low)
-   reach[d]=[d*(.51-.247*grip),h,.17+.18*grip+.04*w*level,Math.max(level,grip,brace)]
+// Contact points live in the raft frame. A roll of the sea therefore
+// moves the deckhand's grasp, the gunwale and Eno's palm together.
+function recover({eno,crew},t,clock,level,brace,grip,safe){
+ const w=Math.sin(7*clock),aboard=frame(.57,1,safe),heave=frame(0,.59,safe)
+ const join=frame(16.72,17.85,t)
+ const shared=new V(-.165,.49+.38*heave,1.49-.39*heave-.19*aboard)
+ const local=(o,p)=>p.clone().sub(o.position).applyQuaternion(o.quaternion.clone().invert()).toArray()
+ const reach={},feet={}
+ // Brace on the crown of the tube, haul the leading leg over it, then
+ // bring the trailing boot aboard. Settle on one knee instead of standing.
+ const hip=-.24+.83*heave-.035*aboard
+ const roll=frame(.12,.8,safe)
+ for(const d of sides){
+  const wave=d>0?1.71+.094*w:1.36+.084*w
+  const hand=new V(d*.51,1.05+(wave-1.05)*level,.17+.04*w*level)
+  if(t>17){
+   const p=d<0?shared:new V(.353,.39,1.406)
+   const point=new V(...local(eno,p))
+   point.lerp(new V(.25*d,.596,.26),aboard)
+   hand.lerp(point,grip)
   }
-  perform(o,t,{look:-.42*level+.18*w*level-.37*safe,lean:.18*aboard,duck:low,
-    nod:-.13*level+.08*aboard,brace:Math.max(brace,grip),roll:.04*w*level,twist:.08*w,
-    feet:{1:[.18,.09+.13*haul,-.21*haul-.15*aboard],'-1':[-.18,.09,.21*haul+.15*aboard]},reach})
+  reach[d]=[...hand.toArray(),Math.max(level+grip,brace)]
+  if(grip){
+   const knee=frame(d<0?.2:.4,d<0?.81:.98,safe)
+   const boot=new V(.21+d*.134,-1.06+1.22*knee+.71*Math.sin(pi*knee),1.98-1.16*knee-.18*d*knee)
+   // Let the trailing boot rise with the pelvis once the leg is straight.
+   const ankle=new V(...local(eno,boot)),socket=new V(.105*d,hip-eno.position.y,0)
+   ankle.sub(socket).clampLength(0,.846).add(socket)
+   feet[d]=new V(.14*d,.09,0).lerp(ankle,grip).toArray()
+  }
  }
- return o
+ perform(eno,clock,{look:-.42*level+.18*w*level-.37*aboard,lean:.43*roll-.23*aboard,
+  duck:grip*(eno.position.y+.908-hip),nod:-.13*level+.17*roll,brace:Math.max(brace,grip),
+  roll:.04*w*level,twist:.08*w*level,feet,reach})
+ // The deckhand leans over the bow, plants one hand and shifts his
+ // weight backwards under load. Keep him aboard before and after the fall.
+ const pull=join*(1-.69*heave)
+ crew.position.set(-.505,.084,.81+.136*pull)
+ crew.rotation.y=.42+.69*heave
+ if(t>13.5||crew.userData.active)perform(crew,t>13.5?clock:0,{brace:1,duck:.41+.105*pull,lean:.26+.59*pull,
+  look:.21*join,nod:.06+.12*pull,feet:{1:[.163,.085,.05],'-1':[-.158,.085,-.32]},
+  reach:{1:[...local(crew,shared),join*(1-aboard)],
+   '-1':[...local(crew,new V(-.69,.394,1.37)),pull]}})
+ crew.userData.active=t>13.5
 }
 function build(w,seed){
  const scene=new T.Scene(),c=new T.PerspectiveCamera(58,w.c.aspect,.054,320)
@@ -377,7 +403,9 @@ function build(w,seed){
  plaque(labels,'MAIL   /   S 04',.22,1.14,3.79,1.55,0,'#fde07d')
  mail.add(labels.finish())
  put(raft,prop('lifeRaft'),0,-.046,0,.65)
- const eno=put(raft,passenger()),flag=put(raft,prop('beacon'),.72,.35,.8)
+ const eno=put(raft,actor('eno')),flag=put(raft,prop('beacon'),.79,.35,.41)
+ const crew=put(raft,actor('worker',false),-.505,.084,.81)
+ perform(crew,0,{brace:1,duck:.41,lean:.26})
  const backup=put(scene,new T.Group())
  put(backup,prop('boat'),0,0,0,.85)
  const rescuer=put(backup,actor('worker',false),0,.81,2.38)
@@ -387,10 +415,10 @@ function build(w,seed){
  put(ring,prop('lifeRing'),0,-.422,0,1.1)
  const line=put(scene,new T.Mesh(new T.CylinderGeometry(.017,.017,1,7),new T.MeshBasicMaterial({color:0xffce55})))
  line.userData.local=true;line.raycast=()=>{}
- const drops=new T.InstancedMesh(new T.SphereGeometry(.065,5,4),new T.MeshBasicMaterial({color:0xe4fcff}),46)
+ const drops=new T.InstancedMesh(new T.SphereGeometry(.048,5,4),new T.MeshBasicMaterial({color:0xa7dce1}),27)
  drops.userData.local=true;drops.frustumCulled=false;drops.raycast=()=>{};scene.add(drops)
  const portObjects=port(scene,seed),wake=ferryWake(scene)
- return w.tour={scene,c,dome,flock,mail,raft,cargo,eno,flag,ring,line,backup,drops,wake,...portObjects}
+ return w.tour={scene,c,dome,flock,mail,raft,cargo,eno,crew,flag,ring,line,backup,drops,wake,...portObjects}
 }
 function follow(r,w,t,side,cast){
  const {eno,cargo,raft,c}=r,k=w.opt.reduce?0:1
@@ -423,8 +451,8 @@ function follow(r,w,t,side,cast){
  const watch=frame(13.9,14.89,t)*(1-frame(15.67,16.53,t))
  pos.y+=.65*watch
  focus.y+=.39*watch
- const close=raft.localToWorld(new V(0,.58,1.08))
- close.lerp(man,.45)
+ const close=raft.localToWorld(new V(-.13,.56,1.08))
+ close.lerp(man,.29)
  focus.lerp(close,rescue)
  if(!cast&&t>28.2)focus.x-=.97*frame(28.2,29.49,t)
  const dir=intro.lerp(lead,frame(1.34,2.35,t)).lerp(focus.sub(pos).normalize(),chase).normalize()
@@ -446,7 +474,7 @@ function splash(drops,where,f){
   const size=(.22+.06*(i%5))*fade
   m.makeRotationZ(.58*Math.cos(a)*(2*f-1))
   m.scale(scale.set(size,size*(1.5+i%3),size))
-  m.setPosition(where.x+q*Math.cos(a),where.y+(.21+i%7*.11)*4*f*(1-f),where.z+q*Math.sin(a))
+  m.setPosition(where.x+q*Math.cos(a),where.y+(.13+i%7*.071)*4*f*(1-f),where.z+q*Math.sin(a))
   drops.setMatrixAt(i,m)
  }
  drops.instanceMatrix.needsUpdate=true
@@ -489,16 +517,18 @@ function action(r,s,k){
  const fall=clamp((t-16.02)/.93),tip=frame(16,16.56,t)*(1-frame(16.66,17.32,t))
  const dunk=pulse(16.64,16.98,17.41),haul=4*safe*(1-safe)
  const deck=mail.localToWorld(new V(-1.02-.27*slip,.95,3.19+.33*slip))
- const water=raft.localToWorld(new V(.055+1.32*apart,-1.15-.38*dunk+1.30*safe+(.42+.46*frame(.26,.56,safe))*haul,1.96+1.55*apart-1.34*safe*safe))
+ const over=frame(.1,.59,safe),land=frame(.59,1,safe)
+ const water=raft.localToWorld(new V(.055+1.32*apart+.151*over,
+  -1.15-.38*dunk+1.62*over-.37*land,1.96+1.55*apart-.576*over-.664*land))
  const feet=deck.lerp(water,fall)
  feet.y+=3.47*fall*(1-fall)
  eno.position.copy(raft.worldToLocal(feet))
  const stand=raft.quaternion.clone().invert().multiply(mail.quaternion)
  const lean=new T.Quaternion().setFromEuler(new T.Euler(0,0,.089*brace+.31*slip))
- const swim=new T.Quaternion().setFromEuler(new T.Euler(-.21+.23*safe-.35*haul,.16*Math.sin(2.17*t),tip*1.08-roll))
+ const swim=new T.Quaternion().setFromEuler(new T.Euler(-.21*(1-over),.16*Math.sin(2.17*t)*(1-over)-1.24*over+.87*land,tip*1.08-roll))
  eno.quaternion.copy(stand.multiply(lean)).slerp(swim,frame(16.01,16.54,t))
  const grip=cast?frame(tap+.4,tap+.7,t):frame(28.51,28.81,t)
- eno.wave(slip*(1-grip),t*k,brace*(1-slip),grip,haul,safe)
+ recover(r,t,t*k,slip*(1-grip),brace*(1-slip),grip,safe)
  if(t<16.48)splash(drops,mail.localToWorld(new V(1.18,.51,2.72)),(t-15.67)/.81)
  else if(t>21&&haul>.02){
   const edge=raft.localToWorld(new V(.055,.02,1.93-1.24*safe*safe))
@@ -516,10 +546,13 @@ function throwLine({ring,line,c,eno,backup},{cast,safe,tap},t){
  if(!ring.visible)return
  const v=cast?clamp((t-tap)/.53):clamp((t-28.22)/.42)
  const origin=backup.localToWorld(new V(0,1.9,2.56))
- const end=eno.localToWorld(new V(0,.94+.19*(1-safe),.075))
+ const end=eno.localToWorld(new V(0,1.13-.25*safe,.032))
+ // The float bears against the jacket while the torso folds over the tube.
+ const float=eno.parent.localToWorld(new V(eno.position.x,.043+.748*frame(0,.59,safe),eno.position.z))
+ end.y=Math.max(float.y,end.y-.81*frame(0,.59,safe)*(1-frame(.64,1,safe)))
  ring.position.lerpVectors(origin,end,v)
  ring.position.y+=3.5*v*(1-v)
- ring.rotation.set(-1.44*v,0,v*4)
+ ring.rotation.set((-1.44-.145*safe)*v,0,v*4)
  const knot=ring.localToWorld(new V(.308,0,0))
  const d=knot.clone().sub(origin)
  line.position.lerpVectors(origin,knot,.5)

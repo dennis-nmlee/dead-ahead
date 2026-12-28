@@ -378,12 +378,16 @@ function event(name, pan=0) {
   switch (name) {
     // Near-field Foley follows contact on the miniature sets. Keep the
     // reveal clear of the next spoken line, including on slower iPhones.
-    case 'punch':
     case 'imprint':
+      // Lift the handle now, then stamp at contact on the insert clock.
+      grain('noise',1440,3160,.22,.18,p,0,.012)
+      grain('sine',347,244,.096,.097,p,.012,.003)
+      return
+    case 'punch':
       grain('noise',1410,280,.24,.084,p,0,.002)
-      grain('sine',name==='imprint'?191:390,102,.26,.16,p,.018,.003)
+      grain('sine',390,102,.26,.16,p,.018,.003)
       grain('noise',1900,4120,.14,.067,p,.157,.004)
-      if(name==='punch')grain('sine',2938,2690,.048,.22,p,.176,.001)
+      grain('sine',2938,2690,.048,.22,p,.176,.001)
       return
     case 'folio':
       for(const [i,hz] of [870,1590,2870,1610].entries())
@@ -394,8 +398,9 @@ function event(name, pan=0) {
       for(const hz of [1296,1310,2640])grain('sine',hz,hz*.999,.038,.84,p,.04,.003,.1)
       return
     case 'ink':
-      for(const [i,d] of [.25,.58,.27,.52,.28,.4].entries())
-        grain('noise',1810+i*149,890,.082,d,p-.26+.075*i,.13+i*.39,.033)
+      // Uncap on the tap. The nib follows the animated signature below.
+      grain('noise',3150,960,.28,.096,p,0,.002)
+      grain('triangle',722,313,.096,.077,p,.012,.002)
       return
     case 'recorder':
       grain('noise',3400,1090,.15,.047,p,0,.002)
@@ -403,6 +408,7 @@ function event(name, pan=0) {
       grain('noise',820,1210,.19,.085,p,.1,.002)
       return
     case 'sail': {
+      if(section.startsWith('film'))castOff()
       for(const hz of [138,207,276])grain('sine',hz*.98,hz,.039,2.15,p,.08,.23,.1)
       motion('noise',p,.18,[[0,380,.001],[.45,580,.042],[1.95,390,.001]])
       return
@@ -467,12 +473,7 @@ function event(name, pan=0) {
       grain('sine',871,846,.054,.42,p,.469,.002,.34)
       return
     case 'stamp':
-      // Broad rubber face hitting paper, then the little spring return.
-      thump(p,.25,275)
-      grain('noise',2132,463,.53,.147,p,0,.001)
-      grain('triangle',434,186,.094,.105,p,.008)
-      grain('noise',624,3543,.28,.203,p,.066,.038)
-      grain('sine',1172,839,.066,.148,p,.121,.001)
+      stamp(p)
       return
     case 'flare':
       thump(p,.22,316)
@@ -552,6 +553,11 @@ function event(name, pan=0) {
       ring(662,-p,.088,.08,1.2)
       return
     case 'finish':
+      if(section==='film0'){
+        // Engine winds down as the officer holds the ferry.
+        motion('triangle',.23,0,[[.19,124,.069],[.74,115,.052],[2.31,62,0]])
+        motion('noise',.19,.25,[[.075,2380,.108],[.48,937,.139],[1.26,390,0]])
+      }
       grain('noise', 2980, 148, .32, 1.8, 0, 0, .21)
       thump(0,.27,181,.175)
       ring(294,-.25,.135,.184,1.62)
@@ -807,7 +813,12 @@ function travel(s,previous){
   }
   if(cross(17.34))grain('noise',321,2186,.24,.49,.11,0,.05,.14,bed.amp)
   if(cross(s.ringAt?s.ringAt+.53:28.64))rush(s.ringAt?.2:-.48,.63,.22)
-  if(cross(s.ringAt?s.ringAt+1.45:29.82))grain('noise',620,2220,.19,.48,.15,0,.16,.07,bed.amp)
+  if(cross(s.ringAt?s.ringAt+1.45:29.82)){
+   // Weight on the rubber tube, then water running off Eno's jacket.
+   thump(.14,.136,193)
+   grain('noise',620,2220,.19,.48,.15,0,.16,.07,bed.amp)
+   grain('noise',3890,741,.17,.34,.24,.13,.026,.09,bed.amp)
+  }
  }
  if(m===4&&cross(18.58)){
   grain('triangle',847,241,.058,2.16,.27,0,.42,.17,bed.amp)
@@ -819,10 +830,24 @@ function travel(s,previous){
   }
   if(cross(7.84)||cross(14.66))rush(s.routes[0]*.66,1,.34)
   if(s.at[0]&&cross(s.at[0]+.12))grain('triangle',417,61,.083,1.14,-.26,0,.025,.21,bed.amp)
+  if(cross(s.at[0]+.414)){
+   // Lever hits its stop, the spring rebounds once.
+   thump(-.21,.149,254)
+   grain('noise',2120,515,.29,.115,-.2,.071,.001,.22,bed.amp)
+  }
   if(cross(21.77))rush(-.52,3.47,.37)
  }
  if(m===9){
-  if(s.followed&&s.at?.[5]!=null&&s.record?.[9]<2&&cross(29.81))event('shutter',.06)
+  if(s.record?.[9]===0||s.record?.[9]===1){
+   const p=s.record[9]===0?-.36:.36
+   // The case scrapes off the rack, then settles into the waiting arms.
+   if(cross(29.04)){
+    grain('noise',1780,350,.276,.32,p,0,.032,.1,bed.amp)
+    grain('triangle',618,222,.067,.164,p,.09,.002,.06,bed.amp)
+   }
+   if(cross(29.61))thump(p,.13,162)
+   if(s.followed&&s.at?.[5]!=null&&cross(29.81))event('shutter',.06)
+  }
   if(cross(.62)||cross(19.93))rush(-.39,2.65,.28)
   if(cross(12.48)){
    grain('triangle',120,222,.093,1.11,.7,0,.71)
@@ -842,6 +867,129 @@ function travel(s,previous){
   }
  }
 }
+// Broad rubber face hitting paper, then the little spring return.
+function stamp(p,d=0){
+  thump(p,.25,275,d)
+  grain('noise',2132,463,.53,.147,p,d,.001)
+  grain('triangle',434,186,.094,.105,p,d+.008)
+  grain('noise',624,3543,.28,.203,p,d+.066,.038)
+  grain('sine',1172,839,.066,.148,p,d+.121,.001)
+}
+// Near-field effects at the second camera. Cross on game time, including
+// slow reading and pause. A seek or restored checkpoint skips old contacts.
+function insert(s,previous){
+  const {m,extra:t}=s
+  if(!ctx||paused||mute||!effects||!(t>previous))return
+  const cross=at=>previous<at&&at<=t&&t-at<.36
+  const taken=s.at?.[20]??undefined, answered=s.answer40??(m===11?18:18.5)
+  const exit=Math.min(24.6,Math.max(20.8,(taken??18.5)+7))
+  switch(m){
+    case 0:
+      if(cross(taken+.23)){
+        // The relay closes and the squelch cuts off on badge lock.
+        grain('noise',2300,740,.43,.19,.25,0,.006)
+        grain('noise',3290,1070,.28,.056,.25,.12,.001)
+      }
+      break
+    case 1:
+      // The Bellac train brakes to a halt at 9 s and pulls left at 20 s.
+      if(cross(4.8)){
+        motion('noise',.41,0,[[.21,530,.091],[.73,1030,.21],[1.41,680,.12],[1.89,460,0]])
+        motion('noise',.22,0,[[.29,1150,.085],[.6,1480,.29],[.78,1260,.13],[1.47,940,0]],16)
+      }
+      if(cross(8.65)){
+        motion('noise',.11,0,[[.045,3500,.17],[.15,2900,.15],[.56,1480,0]])
+        thump(.06,.115,237,.34)
+      }
+      if(cross(20.08)){
+        motion('triangle',-.24,0,[[.21,88,.048],[1.1,146,.073],[2.36,217,0]])
+        motion('noise',-.56,.2,[[.39,385,.13],[1.29,780,.18],[2.65,510,0]])
+      }
+      break
+    case 3:
+      if(cross(taken+.37))paperSlide(.29)
+      if(cross(taken+6.36))motion('noise',-.18,0,[[.08,370,.14],[.29,614,.21],[.67,248,0]])
+      break
+    case 4:
+      if(cross(taken+.31)){
+        // Wet paper resists the board, then separates at the fold.
+        motion('noise',-.19,0,[[.03,730,.12],[.14,2220,.21],[.32,1360,0]])
+        grain('noise',4360,850,.25,.113,.17,.23,.003)
+      }
+      break
+    case 5:
+      if(cross(taken+.28)){
+        // A small motor rattles against the ridged pad under the phone.
+        for(const d of [0,.18]){
+          motion('triangle',.02,d,[[.018,131,.088],[.065,157,.08],[.105,102,0]])
+          grain('noise',610,340,.19,.124,.04,d,.031)
+        }
+      }
+      break
+    case 7:
+      // The seal touches down at +.68. If the clerk takes over, the
+      // prop's fallback animation starts at 20 s instead of on the tap.
+      if(cross((taken??20)+.68))event('stamp',-.14)
+      if(cross(exit)){
+        // Opening squelch of the urgent call from the hostel.
+        grain('noise',3630,1450,.35,.106,.32,0,.003)
+        motion('noise',.32,.04,[[.016,1610,.14],[.29,1270,.094],[.37,2100,0]],2.6)
+        grain('noise',2940,824,.32,.085,.32,.38,.003)
+      }
+      break
+    case 8:
+      if(cross(taken+.21)){
+        // Felt tip dragging across a name, followed by the cap.
+        motion('noise',-.09,0,[[.023,1310,.17],[.12,2180,.27],[.28,1770,.19],[.37,890,0]],1.9)
+        grain('noise',3560,773,.31,.105,.25,.46,.002)
+        grain('triangle',850,356,.075,.079,.25,.47,.001)
+      }
+      if(taken!=null?cross(exit):cross(answered+.39))paperSlide(taken!=null?.28:-.32)
+      break
+    case 10: {
+      // objects39 draws the signature over 4.2 s. Schedule each stroke
+      // separately, so the long underline stays with the moving nib.
+      const at=taken!=null?taken+.24:20.84
+      if(t<at||previous>=at+4.2)break
+      for(const [start,len,pan] of strokes){
+        if(!cross(at+start))continue
+        motion('noise',pan,0,[[.012,1190,.08],[len*.39,2800,.141],[len*.82,1940,.095],[len,830,0]],1.85)
+      }
+      break
+    }
+    case 11:
+      if(cross(6))paperSlide(-.21)
+      // The receipt animation is in real seconds even when the text runs
+      // faster. Start on the first frame after either a choice or expiry.
+      if(s.done[20]&&cross(answered+.001))stamp(.23,.43)
+      if(cross(19.8)){
+        paperSlide(.21)
+        grain('noise',3900,1200,.22,.092,.27,.28,.003)
+        grain('triangle',466,183,.097,.11,.27,.31,.003)
+      }
+      break
+  }
+}
+const strokes=[[0,.57,-.23],[.64,.34,-.17],[1.03,.21,-.22],[1.27,.34,-.11],
+  [1.66,.24,-.04],[1.93,.36,.08],[2.33,.31,.19],[2.73,.58,-.14],[3.38,.82,.24]]
+function paperSlide(p){
+  motion('noise',-p,0,[[.031,1140,.128],[.11,2150,.215],[.25,960,0]])
+  grain('noise',2910,680,.21,.18,p,.097,.032)
+  grain('noise',870,222,.25,.116,p,.21,.002)
+}
+
+// On clearance two lines slip off the bollards 380 ms apart. Keep the
+// hearing horn independent. During a hold the ferry remains tied up.
+function castOff(){
+  for(const [p,d] of [[-.53,.28],[.55,.66]]){
+    grain('noise',860,210,.29,.16,p,d,.004)
+    motion('noise',p,d,[[.044,460,.074],[.37,1070,.153],[.7,637,.119],[1.11,270,0]])
+    grain('noise',1970,312,.36,.31,p,d+1.08,.006)
+    grain('sine',186,88,.102,.19,p,d+1.1,.003)
+  }
+  motion('noise',.22,1.81,[[.26,275,.072],[1.35,780,.182],[2.81,445,0]])
+}
+
 // Keep voice on the master mute and limiter. The backing bus preserves the
 // chosen balance of effects and score while leaving space for the narrator.
 function speaking(active){
@@ -849,4 +997,4 @@ function speaking(active){
   if(ctx)blend(backing.gain,active ? .47 : 1,active ? .032 : .16)
 }
 const voiceBus=()=>ctx?{ctx,out:spoken}:null
-export const sound = {status,setDirect,testSpeaker,title,prepareChapter,prepareVerdict,verdict,voiceBus,speaking,motion:travel,unlock, mix, scene, event, pause, tension:setTension, ending}
+export const sound = {status,setDirect,testSpeaker,title,prepareChapter,prepareVerdict,verdict,voiceBus,speaking,motion:travel,insert,unlock, mix, scene, event, pause, tension:setTension, ending}

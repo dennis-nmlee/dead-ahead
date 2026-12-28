@@ -42,7 +42,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Local) as server, sync_playwright() as 
     direct(p,file.split('.')[0])
     print(name,'playing',p.evaluate('mediaNow()'))
    def check(txt):
-    print(name,txt,p.evaluate("""async()=>{const q=await import('./quality45.js?v=45');return [q.profile(),q.compact(),window.__renderType,document.getElementById('view').width,document.querySelector('main').className,JSON.parse(localStorage['da.1'])?.current?.t,musicSample()?.state]}"""))
+    print(name,txt,p.evaluate("""async()=>{const q=await import('./quality45.js?v=48');return [q.profile(),q.compact(),window.__renderType,document.getElementById('view').width,document.querySelector('main').className,JSON.parse(localStorage['da.1'])?.current?.t,musicSample()?.state]}"""))
    print('cover',round(1000*(time.perf_counter()-go)))
    tap('titleaudio');signal('glass.mp3')
    tap('start');signal('paper.mp3')

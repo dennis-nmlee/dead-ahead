@@ -13,8 +13,8 @@ export const followups = {
   1: {
     title: 'Airport rail link · 20 min later|机场快线 · 20分钟后|機場快綫 · 20分鐘後',
     // The airport station appears as the plane departs. Go straight to the tickets.
-    action: 'U48 goes by boat from Ostra. Leave before noon to beat it to Bellac.|箱子在奥斯特拉转船。中午前出发，抢先到贝拉克。|個箱喺奧斯特拉轉船。中午前出發，搶先到貝勒。',
-    options: ['Train to Bellac|火车直达贝拉克|火車直去貝拉克', 'Next flight · Ostra|下班机往奥斯特拉|下班機去奧斯特拉'],
+    action: 'Beat U48 to Bellac. Arrive by 19:30.|要抢在 U48 前面，19:30 前赶到贝拉克。|要早過 U48 到，19:30 前要到貝勒。',
+    options: ['Train to Bellac|火车直达贝拉克|火車直去貝拉克', 'Local to Bellac|普通列车到贝拉克|慢車去貝勒'],
     success: 'Yan books the express. She sends Safiya her arrival time.|阿欣订了快车票，把到站时间发给萨菲娅。|阿欣訂咗特快車張飛，將到站時間傳畀莎菲雅。',
     miss: 'The express leaves. Pilar finds Yan a seat on the next train.|快车开走了。皮拉尔给阿欣找到了下一班火车的座位。|特快車走咗。皮拉爾幫阿欣搵到下一班車有位。',
     exit: 'Eno will meet the plane. He used to collect old badges for payroll.|埃诺会去接机。他以前替工资组回收旧工牌。|埃諾會去接機。佢以前幫出糧嗰組收舊證。'
@@ -41,7 +41,7 @@ export const followups = {
   5: {
     title: 'Her daughter’s message|女儿的留言|個女嘅留言',
     setup: 'Pilar’s daughter left a message the day she signed that yellow slip.|皮拉尔的女儿签下黄色存根那天，给妈妈留过一条信息。|皮拉爾個女簽張黃底單嗰日，留過個訊息畀阿媽。',
-    action: 'Save her copy. What did the yard pay her for?|保存她的存根。船厂给的是什么钱？|留低張底單。船廠畀嘅係咩錢？',
+    action: 'Tap the phone to save her voice message and receipt.|点手机保存她的语音和收据。|撳手機留低佢把聲同張收據。',
     options: ['Save attachment|保存附件|儲存附件'],
     success: '“Mum, they gave me bus fare. Driving lessons will have to wait.”|“妈，他们就给了车费。学车的事还得等等。”|「媽，佢哋淨係畀咗車錢。學車要遲啲先喇。」',
     miss: 'Pilar remembers that day. Her daughter had just enough for the bus.|皮拉尔还记得那天。女儿拿到的钱只够坐大巴。|皮拉爾仲記得嗰日。個女收到嘅錢啱啱夠搭旅巴。',
@@ -49,7 +49,7 @@ export const followups = {
   },
   7: {
     title: 'The depot stamp|车场的印章|車廠個印',
-    action: 'Pilar drove both trips last week. The crew boarded at Ostra yard. Stamp their list.|上周两趟车都是皮拉尔开的。工人在奥斯特拉船厂上车。给他们的名单盖章。|上星期兩程都係皮拉爾揸。班工友喺奧斯特拉船廠上車。幫佢哋份名單蓋印。',
+    action: 'Stamp the trip on the painter’s receipt.|按油漆工的收据，给对应的车次盖章。|睇髹油師傅張單，喺啱嗰班車蓋印。',
     options: ['Ostra → Miren|奥斯特拉 → 米伦|奧斯特拉 → 米倫', 'Miren → Ostra|米伦 → 奥斯特拉|米倫 → 奧斯特拉'],
     success: 'Pilar: Ostra to Miren. Seat 48. That’s my daughter’s receipt, 36-048.|皮拉尔：奥斯特拉到米伦，48号座。那是我女儿的收据，36-048。|皮拉爾：奧斯特拉去米倫，48號位。嗰張係我個女嘅收據，36-048。',
     miss: '“The morning coach went down to the yard.” The clerk stamps the uphill list for Safiya.|“早班车是下山去船厂的。”职员替萨菲娅给上山那趟的名单盖了章。|「朝早嗰班係落山去船廠㗎。」職員幫莎菲雅喺上山嗰份名單蓋咗印。',
@@ -67,10 +67,10 @@ export const followups = {
   10: {
     title: "One signature, two payments|一笔签名，两笔款项|一個簽名，兩筆數",
     setup: "The register keeps a reference for each signed slip.|每张签收单都有独立编号。|每張簽收單都有自己個編號。",
-    action: "Tap the two payments that used the same signed slip.|点出共用同一张签收单的两笔款项。|撳出用咗同一張簽收單嘅兩筆數。",
-    options: ["Wage claim|工资申报|申報人工", "Fare receipt|车费收据|車費單", "Other worker|另一名工人|另一位工友"],
+    action: "Which fare slip also cleared a wage bill? Tap both entries.|哪张车费单还被拿去结算工资？点出两笔。|邊張車費單仲用嚟出糧？撳晒兩筆。",
+    options: ["Wage claim|工资申报|申報人工", "Fare receipt|车费收据|車費單", "Other fare|另一份车费|另一筆車費", "Refund|退款|退款"],
     success: "“I let one slip authorise both.” Irena signs the correction herself.|“是我让一张单批了两笔款。”伊雷娜亲笔更正。|「係我畀一張單批兩筆數。」伊蓮娜親筆更正。",
     miss: "Irena withdraws the whole batch. Now the port must check every claim.|伊雷娜撤回整批审批。港口只能逐笔核对。|伊蓮娜撤回成批批核。碼頭要逐筆對。",
-    exit: "The yard offers half today. To fight for the rest, we file before she sails.|船厂愿意先付一半。要争取余款，开船前就得申诉。|船廠話今日畀住一半。想追埋尾數，開船前要申訴。"
+    exit: "The yard offers half today. To fight for the rest, we file before the ferry sails.|船厂愿意先付一半。要争取余款，开船前就得申诉。|船廠話今日畀住一半。想追埋尾數，開船前要申訴。"
   }
 }

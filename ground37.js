@@ -1,11 +1,11 @@
-import {dressRoute,catchBag} from './sets45.js?v=47'
-import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=47'
-import {compact} from './quality45.js?v=45'
-import {actor,perform} from './actors43.js?v=47'
+import {dressRoute,catchBag} from './sets45.js?v=48'
+import {ledgerRow,terminal,portDesk,gateDetail,coachDetails,timestamp,depotBag} from './sets44.js?v=48'
+import {compact} from './quality45.js?v=48'
+import {actor,perform} from './actors43.js?v=48'
 // Physical staging for the five walking interiors and the quay.
 // All measurements are in metres. Furniture stays fixed as the lens travels.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
+import {Block,prop} from './graphics.js?v=48'
 import {point,ease,speeds} from './routes.js?v=36'
 const V=T.Vector3
 const gold=0xfebb38,ink=0x172637,trim=0x829599,ivory=0xeae2c8
@@ -43,7 +43,7 @@ function play(o,t,pose){
 function kitArm(k,grip){
  k.arm.visible=grip>.01
  if(!k.arm.visible)return
- const wrist=k.palm.applyQuaternion(k.guard.quaternion).add(k.guard.position)
+ const wrist=k.palm.clone().applyQuaternion(k.guard.quaternion).add(k.guard.position)
  const start=new V(-.287,.59,2.63),delta=wrist.sub(start),len=delta.length()
  k.arm.position.copy(start)
  k.arm.quaternion.setFromUnitVectors(new V(0,1,0),delta.normalize())
@@ -135,7 +135,17 @@ function stage(w){
     b.add('bag',d*1.34,2.3,.94,0,.71)
    }
    b.box(0,2.56,0,1.66,.401,.2,0x142a35)
-   b.plane('04   /   MAIL',0,2.532,.12,1.25,0,'#ffdc9f')
+   b.plane('04   /   MAIL',.306,2.532,.12,.913,0,'#ffdc9f')
+  })
+  // A hanging leather hand strap over the aisle, clear of the bag.
+  // Its lower grip is also the palm target when the coach brakes.
+  kit.strap=new V(-.026,1.704,.178)
+  build(r,...kit.strap.toArray(),b=>{
+   b.box(0,.637,0,.051,.914,.017,0x67462b,5)
+   b.box(0,.19,0,.061,.047,.037,0xb28c55,7)
+   for(const d of [-1,1])b.box(.042*d,.097,0,.021,.203,.021,0x7c5535,5,0,.42*d)
+   b.box(0,0,0,.185,.029,.031,0xab8651,7)
+   b.box(0,0,0,.129,.034,.034,0x432c24,5)
   })
   kit.rider=human('commuter',1.182,-.64,.98,-1.05)
 
@@ -272,18 +282,36 @@ export function walking(w,s,id,rig){
   const slide=ease((t-18.7)/1.7),grab=at(7),saved=s.record[4]===0?grab:0
   const caught=s.record[4]===0,age=caught?t-(s.at[7]??99):-3
   const grip=ease(age/.29)*ease((1.47-age)/.49)
-  const stumble=slide*(1-ease((age-.28)/.94))*(1-ease((t-26.78)/1.5)),brake=window(18.67,20.47),answer=at(1,.49)
-  k.guard.position.set(-.12-.29*move,.006,3.55-3.5*move+slide*.23)
-  // Turn into the aisle, take six steps away from Yan and plant both
-  // shoes before the carriage jolts. Bracing moves joints, never cloth.
+  // The brake throws his weight across the aisle. His left arm hooks
+  // the strap first. Yan can catch his free wrist as he swings back.
+  const brake=window(18.67,19.92,.39),answer=at(1,.49)
+  const latch=window(18.87,27.57,.63)*(1-ease((age-.89)/.63))
+  const brace=slide*(1-ease((age-.25)/.85))*(1-ease((t-26.42)/1.02))
+  const sway=brace*(.78+.22*Math.cos((t-20.13)*3.74))
+  k.guard.position.set(-.12-.29*move,.006,3.55-3.5*move)
   const turn=ease((t-4.88)/1.03)*(1-ease((t-9.77)/1.14))
   const walk=ease(move*13)*ease((1-move)*13),steady=saved*ease((age-1.13)/.55)
-  k.guard.rotation.y=3.19*turn+.56*search+.23*slide
-  play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.34*stumble+.13*brake+.146*steady,
-   duck:.17*stumble+.057*brake,roll:.16*stumble-.08*brake,twist:.23*brake,brace:stumble,weight:-.53*stumble+.46*search+.58*steady,
-   nod:.18*search+.12*answer*(1-move)+.19*saved,look:.19*search-.36*stumble+.097*Math.sin(4.88*t)*stumble,
-   talk:window(9.5,12.8)+window(18.3,20.6),
-   hands:{1:[1.91,.27,.02,search*(1-slide)]},reach:{1:[.5-.45*steady,.9+.23*steady,.27,search*(1-slide)+steady],'-1':[-.29,1.19+brake*.22+.044*Math.sin(4.8*t)*stumble,.66,stumble+grip*(1-stumble)]}})
+  k.guard.rotation.y=3.19*turn+.56*search
+  const rail=k.strap.clone().sub(k.guard.position).applyQuaternion(k.guard.quaternion.clone().invert())
+  const seek=search*(1-latch)*(1-slide)
+  const wrist=new V(.5-.45*steady,.9+.23*steady,.27).lerp(rail.add(new V(-.021,-.098,-.024)),latch)
+  const reach=Math.min(1,latch+seek+steady)
+  const catchArm=brace+grip*(1-brace)
+  const feet={},vertical=new V(0,1,0)
+  // Follow through with the outside foot, then leave the soles planted.
+  const step=ease((t-18.82)/.48)
+  if(t>=18.1)for(const d of [-1,1]){
+   const ankle=new V(.122*d,.085,.046*d)
+   ankle.applyAxisAngle(vertical,.56)
+   if(d<0){ankle.x-=.128*step;ankle.z+=.26*step;ankle.y+=.065*Math.sin(Math.PI*step)}
+   feet[d]=ankle.applyAxisAngle(vertical,-k.guard.rotation.y).toArray()
+  }
+  play(k.guard,t,{walk,grip:k.palm,distance:3.512*move,lean:.23*search+.132*sway+.085*brake+.146*steady,
+   duck:.071*sway+.054*brake,roll:.21*sway-.136*brake,twist:.15*brake-.29*brace,brace,feet,
+   weight:-.65*sway+.46*search+.58*steady,nod:.18*search+.12*answer*(1-move)+.19*saved-.36*brake+.12*sway,
+   look:.19*search+.38*brake+.34*sway-.22*saved,talk:window(9.5,12.8)+window(18.3,20.6),
+   hands:{1:[1.91*(1-latch)+.071*latch,.27*(1-latch)-k.guard.rotation.y*latch,-.21*latch,reach]},
+   reach:{1:[...wrist.toArray(),reach],'-1':[-.24,1.035+.095*sway+.14*grip,.619,catchArm]}})
   kitArm(k,grip)
   const out=s.record[4]===1?grab:0
   k.bag.position.set(.31+.08*slide-.18*out,.15+.14*at(5)-.238*slide+.69*out,.04+.63*slide+.32*out)

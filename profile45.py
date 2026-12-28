@@ -37,7 +37,7 @@ window.setup45=async ([m,b,q])=>{
  return [Math.round(performance.now()-started),view.width,view.height,device?gl.getParameter(device.UNMASKED_RENDERER_WEBGL):'unavailable']
 }
 window.sample45=async([n,photo])=>{
- const st=await import('./stream45.js?v=45')
+ const st=await import('./stream45.js?v=48')
  await st.settled()
  const frames=[]
  for(let j=0;j<n+3;j++){

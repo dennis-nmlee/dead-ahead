@@ -1,11 +1,11 @@
-import {compact} from './quality45.js?v=45'
-import {reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=45'
-import {actor,perform} from './actors43.js?v=47'
-import {millShot} from './rhythm43.js?v=47'
+import {compact} from './quality45.js?v=48'
+import {reflectionUniforms,lookingGlass,ripple45} from './water45.js?v=48'
+import {actor,perform} from './actors43.js?v=48'
+import {millShot} from './rhythm43.js?v=48'
 // Ostra. Coordinates in metres. An uninterrupted flight from the tank farm,
 // through one of two intake stacks, to the broken ridge of the rolling hall.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
+import {Block,prop} from './graphics.js?v=48'
 import {rand,ease,clamp} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,TAU=pi*2,rad=pi/180
 const ink=0x101e28,slate=0x354753,steel=0x839399,rust=0xaf4929,gold=0xed9323,hot=0xff5c1a,cold=0xa4eeff
@@ -656,8 +656,8 @@ function conveyor(root){
    for(let i=0;i<9;i++)box((i-4)*.086,.585,.016,.018,.014,.548,real?0xfba528:0x495b69)
    box(0,.43,0,1.154,.029,.593,ink)
    if(real)for(const d of sides){
-    box(.31*d,.332,0,.067,.551,.671,0x167e87)
-    box(.31*d,.334,0,.011,.556,.679,0xf3e9c3)
+    box(.377*d,.332,0,.081,.551,.671,0x126199)
+    box(.377*d,.334,0,.011,.556,.679,0xf3e9c3)
    }
    box(0,.669,0,.34,.052,.057,ink)
    box(0,.668,.027,.213,.019,.011,steel,14)
@@ -681,10 +681,20 @@ function conveyor(root){
     box(.491*d,.398,.356,.069,.079,.016,ink)
     for(let i=0;i<2;i++)box(.549*d,.044+i*.49,0,.101,.105,.646,ink)
    }
-   label(b,real?'SCAN  16:20':'P  26',0,.251,.336,.802,.247,real?'#fff2d2':'#b3ccd6')
+   // A broad dispatch docket remains readable between the webbing.
+   // The low tool chest has a steel drawer pull above and below its tag.
+   if(real){
+    box(0,.25,.343,.866,.306,.015,0x14273a)
+    label(b,'SCAN 16:20',0,.251,.354,.83,.256,'#14273a','#fff1b8')
+   }else{
+    for(const y of [.078,.42])box(0,y,.337,.63,.036,.04,steel,14)
+    label(b,'P  26',0,.251,.336,.802,.247,'#b3ccd6')
+   }
   })
  }
- return {log:luggage(true),decoy:luggage(false)}
+ const log=luggage(true),decoy=luggage(false)
+ decoy.scale.set(1.08,.73,1)
+ return {log,decoy}
 }
 function landing(root,glow){
  const team=[],debris=[]
@@ -951,20 +961,30 @@ function animate(r,s,k,quality){
   o.position.set(x+.54*drift,water.position.y+a+(wood?-.052:.12)+bob,z+drift*.44)
   o.rotation.set(wood?a:1.51+a,i+.36*drift,wood?a:.31+a*2)
  }
+ const clock=s.t<23?s.t:23+(Math.min(s.t,s.at?.[7]??28)-23)+age
  for(const [i,p] of workers.team.entries()){
-  // The first worker signals back, then all three turn towards
-  // the stairs. Delay the rear pair so they do not turn in unison.
-  const clock=s.t<23?s.t:23+(Math.min(s.t,s.at?.[7]??28)-23)+age
-  const a=age-i*.12,signal=warn?ease(a/.37)*(1-ease((a-.85)/.5)):0
-  const turn=warn?ease((a-.8)/.68):ease((a-1.72)/.87)
-  const distance=turn*Math.min(4.72,Math.max(0,a-(warn?.97:1.94))*1.86)
+  // Only the foreman answers the radio. The rear worker checks the
+  // water over his right shoulder before sprinting to close the gap.
+  const a=age-(warn?0:.61)-[.49,.68,.95][i]
+  const signal=i===0&&warn?ease(age/.23)*(1-ease((age-.47)/.41)):0
+  const glance=i===2?ease((a+.49)/.31)*(1-ease((a-.21)/.32)):0
+  const turn=ease((a+.32)/.55)
+  const speed=[2.18,2.45,3.06][i],run=Math.max(0,a)
+  const distance=Math.min(4.72,speed*(run<.34?run*run/.68:run-.17))
+  const walk=ease(run/.29)*ease((4.72-distance)/.32)
   p.position.x=-5.73+i*1.83-distance
   p.rotation.y=(.48-i*.18)*(1-turn)-turn*1.571
   p.visible=c.position.z<-56&&c.position.z>-109
-  if(p.visible)perform(p,clock,{seed:i*1.06,nod:.09*Math.sin(4*clock)-.12*signal,lean:.11*turn,look:.31*Math.sin(clock*1.9),
-   walk:distance>=4.72?0:turn,distance,
-   reach:{1:[.4+.18*Math.sin(8*clock),1.82,.22,signal]}})
-
+  if(!p.visible)continue
+  const reach={}
+  for(const d of sides){
+   const swing=d*Math.cos(distance*pi/.57)
+   reach[d]=[d*.28,1.13+.14*swing,.26+.20*swing,walk]
+  }
+  if(signal)reach[1]=[.44+.13*Math.sin(8*clock),1.79,.22,signal]
+  perform(p,clock,{seed:i*1.06,nod:.054*Math.sin(4*clock)-.15*signal+.13*glance,
+   lean:(.16+.05*i)*walk,look:.18*Math.sin(clock*1.9)+1.08*glance,twist:.55*glance,
+   walk,distance,reach})
  }
 }
 function target(object,x,y,z,side=1){return {object,focus:object.localToWorld(new V(x,y,z)),side}}

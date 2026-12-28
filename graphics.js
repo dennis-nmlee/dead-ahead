@@ -1,7 +1,7 @@
-import {streaming,bindSurface,stopStream} from './stream45.js?v=45'
-import {compact} from './quality45.js?v=45'
+import {streaming,bindSurface,stopStream} from './stream45.js?v=48'
+import {compact} from './quality45.js?v=48'
 import * as T from './three.js'
-import {footprint,texture,finishShader,forgetSheets} from './surfaces.js?v=45'
+import {footprint,texture,finishShader,forgetSheets} from './surfaces.js?v=48'
 import {model} from './models.js?v=36'
 const V=T.Vector3,M=T.Matrix4,cache={},tiles={},cube=new T.BoxGeometry()
 const mat=i=>{

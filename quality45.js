@@ -18,28 +18,35 @@ export function selectQuality(opt={},env=globalThis){
  return tier
 }
 
-// React to frame cost across route, inserts and the ending. Ignore tab
-// suspensions. Hysteresis prevents repeated buffer allocation at a threshold.
+// Auto only. A 30 Hz compact loop cannot report 16 ms frames. Let it
+// recover after sustained on-time frames, and give an overloaded scene
+// relief early without reacting to an isolated shader or loading stall.
 export class Scaler{
- constructor(){
-  this.reset()
- }
+ constructor(){this.reset()}
  reset(){
-  this.samples=[];this.good=0;this.ratio=compact()?.93:enhanced()?1.38:1.06
+  this.samples=[];this.good=0;this.cooldown=0
+  this.ratio=compact()?.93:enhanced()?1.38:1.06
  }
  step(delta,fast){
   if(!(delta>0&&delta<.35))return false
-  this.samples.push(delta)
-  if(this.samples.length<42)return false
-  const sorted=this.samples.sort((a,b)=>a-b),median=sorted[21],p85=sorted[35]
-  this.samples=[]
-  const floor=compact()?.67:.74,ceiling=compact()?1:fast?1.42:1.72
-  const drop=median>.036||p85>.049||(!compact()&&median>.023&&median<.031)
-  const grow=median<.0185&&p85<.022
+  if(this.cooldown){this.cooldown--;return false}
+  const samples=this.samples,n=samples.push(delta),small=compact()
+  if(n!==14&&n!==42)return false
+  samples.sort((a,b)=>a-b)
+  const median=samples[n>>1],p85=samples[Math.floor(n*.85)]
+  const urgent=median>.045
+  if(n===14&&!urgent)return false
+  this.samples.length=0
+  const floor=small?.67:.74,ceiling=small?1:fast?1.42:1.72
+  const drop=median>.036||p85>.049||(!small&&median>.023&&median<.031)
+  const grow=small?median<.0346&&p85<.036:median<.0185&&p85<.022
   this.good=grow?this.good+1:0
   const before=this.ratio
   this.ratio=Math.max(floor,Math.min(ceiling,before+(drop?-.17:this.good>=3?.075:0)))
-  if(before!==this.ratio){this.good=0;return true}
-  return false
+  if(before===this.ratio)return false
+  this.good=0
+  // Do not count buffer reallocation as a second overload.
+  this.cooldown=42-n
+  return true
  }
 }

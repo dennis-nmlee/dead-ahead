@@ -11,15 +11,17 @@ export function documentFace(g,w,h,m,safe,language=0){
  paper.addColorStop(0,'#f7efda');paper.addColorStop(.6,'#ece1c8');paper.addColorStop(1,'#c8b896')
  g.fillStyle=paper;g.fillRect(0,0,w,h)
  if(m===1){
-  const c=safe?'#18525c':'#853730'
-  rule(0,0,w,117,c)
-  text(safe?'RAIL   02|列车  02|火車  02':'AIR   07|航班  07|航班  07',26,80,60,cream)
-  text('LUMA',22,178,46,ink)
-  rule(43,196,5,38,c)
-  text(safe?'BELLAC':'OSTRA',22,290,65,c)
-  for(let j=0;j<20;j++)rule(j*21,329,13,4,fine)
-  text(safe?'09:10':'15:20',28,402,67,c)
-  for(let i=0;i<67;i++)rule(29+i*5,427,1+(i*13%4),49,ink)
+  // The local leaves first yet arrives too late.
+  const c='#18525c'
+  rule(0,0,w,94,c)
+  text(safe?'EXPRESS|特快|特快':'LOCAL|普快|慢車',24,70,59,cream)
+  text('LUMA',22,164,51,ink)
+  text(safe?'09:10':'08:55',198,164,52,ink)
+  rule(42,188,5,41,c)
+  text('BELLAC',22,284,53,c)
+  text(safe?'19:15':'20:05',25,385,96,c)
+  for(let j=0;j<20;j++)rule(j*21,405,13,4,fine)
+  for(let i=0;i<67;i++)rule(29+i*5,429,1+(i*13%4),54,ink)
  }else if(m===7){
   // Both runs carried a full load. Put direction above the tap labels,
   // with the driver's name, fare and seal in the same place on each copy.
@@ -49,7 +51,7 @@ export function documentFace(g,w,h,m,safe,language=0){
   text(safe?'36-048':'35-048',145,501,45,dark)
  }else{
   rule(0,0,18,h,wine)
-  text('VARDA  /  THU 09:00|瓦尔达  /  周四 09:00|華達  /  星期四 09:00',38,52,30)
+  text('REF  /  THU 09:00|原件  /  周四 09:00|原單  /  星期四 09:00',38,52,30)
   rule(37,78,330,3,ink)
   text('WITHDRAWN|撤回审批|撤回批核',34,156,58,wine)
   text('Payroll approval|工资审批|批核出糧',36,207,36)

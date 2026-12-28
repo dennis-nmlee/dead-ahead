@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera} from './three.js'
-import {instruction,convoy,react,schedule} from './convoy36.js?v=45'
-import {waves,plan,incoming,shoot} from './salvo.js?v=47'
+import {instruction,convoy,react,schedule} from './convoy36.js?v=48'
+import {waves,plan,incoming,shoot} from './salvo.js?v=48'
 import {pick,project} from './picking.js?v=36'
-import {release} from './graphics.js?v=45'
+import {release} from './graphics.js?v=48'
 
 test('Pilar and Safiya actions fit the gaps and leave the main camera for plot choices',()=>{
  for(const m of [1,7])for(const assist of [false,true]){

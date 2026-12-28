@@ -1,10 +1,10 @@
-import {sceneRate} from './rhythm43.js?v=47'
+import {sceneRate} from './rhythm43.js?v=48'
 // Preserve the spline and checkpoint coordinates of existing saves. Time
 // compression only runs between resolved actions and the next spoken beat.
-import {clockTime} from './cable41.js?v=46'
-import {clockRate,takes} from './take37.js?v=47'
-import {clips39} from './script39.js?v=39'
-import {cue39} from './extension39.js?v=47'
+import {clockTime} from './cable41.js?v=48'
+import {clockRate,takes} from './take37.js?v=48'
+import {clips39} from './script39.js?v=48'
+import {cue39} from './extension39.js?v=48'
 const timed=(dt,left,rate)=>Math.max(dt,Math.min(left,dt*rate))
 const ramp=u=>u>=1?1:u<=0?0:u*u*(3-2*u)
 export function routeDelta(s,dt,opt,speaking=false){
@@ -68,6 +68,7 @@ export function extraDelta(s,dt,opt,speaking=false){
  const words=q.text.split('|')[0].trim().split(/\s+/).length
  const dwell=opt.reduce?captionTime(q.text):Math.min(5.3,Math.max(2.64,words*.286+.48))
  const beat=({0:3.45,1:3.02,3:3.38,4:3.51,5:4.24,7:3.28,8:5.2,10:4.6})[s.m]
- const rate=Math.min(max,span/(exit||setup?dwell:Math.max(beat||0,dwell)))
+ const voiced=s.followed&&exit&&[3,4].includes(s.m)?4.19:s.followed&&s.m===5&&!exit?4.55:0
+ const rate=Math.min(max,span/Math.max(voiced,exit||setup?dwell:Math.max(beat||0,dwell)))
  return timed(dt,q.b-s.extra,rate)
 }

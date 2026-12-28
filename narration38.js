@@ -1,6 +1,20 @@
 // A chapter has a single MP3. Opening, live lines and report are independent
 // regions of the decoded buffer. The thirteenth file contains alternate endings.
-import {extraWords,clips39} from './script39.js?v=39'
+import {followups} from './lines39.js?v=48'
+// First-person replies use the same mixer, interruption and language paths
+// as narration. Slot 20 + chapter is outside the 15 narrator reels.
+export const messages48={3:3.878,4:3.863,5:4.218,8:3.4}
+export function response48(s,q){
+ if(s.phase!=='tail'||!s.followed||!messages48[s.m])return null
+ const entry=followups[s.m],exit=s.m===3||s.m===4
+ if(q.text!==entry[exit?'exit':'success'])return null
+ const from=exit?q.a:s.at[20]
+ if(from==null)return null
+ const length=messages48[s.m]
+ const span=Math.max(length+.25,q.b-from)
+ return [20+s.m,0,span,Math.max(0,(s.extra-from)*span/(q.b-from))]
+}
+import {extraWords,clips39} from './script39.js?v=48'
 import {nativeVoice} from './localvoice38.js?v=38'
 import {words} from './words38.js?v=38'
 import {times38} from './timings38.js?v=38'
@@ -17,7 +31,7 @@ export function createNarration(sound,opt,status=()=>{},native=nativeVoice()){
   let item=cache.get(m)
   if(!item){
    // Preload compressed bytes on the title screen. No audio context until a tap.
-   const name=m>12?'chapter39-'+(m-13)+'.mp3':'voice38-'+String(m).padStart(2,'0')+'.mp3'
+   const name=m>=20?'message48-'+(m-20)+'.mp3':m>12?'chapter39-'+(m-13)+'.mp3':'voice38-'+String(m).padStart(2,'0')+'.mp3'
    item={}
    item.raw=fetch(name).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)
    cache.set(m,item)
@@ -51,7 +65,7 @@ export function createNarration(sound,opt,status=()=>{},native=nativeVoice()){
   stop()
   if(!enabled(opt)||!sound.voiceBus()||document.hidden)return
   const a=active={time:performance.now(),started:false}
-  const [offset,length]=(m>12?clips39[m-13]:times38[m])[i],bus=sound.voiceBus()
+  const [offset,length]=m>=20?[0,messages48[m-20]]:(m>12?clips39[m-13]:times38[m])[i],bus=sound.voiceBus()
   const start=()=>{
    if(active!==a)return
    a.started=true
@@ -94,7 +108,7 @@ export function createNarration(sound,opt,status=()=>{},native=nativeVoice()){
   if(opt.lang&&opt.useLocal&&native.available(opt.lang)){
    // Installed voices cannot seek. Let the caption finish a resumed line.
    if(span&&elapsed>.32){stop();return}
-   const spoken=native.say(opt.lang,(m>12?extraWords[9*(m-13)+i]:words[m][i]).split('|')[opt.lang],opt.voice,
+   const spoken=native.say(opt.lang,(m>=20?followups[m-20][m===23||m===24?'exit':'success']:m>12?extraWords[9*(m-13)+i]:words[m][i]).split('|')[opt.lang],opt.voice,
     span?Math.max(.05,span-elapsed-.055):12,{
      start(){if(!usingFile){clearTimeout(a.timer);start()}},
      end(){

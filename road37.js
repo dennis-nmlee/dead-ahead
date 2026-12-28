@@ -1,10 +1,10 @@
-import {headland,rockSurface} from './ridge44.js?v=45'
+import {headland,rockSurface} from './ridge44.js?v=48'
 // Both cars travel over the same measured roads as their passengers. Route
 // changes happen beyond the action windows, so a late vote cannot move a van.
 import {mirror} from './city.js?v=40'
 import {postalVan} from './van40.js?v=40'
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
+import {Block,prop} from './graphics.js?v=48'
 import {rand,ease,clamp,point,speeds} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,ink=0x142128,steel=0x617378,signal=0xff4326,amber=0xffae28
 const sides=[-1,1]

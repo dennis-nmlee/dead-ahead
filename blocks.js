@@ -1,11 +1,11 @@
-import {compact} from './quality45.js?v=45'
-import {flightBlock} from './fpv.js?v=45'
+import {compact} from './quality45.js?v=48'
+import {flightBlock} from './fpv.js?v=48'
 import {city,mirror} from './city.js?v=40'
-import {pass} from './pass.js?v=45'
+import {pass} from './pass.js?v=48'
 import {coast} from './coast.js?v=36'
-import {interior} from './interiors.js?v=47'
+import {interior} from './interiors.js?v=48'
 import {point,trunk,split,width,speeds,rand,clamp} from './routes.js?v=36'
-import {Block} from './graphics.js?v=45'
+import {Block} from './graphics.js?v=48'
 export function block(m,i,seed){
  if(m===2||m===6||m===9)return flightBlock(m,i,seed)
  // Five scenery sections change every six seconds, independently of the one fork.

@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera} from './three.js'
-import {release} from './graphics.js?v=45'
+import {release} from './graphics.js?v=48'
 import {road} from './road37.js'
 
 // The front of the van is 5.3 m ahead of its rear plate. Check both the

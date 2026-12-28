@@ -19,7 +19,7 @@ window.setUp44=async([m,t])=>{
 }
 window.ready44=()=>s.m!==7||!!world.road?.horizon?.visible
 window.still44=async()=>{
- await (await import('./stream45.js?v=45')).settled()
+ await (await import('./stream45.js?v=48')).settled()
  tick(0)
  return view.toDataURL('image/webp',.94).split(',')[1]
 }

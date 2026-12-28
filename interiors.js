@@ -1,4 +1,4 @@
-import {machineRoom} from './sets45.js?v=47'
+import {machineRoom} from './sets45.js?v=48'
 import {point,amp} from './routes.js?v=36'
 
 // Metres. The train body stays in the camera's reference frame. A periodic

@@ -1,10 +1,10 @@
 // A single skinned draw per person. Each vertex belongs to one rigid part,
 // so a bent elbow cannot pull a stripe or a pocket off the coat. Bone spans
 // are derived from planted contacts rather than from screen coordinates.
-import {compact} from './quality45.js?v=45'
+import {compact} from './quality45.js?v=48'
 import * as T from './three.js'
-import {costumes,tailor,wardrobe} from './cast44.js?v=47'
-import {proto} from './graphics.js?v=45'
+import {costumes,tailor,wardrobe} from './cast44.js?v=48'
+import {proto} from './graphics.js?v=48'
 import {ease} from './routes.js?v=36'
 const V=T.Vector3,M=T.Matrix4,Q=T.Quaternion,E=T.Euler
 const pi=Math.PI,{sin,cos}=Math,sides=[-1,1],up=new V(0,1,0)
@@ -12,7 +12,7 @@ const turn=(x,y,z=0)=>new Q().setFromEuler(new E(x,y,z,'YXZ'))
 const cloth=wardrobe()
 const templates=new Map(),rigs=new WeakMap()
 function pattern(role,detail=true,chapter){
- const variant=(role==='commuter'&&[3,4].includes(chapter)||role==='guard'&&[8,11].includes(chapter)||role==='courier'&&chapter===8)?chapter:0
+ const variant=(role==='commuter'&&[3,4].includes(chapter)||role==='guard'&&[4,8,11].includes(chapter)||role==='courier'&&chapter===8)?chapter:0
  const key=role+Number(detail)+'-'+variant
  if(!templates.has(key)){
   // Templates contain only immutable CPU data. Keep a small garment rack,
@@ -101,7 +101,7 @@ export function perform(o,t,opts={}){
  stamp('brows',local(0,.0048*inflect+.006*protect+.004*brace-.002*listen,0),face)
  const blink=(1-.084*talk-.024*sin(clock*3.83))*Math.max(.08,Math.min(1,Math.abs(sin(clock*.974+.24*sin(clock*1.43)+.72))*13))
  stamp('eyes',local(0,.141,0),face,blink)
- const gaze=.0019*shift(clock)+.0011*Math.tanh(4*look)
+ const gaze=.0021*shift(clock)+.0022*Math.tanh(4*look)
  for(const d of sides)stamp('iris'+d,local(gaze,.141-blink*.0014*Math.tanh(nod*4),-.39*d*gaze),face,blink)
  stamp('lip',local(0,.0755-.0028*syllable,0),face,.2+.87*syllable)
  stamp('jaw',local(0,-.0068*syllable,-.0016*syllable),face)

@@ -1,9 +1,9 @@
-import {compact} from './quality45.js?v=45'
+import {compact} from './quality45.js?v=48'
 import {rims,rider,mechanics,shell,officer,faceDetail,sleeve,palm,booths,bankDetail,waterline,shopfront,parlour,crown,finishTrees,shadow,street} from './varda44.js?v=45'
 // Varda, the Willow quay. Metres, Y up. All moving pieces take their phase
 // from the same clock, including the short stretch of time at the crossing.
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
+import {Block,prop} from './graphics.js?v=48'
 import {ease,rand,clamp} from './routes.js?v=36'
 
 const V=T.Vector3,pi=Math.PI,sin=Math.sin,cos=Math.cos,sides=[-1,1]
@@ -92,9 +92,9 @@ function windows(){
    const glow=rand(j,k)>.84
    for(let i=0;i<2;i++){
     const u=x+5+i*24
-    rect(u,y+21,21,79,glow?'#ffdc94':'#577485')
-    rect(u,y+22,21,9,glow?'#dd8645':'#394454')
-    rect(u,y+43,21,55,glow?'#ffb355':'#465361')
+    rect(u,y+21,21,79,glow?'#92a1a3':'#577485')
+    rect(u,y+22,21,9,glow?'#556477':'#394454')
+    rect(u,y+43,21,55,glow?'#75858a':'#465361')
     rect(u,y+46,5,48,'#ffffff59')
    }
    for(let i=1;i<4;i++)rect(x+1,y+19+20*i,53,2,'#f6f2e5')
@@ -308,7 +308,7 @@ function flat(parent,low){
   }
  }
  for(const s of sides){
-  const x=s*4.3,empty=s<0,shutter=empty?0x1489a6:0x942f25
+  const x=s*4.3,empty=s<0,shutter=empty?0x117bb9:0xb62f23
   const door=new Paint(),trim=new Block()
   for(const k of sides){
    for(const z of [-128,-139]){
@@ -316,7 +316,7 @@ function flat(parent,low){
     b.box(x+2.45*k,7.2,z,.18,4.4,.44,white)
     // A slight angle on the open shutters gives the reveal some depth.
     door.box(x+3.08*k,7.08,z+(z===-128?.26:-.26),1.08,3.97,.148,shutter,true)
-    for(let j=0;j<18;j++)door.box(x+3.08*k,5.33+j*.2,z+(z===-128?.35:-.35),.91,.081,.062,empty?0x6dbbc1:0xc45b43)
+    for(let j=0;j<18;j++)door.box(x+3.08*k,5.33+j*.2,z+(z===-128?.35:-.35),.91,.081,.062,empty?0x56b4e6:0xe25037)
     b.box(x,9.07,z,4.86,.68,.18,empty?0x284d59:0xcb762d)
     b.box(x,8.77,z,5.42,.13,.4,white)
     for(let j=-3;j<=3;j++)b.box(x+j*.65,9.04,z,.075,.59,.26,cream)
@@ -789,7 +789,7 @@ function receiver(scene,side){
  const g=new T.Group(),b=new Paint(),suit=side<0?0x128676:0x224782
  const skin=side<0?0xca895f:0xe9b484,hair=side<0?0x392725:0x594741
  g.position.set(181.42,side>0?.12:0,-146.5+side*3.83)
- g.rotation.y=-pi/2-side*.66;scene.add(g)
+ g.rotation.y=-pi/2-side*1.28;scene.add(g)
  shadow(g,-.21,.045,.35,1.369,2.568)
  officer(b,suit,skin)
  b.finish(g)
@@ -804,7 +804,12 @@ function receiver(scene,side){
    return p.finish(g)
   }
   const h=new Paint();palm(h,skin,k)
-  return {k,upper:part(suit,.145),lower:part(suit,.13),hand:h.finish(g)}
+  // Fingers hook under the side rail, with the thumb above the grip.
+  for(let j=0;j<4;j++)h.rod(-.04+j*.025,-.033,0,-.04+j*.025,-.045,-k*.073,.021,skin)
+  h.rod(.051,.022,0,.058,.061,-k*.058,.027,skin)
+  const hand=h.finish(g)
+  hand.name='grip '+side+' '+k
+  return {k,upper:part(suit,.145),lower:part(suit,.13),hand}
  })
  const point=(p,a,b)=>{
   const dir=b.clone().sub(a)
@@ -812,19 +817,27 @@ function receiver(scene,side){
   p.quaternion.setFromUnitVectors(up,dir.normalize())
  }
  g.updateMatrixWorld()
- return (reach,box,t,ack)=>{
+ return (reach,box,t,ack,clear)=>{
+  // Turn in place from the luggage rack to face the quay.
+  g.rotation.set(.16*clear,-pi/2-side*(1.28-1.25*clear),0,'YXZ')
+  g.updateMatrixWorld()
   pivot.rotation.x=.105*reach+.25*Math.sin(Math.PI*ack)
   pivot.rotation.y=.117*Math.sin(2.23*t+side)-side*.32*ack
 
   for(const {k,upper,lower,hand} of arms){
    const shoulder=new V(.235*k,1.364,0)
-   // Close fingers around the two side grips. The arm on the
-   // courier’s side of the case bends towards the outside corner.
-   const grip=g.worldToLocal(box.clone().add(new V(.153-k*side*.147,-.017,k*.403)))
+   // First secure the near edge. The other hand slides round the
+   // back corner as the case comes off the rack, then cups the base.
+   const near=k===side
+   const wrap=ease((clear-.12)/.78)
+   const contact=near?new V(-.305,-.112,.421*side):
+     new V(.36-.665*ease((wrap-.53)/.47),-.112-.136*sin(pi*wrap),side*(.245-.666*ease(wrap/.69)))
+   const grip=g.worldToLocal(box.clone().add(contact))
    const tip=new V(k*.28,.851,.124).lerp(grip,reach)
    const elbow=shoulder.clone().lerp(tip,.49)
-   elbow.x+=k*.132;elbow.y-=reach*.20;elbow.z-=.101
+   elbow.x+=k*(.132+.083*clear);elbow.y-=reach*.20;elbow.z-=.101
    hand.position.copy(tip)
+   hand.rotation.y=-g.rotation.y*reach
    point(upper,shoulder,elbow);point(lower,elbow,tip)
   }
  }
@@ -892,15 +905,15 @@ export function varda(w,s,id){
  bike.body.rotation.set(.082*k*sin(1.54*t)*ease((28.72-t)/.59),-Math.atan2(bz-nz,bx-nx||.0001),0,'YXZ')
  bike.shade.rotation.x=-bike.body.rotation.x
  for(const wheel of bike.wheels)wheel.rotation.z=-bx/.372
- const take=side?ease((t-29.11)/.69):0,reach=ease((t-28.76)/.35)
+ const take=side?ease((t-29.04)/.69):0,reach=ease((t-28.77)/.27)
  // Lift clear of the rack, then lower the case onto the waiting hands.
- const clear=side?ease((t-29.11)/.53):0
- bike.parcel.position.set(-clear*.621,.183*sin(pi*take)-.145*ease((t-29.64)/.21)*clear,side*.765*clear)
+ const clear=side?ease((t-29.04)/.56):0
+ bike.parcel.position.set(-clear*.53,.088*sin(pi*take)-.17*ease((t-29.53)/.23)*clear,side*.799*clear)
  bike.bands.forEach((b,i)=>b.visible=i===choice&&take>.91)
  const ack=side?ease((t-29.81)/.19):0
- bike.parcel.position.y-=.091*ack
+ bike.parcel.position.y-=.043*ack
  const box=bike.parcel.localToWorld(new V(-.706,1.309,0))
- rig.staff.forEach((receive,i)=>receive(choice===i?reach:0,box,t,choice===i?ack:0))
+ rig.staff.forEach((receive,i)=>receive(choice===i?reach:0,box,t,choice===i?ack:0,choice===i?clear:0))
  car.position.set(rail(arcade?tail:sweep,t)[0],0,-149.31)
  car.getObjectByName('roof lamp').position.z=k&&sin(8*t)<0?-.49:.49
  traffic.forEach((o,j)=>{
@@ -923,10 +936,10 @@ export function varda(w,s,id){
  river.uniforms.time.value=t*k
  const [x,y,z,head,pitch,bank,F,H]=rail(course,t)
  const end=ease((t-28.07)/1.19)
- c.position.set(x+8.3*alt-.27*ack,y-4.38*alt+.12*ack,z+side*(end*2.58+.38*ack))
+ c.position.set(x+8.3*alt-.17*ack-.18*take,y-4.38*alt+.29*take,z+side*(end*2.58+.35*ack+.47*take))
  sky.position.copy(c.position)
  const target=new V(bx-.68,1.29,bz+.12)
- target.z+=side*(.546*end+.134*take);target.x-=.33*take;target.y+=.153*end
+ target.z+=side*(.546*end+.225*take);target.x-=.33*take;target.y+=.153*end-.162*take
  const follow=ease((t-14.29)/.64)*ease((20.89-t)/1.25)+ease((t-26.33)/.73)
  const dx=target.x-c.position.x,dz=target.z-c.position.z
  // Look across the quay through the wrap from -π to +π on the climb.

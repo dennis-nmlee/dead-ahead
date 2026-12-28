@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera} from './three.js'
 import {mill} from './mill37.js'
 import {project,pick} from './picking.js?v=36'
-import {release} from './graphics.js?v=45'
+import {release} from './graphics.js?v=48'
 test('Ostra breaker, case and decoy remain visible and ray-pickable on both duct routes',()=>{
  const w={scene:new Scene(),c:new PerspectiveCamera(),opt:{}}
  const s={t:0,seed:19,routes:[],done:{},at:{}}
@@ -30,5 +30,21 @@ test('Ostra breaker, case and decoy remain visible and ray-pickable on both duct
  assert.deepEqual(mill(w,s,5),[])
  assert.equal(w.cut.cases.log.visible,false)
  assert.equal(w.cut.controlRoom.indicator.visible,true)
+ release(w.cut.scene)
+})
+test('The rear worker hesitates and runs to catch up, with or without a warning',()=>{
+ const w={scene:new Scene(),c:new PerspectiveCamera(),opt:{}}
+ for(const choice of [0,1,2]){
+  const s={seed:28,routes:[],done:{},at:{7:24},record:{6:choice}}
+  const positions=age=>{
+   s.t=24+(age+(choice===0?0:.61))*6/6.65
+   mill(w,s,null)
+   return w.cut.workers.team.map(p=>p.position.x)
+  }
+  const start=positions(0),turn=positions(.84),run=positions(1.32),end=positions(1.57)
+  assert.ok(turn[0]<start[0]&&turn[1]<start[1]&&turn[2]===start[2])
+  assert.ok(run[2]-end[2]>run[0]-end[0]+.16)
+  assert.ok(w.cut.cases.decoy.scale.y<w.cut.cases.log.scale.y*.8)
+ }
  release(w.cut.scene)
 })

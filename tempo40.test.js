@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh} from './state.js'
-import {current,takes,begin,advance,apply} from './take37.js?v=47'
-import {auxiliary,act39,newRun,cue39,step39,transition} from './extension39.js?v=47'
+import {current,takes,begin,advance,apply} from './take37.js?v=48'
+import {auxiliary,act39,newRun,cue39,step39,transition} from './extension39.js?v=48'
 import {routeDelta,extraDelta} from './tempo40.js'
-import {clips39} from './script39.js?v=39'
+import {clips39} from './script39.js?v=48'
 
 function run(m,delay=.95,opt={},fps=60){
  const s=newRun(begin({...fresh(4801),m}))

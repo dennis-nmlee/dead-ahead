@@ -1,8 +1,8 @@
 // Three spaces filmed at human scale. Only the selected actor/gear moves.
 // Camera framing uses a minimum vertical and horizontal angle for rotations.
-import {conveyor} from './chase.js?v=45'
+import {conveyor} from './chase.js?v=48'
 import * as T from './three.js'
-import {Block,prop} from './graphics.js?v=45'
+import {Block,prop} from './graphics.js?v=48'
 import {ease,clamp} from './routes.js?v=36'
 const V=T.Vector3,pi=Math.PI,steel=0x486071,ink=0x13212a,yellow=0xffbf32,cream=0xf3e6d0
 function batch(parent,draw){

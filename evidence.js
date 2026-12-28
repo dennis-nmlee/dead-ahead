@@ -1,4 +1,4 @@
-import {inkPath} from './continuity46.js?v=46'
+import {inkPath} from './continuity46.js?v=48'
 // Each record is both the clue and the touch surface. No reference answer is
 // appended to the prompt. Keep rows in document order even on mirrored layouts.
 const tasks={
@@ -50,7 +50,10 @@ function markup(e,lang){
  }
  if(e.m===7){
   return '<div class="fares"><header>'+t('MIREN　 /　 Depot radio|米伦　 /　 车场电台|米倫　 /　 車場電台')+'</header><div>'+
-   e.items.map((item,i)=>line(i,'<small>'+t(item.side?'48 seats|48座|48位':'46 seats|46座|46位')+'</small>'+tag(i))).join('')+'</div></div>'
+   e.items.map((item,i)=>{
+    const seats=Array.from({length:48},(_,n)=>'<i'+(!item.side&&(n===11||n===23)?' class="empty48"':'')+'></i>').join('')
+    return line(i,'<span class="coach48" aria-hidden="true">'+seats+'</span>'+tag(i))
+   }).join('')+'</div></div>'
  }
  if(e.m===9){
   const wire=!e.flip?'M0 25H100':'M0 25C48 25 52 75 100 75'

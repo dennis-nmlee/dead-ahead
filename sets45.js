@@ -2,8 +2,8 @@
 // Static prop details fold into the parent Block's material bins. Each set's
 // entire contact and illumination pass is one blended draw with baked RGBA.
 import * as T from './three.js'
-import {compact} from './quality45.js?v=45'
-import {Block} from './graphics.js?v=45'
+import {compact} from './quality45.js?v=48'
+import {Block} from './graphics.js?v=48'
 const sides=[-1,1],pi=Math.PI,ink=0x11212b,coal=0x0d171f,aluminium=0xa5b2b5,bronze=0xb88f51,pearl=0xdbe1dc,fire=0xffb449,ice=0xc3e9ff
 const steel=new T.CylinderGeometry(1,1,1,10)
 const pools=new T.ShaderMaterial({
@@ -691,9 +691,9 @@ export function dressInsert(b,m,mov,scene){
    b.form(steel,x+r*.183,.0017,z-r*.39,r*.37,.0007,r*.148,0xbce0ed,0,0,0,-2)
   }
   mug(b,-.44,0,-.231,.06)
-  box(.222,.006,-.153,.072,.011,.016,0xb62b16,-1,.315)
-  box(.196,.01,-.145,.023,.014,.026,0xc64221,-1,.315)
-  light.push([-.444,.0001,-.224,.146,.108,ink,.83],[.22,.0001,-.152,.08,.031,ink,.53])
+  box(.042,.006,-.174,.072,.011,.016,0xb62b16,-1,.315)
+  box(.016,.01,-.166,.023,.014,.026,0xc64221,-1,.315)
+  light.push([-.444,.0001,-.224,.146,.108,ink,.83],[.04,.0001,-.173,.08,.031,ink,.53])
   const spill=new T.PointLight(0xffba78,.28,1.56)
   spill.position.set(-.3,.49,-.28);scene.add(spill)
   mov.push((t,r)=>{

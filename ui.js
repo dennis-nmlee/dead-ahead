@@ -1,13 +1,13 @@
-import {fileLine,cast} from './inquiry47.js?v=47'
-import {accounts,titles,epilogues} from './journal44.js?v=46'
+import {fileLine,cast} from './inquiry47.js?v=48'
+import {accounts,titles,epilogues} from './journal44.js?v=48'
 import {filmed} from './witness41.js?v=41'
-import {review39} from './extension39.js?v=47'
+import {review39} from './extension39.js?v=48'
 import {words} from './words38.js?v=38'
-import {enabled} from './narration38.js?v=39'
-import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=47'
-import {paths} from './encounters.js?v=47'
-import * as book from './story.js?v=46'
-import {story,clues,choices,consequences,endings} from './story.js?v=46'
+import {enabled} from './narration38.js?v=48'
+import {brief as briefs,takes,routeNames,lineFor} from './take37.js?v=48'
+import {paths} from './encounters.js?v=48'
+import * as book from './story.js?v=48'
+import {story,clues,choices,consequences,endings} from './story.js?v=48'
 import {cities,city,person,who,times} from './routes.js?v=36'
 import {merits,ending} from './state.js?v=36'
 export const lang=(l,v)=>v?.split('|')[l]||v?.split('|')[0]||''
@@ -70,7 +70,8 @@ export function ui(mode,data,s,m,back,part=0){
  const prose=values=>'<div class="prose44">'+values.map(line).join('')+'</div>'
  const chapterCopy=(i,after=false)=>{
   const chapter=story[i],text=accounts[i]
-  const original=t(after?chapter.outro:chapter.intro)
+  const original=t(after&&i===6&&mode==="debrief"&&s.record[6]!==1?
+   'All three welders made the roof. We left without a copy of the order.|三名焊工都上了屋顶。我们没能带走书面指令。|三個師傅都上咗天台。我哋冇帶走份指示。':after?chapter.outro:chapter.intro)
   const continuation=t(text[+after])
   return '<p class="caption44">'+original+(l?'':' ')+continuation+'</p>'
  }
@@ -83,7 +84,7 @@ export function ui(mode,data,s,m,back,part=0){
  const caseStatus=()=>{
   const mark=(name,value,min,suffix='')=>'<div class="'+(value>=min?'yes':'no')+'"><span>'+t(name)+'</span><b>'+value+suffix+'</b><small>'+t('min |至少 |最少 ')+min+suffix+'</small></div>'
   const context=exhibits>=5&&total>=10&&pledges>=3&&s.hp>=30&&s.m<11?
-   small('Enough to request a hearing. A public filing still exposes witnesses.|已够申请听证。公开提交仍会暴露证人身份。|夠申請聆訊喇。公開交表仍然會曝光證人嘅身份。'):''
+   small(s.m===7?'We have a case. Will anyone risk testifying?|证物已足够。有人愿意冒险作证吗？|證物夠喇。邊個肯冒險作證？':s.m===8?'The witnesses want protection. Who holds the original register?|证人要求保护。登记簿原件在谁手上？|證人想有人保護。邊個揸住本登記冊正本？':s.m===9?'We know who moved the money. Who authorised it?|钱的去向查清了。是谁批的？|查到筆錢去咗邊。邊個批㗎？':s.m===10&&s.record[10]===0?'You promised Eno privacy. A public filing would name him.|你答应为埃诺保密。公开提交会披露他的姓名。|你應承咗埃諾保密。公開交表會寫佢個名。':'Enough to request a hearing. A public filing still exposes witnesses.|已够申请听证。公开提交仍会暴露证人身份。|夠申請聆訊喇。公開交表仍然會曝光證人嘅身份。'):''
   return context+'<div class="file-counts">'+mark('Exhibits|核实证物|核實證物',exhibits,5)+mark('All records|记录总数|紀錄總數',total,10)+mark('Hearing pledges|听证支持|聆訊支持',pledges,3)+mark('Kit|设备|裝備',s.hp,30,'%')+'</div>'
  }
  const rules='To hold the ferry, keep 5 exhibits, 10 records in all and 30% kit. A public hearing also needs 3 pledges. If the ferry sails, 5 pledges can still secure shelter.|扣船需要5份核实证物、共10份记录，设备完好度至少30%。公开听证还需3人支持。若船已开，5人支持仍能安排住宿。|扣船要有5份核實證物、合共10份紀錄，裝備要有三成。公開聆訊仲要3個人撐。船開咗，有5個人撐都可以安排住宿。'
@@ -149,14 +150,14 @@ export function ui(mode,data,s,m,back,part=0){
  const gain46=repaired?' · '+t('Kit|设备|裝備')+' +'+repaired+'%':''
  const detail=s.inquiry47&&s.followed?small(fileLine(m))+small('Cover earned for the next missed action|下次失误可获保护|下次失手有保障'):filmed(s)?small('12:10:29 · Handover recorded|12:10:29 · 已录下交接|12:10:29 · 影低咗交收'):s.phase==='done'&&s.followed?small((['Dispatch blocked badge 19. Payroll can’t use it again.|调度已停用19号工牌，工资组无法再用。|調度已經停用19號證，出糧嗰組用唔到喇。','Express booked|已订快车|訂咗快車','Van tracked · Cover earned|锁定邮车 · 可抵消一次失误|跟到郵車 · 可以擋一次失誤','The clerk released U48 to Irena.|前台将 U48 交给伊雷娜。|前台將 U48 交咗畀伊蓮娜。','Stack protected|保护原件|保住正本','Fare confirmed · A backup for the hearing|车费已确认 · 听证有了后备证据|車費確認咗 · 聽證多份後備證據','Valve closed · Cover earned|阀门已关 · 可抵消一次失误|閂咗水掣 · 可以擋一次失誤','Fare list stamped|车费表盖章|車費表蓋咗印','His private words stay off the record.|私下谈话没有录音。|私底下講嘅嘢冇錄低。','Clocks matched · Cover earned|时钟已同步 · 可抵消一次失误|對啱時間 · 可以擋一次失誤','Irena withdrew her own approval.|伊雷娜撤回了自己的审批。|伊蓮娜撤回咗自己嘅批核。'])[m]||'')+([1,4,7].includes(m)&&gain46?small(gain46.slice(3)):''):''
  const special=m===2?small(s.ringAt?'Eno caught your line. You have cover for one mistake.|埃诺抓住了绳子，可抵消一次失误。|埃諾捉到條繩，可以抵銷一次失誤。':'The backup crew reached Eno.|接应船救起了埃诺。|接應船救咗埃諾。'):m===8&&s.passengers?small('Pilar trusts you with her family.|皮拉尔放心把家人交给你。|皮拉爾放心將屋企人交畀你。'):''
-  const status46=m>=2&&m<11?stats('Workers backing a public hearing|支持公开听证的工友承诺|支持公開聆訊嘅工友承諾',pledges+' / '+t('3 needed|至少 3 份|至少 3 份')):''
+  const status46=exhibits<5?stats('Exhibits needed for a hearing|听证所需证物|聆訊所需證物',exhibits+' / 5'):total<10?stats('Records needed to hold the ferry|扣船需要的记录|扣船要有嘅紀錄',total+' / 10'):pledges<3?stats('Public hearing pledges|公开听证承诺|公開聆訊承諾',pledges+' / 3'):''
   const nextTitle=m===11?'Hear the decision|听取裁定|聽裁決':t('Next|下一章|下一章')+'　'+num(m+1)+' · '+t(person[who[m+1]])
   const route=s.routes.map(r=>routeName(r,m)).join(' · ')
   const earned=badges.map((v,k)=>a[k]?'<span class="pin">'+t(v)+'</span>':'').join('')
   const personal=graph(s.routes)+stats('Your route|所走路线|你行嘅路',route||'—')+stats('Actions / precise|行动 / 精准|行動 / 精準',s.hit+' / '+s.precise)+(earned?'<div class="lineup">'+earned+'</div>':'')
   const filed=m===11&&s.received?'<div class="signed">'+t('PORT RECEIPT|港口回执|碼頭收據')+'　U48 <svg viewBox="0 0 115 36"><path pathLength="1" d="M2 28Q50 -21 26 22T45 11Q36 34 65 9C33 41 60 30 76 19S97 14 81 25Q89 12 112 12"/></svg></div>':''
   if(data.preview&&!data.sample)return '<div class="shell">'+hero+choice+release44(m)+progress+special+detail+B('restart',replay,'primary')+entry44(m,true)+pair(B('review','Dialogue|对话|對話'),B('home',fullGame))+preview+'</div>'
-  html=hero+filed+choice+release44(m)+'<div class="tally">'+progress+special+detail+status46+'</div>'+B('next',nextTitle,'primary')+entry44(m,true)+caseStatus()+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
+  html=hero+filed+choice+release44(m)+'<div class="tally">'+progress+special+detail+status46+'</div>'+B('next',nextTitle,'primary')+caseStatus()+more44(t(titles[m][1]),prose([accounts[m][3]]))+retry+fold(t('Chapter details|本章详情|本章詳情'),personal+small(rules)+(m>=9&&m<=10?small(eno):''))+pair(B('review','Dialogue|对话|對話'),B('list',chapters))
  }
  if(data.preview&&!data.sample&&mode==='pause')html=hero+preview+B('resume',resume,'primary')+pair(B('review','Dialogue|对话|對話'),B('settings',options))+pair(B('restart',replay),B('home',fullGame))+small(brief)+languages
  if(mode==='final'){
@@ -196,6 +197,6 @@ export function ui(mode,data,s,m,back,part=0){
   const coda='<section class="memo44"><div class="eyebrow">'+t('Epilogue|尾声|尾聲')+'</div>'+prose(epilogues[id])+'</section>'
   html=(data.sample?preview:'')+'<div class="eyebrow">'+t(decision(s,11))+'　/　'+t(cities[city[11]])+'</div><h2>'+t(endings[id].title)+'</h2>'+line(why[id])+whyHere+appendix47+coda+more44(t(titles[11][1]),release44(11)+prose([accounts[11][3]]))+readingRoom+fold(t('The decision|裁定|裁決'),endings[id].beats.map(line).join(''))+(s.restored?small('The painter’s message and your fare comparison restored the lost carbon copy.|油漆工的消息和车费核对补上了缺失的存根。|髹油師傅個訊息同車費核對補返張底單。'):'')+caseStatus()+pair(B('replayfilm','Replay ending|重看结局|重睇結局'),B('restart','Replay finale|重玩终章|重玩尾章'))+notes+B('credits','Closing credits|片尾|片尾','primary')+newGame+pair(B('list',chapters),B('home',home))+fold(t('Choices and routes|抉择与路线|抉擇同路線'),history)+fold(t('Case file|申诉档案|申訴檔案'),totals+small(rules))+fold(t('Endings seen|已看结局|睇過嘅結局')+'　'+data.seen.length+' / 6',archive)
  }
- if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('AI narration in English. Mandarin and Cantonese use installed device voices.|英文旁白由 AI 生成。普通话和粤语旁白使用设备内置语音。|英文旁白由 AI 生成。普通話同廣東話旁白用裝置內置語音。')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
+ if(mode==='credits')html='<div class="eyebrow">DEAD AHEAD　/　前路未明</div><h2>'+t('End of the line|终点|終點')+'</h2>'+line('An original game by Dennis Lee with AI-assisted story, software, art and sound.|Dennis Lee 原创游戏，故事、程序、美术和音效由 AI 辅助制作。|Dennis Lee 原創遊戲，故事、程式、美術同音效用咗 AI 協助製作。')+small('Three.js · OpenAI Image & Sound · Web Audio')+small('VoiceCaster · Bryn · Malcolm · Ffion · Malik')+small('AI narration in English. Mandarin and Cantonese use installed device voices.|英文旁白由 AI 生成。普通话和粤语旁白使用设备内置语音。|英文旁白由 AI 生成。普通話同廣東話旁白用裝置內置語音。')+small('All people, places and events in this story are fictional.|故事中的人、地名和事件均属虚构。|故事入面嘅人物、地方同事件都係虛構。')+pair(B('list',chapters),B('home',home))+B(back,'Back|返回|返回')
  return '<div class="shell">'+html+'</div>'
 }

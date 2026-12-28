@@ -1,6 +1,6 @@
 // The two cabins run on separate cables. A synced recording takes the
 // direct route under the westbound cabin. The search pass goes above it.
-import {Block} from './graphics.js?v=45'
+import {Block} from './graphics.js?v=48'
 import {clamp} from './routes.js?v=36'
 const orange=0xf8ae26,black=0x172f37,edge=0xad5716,ivory=0xffefc7,glass=0x305264
 export const linkPhase=(t,start)=>clamp((t-start)/(30-start))

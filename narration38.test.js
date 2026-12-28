@@ -114,3 +114,25 @@ test('Local Mandarin and Cantonese have priority. Unavailable engines fall back 
   n.stop()
  }
 })
+import {response48,messages48} from './narration38.js'
+import {followups} from './lines39.js'
+test('Only earned answers play the matching testimony and seek after interruption',async t=>{
+ const {narrator:n,played,names,opt}=mock(t)
+ for(const m of [3,4,5,8]){
+  const exit=m<=4,record=followups[m],key=exit?'exit':'success'
+  const s={phase:'tail',m,followed:true,at:{20:8},extra:exit?22:10}
+  const q={a:exit?20:6,b:exit?30:21,text:record[key]}
+  assert.equal(response48({...s,followed:false},q),null)
+  assert.equal(response48(s,{...q,text:record.miss}),null)
+  assert.equal(response48({...s,phase:'route'},q),null)
+  n.say(...response48(s,q));await flush()
+  const last=played.at(-1)
+  assert.equal(names.at(-1),'message48-'+m+'.mp3')
+  assert.ok(last.p[1]>=1.99)
+  assert.ok(Math.abs(last.p[1]+last.p[2]-messages48[m])<.01)
+  n.stop()
+  assert.ok(last.node.stopped)
+ }
+ opt.mute=true;n.say(25,0);await flush()
+ assert.equal(played.length,4)
+})

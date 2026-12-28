@@ -9,7 +9,7 @@ import outcomes as o
 o.DRIVER="""
 const requestAnimationFrame=f=>{}
 window.runMem=async ([m,q])=>{
- const {settled}=await import('./stream45.js?v=45')
+ const {settled}=await import('./stream45.js?v=48')
  opt.quality=q;opt.reduce=false;opt.mute=true;opt.narration=false
  data.base[m]={...fresh(4801),m};intro(m);beginPlay()
  const r=world.r,gl=r.getContext()
